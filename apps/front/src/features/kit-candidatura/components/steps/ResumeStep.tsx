@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
-import { Camera, ChevronDown, FileText, Upload, UploadCloud, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Camera, ChevronDown, FileText, Loader2, Upload, UploadCloud, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import OcrUploadArea, { type OcrUploadAreaRef } from '@/components/canvas/OcrUploadArea';
+import PdfPagePreview from '@/components/canvas/PdfPagePreview';
 import { useKitCandidaturaStore } from '../../store/useKitCandidaturaStore';
 import { useKitCandidaturaAnalytics } from '../../hooks/useKitCandidaturaAnalytics';
 import { validateFile, validateResumeText } from '../../lib/validation';
@@ -25,6 +26,10 @@ export function ResumeStep() {
   const [fileName, setFileName] = useState<string | null>(draft.resumeFileName);
   const [fileBase64, setFileBase64] = useState<string | null>(draft.resumeFileBase64);
   const [fileMimeType, setFileMimeType] = useState<string | null>(draft.resumeFileMimeType);
+  const [fileObject, setFileObject] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [pdfError, setPdfError] = useState(false);
+  const [pdfTimedOut, setPdfTimedOut] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [textTouched, setTextTouched] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -37,6 +42,16 @@ export function ResumeStep() {
 
   const showTextError = textTouched && mode === 'text' && !isTextValid && rawText.trim().length > 0;
 
+  useEffect(() => {
+    if (!fileObject || fileMimeType !== 'application/pdf' || pdfError) return;
+    const timeout = window.setTimeout(() => setPdfTimedOut(true), 10_000);
+    return () => window.clearTimeout(timeout);
+  }, [fileObject, fileMimeType, pdfError]);
+
+  useEffect(() => () => {
+    if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+  }, [imagePreviewUrl]);
+
   const switchToFile = useCallback(() => {
     setMode('file');
     setRawText('');
@@ -48,13 +63,17 @@ export function ResumeStep() {
     setFileName(null);
     setFileBase64(null);
     setFileMimeType(null);
+    setFileObject(null);
+    setImagePreviewUrl(null);
+    setPdfError(false);
     setFileError(null);
   }, []);
 
   const processFile = useCallback(async (file: File) => {
     setFileError(null);
 
-    if (!validateFile(file.type, file.size)) {
+    const isPreviewImage = file.type === 'image/jpeg' || file.type === 'image/png';
+    if ((!validateFile(file.type, file.size) && !isPreviewImage) || file.size <= 0 || file.size > MAX_FILE_SIZE_BYTES) {
       if (file.size > MAX_FILE_SIZE_BYTES) {
         setFileError('Arquivo excede o limite de 5MB.');
       } else {
@@ -75,6 +94,10 @@ export function ResumeStep() {
       setFileName(file.name);
       setFileBase64(base64);
       setFileMimeType(file.type);
+      setFileObject(file);
+      setImagePreviewUrl(isPreviewImage ? URL.createObjectURL(file) : null);
+      setPdfError(false);
+      setPdfTimedOut(false);
       setMode('file');
       setRawText('');
       setTextTouched(false);
@@ -113,6 +136,9 @@ export function ResumeStep() {
     setFileName(null);
     setFileBase64(null);
     setFileMimeType(null);
+    setFileObject(null);
+    setImagePreviewUrl(null);
+    setPdfError(false);
     setFileError(null);
   }, []);
 
@@ -255,14 +281,24 @@ export function ResumeStep() {
 
                 {!previewCollapsed && (
                   <div className="border-t border-slate-100 bg-slate-50/50 p-3">
-                    <div className="flex min-h-[120px] flex-col items-center justify-center gap-2 rounded-xl bg-slate-100 p-4 text-center">
-                      <FileText className="h-10 w-10 text-brand/70" />
-                      <span className="text-xs font-medium text-slate-600">
-                        {fileMimeType === 'application/pdf' ? 'Documento PDF' : 'Documento Word'}
-                      </span>
-                      <span className="text-[11px] text-slate-400">
-                        Pronto para processamento
-                      </span>
+                    <div className="flex min-h-[120px] flex-col items-center justify-center gap-2 rounded-xl bg-muted p-4 text-center">
+                      {fileMimeType === 'application/pdf' && fileObject && !pdfError ? (
+                        <div className="relative w-full max-w-[280px]">
+                          <PdfPagePreview file={fileObject} onError={() => setPdfError(true)} />
+                          {pdfTimedOut && <span className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />O preview ainda está carregando...</span>}
+                        </div>
+                      ) : imagePreviewUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- object URLs are local and unsupported by next/image
+                        <img src={imagePreviewUrl} alt="Prévia do currículo enviado" className="h-auto max-w-[280px] object-contain" />
+                      ) : (
+                        <>
+                          <FileText className="h-10 w-10 text-brand/70" />
+                          <span className="text-xs font-medium text-muted-foreground">
+                            {fileMimeType === 'application/pdf' ? 'Documento PDF' : 'Documento Word'}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground">Pronto para processamento</span>
+                        </>
+                      )}
                     </div>
                     <div className="mt-3 flex items-center justify-between">
                       <p className="text-[11px] text-slate-500">
@@ -288,7 +324,7 @@ export function ResumeStep() {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              accept=".pdf,.docx,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               onChange={handleFileSelect}
               className="hidden"
             />
