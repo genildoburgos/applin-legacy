@@ -2,9 +2,7 @@ import type { ComponentType } from "react";
 import type { BlogPost, BlogPostSlug } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS } from "@/lib/seo/blog";
 import { formatBlogDate } from "@/lib/seo/date";
-import BlogArticleCta from "@/components/blog/BlogArticleCta";
 import BlogArticleCover from "@/components/blog/BlogArticleCover";
-import BlogArticleBlocks from "@/components/blog/BlogArticleBlocks";
 import BlogArticleSources from "@/components/blog/BlogArticleSources";
 import BlogAuthorCard from "@/components/blog/BlogAuthorCard";
 import BlogBreadcrumb from "@/components/blog/BlogBreadcrumb";
@@ -22,7 +20,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
   const labels = BLOG_LOCALE_HUB_LABELS[post.locale];
 
   return (
-    <article className="mx-auto max-w-6xl px-6 py-12 md:py-20">
+    <article className="blog-layout mx-auto my-6 max-w-6xl rounded-lg border border-[var(--editorial-border)] bg-[var(--editorial-surface)] px-6 py-12 md:my-10 md:py-20">
       <BlogBreadcrumb title={post.title} locale={post.locale} />
 
       {/* ARTICLE HEADER */}
@@ -76,8 +74,6 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
             </section>
           )}
 
-          <BlogArticleBlocks post={post} position="middle" />
-
           <div className="prose prose-neutral dark:prose-invert max-w-none prose-headings:font-semibold prose-h2:mt-14 prose-h2:border-t prose-h2:border-border prose-h2:pt-10 prose-p:leading-8 prose-li:leading-8">
             <Content />
           </div>
@@ -110,18 +106,6 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
             <RelatedBlogPosts currentPost={post} />
           </div>
 
-          <div className="border-t border-border pt-8">
-            <BlogArticleCta
-              articleId={post.articleId}
-              articleSlug={post.slug}
-              locale={post.locale}
-              cluster={post.cluster}
-              searchIntent={post.searchIntent}
-              position="final"
-              destination={post.commercialTarget}
-              persona={post.persona}
-            />
-          </div>
         </div>
 
         <aside className="hidden lg:block">

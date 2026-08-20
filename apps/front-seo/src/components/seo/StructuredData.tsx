@@ -67,6 +67,35 @@ function getLocalizedFaqEntry(num: FaqQuestionNumber, locale: RouteUiLanguage) {
   };
 }
 
+export function buildEditorialHomeStructuredData() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "Applin",
+        url: SITE_URL,
+        logo: { "@type": "ImageObject", url: LOGO_URL },
+        sameAs: socialProfiles,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: "Applin — Portal de Carreira e Empregabilidade",
+        url: SITE_URL,
+        description: "Conteúdo editorial sobre currículo, carreira, emprego e empregabilidade.",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/?q={search_term_string}` },
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+}
+
 export function buildHomeStructuredData() {
   return {
     "@context": "https://schema.org",
