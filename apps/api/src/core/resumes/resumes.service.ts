@@ -112,6 +112,8 @@ interface PublicGenerationContext {
 interface PublicDraftPayload {
   email: string;
   rawText?: string;
+  fileBase64?: string;
+  fileMimeType?: string;
   jobDescription: string;
   targetLanguage: 'pt' | 'en' | 'es';
   selectedTemplate?: string;
@@ -277,6 +279,8 @@ export class ResumesService {
     return {
       email: dto.email.trim().toLowerCase(),
       rawText: dto.rawText?.trim(),
+      fileBase64: dto.fileBase64,
+      fileMimeType: dto.fileMimeType,
       jobDescription: dto.jobDescription.trim(),
       targetLanguage: dto.targetLanguage,
       selectedTemplate: dto.selectedTemplate,
@@ -308,7 +312,7 @@ export class ResumesService {
         payload.extractionToken &&
         payload.extractionSourceHash,
     );
-    if (!payload.rawText && !payload.structuredResumeData && !hasReusableExtraction) {
+    if (!payload.rawText && !payload.fileBase64 && !payload.structuredResumeData && !hasReusableExtraction) {
       throw new BadRequestException(
         'Forneça rawText ou structuredResumeData para criar o draft.',
       );
@@ -509,10 +513,13 @@ export class ResumesService {
             targetLanguage: payload.targetLanguage,
           })
         : null;
+      const fileBuffer = payload.fileBase64
+        ? Buffer.from(payload.fileBase64, 'base64')
+        : undefined;
       await this.generatePublicResumeFromFileOrText(
         payload.email,
-        undefined,
-        undefined,
+        fileBuffer,
+        payload.fileMimeType,
         payload.rawText,
         payload.jobDescription,
         payload.targetLanguage,

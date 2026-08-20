@@ -24,8 +24,8 @@ const interviewMaterials = [...applicationMaterials, MaterialType.INTERVIEW_QUES
 
 export const PLAN_CATALOG: Record<PlanId, PlanCatalogEntry> = {
   CURRICULUM_PRO: { id: 'CURRICULUM_PRO', priceInCents: 1900, name: 'Currículo Pro', entitlements: curriculumMaterials, catalogVersion: 1 },
-  APPLICATION_KIT: { id: 'APPLICATION_KIT', priceInCents: 3700, name: 'Aplicação para Vaga', entitlements: applicationMaterials, catalogVersion: 1 },
-  INTERVIEW_KIT: { id: 'INTERVIEW_KIT', priceInCents: 6700, name: 'Aplicação + Entrevista', entitlements: interviewMaterials, catalogVersion: 1 },
+  APPLICATION_KIT: { id: 'APPLICATION_KIT', priceInCents: 3700, name: 'Candidatura para a Vaga', entitlements: applicationMaterials, catalogVersion: 1 },
+  INTERVIEW_KIT: { id: 'INTERVIEW_KIT', priceInCents: 6700, name: 'Candidatura + Entrevista', entitlements: interviewMaterials, catalogVersion: 1 },
 };
 
 export function resolvePlanById(planId: string): PlanCatalogEntry {

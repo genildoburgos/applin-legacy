@@ -124,6 +124,16 @@ export class ResumesController {
     return this.resumeExtractionsService.getPublicStatus(id, extractionToken);
   }
 
+  @Get('public/extractions/:id')
+  @ApiOperation({ summary: 'Obter resultado da pre-extracao publica' })
+  @ApiResponse({ status: 200, description: 'Resultado da pre-extracao retornado' })
+  async getPublicExtractionResult(
+    @Param('id') id: string,
+    @Headers('x-resume-extraction-token') extractionToken?: string,
+  ) {
+    return this.resumeExtractionsService.getPublicResult(id, extractionToken);
+  }
+
   @Post('public/generate')
   @Throttle({
     default: {

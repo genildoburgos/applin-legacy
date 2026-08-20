@@ -1,6 +1,6 @@
 export const INPUT_PAYLOAD_KEY = 'applin_canvas_input_payload';
 export const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
-export const CANVAS_DRAFT_KEY = 'applin-form-draft';
+export const CANVAS_DRAFT_KEY = 'applin-canvas3-draft';
 
 export const ASSISTANT_CONTEXT_KEY = 'applin_assistant_context';
 export const ASSISTANT_MESSAGES_KEY = 'applin_assistant_messages';

@@ -21,6 +21,8 @@ export interface ResumeExtractionEntity {
   sourceLanguage?: 'pt' | 'en' | 'es';
   targetLanguage: 'pt' | 'en' | 'es';
   resumeData?: Record<string, unknown>;
+  extractedData?: Record<string, unknown>;
+  warnings?: string[];
   failureType?: string;
   failureMessage?: string;
   parseMs?: number;

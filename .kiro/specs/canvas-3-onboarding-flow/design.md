@@ -13,6 +13,18 @@ O Canvas 3.0 é uma evolução do fluxo de geração de currículo existente, re
 5. **Análise como opt-in**: A extração/análise é disparada apenas quando o usuário explicitamente escolhe "Analisar meu currículo antes", mantendo o caminho direto para planos como principal.
 6. **Três planos com preços dinâmicos**: Utiliza `OFFERS_PRICING` existente (PDF_ONLY, COMPLETE, PRO_INTERVIEW) mapeados para os novos nomes comerciais.
 
+### Preservação visual obrigatória
+
+O Canvas existente é a fonte visual primária. O agente deve começar por `apps/front/src/components/canvas/CanvasFlow.tsx` e pelos componentes que ele já utiliza, especialmente `CanvasProfileQuestions`, `GuidedHeroForm`, `CanvasPreGenerationOffer` e o header/progress bar existentes. A nova funcionalidade deve ser incorporada por alterações incrementais nesses componentes.
+
+É proibido trocar a rota `/canvas` por um componente visual paralelo, criar um `Canvas3Flow` monolítico, criar um novo checkout visual ou remover o header, logo, barra ou CTA fixo existentes. Novos componentes só podem ser criados quando não houver componente compatível e devem usar o mesmo shell e tokens visuais.
+
+Os prints de baixa fidelidade anexados pelo usuário são critérios visuais de aceitação. Em caso de dúvida entre uma interpretação abstrata da spec e a composição dos prints, preservar a composição visual dos prints e a arquitetura existente, mantendo o contrato textual e funcional.
+
+Assets obrigatórios: `welcome_onboarding_*.png` no carrossel; `status_*.png` nas opções de situação; `experience_*.png` nas opções de experiência; `checkout_kit_banner.png` no banner do kit.
+
+O estado `submitted` é lógico, não uma tela visual adicional. A etapa de upload mantém o mesmo shell, heading, barra e CTA; após o envio, a área de upload é substituída pelo preview e pelas ações pós-upload.
+
 ### Diagrama de Fluxo — Canvas 3.0
 
 ```mermaid
@@ -414,4 +426,3 @@ const STEP_VALIDATION: Record<Canvas3Step, (draft: Canvas3FormDraft) => boolean>
 ## Correctness Properties
 
 *Uma propriedade é uma característica ou comportamento que deve ser verdadeiro em todas as execuções válidas de um sistema — essencialmente, uma declaração formal sobre o que o sistema deve fazer. Propriedades servem como ponte entre especificações legíveis e garantias de corretude verificáveis por máquina.*
-

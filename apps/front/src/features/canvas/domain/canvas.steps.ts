@@ -29,6 +29,64 @@ export const STEPS_ORDER: CanvasStep[] = [
   'offer',
 ];
 
+/** Canvas 3.0 flow identifiers. Kept beside the legacy identifiers so existing
+ * result/recovery code can continue to compile while /canvas uses the new flow. */
+export type Canvas3Step =
+  | 'welcome'
+  | 'email'
+  | 'situation'
+  | 'experience'
+  | 'profession'
+  | 'job'
+  | 'resume'
+  | 'submitted'
+  | 'analysis_processing'
+  | 'analysis_report'
+  | 'data_review'
+  | 'plans'
+  | 'checkout_tracking';
+
+export const CANVAS3_STEPS_ORDER: Canvas3Step[] = [
+  'email',
+  'situation',
+  'experience',
+  'job',
+  'resume',
+  'plans',
+  'checkout_tracking',
+];
+
+export const ANALYSIS_BRANCH: Canvas3Step[] = [
+  'analysis_processing',
+  'analysis_report',
+  'data_review',
+];
+
+export const PROGRESS_BAR_STEPS: Canvas3Step[] = [
+  'email',
+  'situation',
+  'experience',
+  'job',
+  'resume',
+];
+
+export function isCanvas3Step(value: string | undefined): value is Canvas3Step {
+  return Boolean(value && ([...CANVAS3_STEPS_ORDER, ...ANALYSIS_BRANCH, 'welcome', 'submitted'] as string[]).includes(value));
+}
+
+export function normalizeCanvas3Step(value: string | undefined): Canvas3Step | undefined {
+  if (!isCanvas3Step(value)) return undefined;
+
+  // These states belonged to the previous visual journey. Keep them readable
+  // so old drafts can be resumed without rendering the removed screens.
+  if (value === 'welcome') return 'email';
+  if (value === 'submitted' || value === 'analysis_processing' || value === 'analysis_report' || value === 'data_review') {
+    return 'resume';
+  }
+
+  return value;
+}
+
 export function normalizeCanvasStep(value: string | undefined): CanvasStep | undefined {
   switch (value) {
     case 'profession':

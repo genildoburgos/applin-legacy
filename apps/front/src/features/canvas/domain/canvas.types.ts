@@ -1,14 +1,15 @@
 import type { ResumeAnalysis } from '@/types';
-import type { CanvasStep, RevealSection } from './canvas.steps';
+import type { Canvas3Step, CanvasStep, RevealSection } from './canvas.steps';
 
-export type TargetLanguage = 'pt';
+export type TargetLanguage = 'pt' | 'en' | 'es';
 export type ResumeLoadOrigin = 'fresh' | 'restored' | null;
 export type ExtractionStatus = 'idle' | 'processing' | 'completed' | 'failed';
 export type PublicExtractionStatus = 'processing' | 'completed' | 'failed' | 'expired';
 export type PublicDraftGenerationStatus = 'DRAFT' | 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
-export type CanvasSituation = 'working_change' | 'unemployed' | 'returning' | 'first_job';
+export type CanvasSituation = 'working_change' | 'unemployed' | 'returning' | 'first_job' | 'career_change';
 export type CanvasExperienceType = 'formal' | 'self_employed' | 'odd_jobs' | 'mixed' | 'new_area';
 export type CanvasResumeStatus = 'new' | 'old' | 'none';
+export type PlanId = 'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERVIEW_KIT';
 
 export interface CanvasProfileContext {
   profession: string;
@@ -109,7 +110,56 @@ export interface CanvasFormDraft {
   extractionToken?: string;
   extractionStatus?: ExtractionStatus;
   extractionSourceHash?: string;
-  canvasStep?: CanvasStep | string;
+  draftId?: string;
+  publicEditToken?: string;
+  pendingOrderId?: string;
+  canvasStep?: CanvasStep | Canvas3Step | string;
+  extractionResult?: CanvasExtractionResult;
+  savedAt: number;
+}
+
+export interface CanvasExtractedExperience {
+  role: string;
+  company: string;
+  period: string;
+  description: string;
+}
+
+export interface CanvasExtractedEducation {
+  course: string;
+  institution: string;
+  period: string;
+}
+
+export interface CanvasExtractedCvData {
+  fullName: string;
+  city: string;
+  phone: string;
+  linkedin?: string;
+  experiences: CanvasExtractedExperience[];
+  education: CanvasExtractedEducation[];
+  skills: string[];
+}
+
+export interface CanvasExtractionResult {
+  atsResumeData?: Record<string, unknown>;
+  extractedCvData: CanvasExtractedCvData;
+  extractionConfidence: number;
+  insights: string[];
+  alerts: string[];
+  personalizedMessage?: string;
+}
+
+export interface Canvas3FormDraft {
+  email: string;
+  profession?: string;
+  situation?: CanvasSituation;
+  experienceType?: CanvasExperienceType;
+  jobDescription: string;
+  canvasStep: Canvas3Step;
+  extractionId?: string;
+  extractionToken?: string;
+  extractionResult?: CanvasExtractionResult;
   savedAt: number;
 }
 

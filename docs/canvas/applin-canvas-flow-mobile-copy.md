@@ -2,6 +2,10 @@
 
 > **Fonte do contrato:** este arquivo e o low-fi textual do Canvas são a fonte oficial para produto, UX e futura implementação. `Cabeçalho-1.pdf` é somente referência visual e ilustrativa; não define ordem, copy, regras, estados ou componentes.
 
+> **Regra de preservação:** aplicar este contrato sobre o Canvas existente. Não substituir `CanvasFlow`, header/logo, barra de progresso, CTA fixo, checkout ou componentes visuais por uma implementação paralela. A nova funcionalidade deve ser incorporada incrementalmente ao shell atual.
+
+> **Critério visual:** os prints de baixa fidelidade fornecidos pelo proprietário são referência de aceitação visual. Preservar layout, proporções, espaçamentos, posição dos CTAs e composição do checkout, usando os assets reais de `apps/front/public/images/canva/`.
+
 ## 1. Objetivo e posicionamento
 
 O Applin é um serviço transacional de pagamento único. Antes do pagamento, a pessoa informa, envia e confere seus dados. Depois do pagamento, o sistema gera e entrega os materiais incluídos no **Kit de Candidatura**.
@@ -136,6 +140,8 @@ Após submissão bem-sucedida, exibe-se um preview do currículo submetido e as 
 - CTA Primário: **Ver planos** (avança para a escolha de planos).
 - CTA Secundário: **Analisar meu currículo antes** (direciona ao fluxo opcional de análise).
 
+Essas ações aparecem na própria tela de envio do currículo, no mesmo shell da Etapa 6. O upload é substituído pelo preview do documento; não criar uma tela intermediária adicional chamada “Currículo submetido”.
+
 ---
 
 ## 11. Fluxo Analítico Opcional (IA Career Analysis)
@@ -233,6 +239,8 @@ CTA: **DESBLOQUEAR CURRÍCULO COMPLETO - R$ [Preço do Plano]**
 Não exibir selo do Product Hunt nem números de uso sem confirmação real e verificável. Priorizar sinais compreensíveis: pagamento único, sem assinatura, Mercado Pago, Pix e cartão quando aplicável, garantia de 7 dias quando válida, entrega por e-mail e suporte.
 
 Ao clicar em selecionar: valida o e-mail já informado no início e abre imediatamente o Checkout Pro do Mercado Pago. Não criar nova captura ou campo editável obrigatório de e-mail nesta página.
+
+O checkout deve preservar o componente visual existente do Canvas, incluindo header, barra, cards, CTA fixo, depoimentos e sinais de confiança compatíveis. Os três planos novos devem ser incorporados nessa composição, não em um checkout visual novo.
 
 ### Detalhamento Adicional de Recursos (Rodapé da Página)
 Para os usuários que rolarem a tela de planos para baixo, exibir um resumo sutil e organizado dividindo os benefícios em três momentos:

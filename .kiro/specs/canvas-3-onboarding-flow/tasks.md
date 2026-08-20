@@ -330,6 +330,14 @@ Implementação do Canvas 3.0 — fluxo de onboarding mobile-first e linear para
 
 ## Notes
 
+### Mandatory visual preflight and acceptance gate
+
+- Antes da tarefa 1, registrar quais componentes atuais compõem o Canvas visual: `CanvasFlow`, header/logo, barra de progresso, CTA fixo, `CanvasProfileQuestions`, `GuidedHeroForm`, `CanvasPreGenerationOffer` e checkout tracking.
+- Antes de criar qualquer componente, verificar se um componente existente pode ser evoluído. Não criar `Canvas3Flow` ou equivalente para substituir a rota `/canvas`.
+- Após cada onda visual, comparar as telas com os prints de baixa fidelidade anexados pelo usuário em viewport mobile de referência 554px × 846px.
+- A implementação não pode ser considerada concluída se perder logo, barra, CTA fixo, assets de `public/images/canva`, checkout existente ou se criar uma tela visual extra para o estado `submitted`.
+- A revisão final deve incluir uma matriz tela a tela: tela do print, componente implementado, asset usado, copy conferida e divergência visual restante.
+
 - Tasks marked with `*` are optional and can be skipped for faster MVP
 - Each task references specific requirements for traceability
 - Checkpoints ensure incremental validation

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import CanvasFlow from '@/components/canvas/CanvasFlow';
-import CanvasFooter from '@/components/canvas/CanvasFooter';
 
 export const metadata: Metadata = {
   title: 'Otimize seu Currículo com IA | Applin',
@@ -14,10 +13,9 @@ export const metadata: Metadata = {
 export default function CanvasPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
-      <main className="flex-1 container mx-auto max-w-7xl px-4 pt-24 pb-12 sm:px-6 lg:px-8">
+      <main className="flex-1 w-full">
         <CanvasFlow />
       </main>
-      <CanvasFooter />
     </div>
   );
 }

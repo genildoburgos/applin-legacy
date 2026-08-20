@@ -1,18 +1,20 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Files, FileText, Eye, Check, X, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Files, FileText, Eye, Check, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { formatOfferPrice, type BillingOfferCode, type BillingRegion } from '@/lib/billing';
+import { formatPlanPrice, type BillingRegion } from '@/lib/billing';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { cn } from '@/lib/utils';
 import { testimonials } from '@/config/landing-config';
+import type { PlanId } from '@/features/canvas/domain';
 
 interface CanvasPreGenerationOfferProps {
   billingRegion: BillingRegion;
   language: string;
   disabled: boolean;
-  onSelect: (offerCode: 'FREE' | Extract<BillingOfferCode, 'PDF_ONLY' | 'COMPLETE'>) => void;
+  onSelect: (planId: PlanId) => void;
+  onBack?: () => void;
 }
 
 export function CanvasPreGenerationOffer({
@@ -20,9 +22,10 @@ export function CanvasPreGenerationOffer({
   language,
   disabled,
   onSelect,
+  onBack,
 }: CanvasPreGenerationOfferProps) {
   const { t } = useSafeTranslation();
-  const [selectedOffer, setSelectedOffer] = useState<'COMPLETE' | 'PDF_ONLY' | 'FREE'>('COMPLETE');
+  const [selectedOffer, setSelectedOffer] = useState<PlanId>('APPLICATION_KIT');
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
   // Auto-rotate testimonials every 6 seconds
@@ -35,6 +38,19 @@ export function CanvasPreGenerationOffer({
 
   return (
     <section className="space-y-6 pb-32 animate-in fade-in slide-in-from-bottom-4 duration-500" aria-labelledby="pre-generation-offer-title">
+      {/* Top Modal Back Button */}
+      {onBack && (
+        <div className="flex items-center justify-start mb-4">
+          <button
+            type="button"
+            onClick={onBack}
+            className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-border/70 bg-surface/50 px-3 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 cursor-pointer"
+          >
+            ← Voltar
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="text-center space-y-2">
         <h2 id="pre-generation-offer-title" className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -54,25 +70,19 @@ export function CanvasPreGenerationOffer({
       </div>
       {/* Pricing Comparison Cards */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-3 items-stretch">
-        {/* COMPLETE CARD */}
+        {/* CURRICULUM PRO CARD */}
         <button
           type="button"
-          data-testid="offer-card-complete"
-          onClick={() => setSelectedOffer('COMPLETE')}
+          data-testid="offer-card-CURRICULUM_PRO"
+          onClick={() => setSelectedOffer('CURRICULUM_PRO')}
           className={cn(
             "relative flex flex-col justify-between rounded-2xl p-3.5 sm:p-5 text-left border transition-all h-full cursor-pointer focus:outline-hidden",
-            selectedOffer === 'COMPLETE'
+            selectedOffer === 'CURRICULUM_PRO'
               ? "border-brand ring-2 ring-brand/20 bg-brand/5 shadow-md shadow-brand/5"
               : "border-border/60 bg-surface/30 hover:border-border hover:bg-surface/50"
           )}
         >
           {/* Top selection ribbon */}
-          {selectedOffer === 'COMPLETE' && (
-            <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-brand text-zinc-900 font-extrabold text-[9px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm">
-              {t('canvas.preOffer.popularTag', 'Mais Escolhido')}
-            </div>
-          )}
-
           <div className="space-y-3 w-full flex-1 flex flex-col justify-between">
             <div className="w-full">
               {/* Header row: title/subtitle on left, price on right on mobile */}
@@ -80,22 +90,22 @@ export function CanvasPreGenerationOffer({
                 <div className="space-y-1 flex-1">
                   {/* Icon + Title container */}
                   <div className="flex items-center gap-2">
-                    <span className={cn("p-1.5 rounded-lg block w-fit hidden sm:block", selectedOffer === 'COMPLETE' ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground")}>
+                    <span className={cn("p-1.5 rounded-lg block w-fit hidden sm:block", selectedOffer === 'CURRICULUM_PRO' ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground")}>
                       <Files className="h-4 w-4" />
                     </span>
                     <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">
-                      {t('canvas.preOfferComplete')}
+                      Currículo Pro
                     </h3>
                   </div>
                   <p className="text-[10px] sm:text-[11px] text-muted-foreground leading-normal">
-                    {t('canvas.preOfferCompleteItems')}
+                    Currículo profissional revisado e organizado com IA.
                   </p>
                 </div>
 
                 <div className="text-right sm:text-left shrink-0">
                   <div>
                     <span className="text-lg sm:text-2xl font-extrabold text-foreground block sm:inline leading-none">
-                      {formatOfferPrice('COMPLETE', billingRegion, language)}
+                      {formatPlanPrice('CURRICULUM_PRO', billingRegion, language)}
                     </span>
                     <span className="text-[9px] sm:text-[10px] text-muted-foreground block leading-none mt-0.5">
                       {t('canvas.preOffer.oneTimePayment', 'Pagamento único')}
@@ -105,7 +115,7 @@ export function CanvasPreGenerationOffer({
               </div>
             </div>
 
-            <ul className={cn("space-y-1.5 sm:space-y-2 text-[11px] text-muted-foreground transition-all duration-200", selectedOffer === 'COMPLETE' ? "block" : "hidden sm:block")}>
+            <ul className={cn("space-y-1.5 sm:space-y-2 text-[11px] text-muted-foreground transition-all duration-200", selectedOffer === 'CURRICULUM_PRO' ? "block" : "hidden sm:block")}>
               <li className="flex items-start gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
                 <span>Currículo otimizado com IA</span>
@@ -120,32 +130,37 @@ export function CanvasPreGenerationOffer({
               </li>
               <li className="flex items-start gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Relatório de compatibilidade com a vaga</span>
+                <span>3 modelos profissionais compatíveis com ATS</span>
               </li>
               <li className="flex items-start gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Recomendações de melhoria</span>
+                <span>Edição e histórico salvos no app</span>
               </li>
               <li className="flex items-start gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Download e envio por e-mail</span>
+                <span>PDF + DOCX editável</span>
               </li>
             </ul>
           </div>
         </button>
 
-        {/* PDF ONLY CARD */}
+        {/* APPLICATION KIT CARD */}
         <button
           type="button"
-          data-testid="offer-card-pdf"
-          onClick={() => setSelectedOffer('PDF_ONLY')}
+          data-testid="offer-card-APPLICATION_KIT"
+          onClick={() => setSelectedOffer('APPLICATION_KIT')}
           className={cn(
             "relative flex flex-col justify-between rounded-2xl p-3.5 sm:p-5 text-left border transition-all h-full cursor-pointer focus:outline-hidden",
-            selectedOffer === 'PDF_ONLY'
+            selectedOffer === 'APPLICATION_KIT'
               ? "border-brand ring-2 ring-brand/20 bg-brand/5 shadow-md shadow-brand/5"
               : "border-border/60 bg-surface/30 hover:border-border hover:bg-surface/50"
           )}
         >
+          {selectedOffer === 'APPLICATION_KIT' && (
+            <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-brand text-zinc-900 font-extrabold text-[9px] uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm">
+              {t('canvas.preOffer.popularTag', 'Mais Escolhido')}
+            </div>
+          )}
           <div className="space-y-3 w-full flex-1 flex flex-col justify-between">
             <div className="w-full">
               {/* Header row: title/subtitle on left, price on right on mobile */}
@@ -153,22 +168,22 @@ export function CanvasPreGenerationOffer({
                 <div className="space-y-1 flex-1">
                   {/* Icon + Title container */}
                   <div className="flex items-center gap-2">
-                    <span className={cn("p-1.5 rounded-lg block w-fit hidden sm:block", selectedOffer === 'PDF_ONLY' ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground")}>
+                    <span className={cn("p-1.5 rounded-lg block w-fit hidden sm:block", selectedOffer === 'APPLICATION_KIT' ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground")}>
                       <FileText className="h-4 w-4" />
                     </span>
                     <h3 className="text-sm font-bold text-foreground">
-                      {t('canvas.preOfferPdf')}
+                      Candidatura para a Vaga
                     </h3>
                   </div>
                   <p className="text-[10px] sm:text-[11px] text-muted-foreground leading-normal">
-                    {t('canvas.preOfferPdfItems')}
+                    Tudo do Currículo Pro, adaptado para a vaga escolhida.
                   </p>
                 </div>
 
                 <div className="text-right sm:text-left shrink-0">
                   <div>
                     <span className="text-lg sm:text-2xl font-extrabold text-foreground block sm:inline leading-none">
-                      {formatOfferPrice('PDF_ONLY', billingRegion, language)}
+                      {formatPlanPrice('APPLICATION_KIT', billingRegion, language)}
                     </span>
                     <span className="text-[9px] sm:text-[10px] text-muted-foreground block leading-none mt-0.5">
                       {t('canvas.preOffer.oneTimePayment', 'Pagamento único')}
@@ -178,35 +193,35 @@ export function CanvasPreGenerationOffer({
               </div>
             </div>
 
-            <ul className={cn("space-y-1.5 sm:space-y-2 text-[11px] text-muted-foreground transition-all duration-200", selectedOffer === 'PDF_ONLY' ? "block" : "hidden sm:block")}>
+            <ul className={cn("space-y-1.5 sm:space-y-2 text-[11px] text-muted-foreground transition-all duration-200", selectedOffer === 'APPLICATION_KIT' ? "block" : "hidden sm:block")}>
               <li className="flex items-start gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
                 <span>Currículo otimizado com IA</span>
               </li>
               <li className="flex items-start gap-1.5">
-                <X className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0 mt-0.5" />
-                <span>Sem Word (DOCX)</span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <X className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0 mt-0.5" />
-                <span>Sem relatório detalhado</span>
+                <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                <span>Currículo adaptado e relatório de compatibilidade</span>
               </li>
               <li className="flex items-start gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Download e envio por e-mail</span>
+                <span>Mensagens para WhatsApp e e-mail</span>
+              </li>
+              <li className="flex items-start gap-1.5">
+                <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                <span>Carta de apresentação personalizada</span>
               </li>
             </ul>
           </div>
         </button>
 
-        {/* FREE CARD */}
+        {/* INTERVIEW KIT CARD */}
         <button
           type="button"
-          data-testid="offer-card-free"
-          onClick={() => setSelectedOffer('FREE')}
+          data-testid="offer-card-INTERVIEW_KIT"
+          onClick={() => setSelectedOffer('INTERVIEW_KIT')}
           className={cn(
             "relative flex flex-col justify-between rounded-2xl p-3.5 sm:p-5 text-left border transition-all h-full cursor-pointer focus:outline-hidden",
-            selectedOffer === 'FREE'
+            selectedOffer === 'INTERVIEW_KIT'
               ? "border-brand ring-2 ring-brand/20 bg-brand/5 shadow-md shadow-brand/5"
               : "border-border/60 bg-surface/30 hover:border-border hover:bg-surface/50"
           )}
@@ -218,47 +233,47 @@ export function CanvasPreGenerationOffer({
                 <div className="space-y-1 flex-1">
                   {/* Icon + Title container */}
                   <div className="flex items-center gap-2">
-                    <span className={cn("p-1.5 rounded-lg block w-fit hidden sm:block", selectedOffer === 'FREE' ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground")}>
+                    <span className={cn("p-1.5 rounded-lg block w-fit hidden sm:block", selectedOffer === 'INTERVIEW_KIT' ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground")}>
                       <Eye className="h-4 w-4" />
                     </span>
                     <h3 className="text-sm font-bold text-foreground">
-                      {t('canvas.preOfferFree', 'Ver Prévia')}
+                      Candidatura + Entrevista
                     </h3>
                   </div>
                   <p className="text-[10px] sm:text-[11px] text-muted-foreground leading-normal">
-                    {t('canvas.preOfferFreeItems')}
+                    Tudo da Candidatura, mais preparação completa para entrevista.
                   </p>
                 </div>
 
                 <div className="text-right sm:text-left shrink-0">
                   <div>
                     <span className="text-lg sm:text-2xl font-extrabold text-foreground block sm:inline leading-none">
-                      {t('canvas.preOffer.priceFree', 'Grátis')}
+                      {formatPlanPrice('INTERVIEW_KIT', billingRegion, language)}
                     </span>
                     <span className="text-[9px] sm:text-[10px] text-muted-foreground block leading-none mt-0.5">
-                      {t('canvas.preOffer.noDownloads', 'Sem download')}
+                      Pagamento único
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <ul className={cn("space-y-1.5 sm:space-y-2 text-[11px] text-muted-foreground transition-all duration-200", selectedOffer === 'FREE' ? "block" : "hidden sm:block")}>
+            <ul className={cn("space-y-1.5 sm:space-y-2 text-[11px] text-muted-foreground transition-all duration-200", selectedOffer === 'INTERVIEW_KIT' ? "block" : "hidden sm:block")}>
               <li className="flex items-start gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Prévia do currículo na tela</span>
+                <span>Perguntas prováveis e respostas sugeridas</span>
               </li>
               <li className="flex items-start gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Nota de compatibilidade na tela</span>
+                <span>Pontos fortes e possíveis objeções</span>
               </li>
               <li className="flex items-start gap-1.5">
-                <X className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0 mt-0.5" />
-                <span>Sem download de arquivos</span>
+                <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                <span>Roteiro de apresentação de 30s e 60s</span>
               </li>
               <li className="flex items-start gap-1.5">
-                <X className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0 mt-0.5" />
-                <span>Sem envio dos arquivos por e-mail</span>
+                <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                <span>Todos os benefícios da Candidatura</span>
               </li>
             </ul>
           </div>
@@ -408,19 +423,17 @@ export function CanvasPreGenerationOffer({
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent" />
                 {t('canvas.generating', 'Otimizando...')}
               </span>
-            ) : selectedOffer === 'COMPLETE' ? (
-              `DESBLOQUEAR CURRÍCULO COMPLETO · ${formatOfferPrice('COMPLETE', billingRegion, language)}`
-            ) : selectedOffer === 'PDF_ONLY' ? (
-              `DESBLOQUEAR SOMENTE PDF · ${formatOfferPrice('PDF_ONLY', billingRegion, language)}`
+            ) : selectedOffer === 'CURRICULUM_PRO' ? (
+              `DESBLOQUEAR CURRÍCULO PRO · ${formatPlanPrice('CURRICULUM_PRO', billingRegion, language)}`
+            ) : selectedOffer === 'APPLICATION_KIT' ? (
+              `DESBLOQUEAR CANDIDATURA · ${formatPlanPrice('APPLICATION_KIT', billingRegion, language)}`
             ) : (
-              t('canvas.preOffer.btnFree', 'CONTINUAR GRATUITAMENTE')
+              `DESBLOQUEAR CANDIDATURA + ENTREVISTA · ${formatPlanPrice('INTERVIEW_KIT', billingRegion, language)}`
             )}
           </Button>
 
           <p className="text-[9px] text-muted-foreground/80 leading-normal">
-            {selectedOffer === 'FREE'
-              ? t('canvas.preOffer.noticeFree', 'Veja sua prévia e nota de compatibilidade gratuitamente.')
-              : t('canvas.preOffer.noticePaid', billingRegion === 'US' ? 'Cartão de crédito em ambiente seguro Stripe' : 'Pix ou cartão em ambiente seguro Mercado Pago')}
+            {t('canvas.preOffer.noticePaid', billingRegion === 'US' ? 'Cartão de crédito em ambiente seguro Stripe' : 'Pix ou cartão em ambiente seguro Mercado Pago')}
           </p>
         </div>
       </div>

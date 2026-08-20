@@ -4,6 +4,18 @@
 
 Este documento especifica os requisitos para a evolução do Canvas existente para o Canvas 3.0 — um fluxo de onboarding mobile-first e linear que guia o usuário desde a captura de e-mail até a entrega do Kit de Candidatura após pagamento. O Canvas 3.0 reestrutura a ordem das etapas, introduz um carrossel de boas-vindas, torna a análise opcional e apresenta três novos planos pagos em tela própria com Checkout Pro (Mercado Pago) em nova aba. A implementação preserva a arquitetura existente (useCanvasWizard, canvasRecovery, useCheckoutTracker, ExtractionAgentService) e evolui os componentes para atender ao novo contrato de produto.
 
+## Implementation Guardrails — Obrigatórios
+
+1. Esta é uma evolução visual e funcional do Canvas existente. O `CanvasFlow` atual, o header Aragon-style, a logo Applin, a barra de progresso, o CTA fixo, `CanvasProfileQuestions`, `GuidedHeroForm` e `CanvasPreGenerationOffer` são a base obrigatória quando forem compatíveis.
+2. É proibido substituir a página `/canvas` por um fluxo visual paralelo ou por um componente monolítico novo. Não criar um segundo shell, segundo header, segunda barra de progresso ou segundo checkout.
+3. Antes de alterar código, o agente deve inspecionar e renderizar o Canvas atual e comparar cada tela com os prints de baixa fidelidade fornecidos pelo usuário.
+4. Os prints de baixa fidelidade anexados pelo usuário são referência visual de aceitação. A implementação deve preservar composição, proporção, espaçamento, posição do CTA, logo, barra e densidade visual.
+5. Os assets em `apps/front/public/images/canva/` devem ser usados nas telas correspondentes. Ícones genéricos ou símbolos Unicode não substituem esses assets quando houver asset previsto.
+6. O estado `submitted` é um estado interno pós-upload da tela de currículo. Visualmente, deve permanecer na mesma tela de envio: substituir a área de upload pelo preview e revelar as ações "Ver planos" e "Analisar meu currículo antes". Não criar uma tela adicional entre upload e planos/análise.
+7. Não manter perguntas, alternativas ou CTAs removidos pela documentação: `resume_status`, `job_status`, fluxo "from scratch", oferta gratuita ou captura de e-mail no checkout.
+8. O checkout deve evoluir o componente visual existente. A integração de backend pode mudar, mas o layout do checkout atual não deve ser substituído.
+9. Ao finalizar, o agente deve executar uma verificação visual tela a tela e registrar qualquer divergência em relação aos prints antes de considerar a tarefa concluída.
+
 ## Glossary
 
 - **Canvas**: Módulo frontend que gerencia o fluxo de geração de currículo do Applin, incluindo coleta de dados, upload, extração e pagamento.
@@ -339,3 +351,16 @@ Este documento especifica os requisitos para a evolução do Canvas existente pa
 4. THE Canvas_Wizard SHALL prevent advancing from a step until that step's validation criteria are met (e.g., valid email, selection made, file uploaded).
 5. WHEN the user navigates backward, THE Canvas_Wizard SHALL preserve all previously entered data for that step.
 6. THE Canvas_Wizard SHALL expose the current step to enable conditional rendering of the Progress_Bar and layout shell.
+
+### Requirement 24: Visual Compatibility and Existing Canvas Preservation
+
+**User Story:** As the product owner, I want Canvas 3.0 to preserve the Canvas identity I already designed while adding the new flow.
+
+#### Acceptance Criteria
+
+1. THE Canvas SHALL preserve the existing Applin logo, header composition, orange/yellow progress bar, close action, fixed bottom CTA and responsive shell unless explicitly changed by a documented criterion.
+2. THE Canvas SHALL reuse compatible existing components instead of replacing them with visually unrelated components.
+3. THE Situation_Step and Experience_Step SHALL use the corresponding assets from `apps/front/public/images/canva/`.
+4. THE Plans_Step SHALL preserve the existing checkout card visual language and use `checkout_kit_banner.png` or the existing equivalent kit asset.
+5. THE Submitted_Decision_Point SHALL be rendered as the post-upload state of the Resume_Upload_Step, not as an additional full visual page.
+6. THE implementation SHALL be rejected if screenshot comparison shows loss of logo, progress bar, fixed CTA, checkout composition, prescribed assets or mobile proportions without approval.

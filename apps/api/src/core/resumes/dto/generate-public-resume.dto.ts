@@ -22,6 +22,18 @@ export class GeneratePublicResumeDto {
   @MaxLength(10000, { message: 'rawText deve ter no maximo 10000 caracteres.' })
   rawText?: string;
 
+  @ApiPropertyOptional({ description: 'Arquivo do currículo em base64. O processamento ocorre somente após o pagamento.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(7000000, { message: 'fileBase64 excede o limite permitido.' })
+  fileBase64?: string;
+
+  @ApiPropertyOptional({ description: 'Tipo MIME do arquivo enviado.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  fileMimeType?: string;
+
   @ApiPropertyOptional({ description: 'Dados estruturados do currículo criado do zero, em JSON.' })
   @IsOptional()
   @IsString()

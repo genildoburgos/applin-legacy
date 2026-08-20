@@ -6,6 +6,7 @@ import { getAttributionSnapshot, getLegacyUtmFields } from '@/lib/attribution';
 import { useToastStore } from '@/store/toastStore';
 import { useBillingRegion } from '@/hooks/useBillingRegion';
 import type { BillingOfferCode } from '@/lib/billing';
+import type { PlanId } from '@/features/canvas/domain';
 
 export const PENDING_ORDER_KEY = 'applin_pending_order_id';
 
@@ -179,8 +180,9 @@ export function useCheckoutTracker({
 
   // Start checkout flow action
   const startCheckoutFlow = useCallback(async (
-    offerCode: Extract<BillingOfferCode, 'COMPLETE' | 'PDF_ONLY'>,
-    dynamicCredentials?: { email: string; resumeId: string; publicEditToken: string }
+    offerCode: BillingOfferCode,
+    dynamicCredentials?: { email: string; resumeId: string; publicEditToken: string },
+    planId?: PlanId,
   ) => {
     const activeEmail = dynamicCredentials?.email ?? email;
     const activeResumeId = dynamicCredentials?.resumeId ?? resumeId;
@@ -240,7 +242,7 @@ export function useCheckoutTracker({
         activeEmail,
         activeResumeId,
         activeToken,
-        '/canvas/resultado',
+        '/canvas',
         utmSource,
         utmMedium,
         utmCampaign,
@@ -249,7 +251,8 @@ export function useCheckoutTracker({
         language,
         attribution,
         undefined,
-        offerCode
+        offerCode,
+        planId,
       );
 
       if (data.orderId) {
