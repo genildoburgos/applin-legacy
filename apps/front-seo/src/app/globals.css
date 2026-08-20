@@ -410,3 +410,15 @@
     opacity: 0.8;
   }
 }
+
+/* Editorial portal tokens are scoped to coexist with the existing themes. */
+.editorial {
+  --editorial-bg: #E5E7EB;
+  --editorial-surface: #FFFFFF;
+  --editorial-header: #F2C94C;
+  --editorial-text-on-header: #171717;
+  --editorial-cta-bg: #171717;
+  --editorial-cta-text: #FFFFFF;
+  --editorial-border: #D1D5DB;
+  --editorial-radius: 0.5rem;
+}
