@@ -28,7 +28,7 @@ export function KitCandidaturaStartSection() {
 
   return (
     <>
-      <section className="mx-auto mt-10 mb-8 max-w-7xl px-6">
+      <section id="kit-start" className="mx-auto mt-10 mb-8 max-w-7xl px-6">
         <div className="relative grid grid-cols-1 gap-6 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm md:p-7 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:p-10">
           {/* Left column — info */}
           <div className="flex flex-col justify-center gap-5 lg:gap-7">

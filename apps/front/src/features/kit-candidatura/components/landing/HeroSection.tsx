@@ -1,27 +1,46 @@
 'use client';
 
-import { Sparkles } from 'lucide-react';
+import Image from 'next/image';
+import { ShieldCheck } from 'lucide-react';
 
 export function HeroSection() {
   return (
-    <section className="bg-gradient-to-br from-slate-50 to-white px-6 py-16 md:py-24">
-      <div className="mx-auto max-w-7xl text-center">
-        <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-4 py-1.5 text-sm font-medium text-brand">
-          <Sparkles className="h-4 w-4" />
-          Kit Candidatura com IA
+    <section className="border-b border-slate-200/80 bg-slate-50/50 px-6 py-12 md:py-16">
+      <div className="mx-auto max-w-7xl grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
+        {/* Left Column: Text & Value Proposition */}
+        <div className="flex flex-col items-start text-left">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide text-slate-700 shadow-2xs">
+            <ShieldCheck className="h-3.5 w-3.5 text-slate-900 shrink-0" />
+            <span>Formatado no Padrão Aceito por Empresas e Robôs ATS</span>
+          </div>
+
+          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 md:text-5xl md:leading-tight">
+            Kit de Candidatura Profissional
+            <br />
+            <span className="text-slate-700">Currículo, Carta & Preparação</span>
+          </h1>
+
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 md:text-lg">
+            Transforme sua trajetória em materiais de alto impacto. Gere um currículo adaptado para filtros automatizados e receba a documentação completa pronta para envio.
+          </p>
         </div>
 
-        <h1 className="mt-6 text-3xl font-bold text-brand md:text-5xl">
-          Seu currículo otimizado e materiais
-          <br className="hidden sm:block" />
-          <span className="text-foreground">para a candidatura perfeita</span>
-        </h1>
-
-        <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground md:text-lg">
-          Gere um currículo alinhado ao ATS, carta de apresentação, mensagens para recrutadores
-          e roteiro de entrevista — tudo com inteligência artificial, em minutos.
-        </p>
+        {/* Right Column: Hero Banner Image */}
+        <div className="relative flex justify-center lg:justify-end">
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl max-w-lg w-full">
+            <Image
+              src="/images/canva/checkout_kit_banner.png"
+              alt="Kit Candidatura Applin — Currículo e Materiais"
+              width={600}
+              height={400}
+              priority
+              className="w-full h-auto object-cover"
+            />
+          </div>
+        </div>
       </div>
     </section>
   );
 }
+
+

@@ -9,43 +9,43 @@ interface FaqItem {
 
 const faqs: FaqItem[] = [
   {
-    pergunta: 'O que é o Kit Candidatura?',
+    pergunta: 'O que está incluso no Kit Candidatura?',
     resposta:
-      'É um pacote completo gerado por IA contendo currículo otimizado para ATS, carta de apresentação personalizada, mensagens para recrutadores (WhatsApp e e-mail), roteiro de entrevista com método STAR e checklist de candidatura.',
+      'O Kit inclui seu currículo reestruturado e formatado (em PDF e DOCX editável), uma carta de apresentação personalizada para a vaga, mensagens de abordagem para recrutadores e um roteiro preparatório para entrevistas.',
   },
   {
-    pergunta: 'Quanto tempo leva para receber?',
+    pergunta: 'Consigo editar o currículo no Microsoft Word depois?',
     resposta:
-      'Após o pagamento, o kit é gerado automaticamente em poucos minutos e enviado diretamente para o e-mail informado.',
+      'Sim. Além do PDF final pronto para envio, você recebe o arquivo original em formato .docx, permitindo realizar qualquer ajuste manual futuro diretamente no Word.',
   },
   {
-    pergunta: 'Posso editar o currículo depois?',
+    pergunta: 'Como funciona a compatibilidade com robôs ATS (Gupy, Catho, Workday)?',
     resposta:
-      'Sim! Você recebe o currículo em PDF e DOCX, permitindo ajustes manuais quando necessário.',
+      'O documento é gerado em layout limpo de coluna única, sem tabelas ou elementos gráficos que bloqueiam os leitores automáticos, garantindo que suas qualificações sejam lidas e pontuadas corretamente.',
   },
   {
-    pergunta: 'Quais formatos recebo?',
+    pergunta: 'Meus dados profissionais estão seguros?',
     resposta:
-      'O currículo é entregue em PDF (pronto para envio) e DOCX (editável). Os demais materiais são enviados em formato texto no e-mail.',
+      'Totalmente. Suas informações são processadas de forma confidencial e protegida, utilizadas estritamente para a montagem dos seus documentos de candidatura.',
   },
   {
-    pergunta: 'O pagamento é único ou recorrente?',
+    pergunta: 'O pagamento é único ou há alguma assinatura mensal?',
     resposta:
-      'É um pagamento único por kit gerado. Não há assinatura nem cobranças recorrentes.',
+      'Trata-se de um pagamento único por Kit gerado via Pix ou Cartão. Não há nenhuma taxa de assinatura, fidelidade ou cobrança recorrente.',
   },
 ];
 
 export function FaqSection() {
   return (
-    <section className="mx-auto max-w-7xl px-6 my-10 pb-4 md:pb-6">
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+    <section className="mx-auto max-w-7xl px-6 my-12 pb-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-2xs">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <h2 className="text-3xl font-bold text-brand">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
               Perguntas frequentes
             </h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              Tire suas dúvidas sobre o Kit Candidatura e como funciona o processo.
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Esclarecimentos sobre formatos, compatibilidade e privacidade dos seus dados.
             </p>
           </div>
 
@@ -53,13 +53,13 @@ export function FaqSection() {
             {faqs.map((faq) => (
               <details
                 key={faq.pergunta}
-                className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 open:bg-white"
+                className="group rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition-colors open:bg-white open:shadow-2xs"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-900">
                   <span>{faq.pergunta}</span>
-                  <ChevronDown className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="mt-3 text-sm leading-6 text-slate-600">
+                <p className="mt-2 text-xs leading-relaxed text-slate-600 md:text-sm">
                   {faq.resposta}
                 </p>
               </details>
@@ -70,3 +70,4 @@ export function FaqSection() {
     </section>
   );
 }
+

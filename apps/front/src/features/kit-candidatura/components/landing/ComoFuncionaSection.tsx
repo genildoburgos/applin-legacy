@@ -1,61 +1,81 @@
 'use client';
 
-import { Upload, Sparkles, CreditCard, CheckCircle2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import Image from 'next/image';
 
 interface FaseCard {
+  step: string;
   title: string;
   description: string;
-  icon: ReactNode;
+  imageSrc: string;
 }
 
 const fases: FaseCard[] = [
   {
-    title: 'Envie seu currículo',
-    description: 'Faça upload do seu currículo atual em PDF ou DOCX, ou cole o texto diretamente.',
-    icon: <Upload className="h-10 w-10 text-brand" />,
+    step: '01',
+    title: 'Envio dos Dados',
+    description: 'Envie seu currículo atual (PDF/DOCX ou texto) e, opcionalmente, o link ou descrição da vaga desejada.',
+    imageSrc: '/images/canva/welcome_onboarding_resume.png',
   },
   {
-    title: 'IA analisa e otimiza',
-    description: 'Nossa inteligência artificial analisa seu currículo e a vaga, gerando materiais otimizados para ATS.',
-    icon: <Sparkles className="h-10 w-10 text-brand" />,
+    step: '02',
+    title: 'Análise & Formatação ATS',
+    description: 'Nosso motor otimiza as palavras-chave e reestrutura a experiência para máxima pontuação nos sistemas de recrutamento.',
+    imageSrc: '/images/canva/welcome_onboarding_target_job.png',
   },
   {
-    title: 'Pague e receba o Kit',
-    description: 'Pagamento único e seguro via Pix ou cartão. Você recebe o kit completo no seu e-mail.',
-    icon: <CreditCard className="h-10 w-10 text-brand" />,
+    step: '03',
+    title: 'Processamento Seguro',
+    description: 'Pagamento único e transparente via Pix ou cartão. Garantia de privacidade e proteção completa dos seus dados.',
+    imageSrc: '/images/canva/welcome_onboarding_security.png',
   },
   {
-    title: 'Candidatura pronta',
-    description: 'Currículo, carta de apresentação, mensagens para recrutadores e roteiro de entrevista — tudo pronto.',
-    icon: <CheckCircle2 className="h-10 w-10 text-brand" />,
+    step: '04',
+    title: 'Entrega Imediata',
+    description: 'Receba seu currículo formatado (PDF e DOCX editável no Word), carta de apresentação e roteiro para entrevistas no e-mail.',
+    imageSrc: '/images/canva/welcome_onboarding_control.png',
   },
 ];
 
 export function ComoFuncionaSection() {
   return (
-    <section className="mx-auto max-w-7xl px-6 my-10">
-      <div className="mb-8 max-w-3xl">
-        <h2 className="text-3xl font-bold text-brand md:text-4xl">
-          Como funciona
+    <section className="mx-auto max-w-7xl px-6 my-16">
+      <div className="mb-10 max-w-3xl">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+          Como funciona o processo
         </h2>
-        <p className="mt-4 text-sm text-slate-600 md:text-base">
-          Em 4 passos simples, você terá todos os materiais necessários para uma candidatura profissional e competitiva.
+        <p className="mt-2 text-sm text-slate-600 md:text-base">
+          Etapas diretas e sem complicação para transformar sua apresentação profissional.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
         {fases.map((fase) => (
           <article
             key={fase.title}
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="relative flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-shadow hover:shadow-md"
           >
-            <div className="mb-4">{fase.icon}</div>
-            <p className="font-semibold text-slate-900">{fase.title}</p>
-            <p className="mt-2 text-sm leading-6 text-slate-600">{fase.description}</p>
+            <div>
+              <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-slate-100 bg-slate-50 mb-4">
+                <Image
+                  src={fase.imageSrc}
+                  alt={fase.title}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                />
+              </div>
+
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-bold text-slate-900 text-base">{fase.title}</h3>
+                <span className="text-xs font-bold text-slate-400 font-mono">{fase.step}</span>
+              </div>
+              <p className="text-xs leading-relaxed text-slate-600 md:text-sm">{fase.description}</p>
+            </div>
           </article>
         ))}
       </div>
     </section>
   );
 }
+
+
