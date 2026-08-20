@@ -2,9 +2,14 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const redirected = new Set(["/blog", "/precos", "/curriculo-com-ia", "/modelos", "/lp/template-gratis", "/lp/template-gratis-obrigado"]);
-function files(dir: string): string[] { return readdirSync(dir).flatMap((name) => { const path = join(dir, name); return statSync(path).isDirectory() ? files(path) : [path]; }); }
-const failures: string[] = [];
-for (const file of files("src").filter((path) => /\.(tsx|mdx|md)$/.test(path))) {
+function files(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const filePath = join(dir, name);
+    return statSync(filePath).isDirectory() ? files(filePath) : [filePath];
+  });
+}
+const failures = [];
+for (const file of files("src").filter((filePath) => /\.(tsx|mdx|md)$/.test(filePath))) {
   const source = readFileSync(file, "utf8");
   for (const match of source.matchAll(/href\s*=\s*[{"']([^}"']+)/g)) {
     const pathname = match[1].replace("https://applin.com.br", "").split(/[?#]/)[0].replace(/\/$/, "") || "/";

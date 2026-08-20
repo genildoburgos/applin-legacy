@@ -1,16 +1,15 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-interface MatrixRow { source: string; locale: string; articleId: string; destination: string; status: number; reason: string }
 const root = join(process.cwd(), "src/content/blog");
-const rows: MatrixRow[] = [];
+const rows = [];
 for (const entry of readdirSync(root, { withFileTypes: true }).filter((item) => item.isDirectory())) {
   const source = readFileSync(join(root, entry.name, "manifest.ts"), "utf8");
   const articleId = source.match(/articleId:\s*"([^"]+)"/)?.[1] ?? entry.name;
   const ptBlock = source.match(/"pt-BR"\s*:\s*\{([\s\S]*?)(?=\n\s*},?\n\s*"(?:en-US|es-ES)"|\n\s*}\s*\))/)?.[1];
   const ptSlug = ptBlock?.match(/slug:\s*"([^"]+)"/)?.[1];
   const ptPublished = ptBlock?.includes('status: "published"') ?? false;
-  for (const [locale, prefix] of [["en-US", "en"], ["es-ES", "es"]] as const) {
+  for (const [locale, prefix] of [["en-US", "en"], ["es-ES", "es"]]) {
     const marker = new RegExp(`"${locale}"\\s*:`);
     if (!marker.test(source)) continue;
     const after = source.slice(source.search(marker));

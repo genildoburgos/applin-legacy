@@ -1,9 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-export const REQUIRED_REDIRECT_SLUGS = ["curriculo-com-ia", "curriculo-simples-pronto"] as const;
+export const REQUIRED_REDIRECT_SLUGS = ["curriculo-com-ia", "curriculo-simples-pronto"];
 
-export function validateRedirectTargets(manifestSources: readonly string[]): void {
+export function validateRedirectTargets(manifestSources) {
   for (const slug of REQUIRED_REDIRECT_SLUGS) {
     const published = manifestSources.some((source) =>
       source.includes(`slug: "${slug}"`) && /"pt-BR"\s*:\s*\{[\s\S]*?status:\s*"published"/.test(source),
