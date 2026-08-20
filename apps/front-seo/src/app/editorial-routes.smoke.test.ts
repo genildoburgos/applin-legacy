@@ -11,6 +11,17 @@ describe("editorial route integrity", () => {
     expect(layout).toContain("EditorialFooter");
     expect(layout).not.toContain("RootHeader");
     expect(header).toMatch(/dynamic\(\(\) => import\("\.\/SearchOverlay"\), \{ ssr: false \}\)/);
+    expect(header).toContain('import { Logo } from "@/components/brand/Logo"');
+    expect(header).toContain('<Logo variant="applin" locale="pt"');
+    expect(header).not.toMatch(/>\s*Applin\s*</);
+  });
+
+  it("does not duplicate global chrome in the blog layout", () => {
+    const blogLayout = read("(pt)/blog/layout.tsx");
+    expect(blogLayout).not.toMatch(/BlogHeader|components\/layout\/Footer/);
+    expect(blogLayout).not.toMatch(/<main[\s>]/);
+    expect(blogLayout).not.toMatch(/<header[\s>]|<footer[\s>]/);
+    expect(blogLayout).toContain('<div className="blog-layout">');
   });
 
   it.each(["precos", "modelos", "curriculo-com-ia", "blog"])("preserves /%s", (route) => {

@@ -20,8 +20,8 @@ describe("editorial color contrast", () => {
   });
 
   it.each([
-    ["header text", "#171717", "#F2C94C"],
-    ["CTA text", "#FFFFFF", "#171717"],
+    ["header text", "#112640", "#F2B705"],
+    ["CTA text", "#FFFFFF", "#112640"],
     ["body text", "#171717", "#E5E7EB"],
     ["surface text", "#171717", "#FFFFFF"],
   ])("keeps the %s palette pair AA compliant", (_name, text, background) => {

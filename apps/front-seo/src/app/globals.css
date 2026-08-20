@@ -415,9 +415,9 @@
 .editorial {
   --editorial-bg: #E5E7EB;
   --editorial-surface: #FFFFFF;
-  --editorial-header: #F2C94C;
-  --editorial-text-on-header: #171717;
-  --editorial-cta-bg: #171717;
+  --editorial-header: #F2B705;
+  --editorial-text-on-header: #112640;
+  --editorial-cta-bg: #112640;
   --editorial-cta-text: #FFFFFF;
   --editorial-border: #D1D5DB;
   --editorial-radius: 0.5rem;

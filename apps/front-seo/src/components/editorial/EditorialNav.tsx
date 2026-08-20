@@ -14,8 +14,10 @@ interface EditorialNavProps {
 
 export default function EditorialNav({ items, activeSection, orientation, onItemClick }: EditorialNavProps) {
   const pathname = usePathname();
+  const horizontal = orientation === "horizontal";
+
   return <nav aria-label="Navegação editorial">
-    <ul className={orientation === "horizontal" ? "flex items-center gap-5" : "flex flex-col gap-1"}>
+    <ul className={horizontal ? "flex min-w-max items-center gap-2 sm:gap-5" : "flex flex-col gap-1"}>
       {items.map((item) => {
         const active = item.anchor ? activeSection === item.anchor : pathname === "/" && activeSection === null;
         return <li key={item.href}>
@@ -23,7 +25,7 @@ export default function EditorialNav({ items, activeSection, orientation, onItem
             href={resolveEditorialNavHref(item.href, pathname)}
             onClick={onItemClick}
             aria-current={active ? "location" : undefined}
-            className={`block rounded-sm px-2 py-2 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 ${active ? "underline" : ""}`}
+            className={`block whitespace-nowrap px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 ${horizontal ? "border-b-2 py-2.5" : "rounded-sm py-2 hover:bg-[#D99A00]/35"} ${horizontal && active ? "border-[#112640]" : horizontal ? "border-transparent hover:border-[#112640]/50" : ""}`}
           >{item.label}</Link>
         </li>;
       })}
