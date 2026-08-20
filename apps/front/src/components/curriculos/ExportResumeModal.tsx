@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
   X,
@@ -74,6 +74,9 @@ export default function ExportResumeModal({
             <DialogTitle className="text-lg font-bold tracking-tight text-foreground">
               Exportar Curriculo
             </DialogTitle>
+            <DialogDescription className="sr-only">
+              Visualize, compartilhe ou baixe seu currículo exportado.
+            </DialogDescription>
           </div>
           <Button
             variant="ghost"

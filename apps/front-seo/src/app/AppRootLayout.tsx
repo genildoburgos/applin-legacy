@@ -25,7 +25,7 @@ const themeInitializationScript = `(() => { const root = document.documentElemen
 
 export default function AppRootLayout({ children, htmlLang }: { children: React.ReactNode; htmlLang: RouteHtmlLang }) {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-  return <html lang={htmlLang} suppressHydrationWarning data-theme={DEFAULT_THEME} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+  return <html lang={htmlLang} suppressHydrationWarning data-theme={DEFAULT_THEME} data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
     <body className="relative flex min-h-full flex-col selection:bg-primary/35 selection:text-foreground">
       <Script id="theme-initialization" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
       {gaId && <><Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" /><Script id="google-analytics" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${gaId}',{send_page_view:false});`}</Script></>}
