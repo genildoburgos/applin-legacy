@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "tests": "npm test",
     "blog:sync": "node ./scripts/blog-sync.mjs",
     "prebuild": "node --experimental-strip-types scripts/validate-redirect-targets.ts",
     "seo:matrix": "node --experimental-strip-types scripts/generate-url-matrix.ts",

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { getRouteUiLanguage } from '@/lib/seo/route-locale';
 import {
   captureAttribution,
   getCurrentUtmParams,
@@ -85,7 +84,11 @@ export function useUtmParams() {
   const hasUtms = useMemo(() => Object.keys(utmParams).length > 0, [utmParams]);
 
   const currentLang = useMemo(() => {
-    return pathname ? getRouteUiLanguage(pathname) : 'pt';
+    if (!pathname) return 'pt';
+    const normalizedPath = pathname.toLowerCase();
+    if (normalizedPath === '/en' || normalizedPath.startsWith('/en/')) return 'en';
+    if (normalizedPath === '/es' || normalizedPath.startsWith('/es/')) return 'es';
+    return 'pt';
   }, [pathname]);
 
   function buildCanvasUrl(overrides?: Partial<UtmParams> & { lang?: string; para?: string | null; flow?: string }): string {

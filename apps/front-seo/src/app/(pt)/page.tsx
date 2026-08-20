@@ -13,7 +13,7 @@ const description = "Conteúdo editorial sobre currículo, carreira, emprego e e
 export const metadata: Metadata = {
   metadataBase: new URL("https://applin.com.br"), title, description,
   openGraph: { title, description, url: "https://applin.com.br/", type: "website", siteName: "Applin", locale: "pt_BR", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: title }] },
-  alternates: { canonical: "/" }, robots: { index: true, follow: true },
+  alternates: { canonical: "https://applin.com.br/" }, robots: { index: true, follow: true },
 };
 const sectionTitles: Record<string, string> = { curriculo: "Currículo", carreira: "Carreira", emprego: "Emprego", profissoes: "Profissões", "mercado-de-trabalho": "Mercado de trabalho" };
 const sectionOrder = ["curriculo", "carreira", "emprego", "profissoes", "mercado-de-trabalho"];
