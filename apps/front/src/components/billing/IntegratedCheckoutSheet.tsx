@@ -4,6 +4,7 @@ import { Maximize2, ShieldCheck, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -32,6 +33,9 @@ export function IntegratedCheckoutSheet({
         <DialogHeader className="flex flex-row items-center justify-between border-b border-border/50 px-6 py-4">
           <div className="space-y-0.5">
             <DialogTitle className="text-lg font-semibold">Checkout seguro</DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Finalize o pagamento com segurança sem sair da plataforma.
+            </DialogDescription>
             <p className="text-xs text-muted-foreground">
               Finalize sua recarga sem sair da plataforma.
               {preferenceId ? (

@@ -1,4 +1,4 @@
-import { EnDraftContent } from "../EnDraftContent";
+import { EnDraftContent } from "../InternationalDraftContent";
 export default function ListSelfEmploymentEn() {
   return (
     <EnDraftContent

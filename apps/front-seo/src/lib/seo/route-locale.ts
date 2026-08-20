@@ -1,22 +1,16 @@
-export type RouteHtmlLang = "pt-BR" | "en-US" | "es-ES";
-export type RouteUiLanguage = "pt" | "en" | "es";
+export type RouteHtmlLang = "pt-BR";
+export type RouteUiLanguage = "pt";
 
-export function getRouteHtmlLang(pathname: string): RouteHtmlLang {
-  if (pathname === "/en" || pathname.startsWith("/en/")) return "en-US";
-  if (pathname === "/es" || pathname.startsWith("/es/")) return "es-ES";
+export function getRouteHtmlLang(_pathname: string): RouteHtmlLang {
   return "pt-BR";
 }
 
-export function getRouteUiLanguage(pathname: string): RouteUiLanguage {
-  const htmlLang = getRouteHtmlLang(pathname);
-
-  if (htmlLang === "en-US") return "en";
-  if (htmlLang === "es-ES") return "es";
+export function getRouteUiLanguage(_pathname: string): RouteUiLanguage {
   return "pt";
 }
 
 export function isBlogRoute(pathname: string): boolean {
-  return pathname === "/blog" || pathname.startsWith("/blog/") || pathname === "/en/blog" || pathname.startsWith("/en/blog/") || pathname === "/es/blog" || pathname.startsWith("/es/blog/");
+  return pathname === "/blog" || pathname.startsWith("/blog/");
 }
 
 export function allowsStoredUiLanguage(pathname: string): boolean {

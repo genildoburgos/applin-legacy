@@ -1,26 +1,20 @@
 import Link from "next/link";
-import type { BlogLocale } from "@/lib/seo/blog";
-import { BLOG_LOCALE_HUB_LABELS, getBlogHubPath } from "@/lib/seo/blog";
-import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
-import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 interface BlogBreadcrumbProps {
   title: string;
-  locale: BlogLocale;
+  category: string;
+  categoryHref: string;
 }
 
-export default function BlogBreadcrumb({ title, locale }: BlogBreadcrumbProps) {
-  const labels = BLOG_LOCALE_HUB_LABELS[locale];
-  const uiLocale: RouteUiLanguage = locale === "en-US" ? "en" : locale === "es-ES" ? "es" : "pt";
-
+export default function BlogBreadcrumb({ title, category, categoryHref }: BlogBreadcrumbProps) {
   return (
     <nav className="mb-8 text-sm text-muted-foreground" aria-label="Breadcrumb">
-      <Link href={getInstitutionalRoutePath("home", uiLocale)} className="hover:text-foreground">
-        {labels.home}
+      <Link href="/" className="hover:text-foreground">
+        Início
       </Link>
       <span className="mx-2">/</span>
-      <Link href={getBlogHubPath(locale)} className="hover:text-foreground">
-        Blog
+      <Link href={categoryHref} className="hover:text-foreground">
+        {category}
       </Link>
       <span className="mx-2">/</span>
       <span aria-current="page" className="text-foreground">

@@ -33,7 +33,7 @@ export default function ProfessionGuidesSection() {
             ) : null;
           })}
         </div>
-        <Link href="/blog" className="mt-8 inline-flex font-semibold text-primary underline-offset-4 hover:underline">{t("professionGuides.allGuides")}</Link>
+        <Link href="/" className="mt-8 inline-flex font-semibold text-primary underline-offset-4 hover:underline">{t("professionGuides.allGuides")}</Link>
       </div>
     </section>
   );

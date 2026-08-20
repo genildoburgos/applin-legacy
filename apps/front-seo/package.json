@@ -2,13 +2,19 @@
   "name": "front-seo",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "blog:sync": "node ./scripts/blog-sync.mjs"
+    "tests": "npm test",
+    "blog:sync": "node ./scripts/blog-sync.mjs",
+    "prebuild": "node scripts/validate-redirect-targets.mjs",
+    "seo:matrix": "node scripts/generate-url-matrix.mjs",
+    "validate:redirects": "node scripts/validate-redirects.mjs",
+    "validate:links": "node scripts/validate-internal-links.mjs"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.12",

@@ -21,7 +21,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
 
   return (
     <article className="blog-layout mx-auto my-6 max-w-6xl rounded-lg border border-[var(--editorial-border)] bg-[var(--editorial-surface)] px-6 py-12 md:my-10 md:py-20">
-      <BlogBreadcrumb title={post.title} locale={post.locale} />
+      <BlogBreadcrumb title={post.title} category={post.category} categoryHref={`/#${post.cluster}`} />
 
       {/* ARTICLE HEADER */}
       <header className="mt-8 space-y-5 border-b border-border pb-8">

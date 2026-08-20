@@ -1,5 +1,5 @@
 import { defineBlogArticle } from "../types";
-import { createEsDraftTranslation } from "../esDraft";
+import { createEsDraftTranslation } from "../internationalDraftRegistry";
 
 export const articleManifest = defineBlogArticle({
   articleId: "production-assistant-resume",

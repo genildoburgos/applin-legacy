@@ -5,6 +5,7 @@ import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogFooter,
@@ -156,6 +157,9 @@ export default function EditResumeModal({
             <div className="h-8 w-1 bg-brand rounded-full" />
             {title}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Edite as informações do seu currículo.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex min-h-0 flex-1 flex-row overflow-hidden bg-background">

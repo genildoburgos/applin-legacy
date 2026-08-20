@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { getSeoRedirects } from "@/lib/seo/redirects";
 
 const read = (relativePath: string) => fs.readFileSync(path.resolve(__dirname, relativePath), "utf8");
 
@@ -24,7 +25,11 @@ describe("editorial route integrity", () => {
     expect(blogLayout).toContain('<div className="blog-layout">');
   });
 
-  it.each(["precos", "modelos", "curriculo-com-ia", "blog"])("preserves /%s", (route) => {
-    expect(fs.existsSync(path.resolve(__dirname, `(pt)/${route}/page.tsx`))).toBe(true);
+  it("preserves legacy commercial routes through redirects", () => {
+    const redirectSources = new Set(getSeoRedirects().map((redirect) => redirect.source));
+    expect([...redirectSources]).toEqual(
+      expect.arrayContaining(["/precos", "/modelos", "/curriculo-com-ia"]),
+    );
+    expect(fs.existsSync(path.resolve(__dirname, "(pt)/blog/page.tsx"))).toBe(true);
   });
 });

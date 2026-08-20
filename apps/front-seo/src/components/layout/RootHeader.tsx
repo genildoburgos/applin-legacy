@@ -37,11 +37,10 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const { t } = useSafeTranslation();
     const pathname = usePathname();
     const institutionalRoute = findInstitutionalRouteByPath(pathname);
-    const routeLocale: RouteUiLanguage =
-        institutionalRoute?.locale ?? (pathname.startsWith('/en') ? 'en' : pathname.startsWith('/es') ? 'es' : 'pt');
+    const routeLocale: RouteUiLanguage = 'pt';
     const homeHref = getInstitutionalRoutePath('home', routeLocale);
     const localizedHomeAnchor = (anchor: string) => `${homeHref === '/' ? '' : homeHref}${anchor}`;
-    const isMainLanding = institutionalRoute?.routeId === 'home' || institutionalRoute?.routeId === 'curriculo-com-ia';
+    const isMainLanding = institutionalRoute?.routeId === 'home';
     const isCampaignPage = pathname.startsWith('/lp/');
     const isOrganicResumePage =
         Boolean(institutionalRoute?.routeId?.startsWith('curriculo-')) || pathname.startsWith('/curriculo-');

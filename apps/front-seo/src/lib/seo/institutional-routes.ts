@@ -1,22 +1,20 @@
 import type { RouteUiLanguage } from './route-locale';
 
-export type InstitutionalRouteId = 'home' | 'curriculo-com-ia' | 'precos' | 'modelos' | 'ajuda' | 'termos' | 'privacidade' | 'reembolso';
+export type InstitutionalRouteId = 'home' | 'ajuda' | 'termos' | 'privacidade' | 'reembolso' | 'modelos';
 export interface RouteLocaleMapping { pt: string }
 
 export const INSTITUTIONAL_ROUTE_MAP: Record<InstitutionalRouteId, RouteLocaleMapping> = {
   home: { pt: '/' },
-  'curriculo-com-ia': { pt: '/curriculo-com-ia' },
-  precos: { pt: '/precos' },
-  modelos: { pt: '/modelos' },
   ajuda: { pt: '/ajuda' },
   termos: { pt: '/termos' },
   privacidade: { pt: '/privacidade' },
   reembolso: { pt: '/reembolso' },
+  modelos: { pt: '/modelos' },
 };
 
 export function getInstitutionalRouteAlternates(routeId: InstitutionalRouteId): Record<string, string> {
   const path = INSTITUTIONAL_ROUTE_MAP[routeId].pt;
-  return { 'pt-BR': path, 'x-default': path };
+  return { 'pt-BR': path };
 }
 
 export function findInstitutionalRouteByPath(pathname: string): { routeId: InstitutionalRouteId; locale: RouteUiLanguage } | null {

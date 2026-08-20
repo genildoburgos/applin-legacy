@@ -10,7 +10,7 @@ import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 export default function ReembolsoClient() {
   const { t: i18nT, i18n } = useSafeTranslation();
   const pathname = usePathname();
-  const routeLocale: RouteUiLanguage = pathname.startsWith("/en") ? "en" : pathname.startsWith("/es") ? "es" : "pt";
+  const routeLocale: RouteUiLanguage = "pt";
   const t = (key: string) => i18n.getFixedT(routeLocale)(key, { defaultValue: i18nT(key) });
   const support = useSupportChannel(routeLocale);
   const termsHref = getLocalizedInstitutionalHref(pathname, "termos");

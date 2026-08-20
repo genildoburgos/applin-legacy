@@ -90,7 +90,7 @@ export default function BlogHubView({ posts, locale }: BlogHubViewProps) {
             type="button"
             onClick={() => {
               setSelectedCategory("all");
-              const blogPath = locale === "en-US" ? "/en/blog" : locale === "es-ES" ? "/es/blog" : "/blog";
+              const blogPath = "/blog";
               router.replace(blogPath, { scroll: false });
             }}
             className="mt-4 inline-flex items-center text-xs font-semibold text-primary hover:underline"

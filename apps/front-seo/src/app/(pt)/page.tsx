@@ -20,7 +20,7 @@ const sectionOrder = ["curriculo", "carreira", "emprego", "profissoes", "mercado
 
 export default function EditorialHomePage() {
   const data = buildHomeEditorialData(blogPostsFromRegistry);
-  return <><StructuredData data={buildEditorialHomeStructuredData()} /><div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 sm:py-12">
+  return <><StructuredData data={buildEditorialHomeStructuredData(data.recent)} /><div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 sm:py-12">
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]"><HeroFeatureSection featured={data.featured} /><SecondaryArticlesGrid secondary={data.secondary} /></div>
     <RecentPublicationsSection recent={data.recent} />
     {sectionOrder.map((section) => <ThemeSection key={section} title={sectionTitles[section]} anchorId={section} articles={data.byTheme[section] ?? []} />)}

@@ -1,5 +1,5 @@
 import { defineBlogArticle } from "../types";
-import { createEnDraftTranslation } from "../enDraft";
+import { createEnDraftTranslation } from "../internationalDraftRegistry";
 export const articleManifest = defineBlogArticle({
   articleId: "uk-cv-vs-us-resume",
   translations: {

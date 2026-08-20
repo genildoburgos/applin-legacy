@@ -8,7 +8,6 @@ import { getBlogContentByArticleId } from "@/content/blog";
 import type { BlogLocale, BlogPostSlug } from "@/lib/seo/blog";
 import {
   buildBlogArticleMetadata,
-  getBlogHubAlternates,
   getBlogHubLastModified,
   getBlogHubPath,
   getBlogOpenGraphLocale,
@@ -34,24 +33,6 @@ const hubMetadata = {
       "Conteúdos práticos para candidatos entenderem sistemas ATS, estrutura de palavras-chave e uso consciente de IA na adaptação para processos seletivos.",
     notFoundTitle: "Artigo não encontrado | Applin",
   },
-  "en-US": {
-    title: "Applin Blog | ATS Resume, AI and Career Guides",
-    description:
-      "Practical guides about ATS resumes, AI optimization and career documents for candidates who want clearer resumes for real jobs.",
-    h1: "Guides to build clearer resumes for real jobs.",
-    intro:
-      "Practical content for candidates who want to understand ATS systems, keyword structure and responsible AI use in resume adaptation.",
-    notFoundTitle: "Article not found | Applin",
-  },
-  "es-ES": {
-    title: "Blog Applin | Guías de Currículum ATS, IA y Carrera",
-    description:
-      "Guías prácticas sobre currículum ATS, optimización con IA y carrera para candidatos que quieren preparar currículums más claros.",
-    h1: "Guías para preparar currículums más claros para vacantes reales.",
-    intro:
-      "Contenido práctico para candidatos que quieren entender sistemas ATS, estructura de palabras clave y uso responsable de IA al adaptar su currículum.",
-    notFoundTitle: "Artículo no encontrado | Applin",
-  },
 } as const satisfies Record<BlogLocale, { title: string; description: string; h1: string; intro: string; notFoundTitle: string }>;
 
 export function getBlogArticleStaticParams(locale: BlogLocale) {
@@ -68,7 +49,6 @@ export function buildBlogHubMetadata(locale: BlogLocale): Metadata {
     description: content.description,
     alternates: {
       canonical: path,
-      languages: getBlogHubAlternates(),
     },
     robots: { index: true, follow: true },
     openGraph: {

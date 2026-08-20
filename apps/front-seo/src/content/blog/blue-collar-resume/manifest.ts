@@ -1,5 +1,5 @@
 import { defineBlogArticle } from "../types";
-import { createEnDraftTranslation, EN_DRAFT_SOURCES } from "../enDraft";
+import { createEnDraftTranslation, EN_DRAFT_SOURCES } from "../internationalDraftRegistry";
 export const articleManifest = defineBlogArticle({
   articleId: "blue-collar-resume",
   translations: {
