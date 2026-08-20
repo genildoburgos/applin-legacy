@@ -25,7 +25,7 @@ export default function CanvasHeader({
   }
 
   return (
-    <div className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <div className="sticky top-0 z-50 w-full bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
       <RootHeader />
       <div className="border-t border-border/50">
         <div className="container mx-auto flex h-10 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">

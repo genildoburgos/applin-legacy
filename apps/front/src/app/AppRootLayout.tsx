@@ -6,7 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastContainer } from "@/components/shared/ToastContainer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
-import { FloatingCanvasButton } from "@/components/shared/FloatingCanvasButton";
+
 import { GoogleAnalyticsTracker } from "@/components/providers/GoogleAnalyticsTracker";
 import { AttributionProvider } from "@/components/providers/AttributionProvider";
 import type { RouteHtmlLang } from "@/lib/seo/route-locale";
@@ -132,9 +132,6 @@ export default function AppRootLayout({ children, htmlLang }: AppRootLayoutProps
                   <GoogleAnalyticsTracker />
                 </Suspense>
                 {children}
-                <Suspense fallback={null}>
-                  <FloatingCanvasButton />
-                </Suspense>
                 <ToastContainer />
               </TooltipProvider>
           </PostHogProvider>

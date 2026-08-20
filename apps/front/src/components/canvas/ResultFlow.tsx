@@ -892,8 +892,8 @@ export default function ResultFlow() {
       )}
 
       {status === 'complete' && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/40 bg-background/95 px-4 py-2 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.08)] backdrop-blur-md">
-          <div className="pointer-events-none absolute inset-x-0 -top-20 h-20 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.18),transparent_68%)] blur-xl" />
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/40 bg-background/95 px-4 py-2 shadow-[0_-12px_30px_-5px_rgba(15,23,42,0.035)] backdrop-blur-md">
+          <div className="pointer-events-none absolute inset-x-0 -top-20 h-20 bg-[radial-gradient(ellipse_at_center,rgba(203,213,225,0.15),transparent_68%)] blur-xl" />
           <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand/60 to-transparent" />
           <div className="mx-auto w-full max-w-3xl">
             <ResultCheckoutBar
