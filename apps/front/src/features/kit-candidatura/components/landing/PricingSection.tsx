@@ -16,43 +16,42 @@ interface PlanCard {
 const plans: PlanCard[] = [
   {
     id: 'CURRICULUM_PRO',
-    name: 'Plano 1 — Currículo Pro',
-    subtitle: 'Âncora essencial para revisão e formatação rápida.',
+    name: 'Currículo Pro',
+    subtitle: 'Revisão, formatação executiva e modelos ATS.',
     features: [
-      'Currículo profissional revisado e organizado com IA',
-      '3 modelos profissionais compatíveis com ATS',
-      'Entregue em PDF + DOCX editável no Word',
-      'Edição e histórico salvos no aplicativo',
+      'Currículo profissional estruturado com IA',
+      '3 modelos executivos compatíveis com ATS',
+      'Entregue em PDF + DOCX (Word editável)',
+      'Edição e histórico salvos na sua conta',
     ],
     ctaLabel: 'Selecionar Currículo Pro',
   },
   {
     id: 'APPLICATION_KIT',
-    name: 'Plano 2 — Candidatura para Vaga',
-    subtitle: 'O plano recomendado para aumentar suas chances de entrevista.',
+    name: 'Candidatura para Vaga',
+    subtitle: 'O pacote completo recomendado para acelerar chamadas.',
     badge: 'Mais Escolhido / Recomendado',
     highlighted: true,
     features: [
-      'Tudo do pacote Currículo Pro, +:',
-      'Currículo adaptado para a vaga escolhida',
-      'Relatório de compatibilidade e palavras-chave',
-      'Análise de pontos fortes e pontos que merecem atenção',
-      'Carta de apresentação personalizada',
-      'Mensagem pronta para enviar no WhatsApp',
-      'Assunto e texto formatado de e-mail para o recrutador',
+      'Tudo do plano Currículo Pro, +:',
+      'Currículo direcionado para os requisitos da vaga',
+      'Inclusão e análise de palavras-chave ATS',
+      'Carta de apresentação formal personalizada',
+      'Mensagem executiva pronta para WhatsApp',
+      'Texto pronto de abordagem por e-mail',
     ],
     ctaLabel: 'Quero este plano (Recomendado)',
   },
   {
     id: 'INTERVIEW_KIT',
-    name: 'Plano 3 — Candidatura + Entrevista',
-    subtitle: 'Preparação completa para se destacar nas entrevistas.',
+    name: 'Candidatura + Entrevista',
+    subtitle: 'Preparação completa para se destacar perante o gestor.',
     features: [
       'Tudo do plano Candidatura para Vaga, +:',
-      'Perguntas prováveis para essa vaga/entrevista',
-      'Respostas sugeridas e bem fundamentadas',
-      'Pontos fortes e possíveis objeções a antecipar',
-      'Roteiro de apresentação pessoal (pitch de 30s e 60s)',
+      'Perguntas prováveis para o cargo e setor',
+      'Respostas sugeridas fundamentadas em resultados',
+      'Antecipação de objeções e pontos fortes',
+      'Roteiro de apresentação pessoal (Pitch 60s)',
     ],
     ctaLabel: 'Selecionar Candidatura + Entrevista',
   },
@@ -65,80 +64,92 @@ export function PricingSection() {
       el.scrollIntoView({ behavior: 'smooth' });
       const input = document.getElementById('start-email') as HTMLInputElement | null;
       if (input) {
-        setTimeout(() => input.focus(), 400);
+        setTimeout(() => input.focus(), 350);
       }
     }
   };
 
   return (
-    <section id="planos" className="mx-auto max-w-7xl px-6 my-16">
-      <div className="mb-12 text-center max-w-3xl mx-auto">
-        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
-          Escolha o Plano Ideal para a Sua Candidatura
-        </h2>
-        <p className="mt-3 text-base text-slate-600">
-          Pagamento único e seguro. Sem assinaturas ou taxas recorrentes.
-        </p>
-      </div>
+    <section id="planos" className="relative bg-[#081426] py-18 px-6 border-b border-slate-800/80">
+      <div className="mx-auto max-w-7xl">
+        {/* Section Header */}
+        <div className="mb-14 text-center max-w-3xl mx-auto">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#f5b700]">
+            Investimento Transparente
+          </span>
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white md:text-4xl">
+            Escolha o Plano Ideal para a Sua Candidatura
+          </h2>
+          <p className="mt-3 text-sm text-slate-300 md:text-base">
+            Pagamento único via Pix ou Cartão. Sem contratos, sem renovação automática e sem assinaturas escondidas.
+          </p>
+        </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:items-stretch">
-        {plans.map((plan) => {
-          const formattedPrice = formatPlanPrice(plan.id, 'BR', 'pt-BR');
+        {/* 3 Pricing Cards Grid */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:items-stretch max-w-6xl mx-auto">
+          {plans.map((plan) => {
+            const formattedPrice = formatPlanPrice(plan.id, 'BR', 'pt-BR');
 
-          return (
-            <div
-              key={plan.id}
-              className={`relative flex flex-col justify-between rounded-2xl border bg-white p-7 shadow-2xs transition-all ${
-                plan.highlighted
-                  ? 'border-slate-900 ring-2 ring-slate-900 shadow-xl scale-[1.02]'
-                  : 'border-slate-200 hover:border-slate-300'
-              }`}
-            >
-              {plan.badge && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-1 text-xs font-bold text-white shadow-sm flex items-center gap-1.5">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                  <span>{plan.badge}</span>
-                </div>
-              )}
-
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">{plan.subtitle}</p>
-
-                <div className="my-6 border-y border-slate-100 py-4">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-extrabold text-slate-900">{formattedPrice}</span>
-                    <span className="text-xs text-slate-500 font-medium">/ pagamento único</span>
+            return (
+              <div
+                key={plan.id}
+                className={`relative flex flex-col justify-between rounded-2xl border p-7 backdrop-blur-xl transition-all duration-300 ${
+                  plan.highlighted
+                    ? 'border-[#f5b700] bg-[#0d1e36] ring-1 ring-[#f5b700] shadow-[0_0_40px_rgba(245,183,0,0.18)] scale-[1.03] z-10'
+                    : 'border-white/10 bg-[#0d1e36]/60 hover:border-white/20'
+                }`}
+              >
+                {/* Highlight Badge */}
+                {plan.badge && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#f5b700] px-4 py-1 text-2xs font-black uppercase text-[#06101e] shadow-md flex items-center gap-1.5">
+                    <Star className="h-3.5 w-3.5 fill-[#06101e] text-[#06101e]" />
+                    <span>{plan.badge}</span>
                   </div>
+                )}
+
+                <div>
+                  <h3 className="text-xl font-bold text-white">{plan.name}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300 min-h-[32px]">
+                    {plan.subtitle}
+                  </p>
+
+                  <div className="my-6 border-y border-white/10 py-4">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-4xl font-black text-white font-mono tracking-tight">
+                        {formattedPrice}
+                      </span>
+                      <span className="text-xs text-slate-400 font-medium">/ pagamento único</span>
+                    </div>
+                  </div>
+
+                  <ul className="space-y-3">
+                    {plan.features.map((feature, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-200 md:text-sm">
+                        <Check className="h-4 w-4 shrink-0 text-[#f5b700] mt-0.5" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                <ul className="space-y-3">
-                  {plan.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-700 md:text-sm">
-                      <Check className="h-4 w-4 shrink-0 text-slate-900 mt-0.5" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-8 pt-4">
+                  <button
+                    type="button"
+                    onClick={handleSelectPlan}
+                    className={`w-full py-3.5 px-4 rounded-xl font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                      plan.highlighted
+                        ? 'bg-[#f5b700] text-[#06101e] hover:bg-[#fbbf24] shadow-[0_0_20px_rgba(245,183,0,0.3)] hover:scale-[1.02]'
+                        : 'bg-white/10 text-white hover:bg-white/20'
+                    }`}
+                  >
+                    <span>{plan.ctaLabel}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
-
-              <div className="mt-8 pt-4">
-                <button
-                  type="button"
-                  onClick={handleSelectPlan}
-                  className={`w-full py-3.5 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    plan.highlighted
-                      ? 'bg-slate-900 text-white hover:bg-slate-800 shadow-md'
-                      : 'bg-slate-100 text-slate-900 hover:bg-slate-200'
-                  }`}
-                >
-                  <span>{plan.ctaLabel}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </section>
   );
