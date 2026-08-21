@@ -20,9 +20,9 @@ export function GeminiIcon({ className = "size-4", ...props }: GeminiIconProps) 
       />
       <defs>
         <linearGradient id="gemini-gradient" x1="2" y1="12" x2="22" y2="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4285F4" />
-          <stop offset="50%" stopColor="#9B72CB" />
-          <stop offset="100%" stopColor="#D96AAE" />
+          <stop offset="0%" stopColor="var(--gemini-blue)" />
+          <stop offset="50%" stopColor="var(--gemini-purple)" />
+          <stop offset="100%" stopColor="var(--gemini-pink)" />
         </linearGradient>
       </defs>
     </svg>

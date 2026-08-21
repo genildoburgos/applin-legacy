@@ -1,178 +1,259 @@
 "use client";
 
-import { useState, useEffect, Suspense } from 'react';
-import Link from 'next/link';
-import { useUtmParams } from '@/hooks/useUtmParams';
-import { Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect, useCallback, Suspense } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X, Search, ChevronRight } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
-import { useTheme } from '@/components/providers/ThemeProvider';
-import { THEME_PRESET } from '@/lib/theme';
-import { usePathname } from 'next/navigation';
-import { useSafeTranslation } from '@/hooks/useSafeTranslation';
-import { getBlogHubPathForUiLocale, getBlogLanguageNavigation } from '@/lib/seo/blog-navigation';
-import {
-    findInstitutionalRouteByPath,
-    getInstitutionalRoutePath,
-} from '@/lib/seo/institutional-routes';
-import type { RouteUiLanguage } from '@/lib/seo/route-locale';
+import { useUtmParams } from "@/hooks/useUtmParams";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
+import { getBlogHubPathForUiLocale } from "@/lib/seo/blog-navigation";
+import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
+import type { RouteUiLanguage } from "@/lib/seo/route-locale";
+
+/* ─── Color Tokens (InfoMoney-style palette for Applin) ─── */
+const COLORS = {
+  headerBg: "var(--header-bg)",
+  headerText: "var(--header-text)",
+  ctaBg: "var(--cta-bg)",
+  ctaText: "var(--cta-text)",
+  footerBg: "var(--footer-bg)",
+  footerText: "var(--footer-text)",
+} as const;
+
+/* ─── Nav Links ─── */
+interface NavLink {
+  href: string;
+  label: string;
+}
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
-    const { buildCanvasUrl } = useUtmParams();
-    const { t } = useSafeTranslation();
-    return (
-        <Button asChild variant="brand" className={className} onClick={onClick}>
-            <Link href={buildCanvasUrl()} suppressHydrationWarning>{t('header.cta')}</Link>
-        </Button>
-    );
+  const { buildCanvasUrl } = useUtmParams();
+  const { t } = useSafeTranslation();
+  return (
+    <Link
+      href={buildCanvasUrl()}
+      onClick={onClick}
+      className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-bold transition-all hover:brightness-110 active:scale-[0.97] ${className ?? ""}`}
+      style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
+      suppressHydrationWarning
+    >
+      {t("header.cta")}
+    </Link>
+  );
 }
 
 interface RootHeaderProps {
-    activeSections?: string[];
+  /** Kept for backward compat — does not affect the new fixed nav. */
+  activeSections?: string[];
 }
 
-export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const { setTheme } = useTheme();
-    const { t } = useSafeTranslation();
-    const pathname = usePathname();
-    const institutionalRoute = findInstitutionalRouteByPath(pathname);
-    const routeLocale: RouteUiLanguage = 'pt';
-    const homeHref = getInstitutionalRoutePath('home', routeLocale);
-    const localizedHomeAnchor = (anchor: string) => `${homeHref === '/' ? '' : homeHref}${anchor}`;
-    const isMainLanding = institutionalRoute?.routeId === 'home';
-    const isCampaignPage = pathname.startsWith('/lp/');
-    const isOrganicResumePage =
-        Boolean(institutionalRoute?.routeId?.startsWith('curriculo-')) || pathname.startsWith('/curriculo-');
-    const hasLandingSectionLinks = isMainLanding || isCampaignPage || isOrganicResumePage;
-    const isCanvasPage = pathname === '/canvas' || pathname.startsWith('/canvas/');
-    const isPedidoPage = pathname === '/pedido' || pathname.startsWith('/pedido/');
-    const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
-    const isFeedbackPage = pathname === '/feedback' || pathname.startsWith('/feedback/');
-    const isUnsubscribePage = pathname === '/unsubscribe' || pathname.startsWith('/unsubscribe/');
-    const hideCTA = isCampaignPage || isCanvasPage || isPedidoPage || isAdminPage || isFeedbackPage || isUnsubscribePage;
-    const blogLanguageNavigation = getBlogLanguageNavigation(pathname);
-    const blogHref = blogLanguageNavigation
-        ? blogLanguageNavigation.targets[blogLanguageNavigation.currentLocale].href
-        : getBlogHubPathForUiLocale(routeLocale);
+export default function RootHeader(_props?: RootHeaderProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const { t } = useSafeTranslation();
+  const pathname = usePathname();
+  const routeLocale: RouteUiLanguage = "pt";
 
-    const navLinks = isCanvasPage
-        ? [
-            { href: getInstitutionalRoutePath('ajuda', routeLocale), labelKey: 'header.help' },
-            { href: getInstitutionalRoutePath('termos', routeLocale), labelKey: 'header.terms' },
-            { href: getInstitutionalRoutePath('privacidade', routeLocale), labelKey: 'header.privacy' },
-        ]
-        : activeSections ? [
-            { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },
-            { href: '#depoimentos', labelKey: 'header.testimonials', show: activeSections.includes('testimonials') },
-            { href: '#precos', labelKey: 'header.pricing', show: activeSections.includes('pricing') },
-            { href: '#faq', labelKey: 'header.faq', show: activeSections.includes('faq') },
-        ].filter(link => link.show) : [
-            { href: blogHref, labelKey: 'header.blog' },
-            { href: hasLandingSectionLinks ? '#precos' : localizedHomeAnchor('#precos'), labelKey: 'header.pricing' },
-            { href: hasLandingSectionLinks ? '#faq' : localizedHomeAnchor('#faq'), labelKey: 'header.faq' },
-            { href: hasLandingSectionLinks ? '#como-funciona' : localizedHomeAnchor('#como-funciona'), labelKey: 'header.howItWorks' },
-            { href: hasLandingSectionLinks ? '#antes-depois' : localizedHomeAnchor('#antes-depois'), labelKey: 'header.seeResult' },
-        ];
+  const blogHref = getBlogHubPathForUiLocale(routeLocale);
+  const homeHref = getInstitutionalRoutePath("home", routeLocale);
 
-    useEffect(() => {
-        setTheme(THEME_PRESET.LIGHT);
-    }, [setTheme]);
+  const isCanvasPage = pathname === "/canvas" || pathname.startsWith("/canvas/");
+  const isPedidoPage = pathname === "/pedido" || pathname.startsWith("/pedido/");
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isFeedbackPage = pathname === "/feedback" || pathname.startsWith("/feedback/");
+  const isUnsubscribePage = pathname === "/unsubscribe" || pathname.startsWith("/unsubscribe/");
+  const hideCTA = isCanvasPage || isPedidoPage || isAdminPage || isFeedbackPage || isUnsubscribePage;
 
-    useEffect(() => {
-        if (mobileMenuOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
-    }, [mobileMenuOpen]);
+  /* Main horizontal nav (desktop) */
+  const navLinks: NavLink[] = [
+    { href: homeHref, label: "Início" },
+    { href: blogHref, label: t("header.blog") },
+    { href: "#como-funciona", label: t("header.howItWorks") },
+    { href: "#precos", label: t("header.pricing") },
+    { href: "#faq", label: t("header.faq") },
+    { href: getInstitutionalRoutePath("ajuda", routeLocale), label: t("header.help") },
+  ];
 
-    return (
-        <>
-            <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-                <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center gap-8">
-                        <Link
-                            href={homeHref}
-                            className="group flex items-center gap-2 cursor-pointer"
-                            aria-label={t('header.homeLabel')}
-                        >
-                            {/* Mobile Logo: Compact, only 'applin' */}
-                            <Logo variant="applin" locale={routeLocale} className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
-                            <Logo
-                                variant="curriculos"
-                                locale={routeLocale}
-                                className="hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90"
-                            />
-                        </Link>
-                    </div>
+  /* Drawer sections for mobile (InfoMoney-style sidebar) */
+  const drawerSections: { title?: string; links: NavLink[] }[] = [
+    {
+      links: [
+        { href: homeHref, label: "Início" },
+        { href: blogHref, label: "Blog" },
+        { href: "#como-funciona", label: "Como funciona" },
+        { href: "#precos", label: "Preços" },
+        { href: "#faq", label: "Perguntas Frequentes" },
+      ],
+    },
+    {
+      title: "Institucional",
+      links: [
+        { href: getInstitutionalRoutePath("ajuda", routeLocale), label: "Ajuda" },
+        { href: getInstitutionalRoutePath("termos", routeLocale), label: "Termos de Uso" },
+        { href: getInstitutionalRoutePath("privacidade", routeLocale), label: "Privacidade" },
+        { href: getInstitutionalRoutePath("reembolso", routeLocale), label: "Reembolso" },
+      ],
+    },
+  ];
 
-                    <nav className="hidden items-center gap-6 md:flex" aria-label={t('header.accountActions')}>
-                        <div className="flex items-center gap-6">
-                            {navLinks.map((link) => (
-                                <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" suppressHydrationWarning>
-                                    {t(link.labelKey)}
-                                </Link>
-                            ))}
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
-                            {!hideCTA && (
-                                <Suspense fallback={
-                                    <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
-                                        <Link href="/canvas" suppressHydrationWarning>{t('header.cta')}</Link>
-                                    </Button>
-                                }>
-                                    <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
-                                </Suspense>
-                            )}
-                        </div>
-                    </nav>
+  useEffect(() => {
+    document.body.style.overflow = drawerOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [drawerOpen]);
 
-                    <div className="flex items-center gap-3 md:hidden">
-                        <button
-                            className="relative z-50 p-1.5 text-muted-foreground transition-colors hover:text-foreground focus:outline-none"
-                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                            aria-label={mobileMenuOpen ? t('header.closeMenu') : t('header.openMenu')}
-                            aria-expanded={mobileMenuOpen}
-                        >
-                            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-                        </button>
-                    </div>
-                </div>
-            </header>
-
-            <div
-                className={`fixed inset-0 z-30 bg-background/70 backdrop-blur-sm transition-opacity duration-200 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
-                aria-hidden="true"
-                onClick={() => setMobileMenuOpen(false)}
-            />
-
-            <div
-                className={`fixed right-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-8 shadow-sm transition-transform duration-200 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
+  return (
+    <>
+      {/* ─── Top Header Bar ─── */}
+      <header
+        className="sticky top-0 z-50 w-full shadow-md"
+        style={{ backgroundColor: COLORS.headerBg }}
+      >
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          {/* Left: Hamburger + Logo */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setDrawerOpen(!drawerOpen)}
+              className="p-1.5 transition-colors hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded md:hidden"
+              aria-label={drawerOpen ? t("header.closeMenu") : t("header.openMenu")}
+              aria-expanded={drawerOpen}
+              style={{ color: COLORS.headerText }}
             >
-                <div className="flex flex-col space-y-4">
-                    {navLinks.map((link) => (
-                        <Link
-                            key={link.href}
-                            href={link.href}
-                            className="py-1.5 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground tracking-tight"
-                            onClick={() => setMobileMenuOpen(false)}
-                            suppressHydrationWarning
-                        >
-                            {t(link.labelKey)}
-                        </Link>
-                    ))}
+              {drawerOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
 
-                    {!hideCTA && (
-                        <Suspense fallback={
-                            <Button asChild variant="brand" className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                                <Link href="/canvas">{t('header.cta')}</Link>
-                            </Button>
-                        }>
-                            <HeaderCTA className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />
-                        </Suspense>
-                    )}
-                </div>
+            <Link href={homeHref} aria-label={t("header.homeLabel")} className="flex items-center">
+              <Logo
+                variant="applin"
+                locale={routeLocale}
+                className="h-8 w-auto"
+                style={{ color: COLORS.headerText }}
+              />
+            </Link>
+          </div>
+
+          {/* Center: Desktop Nav */}
+          <nav className="hidden items-center gap-1 md:flex" aria-label={t("header.accountActions")}>
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-white/10"
+                style={{ color: COLORS.headerText }}
+                suppressHydrationWarning
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Right: CTA */}
+          <div className="flex items-center gap-3">
+            {!hideCTA && (
+              <Suspense
+                fallback={
+                  <Link
+                    href="/canvas"
+                    className="inline-flex items-center rounded-md px-4 py-2 text-sm font-bold"
+                    style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
+                  >
+                    {t("header.cta")}
+                  </Link>
+                }
+              >
+                <HeaderCTA className="hidden sm:inline-flex" />
+                <HeaderCTA className="sm:hidden text-xs px-3 py-1.5" />
+              </Suspense>
+            )}
+          </div>
+        </div>
+
+        {/* ─── Bottom Nav (Desktop — secondary underline style like InfoMoney) ─── */}
+        {/* Keeping it minimal: single bar with main nav above is enough for Applin. */}
+      </header>
+
+      {/* ─── Mobile Drawer Overlay ─── */}
+      <div
+        className={`fixed inset-0 z-60 bg-black/60 transition-opacity duration-200 md:hidden ${drawerOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+        aria-hidden="true"
+        onClick={closeDrawer}
+      />
+
+      {/* ─── Mobile Drawer (Left side, InfoMoney-style) ─── */}
+      <aside
+        className={`fixed left-0 top-0 z-70 flex h-full w-[80%] max-w-xs flex-col overflow-y-auto transition-transform duration-300 ease-out md:hidden ${drawerOpen ? "translate-x-0" : "-translate-x-full"}`}
+        style={{ backgroundColor: COLORS.headerBg }}
+        aria-label="Menu lateral"
+      >
+        {/* Drawer Header */}
+        <div className="flex h-14 items-center justify-between px-4 border-b border-white/10">
+          <Logo variant="applin" locale={routeLocale} className="h-7 w-auto" style={{ color: COLORS.headerText }} />
+          <button
+            onClick={closeDrawer}
+            className="p-1.5 rounded hover:bg-white/10 transition-colors"
+            aria-label={t("header.closeMenu")}
+            style={{ color: COLORS.headerText }}
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Search Bar (visual, InfoMoney-style) */}
+        <div className="px-4 py-3 border-b border-white/10">
+          <div className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-2">
+            <Search className="h-4 w-4 text-white/60" />
+            <span className="text-sm text-white/50">Buscar no Applin</span>
+          </div>
+        </div>
+
+        {/* Drawer Sections */}
+        <nav className="flex-1 px-4 py-4 space-y-6">
+          {drawerSections.map((section, i) => (
+            <div key={i}>
+              {section.title && (
+                <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/40">
+                  {section.title}
+                </h3>
+              )}
+              <ul className="space-y-1">
+                {section.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={closeDrawer}
+                      className="flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-white/10"
+                      style={{ color: COLORS.headerText }}
+                    >
+                      {link.label}
+                      <ChevronRight className="h-4 w-4 text-white/30" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-        </>
-    );
+          ))}
+        </nav>
+
+        {/* Drawer CTA */}
+        {!hideCTA && (
+          <div className="px-4 pb-6 pt-2 border-t border-white/10">
+            <Suspense
+              fallback={
+                <Link
+                  href="/canvas"
+                  className="flex w-full items-center justify-center rounded-md py-3 text-sm font-bold"
+                  style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
+                >
+                  {t("header.cta")}
+                </Link>
+              }
+            >
+              <HeaderCTA className="w-full justify-center py-3" onClick={closeDrawer} />
+            </Suspense>
+          </div>
+        )}
+      </aside>
+    </>
+  );
 }

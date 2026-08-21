@@ -25,6 +25,6 @@ export default function SearchInput({ onQueryChange, onClose }: SearchInputProps
     }}
     aria-label="Pesquisar artigos"
     placeholder="Busque por currículo, carreira ou emprego"
-    className="w-full rounded-[var(--editorial-radius)] border border-[var(--editorial-border)] bg-white px-4 py-3 text-base text-[#171717] outline-offset-2"
+    className="w-full rounded-[var(--editorial-radius)] border border-[var(--editorial-border)] bg-white px-4 py-3 text-base text-[var(--editorial-body-text)] outline-offset-2"
   />;
 }

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -16,7 +16,7 @@ function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
   const count = useMotionValue(from);
   const text = useTransform(count, (latest) => `${Math.round(latest)}%`);
   // Red (0) -> Yellow (42) -> Emerald Green (84)
-  const color = useTransform(count, [0, 42, 84], ["#ef4444", "#eab308", "#059669"]);
+  const color = useTransform(count, [0, 42, 84], ["var(--color-score-low)", "var(--color-score-mid)", "var(--color-score-high)"]);
 
   useEffect(() => {
     const controls = animate(count, value, {
@@ -52,11 +52,11 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
     return () => window.clearTimeout(timerId);
   }, []);
   
-  // Resgata o config via getLandingPageConfig (com tipagem e erro explícito se inválido)
+  // Resgata o config via getLandingPageConfig (com tipagem e erro explÃ­cito se invÃ¡lido)
   const config = getLandingPageConfig(variant);
   const content = config.hero;
 
-  // Determina o prefixo do mock do currículo com base na variante
+  // Determina o prefixo do mock do currÃ­culo com base na variante
   let mockPrefix = 'mockResume';
   if (variant === 'junior' || variant === 'tech') {
     mockPrefix = 'mockResume_junior';
@@ -104,7 +104,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
       <div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10">
 
-          {/* Coluna esquerda — Texto */}
+          {/* Coluna esquerda â€” Texto */}
           <div className="text-center lg:text-left">
             <motion.div
               initial={false}
@@ -119,7 +119,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                       <span>{t('templates.successAlert', { defaultValue: 'Template enviado com sucesso!' })}</span>
                     </p>
                     <p className="mt-1 text-xs opacity-90 leading-relaxed">
-                      {t('templates.successDesc', { defaultValue: 'Verifique sua Caixa de Entrada. Caso não o encontre em alguns minutos, dê uma olhada nas abas de Promoções, Social ou na pasta de Spam.' })}
+                      {t('templates.successDesc', { defaultValue: 'Verifique sua Caixa de Entrada. Caso nÃ£o o encontre em alguns minutos, dÃª uma olhada nas abas de PromoÃ§Ãµes, Social ou na pasta de Spam.' })}
                     </p>
                   </div>
                 </div>
@@ -194,10 +194,10 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               >
                 <div className="flex items-center gap-3">
                   <div className="flex -space-x-2">
-                    <Image src="/testimonials/andre-f.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                    <Image src="/testimonials/prova-applin/Patricia-Paz-Professora-Educação-Fisica.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                    <Image src="/testimonials/camila-r.webp" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                    <Image src="/testimonials/lucas-m.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/testimonials/andre-f.jpg" alt="UsuÃ¡rio" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/testimonials/prova-applin/Patricia-Paz-Professora-EducaÃ§Ã£o-Fisica.jpg" alt="UsuÃ¡rio" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/testimonials/camila-r.webp" alt="UsuÃ¡rio" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/testimonials/lucas-m.jpg" alt="UsuÃ¡rio" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
                     <div className="flex h-8 w-8 items-center justify-center rounded-full ring-2 ring-background bg-muted text-[10px] font-medium text-muted-foreground">
                       +32
                     </div>
@@ -220,7 +220,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 <div className="hidden sm:flex items-center gap-2 border-l border-border/85 pl-4 h-8 text-xs text-muted-foreground/80">
                   <GeminiIcon className="size-3.5 shrink-0" />
                   <span>
-                    Powered by <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                    Powered by <strong className="text-foreground/90 font-semibold">Geminiâ„¢ AI</strong>
                   </span>
                 </div>
 
@@ -228,14 +228,14 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 <div className="flex sm:hidden items-center gap-1.5 mt-1 text-xs text-muted-foreground/75">
                   <GeminiIcon className="size-3.5 shrink-0" />
                   <span>
-                    Powered by <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                    Powered by <strong className="text-foreground/90 font-semibold">Geminiâ„¢ AI</strong>
                   </span>
                 </div>
               </motion.div>
             </motion.div>
           </div>
 
-          {/* Coluna direita — Visual de Produto (idêntico ao HeroSection principal) */}
+          {/* Coluna direita â€” Visual de Produto (idÃªntico ao HeroSection principal) */}
           <motion.div
             initial={false}
             animate={{ opacity: 1, scale: 1 }}
@@ -254,10 +254,10 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                   ? undefined
                   : { duration: 10, repeat: Infinity, ease: 'easeInOut' }
               }
-              className="absolute inset-0 w-[82%] h-[82%] m-auto bg-linear-to-tr from-[#EAB308]/25 to-transparent blur-[80px] rounded-full pointer-events-none"
+              className="absolute inset-0 w-[82%] h-[82%] m-auto bg-linear-to-tr from-mock-glow/25 to-transparent blur-[80px] rounded-full pointer-events-none"
             />
 
-            {/* Currículo HTML Mockup */}
+            {/* CurrÃ­culo HTML Mockup */}
             <motion.div
               animate={shouldReduceMotion ? undefined : { y: [-8, 8, -8] }}
               transition={
@@ -296,7 +296,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                   </p>
                 </section>
  
-                {/* Experiência */}
+                {/* ExperiÃªncia */}
                 <section className="mb-4">
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900" suppressHydrationWarning>
                     {t(`${mockPrefix}.experienceTitle`)}
@@ -315,7 +315,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                   </div>
                 </section>
  
-                {/* Formação */}
+                {/* FormaÃ§Ã£o */}
                 <section className="mb-4">
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900" suppressHydrationWarning>
                     {t(`${mockPrefix}.educationTitle`)}
@@ -327,7 +327,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                   <p className="mt-0.5 text-[8px] text-slate-500" suppressHydrationWarning>{t(`${mockPrefix}.educationInstitution`)}</p>
                 </section>
  
-                {/* Competências */}
+                {/* CompetÃªncias */}
                 <section>
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900" suppressHydrationWarning>
                     {t(`${mockPrefix}.skillsTitle`)}
@@ -340,17 +340,17 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 </section>
               </div>
  
-              {/* Degradê no final */}
-              <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#0A0F14]/20 to-transparent pointer-events-none" />
+              {/* DegradÃª no final */}
+              <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-mock-panel-bg/20 to-transparent pointer-events-none" />
  
               {/* Barra inferior */}
-              <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-[#0A0F14]/90 backdrop-blur-md px-4 py-3">
+              <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-mock-panel-bg/90 backdrop-blur-md px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[#EAB308]/20">
-                    <CheckCircle2 className="h-4 w-4 text-[#EAB308]" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-mock-glow/20">
+                    <CheckCircle2 className="h-4 w-4 text-mock-glow" />
                   </div>
                   <div>
-                    <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]" suppressHydrationWarning>
+                    <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-mock-glow" suppressHydrationWarning>
                       {t(`${mockPrefix}.adapted`)}
                     </p>
                     <p className="text-xs font-medium leading-tight text-slate-200" suppressHydrationWarning>
@@ -361,7 +361,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               </div>
             </motion.div>
 
-            {/* Card persuasivo — keywords */}
+            {/* Card persuasivo â€” keywords */}
             <div className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20 w-[180px] sm:w-[210px] rounded-lg border border-border bg-card/95 px-3.5 py-3 text-foreground shadow-2xl backdrop-blur-md">
               <div className="mb-2 flex items-start gap-2">
                 <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
@@ -377,7 +377,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               <div className="space-y-1">
                 {([
                   { label: t('hero.keywordsIdentified'), icon: 'check' },
-                  { label: t('hero.experiencesPrioritized') || "Experiências mais relevantes priorizadas", icon: 'check' },
+                  { label: t('hero.experiencesPrioritized') || "ExperiÃªncias mais relevantes priorizadas", icon: 'check' },
                   { label: t('hero.summaryAdjusted'), icon: 'check' },
                   { label: t('hero.readyToDownload'), icon: 'check' },
                   { label: t('hero.readyInMinutes'), icon: 'clock' },
@@ -406,7 +406,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 {t('hero.atsScore')}
               </p>
-              <p className="text-[8px] text-muted-foreground/60 mb-1">antes → depois</p>
+              <p className="text-[8px] text-muted-foreground/60 mb-1">antes â†’ depois</p>
               <AnimatedScore value={84} from={32} />
             </div>
           </motion.div>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useMemo } from "react";
 import { Star } from "lucide-react";
@@ -64,7 +64,7 @@ function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem
                 href={testimonial.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-[#0a66c2] transition-colors shrink-0"
+                className="text-muted-foreground hover:text-linkedin transition-colors shrink-0"
                 aria-label={`LinkedIn de ${testimonial.name}`}
               >
                 <LinkedinIcon className="h-4 w-4" />
@@ -177,7 +177,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
                 href={testimonial.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-[#0a66c2] transition-colors shrink-0"
+                className="text-muted-foreground hover:text-linkedin transition-colors shrink-0"
                 aria-label={`LinkedIn de ${testimonial.name}`}
               >
                 <LinkedinIcon className="h-3.5 w-3.5" />
@@ -218,7 +218,7 @@ export default function TestimonialsSection({ variant, audienceMode = "default" 
     }
     
     if (variant === 'estagio' || variant === 'primeiro-emprego') {
-      // Priorizar perfis de estágio/estudantes / primeiro emprego
+      // Priorizar perfis de estÃ¡gio/estudantes / primeiro emprego
       const studentIds = ['gabriel-silva', 'vitor-silvestre', 'paula-andreza'];
       const students = testimonials.filter(t => studentIds.includes(t.id));
       const rest = testimonials.filter(t => !studentIds.includes(t.id));
@@ -226,7 +226,7 @@ export default function TestimonialsSection({ variant, audienceMode = "default" 
     }
     
     if (variant === 'gupy' || variant === 'transicao') {
-      // Priorizar Gupy (Camila) e transição/administrativo (Marina, Paula)
+      // Priorizar Gupy (Camila) e transiÃ§Ã£o/administrativo (Marina, Paula)
       const gupyIds = ['camila-rocha', 'mariana-v', 'paula-andreza'];
       const gupy = testimonials.filter(t => gupyIds.includes(t.id));
       const rest = testimonials.filter(t => !gupyIds.includes(t.id));
@@ -238,7 +238,7 @@ export default function TestimonialsSection({ variant, audienceMode = "default" 
       return [...testimonials].sort((a, b) => workerFirstIds.indexOf(a.id) - workerFirstIds.indexOf(b.id));
     }
 
-    // Default (Página principal e LPs genéricas): Distribuição equilibrada / espalhada
+    // Default (PÃ¡gina principal e LPs genÃ©ricas): DistribuiÃ§Ã£o equilibrada / espalhada
     const defaultOrder = [
       'dimas-casemiro',
       'mariana-v',

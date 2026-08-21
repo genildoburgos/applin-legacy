@@ -61,7 +61,7 @@ export default function BlogAuthorCard({ authorName = "Genildo Burgos", locale }
                 href={linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-[#0a66c2] transition-colors shrink-0"
+                className="text-muted-foreground hover:text-linkedin transition-colors shrink-0"
                 aria-label={`${labels.authorLinkedinAria} ${authorName}`}
               >
                 <LinkedinIcon className="h-4 w-4" />

@@ -21,7 +21,7 @@ export default function SearchOverlay({ open, onClose }: SearchOverlayProps) {
   if (!open) return null;
   const results = searchArticles(blogPostsFromRegistry, query);
   return <div className="editorial fixed inset-0 z-50 bg-black/55 p-4 sm:p-8" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <section role="dialog" aria-modal="true" aria-labelledby="search-title" className="mx-auto mt-12 max-w-2xl rounded-[var(--editorial-radius)] border border-[var(--editorial-border)] bg-[var(--editorial-surface)] p-5 text-[#171717] sm:p-7">
+    <section role="dialog" aria-modal="true" aria-labelledby="search-title" className="mx-auto mt-12 max-w-2xl rounded-[var(--editorial-radius)] border border-[var(--editorial-border)] bg-[var(--editorial-surface)] p-5 text-[var(--editorial-body-text)] sm:p-7">
       <div className="mb-4 flex items-center justify-between"><h2 id="search-title" className="text-xl font-bold">Pesquisar no Applin</h2>
         <button type="button" onClick={onClose} aria-label="Fechar pesquisa" className="rounded-sm p-2"><X aria-hidden="true" /></button></div>
       <SearchInput onQueryChange={updateQuery} onClose={onClose} />

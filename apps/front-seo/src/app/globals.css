@@ -53,6 +53,20 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-header-bg: var(--header-bg);
+  --color-header-text: var(--header-text);
+  --color-cta-bg: var(--cta-bg);
+  --color-cta-text: var(--cta-text);
+  --color-footer-bg: var(--footer-bg);
+  --color-footer-text: var(--footer-text);
+  --color-footer-muted: var(--footer-muted);
+  --color-whatsapp: var(--color-whatsapp);
+  --color-linkedin: var(--color-linkedin);
+  --color-score-low: var(--color-score-low);
+  --color-score-mid: var(--color-score-mid);
+  --color-score-high: var(--color-score-high);
+  --color-mock-panel-bg: var(--mock-panel-bg);
+  --color-mock-glow: var(--mock-glow);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -411,7 +425,50 @@
   }
 }
 
-/* Editorial portal tokens are scoped to coexist with the existing themes. */
+/* ─── Layout Tokens (Header / Footer / Navigation) ─── */
+:root {
+  --header-bg: #0C2340;
+  --header-text: #FFFFFF;
+  --cta-bg: #F5C518;
+  --cta-text: #0C2340;
+  --footer-bg: #48484A;
+  --footer-text: #E5E5E5;
+  --footer-muted: #A8A8AA;
+  --footer-border: rgba(255, 255, 255, 0.08);
+}
+
+/* ─── Brand / Social Colors ─── */
+:root {
+  --color-whatsapp: #25D366;
+  --color-linkedin: #0a66c2;
+  --color-score-low: #ef4444;
+  --color-score-mid: #eab308;
+  --color-score-high: #059669;
+  --mock-panel-bg: #0A0F14;
+  --mock-glow: #EAB308;
+}
+
+/* ─── OG Image Tokens ─── */
+:root {
+  --og-bg: #101828;
+  --og-text: #FFFFFF;
+  --og-gradient-start: #f8fafc;
+  --og-gradient-mid: #e0f2fe;
+  --og-gradient-end: #f8fafc;
+  --og-heading: #0f172a;
+  --og-subtitle: #475569;
+  --og-badge-bg: #0891b2;
+}
+
+/* ─── Logo Tokens ─── */
+:root {
+  --logo-gradient-start: #f2b705;
+  --logo-gradient-end: #d99a00;
+  --logo-badge-stroke: rgba(17, 38, 64, 0.18);
+  --logo-icon-color: #112640;
+}
+
+/* ─── Editorial portal tokens are scoped to coexist with the existing themes. ─── */
 .editorial {
   --editorial-bg: #E5E7EB;
   --editorial-surface: #FFFFFF;
@@ -421,4 +478,29 @@
   --editorial-cta-text: #FFFFFF;
   --editorial-border: #D1D5DB;
   --editorial-radius: 0.5rem;
+  --editorial-body-text: #171717;
+  --editorial-section-border: #171717;
+  --editorial-hover-bg: rgba(217, 154, 0, 0.35);
+  --editorial-nav-active-border: #112640;
+  --editorial-nav-hover-border: rgba(17, 38, 64, 0.5);
+  --editorial-header-border: rgba(17, 38, 64, 0.25);
+  --editorial-header-border-inner: rgba(17, 38, 64, 0.2);
+}
+
+/* ─── Flag Icons (static brand colors — not theme-dependent) ─── */
+:root {
+  --flag-br-green: #009c3b;
+  --flag-br-yellow: #ffdf00;
+  --flag-br-blue: #002776;
+  --flag-us-red: #b22234;
+  --flag-us-blue: #3c3b6e;
+  --flag-es-red: #c11a2a;
+  --flag-es-yellow: #fabd00;
+}
+
+/* ─── Gemini Icon ─── */
+:root {
+  --gemini-blue: #4285F4;
+  --gemini-purple: #9B72CB;
+  --gemini-pink: #D96AAE;
 }

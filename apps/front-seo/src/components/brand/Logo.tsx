@@ -50,13 +50,13 @@ const LogoBadge = () => {
     <g>
       <defs>
         <linearGradient id={gradientId} x1="3" y1="3" x2="37" y2="37" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f2b705" />
-          <stop offset="1" stopColor="#d99a00" />
+          <stop offset="0" stopColor="var(--logo-gradient-start)" />
+          <stop offset="1" stopColor="var(--logo-gradient-end)" />
         </linearGradient>
       </defs>
       <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill={`url(#${gradientId})`} />
-      <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="none" stroke="rgba(17, 38, 64, 0.18)" strokeWidth="1" />
-      <g style={{ color: '#112640' }}>
+      <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="none" stroke="var(--logo-badge-stroke)" strokeWidth="1" />
+      <g style={{ color: 'var(--logo-icon-color)' }}>
         <g transform="translate(5.6, 5.6) scale(0.72)">
           <LogoPaths />
         </g>

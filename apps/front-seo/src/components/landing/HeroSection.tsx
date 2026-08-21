@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -15,7 +15,7 @@ function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
   const count = useMotionValue(0);
   const text = useTransform(count, (latest) => `${Math.round(latest)}%`);
   // Red (0) -> Yellow (42) -> Emerald Green (84)
-  const color = useTransform(count, [0, 42, 84], ["#ef4444", "#eab308", "#059669"]);
+  const color = useTransform(count, [0, 42, 84], ["var(--color-score-low)", "var(--color-score-mid)", "var(--color-score-high)"]);
 
   useEffect(() => {
     const controls = animate(count, value, {
@@ -28,10 +28,10 @@ function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
 
   return (
     <div className="flex items-center gap-1.5">
-      <span className="text-base font-bold text-[#ef4444]">
+      <span className="text-base font-bold text-score-low">
         {from}%
       </span>
-      <span className="text-muted-foreground text-xs font-medium">→</span>
+      <span className="text-muted-foreground text-xs font-medium">â†’</span>
       <motion.span style={{ color }} className="text-lg font-bold leading-none">
         {text}
       </motion.span>
@@ -53,9 +53,9 @@ interface HeroSectionProps {
 export default function HeroSection({
   variant,
   landingVersion,
-  title = "Adapte seu currículo para cada vaga.",
-  subtitle = "Cole a vaga, envie seu currículo e receba uma versão com as experiências mais relevantes priorizadas, com score do robô do RH (ATS).",
-  // ctaHelper = "Primeiro currículo grátis. Pronto em minutos.",
+  title = "Adapte seu currÃ­culo para cada vaga.",
+  subtitle = "Cole a vaga, envie seu currÃ­culo e receba uma versÃ£o com as experiÃªncias mais relevantes priorizadas, com score do robÃ´ do RH (ATS).",
+  // ctaHelper = "Primeiro currÃ­culo grÃ¡tis. Pronto em minutos.",
   ctaLabel,
   subCta,
   secondaryLink
@@ -79,7 +79,7 @@ export default function HeroSection({
 
       <div className="container relative mx-auto box-border max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10">
-          {/* Coluna esquerda — Conteúdo em texto */}
+          {/* Coluna esquerda â€” ConteÃºdo em texto */}
           <div className="text-center lg:text-left">
             <motion.div
               initial={false}
@@ -106,7 +106,7 @@ export default function HeroSection({
                   className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all"
                 >
                   <Link href={buildCanvasUrl()} onClick={handlePrimaryCtaClick}>
-                    {ctaLabel || "Testar grátis agora"}
+                    {ctaLabel || "Testar grÃ¡tis agora"}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -141,7 +141,7 @@ export default function HeroSection({
                 </p>
               )}
 
-              {/* Microcopy de preço — remove ansiedade antes do clique */}
+              {/* Microcopy de preÃ§o â€” remove ansiedade antes do clique */}
               <p className="mt-2 text-[11px] text-muted-foreground/55 text-center lg:text-left">
                 {t('hero.priceMicrocopy', { price: MICRO_SAAS_PRICE_LABEL })}
               </p>
@@ -156,7 +156,7 @@ export default function HeroSection({
                 <div className="flex items-center gap-3">
                   <div className="flex -space-x-2" aria-hidden="true">
                     <Image src="/testimonials/andre-f.jpg" alt="" width={32} height={32} className="inline-block h-8 w-8 rounded-full object-cover ring-2 ring-background" />
-                    <Image src="/testimonials/prova-applin/Patricia-Paz-Professora-Educação-Fisica.jpg" alt="" width={32} height={32} className="inline-block h-8 w-8 rounded-full object-cover ring-2 ring-background" />
+                    <Image src="/testimonials/prova-applin/Patricia-Paz-Professora-EducaÃ§Ã£o-Fisica.jpg" alt="" width={32} height={32} className="inline-block h-8 w-8 rounded-full object-cover ring-2 ring-background" />
                     <Image src="/testimonials/camila-r.webp" alt="" width={32} height={32} className="inline-block h-8 w-8 rounded-full object-cover ring-2 ring-background" />
                     <Image src="/testimonials/lucas-m.jpg" alt="" width={32} height={32} className="inline-block h-8 w-8 rounded-full object-cover ring-2 ring-background" />
                   </div>
@@ -191,7 +191,7 @@ export default function HeroSection({
             </motion.div>
           </div>
 
-          {/* Coluna direita — Visual de Produto */}
+          {/* Coluna direita â€” Visual de Produto */}
           {secondaryLink ? (
             <div className="relative w-full min-h-[380px] sm:min-h-[420px] flex items-start justify-center pt-1">
               {/* Aura */}
@@ -206,7 +206,7 @@ export default function HeroSection({
                     ? undefined
                     : { duration: 10, repeat: Infinity, ease: "easeInOut" }
                 }
-                className="absolute inset-0 w-[82%] h-[82%] m-auto bg-linear-to-tr from-[#EAB308]/25 to-transparent blur-[80px] rounded-full pointer-events-none"
+                className="absolute inset-0 w-[82%] h-[82%] m-auto bg-linear-to-tr from-mock-glow/25 to-transparent blur-[80px] rounded-full pointer-events-none"
               />
 
               <motion.div
@@ -252,7 +252,7 @@ export default function HeroSection({
                         </p>
                       </section>
 
-                      {/* Experiência */}
+                      {/* ExperiÃªncia */}
                       <section className="mb-4">
                         <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
                           {t("mockResume.experienceTitle")}
@@ -275,7 +275,7 @@ export default function HeroSection({
                         </div>
                       </section>
 
-                      {/* Competências */}
+                      {/* CompetÃªncias */}
                       <section>
                         <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
                           {t("mockResume.skillsTitle")}
@@ -288,17 +288,17 @@ export default function HeroSection({
                       </section>
                     </div>
 
-                    {/* Degradê leve no final */}
-                    <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#0A0F14]/20 to-transparent pointer-events-none" />
+                    {/* DegradÃª leve no final */}
+                    <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-mock-panel-bg/20 to-transparent pointer-events-none" />
 
                     {/* Barra inferior */}
-                    <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-[#0A0F14]/90 backdrop-blur-md px-4 py-3">
+                    <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-mock-panel-bg/90 backdrop-blur-md px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[#EAB308]/20">
-                          <CheckCircle2 className="h-4 w-4 text-[#EAB308]" />
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-mock-glow/20">
+                          <CheckCircle2 className="h-4 w-4 text-mock-glow" />
                         </div>
                         <div>
-                          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]">
+                          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-mock-glow">
                             {t("mockResume.adapted")}
                           </p>
                           <p className="text-xs font-medium leading-tight text-slate-200">
@@ -336,7 +336,7 @@ export default function HeroSection({
                 <div className="space-y-1">
                   {([
                     { label: t('hero.keywordsIdentified'), icon: 'check' },
-                    { label: t('hero.experiencesPrioritized') || "Experiências mais relevantes priorizadas", icon: 'check' },
+                    { label: t('hero.experiencesPrioritized') || "ExperiÃªncias mais relevantes priorizadas", icon: 'check' },
                     { label: t('hero.summaryAdjusted'), icon: 'check' },
                     { label: t('hero.readyToDownload'), icon: 'check' },
                     { label: t('hero.readyInMinutes'), icon: 'clock' },
@@ -363,7 +363,7 @@ export default function HeroSection({
                 </motion.div>
               </motion.div>
 
-              {/* Badge de compatibilidade — visible on both slides */}
+              {/* Badge de compatibilidade â€” visible on both slides */}
               <motion.div 
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
@@ -401,10 +401,10 @@ export default function HeroSection({
                     ? undefined
                     : { duration: 10, repeat: Infinity, ease: "easeInOut" }
                 }
-                className="absolute inset-0 w-[82%] h-[82%] m-auto bg-linear-to-tr from-[#EAB308]/25 to-transparent blur-[80px] rounded-full pointer-events-none"
+                className="absolute inset-0 w-[82%] h-[82%] m-auto bg-linear-to-tr from-mock-glow/25 to-transparent blur-[80px] rounded-full pointer-events-none"
               />
 
-              {/* Currículo HTML */}
+              {/* CurrÃ­culo HTML */}
               <motion.div
                 initial={false}
                 animate={{ opacity: 1, scale: 1 }}
@@ -451,7 +451,7 @@ export default function HeroSection({
                       </p>
                     </section>
 
-                    {/* Experiência */}
+                    {/* ExperiÃªncia */}
                     <section className="mb-4">
                       <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
                         {t("mockResume.experienceTitle")}
@@ -474,7 +474,7 @@ export default function HeroSection({
                       </div>
                     </section>
 
-                    {/* Formação */}
+                    {/* FormaÃ§Ã£o */}
                     <section className="mb-4">
                       <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
                         {t("mockResume.educationTitle")}
@@ -490,7 +490,7 @@ export default function HeroSection({
                       </p>
                     </section>
 
-                    {/* Competências */}
+                    {/* CompetÃªncias */}
                     <section>
                       <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
                         {t("mockResume.skillsTitle")}
@@ -503,17 +503,17 @@ export default function HeroSection({
                     </section>
                   </div>
 
-                  {/* Degradê leve no final */}
-                  <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#0A0F14]/20 to-transparent pointer-events-none" />
+                  {/* DegradÃª leve no final */}
+                  <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-mock-panel-bg/20 to-transparent pointer-events-none" />
 
                   {/* Barra inferior */}
-                  <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-[#0A0F14]/90 backdrop-blur-md px-4 py-3">
+                  <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-mock-panel-bg/90 backdrop-blur-md px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[#EAB308]/20">
-                        <CheckCircle2 className="h-4 w-4 text-[#EAB308]" />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-mock-glow/20">
+                        <CheckCircle2 className="h-4 w-4 text-mock-glow" />
                       </div>
                       <div>
-                        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]">
+                        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-mock-glow">
                           {t("mockResume.adapted")}
                         </p>
                         <p className="text-xs font-medium leading-tight text-slate-200">
@@ -551,7 +551,7 @@ export default function HeroSection({
                 <div className="space-y-1">
                   {([
                     { label: t('hero.keywordsIdentified'), icon: 'check' },
-                    { label: t('hero.experiencesPrioritized') || "Experiências mais relevantes priorizadas", icon: 'check' },
+                    { label: t('hero.experiencesPrioritized') || "ExperiÃªncias mais relevantes priorizadas", icon: 'check' },
                     { label: t('hero.summaryAdjusted'), icon: 'check' },
                     { label: t('hero.readyToDownload'), icon: 'check' },
                     { label: t('hero.readyInMinutes'), icon: 'clock' },
@@ -593,7 +593,7 @@ export default function HeroSection({
                   <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                     ATS Score
                   </p>
-                  <p className="text-[8px] text-muted-foreground/60 mb-1">antes → depois</p>
+                  <p className="text-[8px] text-muted-foreground/60 mb-1">antes â†’ depois</p>
                   <AnimatedScore value={84} from={32} />
                 </motion.div>
               </motion.div>
