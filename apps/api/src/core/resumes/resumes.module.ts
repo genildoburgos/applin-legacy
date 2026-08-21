@@ -3,9 +3,7 @@ import { AiModule } from '../../infrastructure/ai/ai.module';
 import { DynamoDBModule } from '../../infrastructure/database/dynamodb.module';
 import { RendererModule } from '../../infrastructure/renderer/renderer.module';
 import { AwsModule } from '../../infrastructure/aws/s3/aws.module';
-import { AuthModule } from '../auth/auth.module';
 import { ResumesController } from './resumes.controller';
-import { AdminCandidatesController } from './admin-candidates.controller';
 import { ResumesService } from './resumes.service';
 import { AnalysisService } from './analysis.service';
 import { CandidateProfilesService } from './candidate-profiles.service';
@@ -17,9 +15,8 @@ import { ResumeExtractionsService } from './resume-extractions.service';
     DynamoDBModule,
     AwsModule,
     forwardRef(() => RendererModule),
-    AuthModule,
   ],
-  controllers: [ResumesController, AdminCandidatesController],
+  controllers: [ResumesController],
   providers: [
     ResumesService,
     AnalysisService,

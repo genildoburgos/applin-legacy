@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AppConfigResponseDto } from './dto/app-config-response.dto';
-import { JwtService } from '@nestjs/jwt';
+import { AppAuthService } from '../app-auth/app-auth.service';
 
 const SUPPORT_WHATSAPP_URL_FALLBACK = 'https://wa.me/558796561296';
 const SUPPORT_AUTH_REQUIRED_MESSAGE =
@@ -11,7 +11,7 @@ const SUPPORT_AUTH_REQUIRED_MESSAGE =
 export class AppConfigService {
   constructor(
     private readonly configService: ConfigService,
-    private readonly jwtService: JwtService,
+    private readonly appAuthService: AppAuthService,
   ) { }
 
   async getPublicConfig(token?: string): Promise<AppConfigResponseDto> {
@@ -19,12 +19,8 @@ export class AppConfigService {
 
     if (token) {
       try {
-        const payload = await this.jwtService.verifyAsync(token, {
-          secret: this.configService.get<string>('JWT_SECRET'),
-        });
-        if (payload?.sub) {
-          isElite = true; // For now, all authenticated users get support access
-        }
+        await this.appAuthService.authenticate(token);
+        isElite = true; // For now, all authenticated users get support access
       } catch {
         // Ignorar token inválido em rota pública
       }

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { AppConfigController } from './app-config.controller';
 import { AppConfigService } from './app-config.service';
-import { AuthModule } from '../auth/auth.module';
+import { AppAuthModule } from '../app-auth/app-auth.module';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AppAuthModule],
   controllers: [AppConfigController],
   providers: [AppConfigService],
 })

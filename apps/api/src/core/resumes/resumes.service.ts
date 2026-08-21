@@ -1140,11 +1140,6 @@ export class ResumesService {
   ): Promise<ResumeEntity> {
     const resume = await this.findOne(resumeId);
 
-    const bypassToken = process.env.ADMIN_BYPASS_TOKEN?.trim() || 'admin-bypass-master-token';
-    if (publicEditToken && publicEditToken.trim() === bypassToken) {
-      return resume;
-    }
-
     const normalizedToken = this.normalizePublicEditToken(publicEditToken);
 
     if (!normalizedToken || !resume.publicEditTokenHash) {
@@ -2048,7 +2043,4 @@ export class ResumesService {
     this.operationalEventsService?.emit(input);
   }
 
-  getAdminBypassToken(): string {
-    return process.env.ADMIN_BYPASS_TOKEN?.trim() || 'admin-bypass-master-token';
-  }
 }

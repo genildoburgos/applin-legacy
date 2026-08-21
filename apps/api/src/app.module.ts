@@ -4,7 +4,6 @@ import { AiModule } from './infrastructure/ai/ai.module';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { DynamoDBModule } from './infrastructure/database/dynamodb.module';
-import { AuthModule } from './core/auth/auth.module';
 import { AwsModule } from './infrastructure/aws/s3/aws.module';
 import { RendererModule } from './infrastructure/renderer/renderer.module';
 import { ResumesModule } from './core/resumes/resumes.module';
@@ -18,7 +17,6 @@ import { OperationalEventsModule } from './common/operational-events/operational
 import { HttpLoggingInterceptor } from './core/monitoring/http-logging.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { FeedbackModule } from './core/feedback/feedback.module';
-import { LeadsModule } from './core/leads/leads.module';
 import { AppAuthModule } from './core/app-auth/app-auth.module';
 import { KitsModule } from './core/kits/kits.module';
 
@@ -36,7 +34,6 @@ import { KitsModule } from './core/kits/kits.module';
     ]),
     AiModule,
     DynamoDBModule,
-    AuthModule,
     AppAuthModule,
     KitsModule,
     AwsModule,
@@ -48,7 +45,6 @@ import { KitsModule } from './core/kits/kits.module';
     MonitoringModule,
     OperationalEventsModule,
     FeedbackModule,
-    LeadsModule,
   ],
   providers: [
     HttpLoggingInterceptor,

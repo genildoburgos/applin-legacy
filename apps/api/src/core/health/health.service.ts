@@ -2,8 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ListTablesCommand } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { HealthResponseDto } from './dto/health-response.dto';
-import { AiGatewayService, type AiAccessDiagnosticsReport } from '../../infrastructure/ai/ai-gateway.service';
-import { AiHealthResponseDto } from './dto/ai-health-response.dto';
 
 @Injectable()
 export class HealthService {
@@ -11,15 +9,10 @@ export class HealthService {
   private cachedHealth: HealthResponseDto | null = null;
   private cachedAt = 0;
   private inFlightCheck: Promise<HealthResponseDto> | null = null;
-  private readonly aiCacheTtlMs = 30_000;
-  private readonly cachedAiHealth = new Map<'extract' | 'optimize', AiHealthResponseDto>();
-  private readonly cachedAiAt = new Map<'extract' | 'optimize', number>();
-  private readonly inFlightAiCheck = new Map<'extract' | 'optimize', Promise<AiHealthResponseDto>>();
 
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
-    private readonly aiGateway: AiGatewayService,
   ) {}
 
   async getHealth(): Promise<HealthResponseDto> {
@@ -50,38 +43,6 @@ export class HealthService {
     }
   }
 
-  async getAiHealth(operation: 'extract' | 'optimize' = 'optimize'): Promise<AiHealthResponseDto> {
-    const now = Date.now();
-    const cached = this.cachedAiHealth.get(operation);
-    const cachedAt = this.cachedAiAt.get(operation) ?? 0;
-    if (cached && now - cachedAt < this.aiCacheTtlMs) {
-      return {
-        ...cached,
-        cached: true,
-      };
-    }
-
-    const inFlight = this.inFlightAiCheck.get(operation);
-    if (inFlight) {
-      const result = await inFlight;
-      return {
-        ...result,
-        cached: true,
-      };
-    }
-
-    const checkPromise = this.checkAiDependencies(operation);
-    this.inFlightAiCheck.set(operation, checkPromise);
-    try {
-      const fresh = await checkPromise;
-      this.cachedAiHealth.set(operation, fresh);
-      this.cachedAiAt.set(operation, Date.now());
-      return fresh;
-    } finally {
-      this.inFlightAiCheck.delete(operation);
-    }
-  }
-
   private async checkDependencies(): Promise<HealthResponseDto> {
     const startedAt = Date.now();
     let dynamodbStatus: 'up' | 'down' = 'up';
@@ -106,15 +67,4 @@ export class HealthService {
     };
   }
 
-  private async checkAiDependencies(
-    operation: 'extract' | 'optimize',
-  ): Promise<AiHealthResponseDto> {
-    const diagnostics: AiAccessDiagnosticsReport =
-      await this.aiGateway.runAccessDiagnostics(operation);
-
-    return {
-      ...diagnostics,
-      cached: false,
-    };
-  }
 }

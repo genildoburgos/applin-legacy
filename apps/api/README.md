@@ -94,21 +94,6 @@ src/
 | POST | `/leads/capture` | Throttle (3/h/IP) | Captura lead PLG (isca digital) |
 | GET | `/health` | — | Health check |
 
-### Admin (requer JWT Bearer)
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| POST | `/auth/admin/login` | Login admin |
-| GET | `/admin/transactions` | Lista transações (paginação por cursor) |
-| GET | `/admin/candidates` | Lista shadow profiles |
-| GET | `/admin/candidates/stats` | Estatísticas de shadow profiles |
-| GET | `/admin/monitoring` | Snapshot completo de métricas |
-| GET | `/admin/monitoring/ai` | Status do gateway Gemini |
-| POST | `/admin/monitoring/ai/diagnostics` | Diagnóstico de chaves Gemini |
-| GET | `/admin/notifications/telegram/status` | Status dos bots Telegram |
-| POST | `/admin/notifications/telegram/test` | Testa envio Telegram |
-| GET | `/admin/notifications/events/recent` | Log de eventos operacionais |
-| GET | `/leads/admin` | Lista leads capturados |
-
 ---
 
 ## Executar Localmente
@@ -154,8 +139,6 @@ CI/CD automático via GitHub Actions (`.github/workflows/api-ci.yml`):
 | `BILLING_WEBHOOK_SECRET` | Secret HMAC-SHA256 para validação do webhook MP |
 | `BILLING_MICRO_SAAS_PRICE` | Preço em BRL (ex: `19.00`) |
 | `ADMIN_FREE_COUPON` | Cupom opcional e secreto para bypass administrativo gratuito |
-| `JWT_SECRET` | Secret JWT para admin |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` | Credenciais do admin |
 | `GOTENBERG_URL` | URL interna do Gotenberg (ex: `http://gotenberg:3000`) |
 | `AWS_REGION` | Região AWS |
 | `PROVIDER_ACCESS_KEY_ID` / `PROVIDER_SECRET_ACCESS_KEY` | Credenciais AWS |

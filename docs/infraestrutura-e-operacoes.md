@@ -339,9 +339,6 @@ Coletado via Docker Socket Proxy (`DOCKER_PROXY_URL`):
 
 | Método | Endpoint | Proteção | Retorno |
 |--------|----------|----------|---------|
-| GET | `/admin/monitoring` | JWT Admin | `MonitoringSnapshot` completo |
-| GET | `/admin/monitoring/ai` | JWT Admin | Status do gateway IA + diagnósticos |
-| POST | `/admin/monitoring/ai/diagnostics` | JWT Admin | Executa probe em todas as chaves |
 
 ---
 
@@ -395,13 +392,13 @@ Para cada container, o serviço faz 2 chamadas adicionais:
 
 ---
 
-Painel de Administração e Métricas (Applin)
+Consulta Operacional (sem painel administrativo)
 
-## Painel de Administração e Métricas (Applin)
+## Consulta Operacional (sem painel administrativo)
 
-O Painel Administrativo, acessível na rota `/admin`, é a central de comando do Applin. Ele se conecta diretamente à API NestJS para consolidar métricas transacionais, operacionais e de marketing, permitindo gestão em tempo real sem a necessidade de acessar o banco de dados (DynamoDB) ou a infraestrutura da AWS.
+O painel administrativo legado foi removido. Consultas operacionais são realizadas diretamente no DynamoDB ou na VPS, conforme a decisão atual do produto. As descrições históricas abaixo não representam endpoints ativos da API.
 
-**Autenticação:** O acesso é protegido por login em `/admin/login`. Tokens expirados resultam em redirecionamento automático com flag `?expired=true`.
+**Autenticação:** não existe mais login administrativo na API.
 
 ---
 

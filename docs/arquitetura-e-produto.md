@@ -411,42 +411,11 @@ Segurança, Autenticação e Controle de Acesso
 
 ## Segurança, Autenticação e Controle de Acesso
 
-O Applin opera com um modelo de acesso **híbrido**: administradores usam JWT convencional, enquanto usuários anônimos (candidatos) operam via Shadow Profiles com tokens temporais. Este documento detalha todos os mecanismos de segurança implementados.
+O Applin opera com autenticação de sessão para usuários do aplicativo e tokens temporais para fluxos públicos. A consulta operacional é realizada diretamente no banco de dados ou na VPS, sem painel ou autenticação administrativa na API.
 
 ---
 
-### 1. Administrador (JWT Bearer)
-
-#### Autenticação
-- **Endpoint:** `POST /auth/admin/login`
-- **Credenciais:** `ADMIN_USERNAME` + `ADMIN_PASSWORD_HASH` (bcrypt) definidos no `.env`.
-- **Resposta:** JWT assinado com `{ sub: adminUsername, type: 'admin' }`.
-- **Expiração:** Configurável via `JWT_EXPIRES_IN` (padrão: **8 horas**).
-- **Secret:** `JWT_SECRET` (variável de ambiente obrigatória).
-
-#### Proteção de Rotas
-Todas as rotas `/admin/*` são protegidas pelo `AdminAuthGuard`:
-- Valida o JWT no header `Authorization: Bearer <token>`.
-- Verifica `type === 'admin'` no payload.
-- Retorna 401 se expirado ou inválido → frontend redireciona para `/admin/login?expired=true`.
-
-#### Rotas Protegidas
-```
-GET  /admin/transactions
-GET  /admin/candidates
-GET  /admin/candidates/stats
-GET  /admin/monitoring
-GET  /admin/monitoring/ai
-POST /admin/monitoring/ai/diagnostics
-GET  /admin/notifications/telegram/status
-POST /admin/notifications/telegram/test
-GET  /admin/notifications/events/recent
-GET  /admin/email-campaigns/stats
-```
-
----
-
-### 2. Shadow Profiles (Usuários Anônimos)
+### 1. Shadow Profiles (Usuários Anônimos)
 
 #### Conceito
 O Applin não exige cadastro nem login. Ao gerar um currículo, o sistema cria automaticamente um "Shadow Profile" no DynamoDB:
@@ -581,10 +550,6 @@ Apenas origens listadas podem fazer requisições à API.
 
 | Variável | Descrição |
 |----------|-----------|
-| `JWT_SECRET` | Secret para assinatura JWT do admin |
-| `JWT_EXPIRES_IN` | TTL do token admin (padrão: `8h`) |
-| `ADMIN_USERNAME` | Username do administrador |
-| `ADMIN_PASSWORD_HASH` | Hash bcrypt da senha admin |
 | `BILLING_WEBHOOK_SECRET` | Secret para validação HMAC do MP |
 | `BILLING_WEBHOOK_SKIP_SIGNATURE` | Bypass de assinatura (apenas dev) |
 | `CORS_ORIGINS` | Origens permitidas para CORS |
@@ -598,8 +563,6 @@ Apenas origens listadas podem fazer requisições à API.
 ┌─────────────────────────────────────────────────────┐
 │                    FRONTEND                          │
 ├─────────────────────────────────────────────────────┤
-│                                                     │
-│  /admin/*  ──── JWT Bearer ────── AdminAuthGuard    │
 │                                                     │
 │  /canvas   ──── x-resume-edit-token ── Token Match  │
 │                                                     │

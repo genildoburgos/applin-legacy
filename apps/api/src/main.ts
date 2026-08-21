@@ -94,14 +94,6 @@ async function bootstrap() {
     .addTag('currículos')
     .addTag('ATS')
     .addTag('IA')
-    .addBearerAuth(
-      {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-      },
-      'JWT',
-    )
     .build();
 
   if (!isProduction) {

@@ -3,11 +3,8 @@ import { DynamoDBModule } from "../../infrastructure/database/dynamodb.module";
 import { AwsModule } from "../../infrastructure/aws/s3/aws.module";
 import { AiModule } from "../../infrastructure/ai/ai.module";
 import { MailModule } from "../../infrastructure/mail/mail.module";
-import { AuthModule } from "../auth/auth.module";
 import {
   KitsController,
-  AdminDeliveryFailuresController,
-  AdminKitsTelemetryController,
 } from "./kits.controller";
 import { KitRepository } from "./kit.repository";
 import { DeliveryFailureRepository } from "./dlq.repository";
@@ -22,11 +19,9 @@ import { DeliveryService } from "./delivery.service";
 import { KitRecoveryService } from "./kit-recovery.service";
 
 @Module({
-  imports: [DynamoDBModule, AwsModule, AiModule, MailModule, AuthModule],
+  imports: [DynamoDBModule, AwsModule, AiModule, MailModule],
   controllers: [
     KitsController,
-    AdminDeliveryFailuresController,
-    AdminKitsTelemetryController,
   ],
   providers: [
     KitRepository,

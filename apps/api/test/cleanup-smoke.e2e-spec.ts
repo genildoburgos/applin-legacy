@@ -1,20 +1,14 @@
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { JwtModule } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
-import * as bcrypt from 'bcryptjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AdminAuthController } from '../src/core/auth/admin-auth.controller';
-import { AdminAuthGuard } from '../src/core/auth/guard/admin-auth.guard';
 import { BillingController } from '../src/core/billing/billing.controller';
 import { BillingService } from '../src/core/billing/billing.service';
 import { HealthController } from '../src/core/health/health.controller';
 import { HealthService } from '../src/core/health/health.service';
-import { MonitoringController } from '../src/core/monitoring/monitoring.controller';
-import { MonitoringService } from '../src/core/monitoring/monitoring.service';
 import { AnalysisService } from '../src/core/resumes/analysis.service';
 import { ResumesController } from '../src/core/resumes/resumes.controller';
 import { ResumesService } from '../src/core/resumes/resumes.service';
@@ -24,44 +18,6 @@ import { ResumeExtractionsService } from '../src/core/resumes/resume-extractions
 
 describe('SaaS to Micro-SaaS Cleanup Smoke (e2e)', () => {
   let app: INestApplication<App>;
-
-  const jwtSecret = 'smoke-test-secret';
-  const adminUsername = 'admin-smoke';
-  const adminPassword = 'admin-smoke-pass';
-  const adminPasswordHash = bcrypt.hashSync(adminPassword, 10);
-
-  const monitoringServiceMock = {
-    getSnapshot: jest.fn(() => ({
-      system: {
-        uptime: 10,
-        cpuUsage: 1,
-        cpuCores: 2,
-        loadAvg: [0, 0, 0],
-        memoryTotal: 100,
-        memoryFree: 50,
-        memoryUsed: 50,
-        memoryUsedPercent: 50,
-        processMemory: {
-          rss: 10,
-          heapTotal: 10,
-          heapUsed: 5,
-          heapUsedPercent: 50,
-          external: 1,
-        },
-        platform: 'linux',
-        arch: 'x64',
-        nodeVersion: 'v22',
-      },
-      requests: {
-        totalRequests: 1,
-        statusCodes: { '200': 1 },
-        avgResponseTime: 10,
-        topEndpoints: [],
-        requestsPerMinute: [1],
-        minuteTimestamps: [Date.now()],
-      },
-    })),
-  };
 
   const healthServiceMock = {
     getHealth: jest.fn(() => ({
@@ -121,35 +77,14 @@ describe('SaaS to Micro-SaaS Cleanup Smoke (e2e)', () => {
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [
-        JwtModule.register({
-          secret: jwtSecret,
-          signOptions: { expiresIn: '8h' },
-        }),
       ],
       controllers: [
-        AdminAuthController,
-        MonitoringController,
         HealthController,
         BillingController,
         ResumesController,
       ],
       providers: [
-        AdminAuthGuard,
-        {
-          provide: ConfigService,
-          useValue: {
-            get: (key: string) => {
-              const values: Record<string, string> = {
-                JWT_SECRET: jwtSecret,
-                JWT_EXPIRES_IN: '8h',
-                ADMIN_USERNAME: adminUsername,
-                ADMIN_PASSWORD_HASH: adminPasswordHash,
-              };
-              return values[key];
-            },
-          },
-        },
-        { provide: MonitoringService, useValue: monitoringServiceMock },
+        { provide: ConfigService, useValue: { get: jest.fn() } },
         { provide: HealthService, useValue: healthServiceMock },
         { provide: BillingService, useValue: billingServiceMock },
         { provide: ResumesService, useValue: resumesServiceMock },
@@ -168,20 +103,6 @@ describe('SaaS to Micro-SaaS Cleanup Smoke (e2e)', () => {
     if (app) {
       await app.close();
     }
-  });
-
-  it('returns admin JWT token for valid credentials', async () => {
-    const response = await request(app.getHttpServer())
-      .post('/admin/auth/login')
-      .send({ username: adminUsername, password: adminPassword })
-      .expect(201);
-
-    expect(response.body.access_token).toEqual(expect.any(String));
-    expect(response.body.access_token.split('.')).toHaveLength(3);
-  });
-
-  it('returns 401 for admin endpoint without token', async () => {
-    await request(app.getHttpServer()).get('/admin/monitoring').expect(401);
   });
 
   it('keeps public endpoints accessible without auth', async () => {
@@ -227,9 +148,6 @@ describe('SaaS to Micro-SaaS Cleanup Smoke (e2e)', () => {
     expect(deps['passport-google-oauth20']).toBeUndefined();
 
     const envExample = readFileSync(join(apiRoot, '.env.example'), 'utf8');
-    expect(envExample).toContain('ADMIN_USERNAME=');
-    expect(envExample).toContain('ADMIN_PASSWORD_HASH=');
-
     expect(envExample).not.toContain('ALLOW_PUBLIC_REGISTRATION=');
     expect(envExample).not.toContain('ADMIN_REGISTRATION_SECRET=');
     expect(envExample).not.toContain('GOOGLE_CLIENT_ID=');

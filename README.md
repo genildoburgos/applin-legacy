@@ -145,7 +145,7 @@ Validação e deploy:
 - Não usar `https://app.applin.com.br` em metadata pública, canonical, Open Graph, Twitter, JSON-LD, sitemap ou robots.
 - Home `/` e `/curriculo-com-ia` são páginas distintas, sem redirect entre elas, com titles/descriptions/canonicals próprios.
 - Sitemap inclui somente páginas públicas, canônicas e indexáveis; rotas operacionais e LPs de campanha ficam fora.
-- Rotas operacionais (`/canvas`, `/pedido/*`, `/admin/*` e fluxos com ID/token/login/pagamento/obrigado) usam `noindex, follow`.
+- Rotas operacionais (`/canvas`, `/pedido/*` e fluxos com ID/token/login/pagamento/obrigado) usam `noindex, follow`.
 - LPs de campanha em `/lp/*` usam `noindex, follow`; `/lp/template-gratis` é exceção orgânica quando mantiver conteúdo único.
 - Dados estruturados ficam sem avaliações fictícias, e ofertas usam preço real das constantes de billing.
 
