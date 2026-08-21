@@ -6,8 +6,8 @@ services:
     restart: unless-stopped
     expose:
       - "3000"
-    ports:
-      - "127.0.0.1:3001:3000"
+    # ports:
+    #   - "127.0.0.1:3001:3000"
     environment:
       - API_BASE_URL=http://api:3000
     healthcheck:
@@ -37,8 +37,8 @@ services:
     restart: always
     expose:
       - "3002"
-    ports:
-      - "127.0.0.1:3002:3002"
+    # ports:
+    #   - "127.0.0.1:3002:3002"
     env_file:
       - .env
     depends_on:
@@ -72,8 +72,8 @@ services:
     user: root
     expose:
       - "3000"
-    ports:
-      - "127.0.0.1:3000:3000"
+    # ports:
+    #   - "127.0.0.1:3000:3000"
     env_file:
       - .env
     healthcheck:
@@ -106,8 +106,8 @@ services:
     restart: always
     expose:
       - "3000"
-    ports:
-      - "127.0.0.1:3333:3000"
+    # ports:
+    #   - "127.0.0.1:3333:3000"
     shm_size: "256m"
     command:
       - "gotenberg"

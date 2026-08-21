@@ -15,8 +15,8 @@ services:
     restart: unless-stopped
     expose:
       - "3002"
-    ports:
-      - "127.0.0.1:3002:3002"
+    # ports:
+    #   - "127.0.0.1:4002:3002"
     depends_on:
       api:
         condition: service_healthy
@@ -66,8 +66,8 @@ services:
     restart: unless-stopped
     expose:
       - "3000"
-    ports:
-      - "127.0.0.1:3001:3000"
+    # ports:
+    #   - "127.0.0.1:4001:3000"
     environment:
       - API_BASE_URL=http://api:3000
     healthcheck:
@@ -100,8 +100,8 @@ services:
     user: root
     expose:
       - "3000"
-    ports:
-      - "127.0.0.1:3000:3000"
+    # ports:
+    #   - "127.0.0.1:4000:3000"
     env_file:
       - .env
     healthcheck:
@@ -134,8 +134,8 @@ services:
     restart: always
     expose:
       - "3000"
-    ports:
-      - "127.0.0.1:3333:3000"
+    # ports:
+    #   - "127.0.0.1:4333:3000"
     shm_size: "256m"
     command:
       - "gotenberg"
@@ -156,27 +156,27 @@ services:
     networks:
       - internal-net
 
-  # tunnel:
-  #   image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
-  #   container_name: applin-cloudflared-local
-  #   init: true
-  #   restart: always
-  #   command: tunnel run
-  #   depends_on:
-  #     api:
-  #       condition: service_healthy
-  #   environment:
-  #     - TUNNEL_TOKEN=${TUNNEL_TOKEN}
-  #   mem_limit: 96m
-  #   cpus: 0.25
-  #   stop_grace_period: 15s
-  #   logging:
-  #     driver: "json-file"
-  #     options:
-  #       max-size: "10m"
-  #       max-file: "3"
-  #   networks:
-  #     - internal-net
+  tunnel:
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+    container_name: applin-cloudflared-local
+    init: true
+    restart: always
+    command: tunnel run
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+    mem_limit: 96m
+    cpus: 0.25
+    stop_grace_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - internal-net
 
   docker-proxy:
     image: tecnativa/docker-socket-proxy
