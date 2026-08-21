@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/", destination: "/canvas", permanent: true },
+      { source: "/assistente", destination: "/canvas", permanent: true },
+      { source: "/en/assistente", destination: "/canvas", permanent: true },
+      { source: "/es/assistente", destination: "/canvas", permanent: true },
       // Legacy auth routes
       { source: '/curriculos', destination: '/', permanent: true },
       { source: '/curriculos/login', destination: '/', permanent: true },

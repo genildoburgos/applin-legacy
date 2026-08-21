@@ -29,7 +29,7 @@ export default function CanvasStickyFooter({
   return (
     <div
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 border-t border-border/40 bg-background/85 px-4 py-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] backdrop-blur-md',
+        'fixed inset-x-0 bottom-0 z-40 border-t border-border/40 bg-background/85 px-4 py-4 shadow-[0_-12px_30px_-5px_rgba(15,23,42,0.035)] backdrop-blur-md',
         className,
       )}
     >

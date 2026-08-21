@@ -404,9 +404,9 @@ export function CanvasPreGenerationOffer({
       </div>
 
       {/* Sticky Bottom Footer CTA Container */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 flex items-center justify-center px-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] dark:shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.03)]">
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 flex items-center justify-center px-4 shadow-[0_-12px_30px_-5px_rgba(15,23,42,0.035)] dark:shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.03)]">
         {/* Soft orange reflection matching the brand accent. */}
-        <div className="pointer-events-none absolute inset-x-0 -top-24 h-24 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.24),transparent_68%)] blur-xl" />
+        <div className="pointer-events-none absolute inset-x-0 -top-24 h-24 bg-[radial-gradient(ellipse_at_center,rgba(203,213,225,0.2),transparent_68%)] blur-xl" />
         <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand/70 to-transparent" />
 
         <div className="w-full max-w-xs flex flex-col gap-1.5 text-center">

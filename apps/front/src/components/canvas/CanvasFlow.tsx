@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @next/next/no-img-element */
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -259,7 +260,7 @@ export default function CanvasFlow() {
   </div>;
 
   return <div className="contents" onClickCapture={handleInteraction}>
-    {showHeader && <header className="fixed left-0 right-0 top-0 z-50 h-16 border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    {showHeader && <header className="fixed left-0 right-0 top-0 z-50 h-16 border-b border-border/40 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
       <div className="container mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button type="button" onClick={() => wizard.setStep('email')} className="group flex shrink-0 items-center gap-2 cursor-pointer" aria-label="Início do formulário"><Logo variant="applin" locale="pt" className="h-9 w-[118px] text-foreground transition-opacity group-hover:opacity-90 md:hidden" /><Logo variant="curriculos" locale="pt" className="hidden h-10 w-[132px] text-foreground transition-opacity group-hover:opacity-90 md:block" /></button>
         {showProgress && <div className="mx-2 min-w-0 flex-1 sm:mx-4"><div className="h-3 w-full overflow-hidden rounded-full border border-zinc-200/10 bg-zinc-200 dark:bg-zinc-800"><div className="h-full rounded-full bg-gradient-to-r from-orange-500 via-brand to-yellow-400 transition-all duration-300" style={{ width: `${exitModalOpen ? 100 : wizard.progressBarStep / 5 * 100}%` }} /></div><span className="sr-only">Etapa {exitModalOpen ? 5 : wizard.progressBarStep} de 5</span></div>}
@@ -280,7 +281,7 @@ export default function CanvasFlow() {
       </>}
     </main>
 
-    {showGlobalFooter && <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/40 bg-background/85 px-4 py-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] backdrop-blur-md"><div className="pointer-events-none absolute inset-x-0 -top-24 h-24 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.24),transparent_68%)] blur-xl" /><div className="pointer-events-none absolute left-0 right-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand/70 to-transparent" /><div className="mx-auto w-full max-w-xs space-y-2">{validationError && <p role="alert" className="text-center text-xs font-bold text-destructive animate-in fade-in"><AlertCircle className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />{validationError}</p>}<Button type="button" variant="brand" onClick={handleContinue} className="min-h-[3.2rem] w-full rounded-xl px-4 py-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-zinc-900 shadow-lg shadow-brand/20 cursor-pointer">{checkoutTracker.status === 'creating' ? <Loader2 className="mx-auto h-5 w-5 animate-spin" aria-label="Preparando pagamento" /> : step === 'resume' ? 'Continuar para os planos' : 'Continuar'}</Button></div></div>}
+    {showGlobalFooter && <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/40 bg-background/85 px-4 py-4 shadow-[0_-12px_30px_-5px_rgba(15,23,42,0.035)] backdrop-blur-md"><div className="pointer-events-none absolute inset-x-0 -top-24 h-24 bg-[radial-gradient(ellipse_at_center,rgba(203,213,225,0.2),transparent_68%)] blur-xl" /><div className="pointer-events-none absolute left-0 right-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand/70 to-transparent" /><div className="mx-auto w-full max-w-xs space-y-2">{validationError && <p role="alert" className="text-center text-xs font-bold text-destructive animate-in fade-in"><AlertCircle className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />{validationError}</p>}<Button type="button" variant="brand" onClick={handleContinue} className="min-h-[3.2rem] w-full rounded-xl px-4 py-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-zinc-900 shadow-lg shadow-brand/20 cursor-pointer">{checkoutTracker.status === 'creating' ? <Loader2 className="mx-auto h-5 w-5 animate-spin" aria-label="Preparando pagamento" /> : step === 'resume' ? 'Continuar para os planos' : 'Continuar'}</Button></div></div>}
     {fileError && step !== 'resume' && <div className="fixed bottom-24 left-4 right-4 z-50 mx-auto max-w-md rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-center text-sm font-semibold text-destructive"><AlertCircle className="mr-2 inline h-4 w-4" aria-hidden="true" />{fileError}</div>}
   </div>;
 }

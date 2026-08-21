@@ -69,25 +69,25 @@
 }
 
 :root {
-  --background: #ffffff;
+  --background: #f8fafc;
   --foreground: #112640;
   --surface: #ffffff;
-  --elevated: #fff6e6;
-  --surface-hover: #f9efd9;
+  --elevated: #f1f5f9;
+  --surface-hover: #f8fafc;
   --text-primary: #112640;
   --text-secondary: #51657e;
-  --card: var(--surface);
+  --card: #ffffff;
   --card-foreground: var(--text-primary);
-  --popover: var(--surface);
+  --popover: #ffffff;
   --popover-foreground: var(--text-primary);
   --primary: #d99a00;
   --primary-foreground: #111827;
   --brand: var(--primary);
   --brand-foreground: var(--primary-foreground);
-  --secondary: #f3ebd7;
+  --secondary: #f1f5f9;
   --secondary-foreground: var(--text-primary);
-  --muted: #f8f1df;
-  --muted-foreground: #5f728a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
   --accent: #b77900;
   --accent-cyan: #0f9ea6;
   --accent-foreground: #111827;
@@ -98,11 +98,11 @@
   --warning-bg: #fef3c7;
   --info: #0f9ea6;
   --info-bg: #dceef1;
-  --border: rgba(29, 53, 84, 0.16);
-  --input: rgba(141, 110, 38, 0.25);
+  --border: rgba(15, 23, 42, 0.12);
+  --input: rgba(15, 23, 42, 0.15);
   --ring: #d99a00;
   --gradient-brand: linear-gradient(135deg, #f2b705, #d99a00);
-  --gradient-surface: linear-gradient(150deg, rgba(242, 183, 5, 0.1), rgba(217, 154, 0, 0.05));
+  --gradient-surface: linear-gradient(150deg, rgba(15, 23, 42, 0.02), rgba(15, 23, 42, 0.01));
   --glow-brand: 0 0 0 1px rgba(217, 154, 0, 0.18);
   --glow-cyan: 0 0 0 1px rgba(15, 158, 166, 0.12);
   --chart-1: oklch(0.72 0.12 203);
@@ -151,8 +151,8 @@
   --background: #071427;
   --foreground: #ebf5ff;
   --surface: #0f233c;
-  --elevated: #122947;
-  --surface-hover: #173456;
+  --elevated: #1e293b;
+  --surface-hover: #334155;
   --text-primary: #ebf5ff;
   --text-secondary: #b7c8dd;
   --card: #0f233c;
@@ -163,9 +163,9 @@
   --primary-foreground: #111827;
   --brand: var(--primary);
   --brand-foreground: var(--primary-foreground);
-  --secondary: #162e4c;
+  --secondary: #1e293b;
   --secondary-foreground: var(--text-primary);
-  --muted: #11263f;
+  --muted: #1e293b;
   --muted-foreground: #a8b9cc;
   --accent: #facc15;
   --accent-cyan: #33d0d6;

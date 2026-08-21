@@ -40,7 +40,10 @@ export function ResumeUploadStep({ file, error, onFileChange }: ResumeUploadStep
 
       {previewOpen && <div id="submitted-resume-preview" className="border-t border-border/60 bg-muted/20 p-3">
         <div className="flex min-h-[220px] items-start justify-center overflow-hidden rounded-xl bg-zinc-200/70 p-2 dark:bg-zinc-800/70">
-          {previewUrl ? <img src={previewUrl} alt={`Prévia de ${file.name}`} className="max-h-[360px] w-auto max-w-full rounded-sm bg-white object-contain shadow-sm" /> : file.type === 'application/pdf' && !pdfPreviewError ? <PdfPagePreview file={file} onError={() => setPdfPreviewErrorFile(file)} /> : <div className="flex min-h-[210px] flex-col items-center justify-center gap-2 px-5 text-center text-xs text-muted-foreground"><FileText className="h-10 w-10 text-brand/70" aria-hidden="true" /><span>Prévia visual não disponível para este arquivo.</span><span>O documento foi enviado e está pronto para continuar.</span></div>}
+          {previewUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={previewUrl} alt={`Prévia de ${file.name}`} className="max-h-[360px] w-auto max-w-full rounded-sm bg-white object-contain shadow-sm" />
+          ) : file.type === 'application/pdf' && !pdfPreviewError ? <PdfPagePreview file={file} onError={() => setPdfPreviewErrorFile(file)} /> : <div className="flex min-h-[210px] flex-col items-center justify-center gap-2 px-5 text-center text-xs text-muted-foreground"><FileText className="h-10 w-10 text-brand/70" aria-hidden="true" /><span>Prévia visual não disponível para este arquivo.</span><span>O documento foi enviado e está pronto para continuar.</span></div>}
         </div>
         <p className="pt-2 text-center text-[11px] text-muted-foreground">Leia a prévia para conferir se o arquivo correto foi enviado.</p>
       </div>}
