@@ -90,7 +90,8 @@ applin/
 cp apps/api/.env.example apps/api/.env
 
 # Sobe a API compilando o código local (+ Gotenberg + Docker proxy + Cloudflared)
-docker compose -f apps/docker-compose.yml up -d --build
+cp infra/docker/test/.env.example infra/docker/test/.env
+docker compose -f infra/docker/test/docker-compose.yml up -d --build
 ```
 
 API disponível em `http://localhost:3000` | Swagger em `http://localhost:3000/api`

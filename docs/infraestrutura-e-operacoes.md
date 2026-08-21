@@ -28,7 +28,7 @@ O ecossistema do Applin é 100% conteinerizado usando Docker. Isso garante que o
 
 ### 1. Topologia do Ambiente
 
-A infraestrutura é definida pelas configurações orquestradas via `apps/docker-compose.yml` no desenvolvimento local e `infra/docker/docker-compose.yml` na produção. Ambos os ambientes possuem **quatro serviços** isolados interagindo numa rede de ponte fechada (`internal-net`):
+A infraestrutura é definida pelas configurações orquestradas via `infra/docker/test/docker-compose.yml` no ambiente local de testes e `infra/docker/docker-compose.yml` na produção. Ambos os ambientes possuem **quatro serviços** isolados interagindo numa rede de ponte fechada (`internal-net`):
 
 | # | Serviço | Container (Produção) | Imagem | Função |
 |---|---------|---------------------|--------|--------|
@@ -56,7 +56,7 @@ Todos os serviços se comunicam exclusivamente pela rede bridge interna `interna
 
 ### 2. Fluxo de CI/CD (Integração e Entrega Contínuas)
 
-O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker. O `apps/front` operacional é validado e publicado pelo `.github/workflows/app-ci.yml`, enquanto o `apps/front-seo` é validado e publicado pelo `.github/workflows/front-ci.yml` na Vercel.
+O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker. O `apps/front` operacional é validado e publicado pelo `.github/workflows/app-ci.yml`, enquanto o `website` é validado e publicado pelo `.github/workflows/front-ci.yml` na Vercel.
 
 #### Etapas do Pipeline
 
@@ -104,7 +104,7 @@ CMD ["node", "dist/main"]
 
 | Arquivo | Ambiente | Descrição |
 |---------|----------|-----------|
-| `apps/docker-compose.yml` | Local (Dev) | Builda a API localmente + levanta Gotenberg, Tunnel e Proxy |
+| `infra/docker/test/docker-compose.yml` | Local (Testes) | Builda API, frontends e levanta Gotenberg, Tunnel e Proxy |
 | `infra/docker/docker-compose.yml` | Produção (VPS) | Puxa imagem do Docker Hub (`genildodocker/applin-api:${API_TAG:-latest}`) |
 | `apps/api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
@@ -117,7 +117,8 @@ CMD ["node", "dist/main"]
 #### A. Para Desenvolver Localmente
 Para simular a arquitetura backend em sua própria máquina, execute (na raiz do projeto):
 ```bash
-docker compose -f apps/docker-compose.yml up -d --build
+cp infra/docker/test/.env.example infra/docker/test/.env
+docker compose -f infra/docker/test/docker-compose.yml up -d --build
 ```
 Isto builda a API com as dependências Node locais e levanta os 4 serviços. O frontend se conecta em `localhost:3000`.
 
@@ -569,6 +570,6 @@ O sistema opera com **dois bots** separados no Telegram:
 ---
 # Frontends e CI/CD
 
-O `apps/front` é o frontend operacional, publicado como `genildodocker/applin-app` pela pipeline `.github/workflows/app-ci.yml` e implantado na VPS na porta 3002. O `apps/front-seo` é o site público, validado e publicado pela `.github/workflows/front-ci.yml` na Vercel.
+O `apps/front` é o frontend operacional, publicado como `genildodocker/applin-app` pela pipeline `.github/workflows/app-ci.yml` e implantado na VPS na porta 3002. O `website` é o site público, validado e publicado pela `.github/workflows/front-ci.yml` na Vercel.
 
 As duas pipelines executam lint, testes e build antes de publicar. A configuração de domínio e tunnel Cloudflare já foi concluída externamente; o compose apenas mantém o destino interno `app.applin.com.br → applin-app:3002` na rede `internal-net`.

@@ -6,7 +6,7 @@ services:
   # ---------------------------------------------------------------------------
   applin-app:
     build:
-      context: ./front
+      context: ../../../apps/front
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
@@ -41,13 +41,13 @@ services:
       - internal-net
 
   # ---------------------------------------------------------------------------
-  # front-seo  →  apps/front-seo/  (Next.js SEO público: landing, blog, modelos, precos)
+  # front-seo  →  website/  (Next.js SEO público: landing, blog, modelos, precos)
   #   Porta local: http://localhost:3001
   #   Build args: variáveis NEXT_PUBLIC_* necessárias em build-time
   # ---------------------------------------------------------------------------
   front-seo:
     build:
-      context: ./front-seo
+      context: ../../../website
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
@@ -92,7 +92,7 @@ services:
 
   api:
     build:
-      context: ./api
+      context: ../../../apps/api
       dockerfile: Dockerfile
     container_name: applin-api-local
     init: true

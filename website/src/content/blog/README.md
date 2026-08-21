@@ -20,7 +20,7 @@ O registro versionado `registry.generated.ts` é gerado por script. Não edite e
 ## Criar Um Artigo Em Um Idioma
 
 ```bash
-cd apps/front-seo
+cd website
 npm run blog:new -- --article-id=electrician-resume --locales=pt-BR
 npm run blog:sync
 ```
@@ -90,7 +90,7 @@ Artigos satélites precisam de `parentPillarId` apontando para um artigo pilar e
 ## Comandos Obrigatórios
 
 ```bash
-cd apps/front-seo
+cd website
 npm run blog:sync
 npm run lint
 npm test
