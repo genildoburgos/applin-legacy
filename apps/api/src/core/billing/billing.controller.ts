@@ -19,7 +19,6 @@ import {
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { BillingService } from './billing.service';
-import { StripeService } from './stripe.service';
 import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
 
 @ApiTags('billing')
@@ -27,7 +26,6 @@ import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
 export class BillingController {
   constructor(
     private readonly billingService: BillingService,
-    private readonly stripeService: StripeService,
   ) {}
 
   @Post('public-checkout')
@@ -43,9 +41,6 @@ export class BillingController {
       billingRegion: dto.billingRegion,
     });
 
-    if (dto.billingRegion === 'US') {
-      return this.stripeService.createStripeCheckoutSession(dto);
-    }
 
     const checkoutArgs = [
       dto.email,
@@ -128,25 +123,6 @@ export class BillingController {
       throw new BadRequestException('orderId is required');
     }
     return this.billingService.regenerateApprovedOrderFiles(orderId);
-  }
-
-  @Post('stripe-webhook')
-  @SkipThrottle()
-  @HttpCode(200)
-  @ApiOperation({ summary: 'Webhook público do Stripe' })
-  @ApiResponse({ status: 200, description: 'Webhook processado' })
-  async stripeWebhook(
-    @Req() req: Request & { rawBody?: Buffer },
-    @Headers('stripe-signature') signature?: string,
-  ) {
-    if (!signature) {
-      throw new BadRequestException('Missing stripe-signature header');
-    }
-    const rawBody = req.rawBody;
-    if (!rawBody) {
-      throw new BadRequestException('Missing raw body');
-    }
-    return this.stripeService.handleStripeWebhook(signature, rawBody);
   }
 
   @Get('webhook')

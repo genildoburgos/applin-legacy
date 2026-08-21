@@ -20,7 +20,7 @@ import { ResumesController } from '../src/core/resumes/resumes.controller';
 import { ResumesService } from '../src/core/resumes/resumes.service';
 import { PdfRendererService } from '../src/infrastructure/renderer/services/pdf-renderer.service';
 import { AiGatewayService } from '../src/infrastructure/ai/ai-gateway.service';
-import { StripeService } from '../src/core/billing/stripe.service';
+import { ResumeExtractionsService } from '../src/core/resumes/resume-extractions.service';
 
 describe('SaaS to Micro-SaaS Cleanup Smoke (e2e)', () => {
   let app: INestApplication<App>;
@@ -86,6 +86,7 @@ describe('SaaS to Micro-SaaS Cleanup Smoke (e2e)', () => {
       received: true,
       credited: false,
     }),
+    processWebhookNotificationInBackground: jest.fn(),
     shouldSkipWebhookSignatureValidation: jest.fn().mockReturnValue(true),
     validateMercadoPagoWebhookSignature: jest.fn().mockReturnValue(true),
   };
@@ -154,8 +155,8 @@ describe('SaaS to Micro-SaaS Cleanup Smoke (e2e)', () => {
         { provide: ResumesService, useValue: resumesServiceMock },
         { provide: PdfRendererService, useValue: pdfRendererServiceMock },
         { provide: AnalysisService, useValue: analysisServiceMock },
+        { provide: ResumeExtractionsService, useValue: {} },
         { provide: AiGatewayService, useValue: { getGatewayStatus: jest.fn(), runAccessDiagnostics: jest.fn() } },
-        { provide: StripeService, useValue: { createStripeCheckoutSession: jest.fn(), handleStripeWebhook: jest.fn() } },
       ],
     }).compile();
 

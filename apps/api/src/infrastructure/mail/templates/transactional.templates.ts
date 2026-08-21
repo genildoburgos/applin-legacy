@@ -400,10 +400,7 @@ export function buildOrderCreatedText(input: OrderCreatedEmailInput): string {
     }
   };
   const t = i18n[lang];
-  const isStripe = input.paymentUrl?.includes('stripe.com') === true;
-  const providerText = isStripe 
-    ? (lang === 'en' ? 'Payment processed securely by Stripe.' : lang === 'es' ? 'Pago procesado de forma segura por Stripe.' : 'Pagamento processado de forma segura pelo Stripe.')
-    : (lang === 'en' ? 'Payment processed securely by Mercado Pago.' : lang === 'es' ? 'Pago procesado de forma segura por Mercado Pago.' : 'Pagamento processado de forma segura pelo Mercado Pago.');
+  const providerText = (lang === 'en' ? 'Payment processed securely by Mercado Pago.' : lang === 'es' ? 'Pago procesado de forma segura por Mercado Pago.' : 'Pagamento processado de forma segura pelo Mercado Pago.');
 
   return [
     t.title + '\n',

@@ -48,7 +48,6 @@ import { AnalysisService } from './analysis.service';
 import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.constants';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
 import { MonitoringService } from '../monitoring/monitoring.service';
-import { EmailCampaignsService } from '../email-campaigns/email-campaigns.service';
 import { ResumeExtractionsService } from './resume-extractions.service';
 
 interface CreateResumeInput {
@@ -624,7 +623,6 @@ export class ResumesService {
     private readonly operationalEventsService?: OperationalEventsService,
     @Optional() private readonly s3Service?: S3Service,
     @Optional() private readonly monitoringService?: MonitoringService,
-    @Optional() private readonly emailCampaignsService?: EmailCampaignsService,
   ) {}
 
   async create(dto: CreateResumeInput): Promise<ResumeEntity> {
@@ -1644,30 +1642,6 @@ export class ResumesService {
           preExtractionHit,
         }),
       );
-
-      // Agendamento de e-mail de recuperação (não-bloqueante, somente com consentimento)
-      if (consentGiven) {
-        const candidateName = (optData?.name as string | undefined) || undefined;
-
-        this.emailCampaignsService
-          ?.schedulePaywallRecovery({
-            email,
-            resumeId: resume.id,
-            publicEditToken,
-            consentGiven: true,
-            candidateName,
-            lang: enforcedLanguage,
-          })
-          .catch((err: unknown) =>
-            this.logger.error(
-              JSON.stringify({
-                event: 'PAYWALL_RECOVERY_SCHEDULE_FAILED',
-                resumeId: resume.id,
-                error: err instanceof Error ? err.message : 'unknown',
-              }),
-            ),
-          );
-      }
 
       return {
         candidateId: profile.id,

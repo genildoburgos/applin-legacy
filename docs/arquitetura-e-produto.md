@@ -6,8 +6,8 @@ O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currí
 ## Modelo de Negócios (Single-Checkout Transacional)
 O Applin opera em um modelo transacional puro por uso (**single-checkout**), reduzindo fricção ao máximo e evitando planos de assinatura ou mensalidades recorrentes:
 1.  **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via arquivo PDF/DOCX ou texto) e a descrição da vaga desejada. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto com um score básico de compatibilidade ATS.
-2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único configurável (`BILLING_MICRO_SAAS_PRICE`, valor atual R$ 19,00, para Brasil via Mercado Pago; `STRIPE_MICRO_SAAS_PRICE_USD` para Internacional via Stripe). O gateway é selecionado automaticamente pelo frontend via `useBillingRegion`.
-3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago (ou Stripe) valida a assinatura, renderiza o PDF (via Gotenberg), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
+2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único configurável (`BILLING_MICRO_SAAS_PRICE`, valor atual R$ 19,00, via Mercado Pago).
+3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura, renderiza o PDF (via Gotenberg), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
 
 ---
 
@@ -113,7 +113,7 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
       "uiLanguage": "pt"
     }
     ```
-*   **Seleção de Gateway:** O frontend detecta a região via `useBillingRegion` (timezone/idioma) e envia `billingRegion: 'BR'` (Mercado Pago) ou `'US'` (Stripe). O backend roteia internamente.
+*   **Seleção de Gateway:** O checkout é processado exclusivamente via Mercado Pago.
 *   **Resposta (201):**
     ```json
     {
@@ -147,17 +147,9 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
     3. Upload ao bucket S3 privado.
     4. Geração de URLs pré-assinadas (7 dias).
     5. Envio do e-mail de entrega com PDF + DOCX + relatório ATS via Amazon SES.
-    6. Cancelamento da régua de recuperação de paywall.
-    7. Agendamento da régua pós-venda (5 e-mails).
-    8. Notificação no Telegram (bot de vendas).
+    6. Notificação no Telegram (bot de vendas).
 
-##### 6. Webhook de Confirmação de Pagamento — Stripe (Internacional)
-*   **Endpoint:** `POST /billing/stripe-webhook`
-*   **Header requerido:** `stripe-signature`
-*   **Segurança:** Validação de assinatura via `STRIPE_WEBHOOK_SECRET`. Bypass em dev via `SKIP_STRIPE_WEBHOOK_SECRET=1`.
-*   **Funcionamento:** Idêntico ao fluxo do Mercado Pago ao receber `checkout.session.completed` com `metadata.isMicroSaas === 'true'`.
-
-##### 7. Bypass por Cupom Administrativo
+##### 6. Bypass por Cupom Administrativo
 *   Enviando `couponCode` igual ao valor configurado explicitamente em `ADMIN_FREE_COUPON` no checkout, o pagamento é ignorado e a entrega é disparada diretamente (sem cobrança). Útil para testes e casos de suporte.
 *   O `orderId` retornado direciona para `/pedido/:orderId` normalmente.
 
@@ -268,7 +260,6 @@ formData.append('consentGiven', 'true'); // LGPD
 3. **Extração (ExtractionAgentService):** Converte PDF/texto em JSON ATS estruturado.
 4. **Otimização e Análise Simultânea (OptimizationAgentService):** Adapta o JSON para a vaga-alvo e calcula `alignmentScore`, melhorias, pontos fortes/fracos simultaneamente em uma única chamada síncrona.
 5. **Persistência:** Salva currículo e análise diretamente no DynamoDB com `publicEditToken` único.
-6. **Agendamento de E-mails:** Agenda a régua de recuperação de paywall para o e-mail do candidato.
 
 #### Resposta
 ```typescript
@@ -326,9 +317,6 @@ interface CanvasPersistedState {
 
 #### sessionStorage (UTMs)
 Os parâmetros UTM são capturados no mount e persistidos no `sessionStorage` para o checkout (ver `docs/guia-parametros-utm.md`).
-
-#### Recuperação por Link de E-mail
-Nos e-mails de paywall recovery, o link contém `?resumeId=X&token=Y`. O Canvas detecta esses params e faz `GET /resumes/public/:id` com header `x-resume-edit-token` para restaurar a sessão completa.
 
 ---
 

@@ -26,7 +26,7 @@ export interface OfferCatalogEntry {
   id: OfferId;
   title: string;
   enabled: boolean;
-  prices: Record<OfferCurrency, string>;
+  prices: { BRL: string };
   deliverables: readonly OfferDeliverable[];
   catalogVersion: number;
 }
@@ -47,7 +47,7 @@ export const OFFERS_CATALOG: readonly OfferCatalogEntry[] = [
     id: 'COMPLETE',
     title: 'Currículo Otimizado (PDF + DOCX + Relatório ATS)',
     enabled: true,
-    prices: { BRL: 'BILLING_OFFER_COMPLETE_PRICE_BRL', USD: 'STRIPE_OFFER_COMPLETE_PRICE_USD' },
+    prices: { BRL: 'BILLING_OFFER_COMPLETE_PRICE_BRL' },
     deliverables: ['PDF', 'DOCX', 'ATS_REPORT'],
     catalogVersion: 1,
   },
@@ -55,7 +55,7 @@ export const OFFERS_CATALOG: readonly OfferCatalogEntry[] = [
     id: 'PDF_ONLY',
     title: 'Currículo Otimizado (PDF)',
     enabled: true,
-    prices: { BRL: 'BILLING_OFFER_PDF_ONLY_PRICE_BRL', USD: 'STRIPE_OFFER_PDF_ONLY_PRICE_USD' },
+    prices: { BRL: 'BILLING_OFFER_PDF_ONLY_PRICE_BRL' },
     deliverables: ['PDF'],
     catalogVersion: 1,
   },
@@ -63,7 +63,7 @@ export const OFFERS_CATALOG: readonly OfferCatalogEntry[] = [
     id: 'PRO_INTERVIEW',
     title: 'Kit de Carreira',
     enabled: true,
-    prices: { BRL: 'BILLING_OFFER_PRO_INTERVIEW_PRICE_BRL', USD: 'STRIPE_OFFER_PRO_INTERVIEW_PRICE_USD' },
+    prices: { BRL: 'BILLING_OFFER_PRO_INTERVIEW_PRICE_BRL' },
     deliverables: ['PDF', 'DOCX', 'ATS_REPORT', 'COVER_LETTER', 'INTERVIEW_SCRIPT'],
     catalogVersion: 1,
   },
@@ -82,23 +82,21 @@ export function resolveOfferSnapshot(
   if (!offer) throw new BadRequestException('Unknown billing offer');
   if (!offer.enabled) throw new BadRequestException('Billing offer is disabled');
 
-  const envName = offer.prices[currency];
+  if (currency !== 'BRL') {
+    throw new BadRequestException('Currency not supported');
+  }
+
+  const envName = offer.prices.BRL;
   let amountStr = process.env[envName];
 
   // Fallbacks for environment pricing
   if (!amountStr) {
     if (offerId === 'COMPLETE') {
-      amountStr = currency === 'BRL'
-        ? process.env.BILLING_MICRO_SAAS_PRICE
-        : process.env.STRIPE_MICRO_SAAS_PRICE_USD;
+      amountStr = process.env.BILLING_MICRO_SAAS_PRICE;
     } else if (offerId === 'PDF_ONLY') {
-      amountStr = currency === 'BRL'
-        ? process.env.BILLING_RESUME_PDF_PRICE
-        : process.env.STRIPE_RESUME_PDF_PRICE_USD;
+      amountStr = process.env.BILLING_RESUME_PDF_PRICE;
     } else if (offerId === 'PRO_INTERVIEW') {
-      amountStr = currency === 'BRL'
-        ? process.env.BILLING_CAREER_KIT_PRICE
-        : process.env.STRIPE_CAREER_KIT_PRICE_USD;
+      amountStr = process.env.BILLING_CAREER_KIT_PRICE;
     }
   }
 

@@ -4,7 +4,6 @@ import { DynamoDBModule } from '../../infrastructure/database/dynamodb.module';
 import { RendererModule } from '../../infrastructure/renderer/renderer.module';
 import { AwsModule } from '../../infrastructure/aws/s3/aws.module';
 import { AuthModule } from '../auth/auth.module';
-import { EmailCampaignsModule } from '../email-campaigns/email-campaigns.module';
 import { ResumesController } from './resumes.controller';
 import { AdminCandidatesController } from './admin-candidates.controller';
 import { ResumesService } from './resumes.service';
@@ -19,7 +18,6 @@ import { ResumeExtractionsService } from './resume-extractions.service';
     AwsModule,
     forwardRef(() => RendererModule),
     AuthModule,
-    forwardRef(() => EmailCampaignsModule),
   ],
   controllers: [ResumesController, AdminCandidatesController],
   providers: [

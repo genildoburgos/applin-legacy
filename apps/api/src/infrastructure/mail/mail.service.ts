@@ -7,14 +7,6 @@ import {
   SESv2ClientConfig,
 } from '@aws-sdk/client-sesv2';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
-import { EmailCampaignType } from '../../core/email-campaigns/entities/email-campaign-record.entity';
-import { PersonalizedRecoveryData } from '../../core/email-campaigns/recovery-email-enricher/personalized-recovery-data.interface';
-import { generateUnsubscribeToken } from '../../core/email-campaigns/unsubscribe-token.util';
-import {
-  buildPaywallRecoverySubject,
-  buildPaywallRecoveryHtml,
-  buildPaywallRecoveryText,
-} from './templates/recovery.templates';
 import { LOGO_FULL_BASE64 } from './logo-base64';
 
 export interface SendMailInput {
@@ -31,24 +23,9 @@ export interface SendMailInput {
   from?: string;
 }
 
-export type EmailCategory = 'TRANSACTIONAL' | 'MARKETING_LEAD' | 'MARKETING_RECOVERY';
+export type EmailCategory = 'TRANSACTIONAL';
 
-export function getEmailCategory(type: string): EmailCategory {
-  const recoveryTypes = [
-    'paywall_recovery_1',
-    'paywall_recovery_2',
-    'paywall_recovery_3',
-    'paywall_recovery_4',
-    'paywall_recovery_5',
-    'paid_customer_usage_check',
-    'paid_customer_feedback',
-    'paid_customer_testimonial_request',
-    'paid_customer_repurchase_soft',
-    'paid_customer_reactivation',
-  ];
-  if (recoveryTypes.includes(type)) {
-    return 'MARKETING_RECOVERY';
-  }
+export function getEmailCategory(_type: string): EmailCategory {
   return 'TRANSACTIONAL';
 }
 
@@ -120,17 +97,8 @@ export class MailService {
     }
   }
 
-  /** Retorna o FROM adequado: personalizado para campanhas, padrão para transacionais */
   private resolveFrom(input: SendMailInput): string {
-    if (input.from) return input.from;
-
-    const category = getEmailCategory(input.type || 'unknown');
-    if (category === 'MARKETING_LEAD' || category === 'MARKETING_RECOVERY') {
-      const marketingFrom = this.configService.get<string>('MAIL_FROM_MARKETING')?.trim();
-      return marketingFrom || this.from;
-    }
-
-    return this.from;
+    return input.from || this.from;
   }
 
   private buildRawEmail(input: SendMailInput): string {
@@ -219,25 +187,6 @@ export class MailService {
 
   async sendEmail(input: SendMailInput): Promise<void> {
     const emailType = input.type || 'unknown';
-    const category = getEmailCategory(emailType);
-
-    // Se for marketing (lead ou recovery) e não tiver List-Unsubscribe, gera e injeta os headers automaticamente
-    if ((category === 'MARKETING_LEAD' || category === 'MARKETING_RECOVERY') && (!input.headers || !input.headers['List-Unsubscribe'])) {
-      const recipient = Array.isArray(input.to) ? input.to[0] : input.to;
-      if (recipient) {
-        const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
-        const unsubscribeSecret = this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
-        const unsubscribeToken = generateUnsubscribeToken(recipient, unsubscribeSecret);
-        const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
-        
-        input.headers = {
-          ...input.headers,
-          'List-Unsubscribe': `<${unsubscribeUrl}>`,
-          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        };
-      }
-    }
-
     try {
       const hasHeaders = input.headers && Object.keys(input.headers).length > 0;
       const hasLogo = input.html && input.html.includes('cid:logo-full');
@@ -358,75 +307,4 @@ export class MailService {
       text: buildOrderCreatedText(input),
     });
   }
-
-  async sendPaywallRecoveryEmail(input: PaywallRecoveryEmailInput): Promise<void> {
-    const campaignType = input.type || 'paywall_recovery_1';
-    const subject = buildPaywallRecoverySubject(campaignType, input.candidateName, input.lang);
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL') ?? 'https://applin.com.br';
-    const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
-    const checkoutUrl = `${frontendUrl}/canvas?resumeId=${input.resumeId}${
-      input.publicEditToken ? `&token=${input.publicEditToken}` : ''
-    }`;
-
-    let price = 'R$ 19,00';
-    if (input.offerCode === 'PDF_ONLY') {
-      const rawPricePdf = this.configService.get<string>('BILLING_OFFER_PDF_ONLY_PRICE_BRL') || this.configService.get<string>('BILLING_RESUME_PDF_PRICE');
-      price = rawPricePdf ? `R$ ${rawPricePdf.replace('.', ',')}` : 'R$ 9,90';
-    } else {
-      const rawPriceComplete = this.configService.get<string>('BILLING_OFFER_COMPLETE_PRICE_BRL') || this.configService.get<string>('BILLING_MICRO_SAAS_PRICE');
-      price = rawPriceComplete ? `R$ ${rawPriceComplete.replace('.', ',')}` : 'R$ 19,00';
-    }
-
-    // Gera URL de unsubscribe HTTP (HMAC-SHA256) — substitui o mailto: que não funciona
-    const unsubscribeSecret =
-      this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
-    const unsubscribeToken = generateUnsubscribeToken(input.to, unsubscribeSecret);
-    const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
-
-    await this.sendEmail({
-      to: input.to,
-      subject,
-      type: campaignType,
-      html: buildPaywallRecoveryHtml({
-        ...input,
-        checkoutUrl,
-        type: campaignType,
-        campaignId: input.id,
-        frontendUrl,
-        price,
-        unsubscribeUrl,
-        personalizedData: input.personalizedData ?? null,
-      }),
-      text: buildPaywallRecoveryText({
-        ...input,
-        checkoutUrl,
-        type: campaignType,
-        campaignId: input.id,
-        frontendUrl,
-        price,
-        unsubscribeUrl,
-        personalizedData: input.personalizedData ?? null,
-      }),
-      headers: {
-        // RFC 8058 One-Click Unsubscribe — aponta para endpoint HTTP real
-        'List-Unsubscribe': `<${unsubscribeUrl}>`,
-        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-      },
-      idempotencyKey: input.id,
-    });
-  }
-}
-
-export interface PaywallRecoveryEmailInput {
-  id?: string;
-  to: string;
-  resumeId: string;
-  publicEditToken?: string;
-  candidateName?: string;
-  generatedAt: Date;
-  type?: EmailCampaignType;
-  /** Dados personalizados pré-enriquecidos. Se null, template usa conteúdo genérico. */
-  personalizedData?: PersonalizedRecoveryData | null;
-  lang?: string;
-  offerCode?: string;
 }
