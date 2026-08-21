@@ -18,7 +18,6 @@ import { OperationalEventsModule } from './common/operational-events/operational
 import { HttpLoggingInterceptor } from './core/monitoring/http-logging.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { FeedbackModule } from './core/feedback/feedback.module';
-import { EmailCampaignsModule } from './core/email-campaigns/email-campaigns.module';
 import { LeadsModule } from './core/leads/leads.module';
 import { AppAuthModule } from './core/app-auth/app-auth.module';
 import { KitsModule } from './core/kits/kits.module';
@@ -49,7 +48,6 @@ import { KitsModule } from './core/kits/kits.module';
     MonitoringModule,
     OperationalEventsModule,
     FeedbackModule,
-    EmailCampaignsModule,
     LeadsModule,
   ],
   providers: [

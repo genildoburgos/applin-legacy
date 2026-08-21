@@ -16,10 +16,10 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 **Code Rules:**
 - No `any` types. Always define interfaces/types.
 - No placeholders (`// implement here`). Write complete, functional code.
-- Single responsibility: NestJS API orchestrates Google Gemini (AI optimization), Gotenberg (PDF rendering), S3 uploads, Amazon SES (emails), Mercado Pago webhook validation, and Stripe webhook validation.
+- Single responsibility: NestJS API orchestrates Google Gemini (AI optimization), Gotenberg (PDF rendering), S3 uploads, Amazon SES (emails), and Mercado Pago webhook validation.
 - Shadow Profiles: Bypass standard authentication for anonymous users by creating profile records with `userId` formatted as `anon_{email_sanitized}`. Use a temporal `publicEditToken` for editing authorization via `x-resume-edit-token` header.
 - S3 security: Private bucket with Presigned URLs only (no public access, valid for 7 days).
-- Prices are never hardcoded — always read from env vars (`BILLING_MICRO_SAAS_PRICE`, `STRIPE_MICRO_SAAS_PRICE_USD`) or the `MICRO_SAAS_PRICE_LABEL` constant in `@/lib/billing` (frontend).
+- Prices are never hardcoded — always read from env vars (`BILLING_MICRO_SAAS_PRICE`) or the `MICRO_SAAS_PRICE_LABEL` constant in `@/lib/billing` (frontend).
 - SEO public domain is always `https://applin.com.br`. Never use `https://app.applin.com.br` in `metadataBase`, canonical, Open Graph, Twitter, JSON-LD, sitemap or robots.
 - Frontend SEO metadata must be explicit per organic page: unique title, unique description, canonical URL, Open Graph URL and `robots: { index: true, follow: true }`.
 - Operational frontend routes (`/canvas`, `/pedido/*`, `/admin/*`, login/sign-up/password/token/edit/payment-return/thank-you flows) must be `noindex, follow`; do not block them in `robots.txt` when the `noindex` tag needs to be read.
@@ -40,7 +40,7 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 ## 3. Tech Stack
 
 - **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS, Zustand, Axios, i18next (PT/EN/ES).
-- **Backend:** NestJS, TypeScript, AWS SDK v3, Gotenberg (PDF Renderer), Amazon SES (Mail), Google Gemini API (AI engine — `gemini-2.5-flash`), Mercado Pago SDK, Stripe SDK.
+- **Backend:** NestJS, TypeScript, AWS SDK v3, Gotenberg (PDF Renderer), Amazon SES (Mail), Google Gemini API (AI engine — `gemini-2.5-flash`), and Mercado Pago SDK.
 - **Database:** AWS DynamoDB (On-Demand).
 - **Infra:** Docker (Local & Production compose), GitHub Actions CI/CD, Cloudflare Tunnel (no Nginx/SSL on VPS).
 
@@ -51,10 +51,9 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 | `users` | `id` | `EmailIndex` | `email`, `role` | Admin authentication |
 | `candidate_profiles` | `id` (or `anon_{email}`) | `UserIndex` (user_id) | `email`, `name` | Shadow profile / master CV metadata |
 | `resumes` | `id` | `CandidateIndex` | `publicEditToken`, `userId`, `templateId` | Generated variants & edit token |
-| `transactions` | `paymentId` (ord_xxx) | — | `status`, `userId`, `resumeId`, `isMicroSaas`, `provider` | Payment tracking (MP + Stripe) |
+| `transactions` | `paymentId` (ord_xxx) | — | `status`, `userId`, `resumeId`, `isMicroSaas`, `provider` | Payment tracking (Mercado Pago) |
 | `applin-global-metrics` | `id = 'global_metrics'` | — | counters (emails, resumes, billing, AI) | Persistent telemetry |
 | `TABLE_LEADS` | `id` | — | `email`, `source`, `createdAt` | PLG lead capture |
-| `TABLE_EMAIL_CAMPAIGNS` | `id` | — | `email`, `resumeId`, `status`, `type` | Email funnel scheduling |
 | `TABLE_RESUME_ANALYSES` | `id` | — | `resumeId`, `alignmentScore`, `improvements` | ATS analysis results |
 
 ## 5. Key Workflows
@@ -62,24 +61,20 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 **1. CV Public Optimization & Preview:**
 - User inputs data on `/canvas` (email, resume upload PDF/DOCX or raw text, job description, language, template).
 - Frontend sends `FormData` to `POST /resumes/public/generate` (throttled: 3 req/h/IP).
-- NestJS: extracts CV via `ExtractionAgentService` (Gemini), optimizes + scores via `OptimizationAgentService` (Gemini), creates shadow profile `anon_{email_sanitized}` in DynamoDB, saves resume with `publicEditToken`, schedules paywall recovery email funnel.
+- NestJS: extracts CV via `ExtractionAgentService` (Gemini), optimizes + scores via `OptimizationAgentService` (Gemini), creates shadow profile `anon_{email_sanitized}` in DynamoDB, saves resume with `publicEditToken`.
 - Response: `{ resumeId, previewData, analysis: { alignmentScore, improvements }, publicEditToken }`. Detailed ATS feedback is blurred (paywall).
 - Canvas persists state in `localStorage` (24h TTL) for resilience across page refreshes and MP redirects.
 
 **2. Checkout & Delivery:**
-- User clicks pay. Frontend detects billing region via `useBillingRegion` hook (timezone/language).
-  - **Brazil (BR):** `POST /billing/public-checkout` → Mercado Pago. Webhook at `POST /billing/webhook`.
-  - **International (US):** `POST /billing/public-checkout` (with `billingRegion: 'US'`) → Stripe. Webhook at `POST /billing/stripe-webhook`.
-- On approved payment (both providers):
+- User clicks pay. Checkout `POST /billing/public-checkout` processes through Mercado Pago. Webhook at `POST /billing/webhook` handles notifications.
+- On approved payment:
   1. Renders PDF via Gotenberg (`PdfRendererService`).
   2. Generates DOCX (`DocxGeneratorService`).
   3. Uploads both to private S3.
   4. Generates 7-day presigned URLs.
   5. Delivers download links + ATS report to user email via Amazon SES.
   6. Updates transaction to `APPROVED_CREDITED`.
-  7. Cancels paywall recovery email funnel.
-  8. Schedules paid-customer email funnel (5 emails).
-  9. Sends Telegram notification (sales bot).
+  7. Sends Telegram notification (sales bot).
 - Admin coupon bypass: `ADMIN_FREE_COUPON` env var skips payment and triggers delivery directly.
 - Frontend `/pedido/[orderId]` polls `GET /billing/public-order/:orderId` to display download links.
 
@@ -92,9 +87,8 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 | Module | Location | Responsibility |
 |--------|----------|---------------|
 | `ResumesModule` | `core/resumes` | CV generation, public edit, candidate profiles, ATS analysis |
-| `BillingModule` | `core/billing` | Mercado Pago + Stripe checkout, webhook processing, delivery |
+| `BillingModule` | `core/billing` | Mercado Pago checkout, webhook processing, delivery |
 | `AuthModule` | `core/auth` | Admin JWT auth, guards |
-| `EmailCampaignsModule` | `core/email-campaigns` | Email funnel scheduling, execution, cancellation |
 | `LeadsModule` | `core/leads` | PLG lead capture + admin listing |
 | `FeedbackModule` | `core/feedback` | Post-sale feedback collection |
 | `MonitoringModule` | `core/monitoring` | System + HTTP + AI metrics, Docker stats |
@@ -124,7 +118,6 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 - Admin routes protected by `AdminAuthGuard` (JWT Bearer, 8h expiry).
 - Public routes authorized via `x-resume-edit-token` header matching stored hash.
 - MP webhook: HMAC-SHA256 signature validation (`BILLING_WEBHOOK_SECRET`). Skip only in dev via `BILLING_WEBHOOK_SKIP_SIGNATURE=true`.
-- Stripe webhook: signature via `STRIPE_WEBHOOK_SECRET`. Skip only via `SKIP_STRIPE_WEBHOOK_SECRET=1`.
 - S3: private bucket, presigned URLs only, max 7 days.
 - Rate limiting: `@nestjs/throttler` global (120 req/min) + per-endpoint overrides (generate: 3/h, leads: 3/h).
 - CORS: `CORS_ORIGINS` env var (comma-separated).

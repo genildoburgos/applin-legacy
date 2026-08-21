@@ -1,6 +1,6 @@
 # API Applin — Backend NestJS
 
-Serviço de backend que orquestra o motor de otimização de currículos com IA, geração de PDF/DOCX, processamento de pagamentos (Mercado Pago + Stripe) e entrega automática de arquivos.
+Serviço de backend que orquestra o motor de otimização de currículos com IA, geração de PDF/DOCX, processamento de pagamentos (Mercado Pago) e entrega automática de arquivos.
 
 ---
 
@@ -9,9 +9,8 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 - **Geração com IA:** Parsing de PDF/DOCX (ou texto bruto) e integração com Google Gemini (`gemini-2.5-flash`) para extração estruturada (`ExtractionAgentService`) e otimização ATS + scoring simultâneo (`OptimizationAgentService`).
 - **Shadow Profiles:** Criação automática de perfis anônimos `anon_{email_sanitizado}` no DynamoDB — sem cadastro, sem senha.
 - **Renderização:** Preview HTML em tempo real e PDF final via Gotenberg (Chromium headless). DOCX via gerador interno.
-- **Checkout:** Criação de preferências no Mercado Pago (Brasil) e sessões no Stripe (internacional). Gateway selecionado pelo campo `billingRegion` do payload.
-- **Webhook & Entrega:** Validação de assinatura HMAC-SHA256 (MP) / Stripe signature. Upload S3 (privado, presigned URLs 7 dias). Envio do e-mail de entrega com PDF + DOCX + relatório ATS via Amazon SES.
-- **Réguas de E-mail:** Agendamento das réguas de recuperação de paywall (5 e-mails) e pós-venda (5 e-mails) via `EmailCampaignsService`.
+- **Checkout:** Criação de preferências no Mercado Pago.
+- **Webhook & Entrega:** Validação de assinatura HMAC-SHA256 (MP). Upload S3 (privado, presigned URLs 7 dias). Envio do e-mail de entrega com PDF + DOCX + relatório ATS via Amazon SES.
 - **PLG (Lead Capture):** Captura de leads (`POST /leads/capture`) com envio automático de template DOCX e upsell para o canvas.
 - **Monitoramento:** Métricas de sistema (CPU, RAM, uptime), HTTP (p95/p99), AI, billing e Docker via painel `/admin`.
 - **Alertas:** 2 bots Telegram — vendas (pagamento aprovado) e alertas (falhas operacionais).
@@ -23,9 +22,8 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 | Módulo | Localização | Responsabilidade |
 |--------|-------------|-----------------|
 | `ResumesModule` | `core/resumes` | Geração, edição pública, shadow profiles, análise ATS |
-| `BillingModule` | `core/billing` | MP + Stripe checkout, webhook, entrega, cupom admin |
+| `BillingModule` | `core/billing` | MP checkout, webhook, entrega, cupom admin |
 | `AuthModule` | `core/auth` | JWT admin, guards |
-| `EmailCampaignsModule` | `core/email-campaigns` | Agendamento e execução das réguas de e-mail |
 | `LeadsModule` | `core/leads` | PLG lead capture + listagem admin |
 | `FeedbackModule` | `core/feedback` | Coleta de feedback pós-venda |
 | `MonitoringModule` | `core/monitoring` | Métricas sistema + HTTP + AI + Docker |
@@ -79,17 +77,16 @@ src/
 | Método | Endpoint | Autenticação | Descrição |
 |--------|----------|-------------|-----------|
 | POST | `/resumes/public/generate` | Throttle (3/h/IP) | Gera currículo com IA (FormData: file ou rawText + jobDescription + email) |
-| GET | `/resumes/public/:id` | `x-resume-edit-token` | Recupera sessão (link de e-mail recovery) |
+| GET | `/resumes/public/:id` | `x-resume-edit-token` | Recupera sessão |
 | PATCH | `/resumes/public/:id` | `x-resume-edit-token` | Edita dados do currículo |
 | POST | `/resumes/public/:id/preview-html` | `x-resume-edit-token` | Gera HTML de preview |
 
 ### Billing
 | Método | Endpoint | Autenticação | Descrição |
 |--------|----------|-------------|-----------|
-| POST | `/billing/public-checkout` | — | Checkout MP (`billingRegion: 'BR'`) ou Stripe (`billingRegion: 'US'`) |
+| POST | `/billing/public-checkout` | — | Checkout MP |
 | GET | `/billing/public-order/:orderId` | — | Status do pedido + URLs de download |
 | POST | `/billing/webhook` | HMAC-SHA256 | Webhook Mercado Pago |
-| POST | `/billing/stripe-webhook` | Stripe Signature | Webhook Stripe |
 
 ### Leads & Outros
 | Método | Endpoint | Autenticação | Descrição |
@@ -110,7 +107,6 @@ src/
 | GET | `/admin/notifications/telegram/status` | Status dos bots Telegram |
 | POST | `/admin/notifications/telegram/test` | Testa envio Telegram |
 | GET | `/admin/notifications/events/recent` | Log de eventos operacionais |
-| GET | `/admin/email-campaigns/stats` | Estatísticas de campanhas de e-mail |
 | GET | `/leads/admin` | Lista leads capturados |
 
 ---
@@ -156,10 +152,7 @@ CI/CD automático via GitHub Actions (`.github/workflows/api-ci.yml`):
 | `GEMINI_API_KEY` / `GEMINI_API_KEY_2` | Chaves Google Gemini (rotação automática) |
 | `MERCADO_PAGO_ACCESS_TOKEN` | Token do Mercado Pago |
 | `BILLING_WEBHOOK_SECRET` | Secret HMAC-SHA256 para validação do webhook MP |
-| `STRIPE_SECRET_KEY` | Secret key do Stripe |
-| `STRIPE_WEBHOOK_SECRET` | Secret para validação do webhook Stripe |
 | `BILLING_MICRO_SAAS_PRICE` | Preço em BRL (ex: `19.00`) |
-| `STRIPE_MICRO_SAAS_PRICE_USD` | Preço em USD (ex: `9.90`) |
 | `ADMIN_FREE_COUPON` | Cupom opcional e secreto para bypass administrativo gratuito |
 | `JWT_SECRET` | Secret JWT para admin |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` | Credenciais do admin |

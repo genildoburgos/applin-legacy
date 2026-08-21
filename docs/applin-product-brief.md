@@ -43,35 +43,21 @@ O Applin resolve os três automaticamente em menos de 3 minutos.
 | Item | Detalhe |
 |------|---------|
 | Modelo | Transacional (pay-per-use) |
-| Preço Brasil | R$ 19,00 por currículo desbloqueado (configurável via `BILLING_MICRO_SAAS_PRICE`) |
-| Preço Internacional | Configurável via `STRIPE_MICRO_SAAS_PRICE_USD` (exibido dinamicamente) |
+| Preço | R$ 19,00 por currículo desbloqueado (configurável via `BILLING_MICRO_SAAS_PRICE`) |
 | O que está incluso | PDF ATS-safe + DOCX editável + Relatório completo de compatibilidade |
 | Entrega | Automática por e-mail (Amazon SES) em segundos após o pagamento |
-| Pagamento Brasil | Pix ou Cartão de Crédito via **Mercado Pago** |
-| Pagamento Internacional | Cartão de Crédito via **Stripe** |
+| Pagamento | Pix ou Cartão de Crédito via **Mercado Pago** |
 | Garantia | Reembolso integral em 7 dias, sem perguntas |
 | Teste | 100% gratuito — análise e preview sem cartão |
 
 ---
 
-## Gateways de Pagamento
+## Gateway de Pagamento
 
-O Applin detecta automaticamente a região do usuário pela timezone do navegador e pelo idioma configurado, escolhendo o gateway ideal sem intervenção manual.
-
-### Brasil — Mercado Pago
-- Ativado para usuários com timezone brasileira (ex: `America/Sao_Paulo`) ou com idioma `pt-BR`.
+O Applin utiliza o **Mercado Pago** como seu provedor exclusivo de pagamento.
 - Aceita **Pix** e **Cartão de Crédito**.
 - O webhook do Mercado Pago valida a assinatura da transação e dispara automaticamente a geração e entrega do currículo.
 - Preço exibido em **R$ (BRL)**.
-
-### Internacional — Stripe
-- Ativado para todos os demais usuários fora do Brasil.
-- Aceita **Cartão de Crédito** (Visa, Mastercard, Amex e demais bandeiras suportadas pelo Stripe).
-- Webhook do Stripe (`/billing/stripe-webhook`) valida a assinatura e dispara o mesmo fluxo de entrega automática.
-- Preço exibido em **USD** para inglês e **USD** com formatação localizada para espanhol.
-- Checkouts internacionais do Stripe usam USD e o valor configurado em `STRIPE_MICRO_SAAS_PRICE_USD`.
-
-A lógica de detecção está no hook `useBillingRegion` no frontend. A seleção do provider no backend ocorre via campo `billingRegion` enviado no payload de checkout: `BR` → Mercado Pago, `US` → Stripe.
 
 ---
 
@@ -145,7 +131,7 @@ O Applin oferece geração de currículo em inglês no padrão internacional (EU
 - Formata o conteúdo para os padrões de recrutamento americano e europeu.
 - Compatível com ATS internacionais como Workday, Greenhouse, Lever e iCIMS.
 - Interface e e-mails disponíveis em inglês e espanhol via i18n.
-- Pagamento processado via **Stripe** em USD, com suporte a todas as principais bandeiras internacionais.
+- Pagamento processado de forma segura via **Mercado Pago** (em BRL).
 
 ---
 
@@ -174,51 +160,20 @@ O `/canvas` é onde ocorre o maior trabalho de conversão. O usuário já está 
 - **Zero cadastro** — só e-mail. Sem senha, sem conta, sem confirmação.
 - **Resultado antes do pagamento** — o usuário vê a prévia do currículo otimizado e o Score ATS completo antes de qualquer cobrança. Ver o resultado concreto é o principal driver de conversão.
 - **Paywall seletivo** — apenas os detalhes avançados do relatório (palavras-chave ausentes, sugestões por seção, pontos fortes e fracos) são bloqueados. O score e a prévia visual ficam visíveis, criando curiosidade sem frustrar.
-- **Preço contextualizado** — o valor exibido no botão de download usa o preço riscado (valor cheio) ao lado do preço real, reforçando percepção de desconto. O gateway (Mercado Pago ou Stripe) é selecionado automaticamente pela região do usuário.
+- **Preço contextualizado** — o valor exibido no botão de download usa o preço riscado (valor cheio) ao lado do preço real, reforçando percepção de desconto. O pagamento é feito de forma segura via Mercado Pago.
 - **Edição antes do download** — o usuário pode revisar e editar os dados extraídos pela IA antes de finalizar, aumentando confiança e reduzindo arrependimento pós-compra.
 - **Seleção de modelo e idioma** — o usuário escolhe o template visual e o idioma do currículo gerado (PT, EN, ES) antes de pagar.
 
-### Etapa 3 — Recuperação e Pós-Venda (Régua de E-mails)
+### Etapa 3 — Entrega Pós-Venda
 
-Todo o fluxo de e-mail é gerenciado pelo módulo `EmailCampaignsService` (NestJS) com agendamento persistido no DynamoDB e envio via **Amazon SES**. Existem dois funis independentes.
-
-#### Funil de Recuperação de Paywall (usuário gerou mas não comprou)
-
-Ativado automaticamente quando o currículo é gerado e o usuário não finaliza a compra. Composto por **5 e-mails sequenciais**:
-
-| E-mail | Disparo padrão | Tipo | Ângulo |
-|--------|---------------|------|--------|
-| 1 | 2 horas após geração | `paywall_recovery_1` | Exibe o score ATS real e as 3 palavras-chave ausentes identificadas — prova concreta do diagnóstico |
-| 2 | 24 horas | `paywall_recovery_2` | Autoridade e prova social — histórias de candidatos que foram chamados para entrevista |
-| 3 | 48 horas | `paywall_recovery_3` | Objeção de preço — reforça o valor de R$ 19,00 frente ao custo de perder a vaga |
-| 4 | 72 horas | `paywall_recovery_4` | Urgência leve — a vaga pode fechar |
-| 5 | 6 dias | `paywall_recovery_5` | Último follow-up antes de encerrar a régua |
-
-Cada e-mail contém um link personalizado que restaura a sessão do usuário diretamente no canvas (via `resumeId` + `publicEditToken`), sem precisar reenviar o currículo. Os e-mails são enriquecidos com dados reais do currículo gerado pelo `RecoveryEmailEnricher`.
-
-**Cancelamento automático:** se o usuário pagar antes de receber todos os e-mails (`payment_approved`) ou gerar um novo currículo (`new_resume_generated`), toda a régua ativa é cancelada imediatamente.
-
-#### Funil Pós-Venda (cliente que comprou)
-
-Ativado após pagamento confirmado. Composto por **5 e-mails** em um ciclo de retenção e expansão:
-
-| E-mail | Disparo padrão | Tipo | Objetivo |
-|--------|---------------|------|----------|
-| 1 | 2 horas após compra | `paid_customer_usage_check` | Verificar se recebeu os arquivos e confirmar entrega |
-| 2 | 5 dias | `paid_customer_feedback` | Coleta de feedback qualitativo (melhorou? foi chamado?) |
-| 3 | 10 dias | `paid_customer_repurchase_soft` | Sugestão de gerar nova versão para a próxima candidatura |
-| 4 | 14 dias | `paid_customer_testimonial_request` | Solicitação de depoimento (só disparado se o feedback não foi negativo) |
-| 5 | 30 dias | `paid_customer_reactivation` | Reativação para candidatos que sumiram após a compra |
+Após o pagamento ser aprovado, os arquivos (PDF + DOCX) e o relatório ATS são gerados e entregues por e-mail ao candidato em segundos.
 
 #### Infraestrutura de E-mail
 
 - **Provedor:** Amazon SES com suporte a HTML + texto simples (fallback).
 - **Logo inline:** logotipo do Applin embutido como Base64 (`cid:logo-full`) para evitar bloqueio de imagens externas.
-- **Remetentes separados:** e-mails transacionais (`MAIL_FROM`) e de marketing/recuperação (`MAIL_FROM_MARKETING`) usam endereços distintos para proteger a reputação do domínio transacional.
-- **Unsubscribe RFC 8058:** todos os e-mails de marketing incluem o header `List-Unsubscribe` com One-Click via token HMAC-SHA256. O usuário pode cancelar pelo provedor de e-mail sem interagir com nenhum formulário.
-- **Supressão automática:** antes de cada envio, o sistema consulta a lista de supressão do SES. E-mails marcados como spam ou com hard bounce são pulados e a campanha é cancelada com razão `unsubscribed`.
-- **Proteção contra race condition:** o processamento usa lock distribuído por DynamoDB (campo `lockToken` + `lockExpiresAt`) para garantir que cada e-mail seja enviado exatamente uma vez mesmo com múltiplas instâncias rodando.
-- **Idioma dinâmico:** todos os templates (entrega, pedido criado, lead capture, recovery) são renderizados em PT, EN ou ES conforme o idioma detectado na sessão do usuário.
+- **Supressão automática:** antes de cada envio, o sistema consulta a lista de supressão do SES. E-mails marcados como spam ou com hard bounce são pulados.
+- **Idioma dinâmico:** todos os templates (entrega, pedido criado, lead capture) são renderizados em PT, EN ou ES conforme o idioma detectado na sessão do usuário.
 
 ### Isca Digital (PLG — Product-Led Growth)
 
@@ -314,7 +269,7 @@ SEO tecnico:
 
 - **Zero fricção de entrada** — sem cadastro, sem login, sem senha.
 - **Transparência antes do pagamento** — o usuário vê o resultado completo antes de decidir pagar.
-- **Pagamento localizado** — Mercado Pago (Pix + Cartão) para o Brasil, Stripe (Cartão) para o mundo.
+- **Pagamento seguro** — Mercado Pago (Pix + Cartão).
 - **Multilíngue** — interface e currículo gerado em português, inglês e espanhol.
 - **Entrega instantânea** — PDF e DOCX no e-mail em segundos.
 - **ATS-safe por design** — formatação pensada para passar nos parsers da Gupy, Kenoby, LinkedIn e sistemas internacionais.

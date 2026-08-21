@@ -174,7 +174,7 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 
 *Desbloqueada pelas Sprints 1.2-A e 3.0-A. Implementar o Canvas 3.0 com base nos contratos Markdown aprovados. Os wireframes/PDFs de baixa fidelidade são apenas referências visuais e não constituem contrato de implementação. Preservar a arquitetura existente sempre que possível e evitar refatorações não necessárias ao novo fluxo.*
 
-- [ ] **[ST-1.2-13]** `[Front/UX]` Reestruturar o Canvas como um fluxo mobile-first linear conforme o contrato Canvas 3.0: boas-vindas, e-mail, situação profissional, experiência, profissão, vaga opcional, envio do currículo, resultado da extração/análise, planos e checkout.
+- [~] **[ST-1.2-13]** `[Front/UX]` Reestruturar o Canvas como um fluxo mobile-first linear conforme o contrato Canvas 3.0: boas-vindas, e-mail, situação profissional, experiência, profissão, vaga opcional, envio do currículo, resultado da extração/análise, planos e checkout.
 - [x] **[ST-1.2-14]** `[Front/UX]` Implementar navegação progressiva entre as etapas do Canvas 3.0, preservando as respostas do usuário e permitindo retornar às etapas anteriores sem perder os dados já informados.
 - [~] **[ST-1.2-15]** `[Front/UX]` Descontinuar a proposta anterior de exibir planos em um modal sobre a tela de resultado. Motivo: os planos passam a ocupar uma etapa própria do Canvas 3.0.
 - [~] **[ST-1.2-16]** `[Front/UX]` Descontinuar o botão `(X)` associado ao antigo modal de planos/pagamento. Motivo: o novo fluxo utiliza uma etapa própria de planos e mantém o Checkout Pro em nova aba.
@@ -185,7 +185,7 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 - [~] **[ST-1.2-21]** `[Front/UX]` Descontinuar a antiga etapa separada de checagem final focada em recaptura/confirmação de e-mail. Motivo: o e-mail passa a ser informado uma única vez no início do Canvas e reaproveitado durante planos, checkout e entrega.
 - [~] **[ST-1.2-22]** `[Front/IA]` Exibir após a extração uma confirmação contextual simples baseada nos dados reais identificados, utilizando profissão e vaga quando disponíveis, sem bloquear o caminho direto para os planos.
 - [~] **[ST-1.2-23]** `[Produto/UX]` Descontinuar o experimento de preview parcial ou borrado do currículo final antes dos planos. Motivo: o Canvas 3.0 permite análise do currículo antes da compra, enquanto os materiais finais pertencem ao fluxo pós-pagamento.
-- [ ] **[ST-1.2-24]** `[Front/UX]` Criar o carrossel de boas-vindas mobile-first com os conteúdos aprovados: "Comece do seu jeito", "Seus dados protegidos", "Você continua no controle", "Feito para sua vaga" e "Pagamento único. Sem assinatura.", mantendo CTA claro e sem transformar o onboarding em tutorial complexo.
+- [~] **[ST-1.2-24]** `[Front/UX]` Criar o carrossel de boas-vindas mobile-first com os conteúdos aprovados: "Comece do seu jeito", "Seus dados protegidos", "Você continua no controle", "Feito para sua vaga" e "Pagamento único. Sem assinatura.", mantendo CTA claro e sem transformar o onboarding em tutorial complexo.
 - [x] **[ST-1.2-25]** `[Front/UX]` Implementar as perguntas iniciais do Canvas 3.0, uma decisão por tela, contemplando e-mail, situação profissional, tipo de experiência e profissão/objetivo, utilizando linguagem simples para o público tradicional do Applin.
 - [x] **[ST-1.2-26]** `[Front/UX]` Criar a etapa opcional de vaga-alvo, permitindo informar ou colar a vaga e também continuar sem adicioná-la, deixando claro que a vaga ajuda a personalizar melhor os materiais.
 - [x] **[ST-1.2-27]** `[Front/UX]` Criar a etapa obrigatória de envio do currículo, priorizando uma ação simples de upload de PDF/DOCX e removendo do fluxo Canvas 3.0 a alternativa de preenchimento do zero.
@@ -219,7 +219,7 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 - [x] **[ST-3.0-23]** `[API/Queue]` Criar fila de falhas (Dead Letter Queue) para entregas que esgotarem as tentativas automáticas. Mecanismo: tabela DynamoDB `delivery_failures` com status, tentativas e timestamp — sem dependência de Redis. SQS pode ser avaliado se o volume justificar.
 - [x] **[ST-3.0-24]** `[Mail/SES]` Criar template de e-mail único apresentando claramente todos os materiais desbloqueados do Kit.
 - [ ] **[ST-3.0-25]** `[Mail]` Desativar e-mail marketing e manter apenas mensagens transacionais de geração, pagamento e segurança.
-- [ ] **[ST-3.0-25.2]** `[paymant]` desativar strip e manter mercado pago como fluxo unico de pagamento
+- [x] **[ST-3.0-25.2]** `[paymant]` desativar strip e manter mercado pago como fluxo unico de pagamento
 - [ ] **[ST-3.0-26]** `[Metrics]` Criar logs e métricas operacionais para acompanhar geração, pagamento, desbloqueio e download.
 - [ ] **[ST-3.0-27]** `[Docs]` Documentar endpoints, modelos de dados, estados e fluxos principais da API.
 - [ ] **[ST-3.0-28]** `[Testing]` Criar testes unitários, de integração e E2E para geração, pagamento e entrega do Kit.

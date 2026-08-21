@@ -8,9 +8,8 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 
 - **Zero fricção:** o usuário acessa `/canvas`, informa o e-mail, envia o currículo (PDF/DOCX ou texto) e a descrição da vaga. Sem conta, sem senha.
 - **IA em tempo real:** o Gemini extrai, otimiza e injeta palavras-chave. O usuário vê o preview do currículo e o Score ATS antes de pagar.
-- **Paywall transacional:** o desbloqueio (PDF + DOCX + relatório completo) é pago por uso. Gateway automático: **Mercado Pago** para o Brasil (Pix/Cartão) e **Stripe** para o mercado internacional (Cartão).
+- **Paywall transacional:** o desbloqueio (PDF + DOCX + relatório completo) é pago por uso. Gateway: **Mercado Pago** (Pix/Cartão).
 - **Entrega automática:** webhook valida o pagamento → gera PDF via Gotenberg → gera DOCX → faz upload no S3 privado → envia links assinados (7 dias) por e-mail via SES.
-- **Régua de e-mails:** quem gera e não paga entra em uma régua de 5 e-mails de recuperação. Quem paga entra em uma régua pós-venda de 5 e-mails.
 
 ---
 
@@ -26,8 +25,8 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
    Gemini  Gotenberg  S3/DynamoDB  SES/Telegram
    (IA)    (PDF/DOCX) (Storage)    (Notificações)
             |
-    Mercado Pago / Stripe
-    (Webhook → entrega automática)
+     Mercado Pago
+     (Webhook → entrega automática)
 ```
 
 ### Stack Completo
@@ -42,8 +41,7 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 | Banco de dados | AWS DynamoDB (On-Demand) |
 | Storage | AWS S3 (bucket privado, presigned URLs) |
 | E-mail | Amazon SES |
-| Pagamento BR | Mercado Pago (Pix + Cartão) |
-| Pagamento INT | Stripe (Cartão) |
+| Pagamento | Mercado Pago (Pix + Cartão) |
 | Alertas | Telegram (2 bots: vendas + erros) |
 | Infra | Docker, GitHub Actions CI/CD para API, Vercel Preview/Deploy para frontend, Cloudflare Tunnel |
 
@@ -83,7 +81,7 @@ applin/
 - Docker + Docker Compose
 - Credenciais AWS (DynamoDB, S3, SES)
 - Chave Google Gemini API
-- Token Mercado Pago (e/ou Stripe para internacional)
+- Token Mercado Pago
 
 ### 1. Backend (API + Gotenberg + Cloudflare Tunnel)
 
@@ -130,13 +128,12 @@ Validação e deploy:
 | Método | Endpoint | Descrição |
 |--------|----------|-----------|
 | POST | `/resumes/public/generate` | Gera currículo otimizado com IA (3 req/h/IP) |
-| GET | `/resumes/public/:id` | Recupera sessão por token (link de e-mail) |
+| GET | `/resumes/public/:id` | Recupera sessão |
 | PATCH | `/resumes/public/:id` | Edita currículo (requer `x-resume-edit-token`) |
 | POST | `/resumes/public/:id/preview-html` | Gera HTML de preview |
-| POST | `/billing/public-checkout` | Cria checkout (MP ou Stripe, por `billingRegion`) |
+| POST | `/billing/public-checkout` | Cria checkout (Mercado Pago) |
 | GET | `/billing/public-order/:orderId` | Consulta status do pedido e URLs de download |
 | POST | `/billing/webhook` | Webhook Mercado Pago |
-| POST | `/billing/stripe-webhook` | Webhook Stripe |
 | POST | `/leads/capture` | Captura lead (isca digital — template grátis) |
 
 ---

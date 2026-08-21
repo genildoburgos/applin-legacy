@@ -813,10 +813,10 @@ describe('BillingService', () => {
     }));
   });
 
-  it('não expõe checkout Stripe expirado', async () => {
+  it('não expõe checkout de outro provedor expirado', async () => {
     dynamoClientMock.send.mockResolvedValue({ Item: {
-      paymentId: 'ord_expired', provider: 'stripe', status: 'PENDING',
-      isMicroSaas: true, paymentUrl: 'https://checkout.stripe.com/expired',
+      paymentId: 'ord_expired', provider: 'other', status: 'PENDING',
+      isMicroSaas: true, paymentUrl: 'https://checkout.other.com/expired',
       checkoutExpiresAt: Date.now() - 1_000,
     } });
 
@@ -865,11 +865,10 @@ describe('BillingService', () => {
     },
   );
 
-  it('saneia Mercado Pago pendente com preco antigo sem alterar Stripe', async () => {
+  it('saneia Mercado Pago pendente com preco antigo', async () => {
     dynamoClientMock.send.mockImplementation((command) => command instanceof ScanCommand
       ? Promise.resolve({ Items: [
           { paymentId: 'ord_mp', provider: 'MERCADO_PAGO', status: 'PENDING', isMicroSaas: true, amount: 9.9 },
-          { paymentId: 'ord_us', provider: 'stripe', status: 'PENDING', isMicroSaas: true, amount: 9.9 },
         ] })
       : Promise.resolve({}));
     await expect(service.sanitizePendingMercadoPagoTransactions()).resolves.toBe(1);

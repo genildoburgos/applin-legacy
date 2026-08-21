@@ -27,7 +27,6 @@ import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-r
 import { ResumesService } from '../resumes/resumes.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
 import { AnalysisService } from '../resumes/analysis.service';
-import { EmailCampaignsService } from '../email-campaigns/email-campaigns.service';
 import {
   SUPPORTED_RESUME_TEMPLATE_IDS,
   type ResumeTemplateId,
@@ -157,8 +156,6 @@ export class BillingService {
     private readonly operationalEventsService?: OperationalEventsService,
     @Optional()
     private readonly monitoringService?: MonitoringService,
-    @Optional()
-    private readonly emailCampaignsService?: EmailCampaignsService,
     @Optional() private readonly deliveryService?: DeliveryService,
     @Optional() private readonly kitRepository?: KitRepository,
   ) {
@@ -1108,19 +1105,6 @@ export class BillingService {
       );
     }
 
-    // Cancela a campanha de recuperação imediatamente ao receber a notificação de pagamento aprovado
-    try {
-      await this.emailCampaignsService?.cancelByResumeId(resumeId, 'payment_approved');
-    } catch (err: unknown) {
-      this.logger.error(
-        JSON.stringify({
-          event: 'PAYWALL_RECOVERY_CANCEL_FAILED',
-          resumeId,
-          error: err instanceof Error ? err.message : 'unknown',
-        }),
-      );
-    }
-
     try {
 
       // Gera o PDF
@@ -1224,24 +1208,7 @@ export class BillingService {
         this.logger.error(`Failed to send payment_approved to PostHog: ${posthogErr instanceof Error ? posthogErr.message : posthogErr}`);
       }
 
-      // Agenda a régua de relacionamento de e-mails pós-compra (5 passos)
-      try {
-        const candidateName = (resume.data?.name as string | undefined) || undefined;
-        await this.emailCampaignsService?.schedulePaidCustomerFunnel({
-          email,
-          resumeId,
-          candidateName,
-          lang,
-        });
-      } catch (funnelErr) {
-        this.logger.error(
-          JSON.stringify({
-            event: 'PAID_CUSTOMER_FUNNEL_SCHEDULE_FAILED',
-            resumeId,
-            error: funnelErr instanceof Error ? funnelErr.message : 'unknown',
-          }),
-        );
-      }
+
 
       // Distingue cupom admin de pagamento real para manter métricas de conversão limpas
       if (mpPaymentId.startsWith('coupon_')) {
@@ -2117,11 +2084,10 @@ export class BillingService {
         ExclusiveStartKey: exclusiveStartKey,
       }));
       for (const order of (result.Items ?? []) as TransactionRecord[]) {
-        const provider = order.provider?.toLowerCase();
         const currentPriceCents = this.amountToCents(
           resolveOfferSnapshot(order.offerId, 'BRL').amount,
         );
-        if (provider?.includes('stripe') || !order.isMicroSaas ||
+        if (!order.isMicroSaas ||
             this.amountToCents(order.amount) === currentPriceCents) continue;
         try {
           await this.dynamoClient.send(new UpdateCommand({

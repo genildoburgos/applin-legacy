@@ -211,13 +211,10 @@ export function getScoreColor(score: number): string {
 
 /** Bloco de info de provedor de pagamento */
 export function buildPaymentProviderNote(paymentUrl: string, lang: string = 'pt'): string {
-  const isStripe = paymentUrl.includes('stripe.com');
-  const provider = isStripe ? 'Stripe' : 'Mercado Pago';
-  
   const texts = {
-    pt: `Pagamento processado de forma segura pelo <strong>${provider}</strong>.`,
-    en: `Payment processed securely by <strong>${provider}</strong>.`,
-    es: `Pago procesado de forma segura por <strong>${provider}</strong>.`
+    pt: `Pagamento processado de forma segura pelo <strong>Mercado Pago</strong>.`,
+    en: `Payment processed securely by <strong>Mercado Pago</strong>.`,
+    es: `Pago procesado de forma segura por <strong>Mercado Pago</strong>.`
   };
   
   const text = texts[lang as keyof typeof texts] || texts.pt;
