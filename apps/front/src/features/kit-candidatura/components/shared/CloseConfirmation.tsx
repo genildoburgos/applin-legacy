@@ -64,6 +64,7 @@ export function CloseConfirmation({ open, onConfirm, onCancel }: CloseConfirmati
             &ldquo;{testimonial.text}&rdquo;
           </p>
           <div className="mt-3 flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={testimonial.image}
               alt={testimonial.name}

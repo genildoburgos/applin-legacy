@@ -78,6 +78,7 @@ export function ExperienceStep() {
                   : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50',
               )}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={option.image}
                 alt=""

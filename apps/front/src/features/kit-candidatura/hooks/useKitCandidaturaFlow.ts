@@ -28,6 +28,7 @@ export function useKitCandidaturaFlow() {
     hydrateFromStorage();
     const savedDraft = loadDraft();
     if (savedDraft?.email) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setEmail(savedDraft.email);
     }
   }, [hydrateFromStorage]);
