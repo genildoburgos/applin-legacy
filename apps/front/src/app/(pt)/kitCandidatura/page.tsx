@@ -17,28 +17,28 @@ export const metadata: Metadata = {
 
 export default function KitCandidaturaPage() {
   return (
-    <div data-theme="obsidian" className="dark min-h-screen bg-[#06101e] text-slate-100 flex flex-col selection:bg-[#f5b700]/30 selection:text-white">
-      {/* Header dedicado (conforme layout enviado) */}
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col selection:bg-[#f5b700]/30 selection:text-slate-900">
+      {/* Header dedicado (Midnight Navy Dark) */}
       <KitHeader />
 
       <main className="flex-1">
-        {/* 1. Hero com Captura Direta de E-mail e Mockup Visual */}
+        {/* 1. Hero com Captura Direta de E-mail e Mockup Visual (Midnight Navy Dark) */}
         <KitHeroAragon />
 
-        {/* 2. Prova Social e Comparativo Antes/Depois */}
+        {/* 2. Prova Social e Comparativo Antes/Depois (Aragon AI Light) */}
         <KitSocialProofAndComparison />
 
-        {/* 3. Módulos e Serviços Inclusos no Kit */}
+        {/* 3. Módulos e Serviços Inclusos no Kit (Aragon AI Light) */}
         <KitServicesGrid />
 
-        {/* 4. Planos Transparentes e Pagamento Único */}
+        {/* 4. Planos Transparentes e Pagamento Único (Aragon AI Light) */}
         <PricingSection />
 
-        {/* 5. Garantias, Perguntas Frequentes e CTA Final */}
+        {/* 5. Garantias, Perguntas Frequentes e CTA Final (Aragon AI Light + Pre-Footer Dark Banner) */}
         <KitFaqAndGuarantees />
       </main>
 
-      {/* Footer dedicado */}
+      {/* Footer dedicado (Midnight Navy Dark) */}
       <KitFooter />
 
       {/* Modal interativo do fluxo canvas */}

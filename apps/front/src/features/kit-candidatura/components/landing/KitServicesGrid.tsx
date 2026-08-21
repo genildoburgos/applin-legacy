@@ -17,8 +17,8 @@ const services: ServiceCard[] = [
   {
     id: 'curriculo',
     badge: 'Formatos Word (.docx) + PDF',
-    badgeColor: 'border-[#f5b700]/30 bg-[#f5b700]/10 text-[#f5b700]',
-    icon: <FileText className="h-6 w-6 text-[#f5b700]" />,
+    badgeColor: 'border-amber-200/80 bg-amber-50 text-amber-800',
+    icon: <FileText className="h-6 w-6 text-amber-600" />,
     title: 'Currículo Profissional ATS',
     description: 'Reestruturado com inteligência artificial para leitura perfeita nos sistemas Gupy, Catho, Workday e Kenoby.',
     deliverables: [
@@ -31,8 +31,8 @@ const services: ServiceCard[] = [
   {
     id: 'alinhamento',
     badge: 'Otimização para a Vaga',
-    badgeColor: 'border-[#38bdf8]/30 bg-[#38bdf8]/10 text-[#38bdf8]',
-    icon: <Target className="h-6 w-6 text-[#38bdf8]" />,
+    badgeColor: 'border-sky-200/80 bg-sky-50 text-sky-800',
+    icon: <Target className="h-6 w-6 text-sky-600" />,
     title: 'Alinhamento Direcionado à Vaga',
     description: 'Análise detalhada do seu histórico contra os requisitos da vaga para destacar as palavras-chave certas.',
     deliverables: [
@@ -45,8 +45,8 @@ const services: ServiceCard[] = [
   {
     id: 'recrutador',
     badge: 'Carta + WhatsApp + E-mail',
-    badgeColor: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
-    icon: <MailCheck className="h-6 w-6 text-emerald-400" />,
+    badgeColor: 'border-emerald-200/80 bg-emerald-50 text-emerald-800',
+    icon: <MailCheck className="h-6 w-6 text-emerald-600" />,
     title: 'Kit de Contato com Recrutadores',
     description: 'Mensagens formais e estratégicas prontas para envio, transmitindo credibilidade imediata ao gestor da vaga.',
     deliverables: [
@@ -59,8 +59,8 @@ const services: ServiceCard[] = [
   {
     id: 'entrevista',
     badge: 'Simulação & Roteiro',
-    badgeColor: 'border-purple-400/30 bg-purple-400/10 text-purple-300',
-    icon: <UserCheck className="h-6 w-6 text-purple-300" />,
+    badgeColor: 'border-purple-200/80 bg-purple-50 text-purple-800',
+    icon: <UserCheck className="h-6 w-6 text-purple-600" />,
     title: 'Preparatório para a Entrevista',
     description: 'Orientações práticas e simulação para você responder com segurança e autoridade na conversa com o RH.',
     deliverables: [
@@ -85,23 +85,23 @@ export function KitServicesGrid() {
   };
 
   return (
-    <section id="servicos" className="relative bg-[#06101e] py-18 px-6 border-b border-slate-800/80">
+    <section id="servicos" className="relative bg-white py-18 md:py-24 px-6 border-b border-slate-200/80">
       <div className="mx-auto max-w-7xl">
         {/* Section Header */}
         <div className="mb-14 text-center max-w-3xl mx-auto">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#f5b700]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 px-3.5 py-1 text-xs font-semibold tracking-wide">
             Entregáveis do Kit
           </span>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white md:text-4xl">
+          <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
             Tudo o que você precisa para conquistar seu próximo emprego
           </h2>
-          <p className="mt-3 text-sm text-slate-300 md:text-base">
+          <p className="mt-3 text-sm text-slate-600 md:text-base leading-relaxed">
             Materiais prontos para você se candidatar com segurança, passar na triagem e se destacar na entrevista.
           </p>
         </div>
 
         {/* 2x2 Services Grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 max-w-6xl mx-auto">
           {services.map((service) => (
             <div
               key={service.id}
@@ -114,12 +114,12 @@ export function KitServicesGrid() {
                   handleScrollToStart();
                 }
               }}
-              className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0d1e36]/70 p-6 md:p-8 backdrop-blur-md transition-all duration-300 hover:border-[#f5b700]/40 hover:bg-[#0d1e36]/90 hover:shadow-[0_0_30px_rgba(245,183,0,0.12)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#f5b700]"
+              className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 md:p-8 shadow-xs transition-all duration-300 hover:border-slate-300 hover:shadow-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500"
             >
               <div>
                 {/* Top icon and badge */}
                 <div className="flex items-center justify-between gap-3 mb-5">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/5 border border-white/10 transition-colors group-hover:bg-[#f5b700]/15 group-hover:border-[#f5b700]/30">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50 border border-slate-200/80 transition-colors group-hover:bg-amber-50 group-hover:border-amber-200">
                     {service.icon}
                   </div>
                   <span className={`rounded-full border px-3 py-1 text-2xs font-bold tracking-wide ${service.badgeColor}`}>
@@ -128,18 +128,18 @@ export function KitServicesGrid() {
                 </div>
 
                 {/* Title and Description */}
-                <h3 className="text-xl font-bold text-white transition-colors group-hover:text-[#f5b700]">
+                <h3 className="text-xl font-bold text-slate-900 transition-colors group-hover:text-amber-600">
                   {service.title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-300 md:text-sm">
+                <p className="mt-2 text-xs leading-relaxed text-slate-600 md:text-sm">
                   {service.description}
                 </p>
 
                 {/* Deliverables List */}
-                <ul className="mt-5 space-y-2.5 border-t border-white/10 pt-4">
+                <ul className="mt-5 space-y-2.5 border-t border-slate-100 pt-4">
                   {service.deliverables.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-200 md:text-sm">
-                      <Check className="h-4 w-4 shrink-0 text-[#f5b700] mt-0.5" />
+                    <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-700 md:text-sm">
+                      <Check className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -147,7 +147,7 @@ export function KitServicesGrid() {
               </div>
 
               {/* Card Action Link */}
-              <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-bold text-[#f5b700]">
+              <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-bold text-slate-900 group-hover:text-amber-600 transition-colors">
                 <span>Gerar meu Kit com este serviço</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1.5" />
               </div>

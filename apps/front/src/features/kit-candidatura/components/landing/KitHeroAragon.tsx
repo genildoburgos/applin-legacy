@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { ArrowRight, CheckCircle2, FileText, Sparkles, Shield, Check, RefreshCw } from 'lucide-react';
 import { useKitCandidaturaFlow } from '../../hooks/useKitCandidaturaFlow';
 import { validateEmail } from '../../lib/validation';
@@ -32,12 +33,27 @@ export function KitHeroAragon() {
       id="kit-start"
       className="relative overflow-hidden bg-[#06101e] pt-12 pb-16 md:pt-18 md:pb-24 px-6 border-b border-slate-800/80"
     >
-      {/* Ambient background glow effects */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#f5b700]/15 via-[#38bdf8]/10 to-transparent blur-3xl opacity-70" />
-      <div className="pointer-events-none absolute top-1/3 -right-40 w-96 h-96 bg-[#38bdf8]/10 blur-3xl rounded-full" />
-      <div className="pointer-events-none absolute bottom-0 -left-40 w-96 h-96 bg-[#f5b700]/10 blur-3xl rounded-full" />
+      {/* Background Hero Image with Opacity & Gradient Overlay (Enhanced exposure) */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <Image
+          src="/profissionais-de-negócios-feliz-em-pé-em.webp"
+          alt="Profissionais de diversas áreas e carreiras"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[center_20%] opacity-45 filter brightness-110 contrast-115"
+        />
+        {/* Dark Navy & Ambient Gradient Overlay to preserve text readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#06101e]/92 via-[#06101e]/65 to-[#06101e]/85" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#06101e] via-transparent to-[#06101e]/60" />
+      </div>
 
-      <div className="relative mx-auto max-w-7xl">
+      {/* Ambient background glow effects */}
+      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#f5b700]/15 via-[#38bdf8]/10 to-transparent blur-3xl opacity-70 z-0" />
+      <div className="pointer-events-none absolute top-1/3 -right-40 w-96 h-96 bg-[#38bdf8]/10 blur-3xl rounded-full z-0" />
+      <div className="pointer-events-none absolute bottom-0 -left-40 w-96 h-96 bg-[#f5b700]/10 blur-3xl rounded-full z-0" />
+
+      <div className="relative z-10 mx-auto max-w-7xl">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
           {/* Left Column: Headline, Value Proposition and Email Capture */}
           <div className="flex flex-col items-start text-left lg:col-span-7">

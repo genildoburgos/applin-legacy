@@ -70,17 +70,17 @@ export function PricingSection() {
   };
 
   return (
-    <section id="planos" className="relative bg-[#081426] py-18 px-6 border-b border-slate-800/80">
+    <section id="planos" className="relative bg-[#F8FAFC] py-18 md:py-24 px-6 border-b border-slate-200/80">
       <div className="mx-auto max-w-7xl">
         {/* Section Header */}
         <div className="mb-14 text-center max-w-3xl mx-auto">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#f5b700]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 px-3.5 py-1 text-xs font-semibold tracking-wide">
             Investimento Transparente
           </span>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white md:text-4xl">
+          <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
             Escolha o Plano Ideal para a Sua Candidatura
           </h2>
-          <p className="mt-3 text-sm text-slate-300 md:text-base">
+          <p className="mt-3 text-sm text-slate-600 md:text-base leading-relaxed">
             Pagamento único via Pix ou Cartão. Sem contratos, sem renovação automática e sem assinaturas escondidas.
           </p>
         </div>
@@ -93,39 +93,43 @@ export function PricingSection() {
             return (
               <div
                 key={plan.id}
-                className={`relative flex flex-col justify-between rounded-2xl border p-7 backdrop-blur-xl transition-all duration-300 ${
+                className={`relative flex flex-col justify-between rounded-2xl p-7 transition-all duration-300 ${
                   plan.highlighted
-                    ? 'border-[#f5b700] bg-[#0d1e36] ring-1 ring-[#f5b700] shadow-[0_0_40px_rgba(245,183,0,0.18)] scale-[1.03] z-10'
-                    : 'border-white/10 bg-[#0d1e36]/60 hover:border-white/20'
+                    ? 'border-2 border-slate-900 bg-white ring-2 ring-slate-900/10 shadow-xl scale-[1.02] z-10'
+                    : 'border border-slate-200/90 bg-white shadow-xs hover:shadow-md hover:border-slate-300'
                 }`}
               >
                 {/* Highlight Badge */}
                 {plan.badge && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#f5b700] px-4 py-1 text-2xs font-black uppercase text-[#06101e] shadow-md flex items-center gap-1.5">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#f5b700] px-4 py-1 text-2xs font-black uppercase text-[#06101e] shadow-sm flex items-center gap-1.5">
                     <Star className="h-3.5 w-3.5 fill-[#06101e] text-[#06101e]" />
                     <span>{plan.badge}</span>
                   </div>
                 )}
 
                 <div>
-                  <h3 className="text-xl font-bold text-white">{plan.name}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300 min-h-[32px]">
+                  <h3 className="text-xl font-bold text-slate-900">{plan.name}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 min-h-[32px]">
                     {plan.subtitle}
                   </p>
 
-                  <div className="my-6 border-y border-white/10 py-4">
+                  <div className="my-6 border-y border-slate-100 py-4">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-4xl font-black text-white font-mono tracking-tight">
+                      <span className="text-4xl font-black text-slate-900 font-mono tracking-tight">
                         {formattedPrice}
                       </span>
-                      <span className="text-xs text-slate-400 font-medium">/ pagamento único</span>
+                      <span className="text-xs text-slate-500 font-medium">/ pagamento único</span>
                     </div>
                   </div>
 
                   <ul className="space-y-3">
                     {plan.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-200 md:text-sm">
-                        <Check className="h-4 w-4 shrink-0 text-[#f5b700] mt-0.5" />
+                      <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-700 md:text-sm">
+                        <Check
+                          className={`h-4 w-4 shrink-0 mt-0.5 ${
+                            plan.highlighted ? 'text-emerald-600' : 'text-slate-600'
+                          }`}
+                        />
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -138,8 +142,8 @@ export function PricingSection() {
                     onClick={handleSelectPlan}
                     className={`w-full py-3.5 px-4 rounded-xl font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
                       plan.highlighted
-                        ? 'bg-[#f5b700] text-[#06101e] hover:bg-[#fbbf24] shadow-[0_0_20px_rgba(245,183,0,0.3)] hover:scale-[1.02]'
-                        : 'bg-white/10 text-white hover:bg-white/20'
+                        ? 'bg-[#f5b700] text-[#06101e] hover:bg-[#fbbf24] shadow-md hover:shadow-lg hover:scale-[1.01]'
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-900'
                     }`}
                   >
                     <span>{plan.ctaLabel}</span>

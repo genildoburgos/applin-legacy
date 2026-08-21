@@ -38,17 +38,17 @@ const faqs: FaqItem[] = [
 
 const guarantees = [
   {
-    icon: <FileCheck className="h-5 w-5 text-[#f5b700]" />,
+    icon: <FileCheck className="h-5 w-5 text-amber-500" />,
     title: 'Word (.docx) + PDF',
     description: 'Arquivos 100% editáveis no seu computador ou celular.',
   },
   {
-    icon: <Shield className="h-5 w-5 text-emerald-400" />,
+    icon: <Shield className="h-5 w-5 text-emerald-600" />,
     title: 'Privacidade Total',
     description: 'Seus dados são confidenciais e protegidos por criptografia.',
   },
   {
-    icon: <Zap className="h-5 w-5 text-[#38bdf8]" />,
+    icon: <Zap className="h-5 w-5 text-sky-500" />,
     title: 'Entrega Imediata',
     description: 'Receba seus materiais diretamente no seu e-mail.',
   },
@@ -73,21 +73,21 @@ export function KitFaqAndGuarantees() {
   };
 
   return (
-    <section id="duvidas" className="relative bg-[#06101e] py-18 px-6">
+    <section id="duvidas" className="relative bg-white py-18 md:py-24 px-6">
       <div className="mx-auto max-w-7xl">
         {/* 3 Trust Pillars */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 mb-16">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 mb-16 max-w-6xl mx-auto">
           {guarantees.map((item, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-4 rounded-2xl border border-white/10 bg-[#0d1e36]/70 p-6 backdrop-blur-md"
+              className="flex items-start gap-4 rounded-2xl border border-slate-200/90 bg-slate-50/60 p-6 shadow-xs hover:shadow-md transition-all"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/5 border border-white/10">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200/80 shadow-2xs">
                 {item.icon}
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">{item.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-300 md:text-sm">
+                <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 md:text-sm">
                   {item.description}
                 </p>
               </div>
@@ -96,30 +96,30 @@ export function KitFaqAndGuarantees() {
         </div>
 
         {/* FAQ Section */}
-        <div className="rounded-3xl border border-white/10 bg-[#0d1e36]/80 p-6 md:p-10 backdrop-blur-xl shadow-2xl mb-16">
+        <div className="rounded-3xl border border-slate-200/90 bg-[#F8FAFC] p-6 md:p-10 shadow-xs mb-16 max-w-6xl mx-auto">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#f5b700]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 px-3.5 py-1 text-xs font-semibold tracking-wide">
                 Tire suas dúvidas
               </span>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white md:text-3xl">
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">
                 Perguntas Frequentes
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">
                 Tudo o que você precisa saber sobre formatos, compatibilidade ATS, entrega e segurança.
               </p>
 
               {/* WhatsApp Support Card */}
-              <div className="mt-8 rounded-2xl border border-emerald-500/20 bg-emerald-950/30 p-4">
-                <p className="text-xs font-semibold text-emerald-300 flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4 text-emerald-400 shrink-0" />
+              <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4">
+                <p className="text-xs font-semibold text-emerald-900 flex items-center gap-2">
+                  <MessageCircle className="h-4 w-4 text-emerald-600 shrink-0" />
                   Ainda possui alguma dúvida específica?
                 </p>
                 <a
                   href="https://wa.me/5511999999999?text=Olá,%20gostaria%20de%20tirar%20dúvidas%20sobre%20o%20Kit%20Candidatura"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:text-emerald-300 hover:underline transition-colors"
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline transition-colors"
                 >
                   <span>Falar com o suporte no WhatsApp</span>
                   <ArrowRight className="h-3 w-3" />
@@ -134,26 +134,26 @@ export function KitFaqAndGuarantees() {
                 return (
                   <div
                     key={idx}
-                    className={`rounded-xl border transition-colors ${
+                    className={`rounded-xl border transition-all ${
                       isOpen
-                        ? 'border-[#f5b700]/40 bg-[#06101e]/90'
-                        : 'border-white/5 bg-[#06101e]/50 hover:border-white/15'
+                        ? 'border-slate-300 bg-slate-50/80 shadow-xs'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => toggleFaq(idx)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left text-sm font-bold text-white focus:outline-none"
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left text-sm font-bold text-slate-900 focus:outline-none"
                     >
                       <span>{faq.pergunta}</span>
                       <ChevronDown
                         className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 text-[#f5b700]' : ''
+                          isOpen ? 'rotate-180 text-amber-600' : ''
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-4 pb-4 text-xs leading-relaxed text-slate-300 md:text-sm animate-in fade-in duration-150">
+                      <div className="px-4 pb-4 text-xs leading-relaxed text-slate-600 md:text-sm animate-in fade-in duration-150">
                         {faq.resposta}
                       </div>
                     )}
@@ -164,8 +164,8 @@ export function KitFaqAndGuarantees() {
           </div>
         </div>
 
-        {/* Aragon-Style Bottom CTA Box */}
-        <div className="relative overflow-hidden rounded-3xl border border-[#f5b700]/40 bg-gradient-to-br from-[#0d1e36] via-[#0b1b30] to-[#121c2e] p-8 md:p-12 text-center shadow-[0_0_50px_rgba(245,183,0,0.12)]">
+        {/* Aragon-Style Bottom Dark CTA Box */}
+        <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-[#081426] via-[#0d1e36] to-[#06101e] p-8 md:p-12 text-center shadow-2xl text-white max-w-6xl mx-auto">
           <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-96 h-40 bg-[#f5b700]/20 blur-3xl rounded-full" />
 
           <span className="relative text-xs font-bold uppercase tracking-widest text-[#f5b700]">
