@@ -38,7 +38,8 @@ npm run test:e2e     # jest --config ./test/jest-e2e.json
 
 ### Docker — Local (builds from source)
 ```bash
-docker compose -f apps/docker-compose.yml up -d --build
+cp infra/docker/test/.env.example infra/docker/test/.env
+docker compose -f infra/docker/test/docker-compose.yml up -d --build
 ```
 API available at `http://localhost:3000` | Swagger at `http://localhost:3000/api`
 
