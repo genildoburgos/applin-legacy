@@ -134,6 +134,7 @@ export interface TransactionRecord {
   publicEditToken?: string;
   planId?: PlanId;
   kitId?: string;
+  paymentConfirmationSentAt?: number;
   upgradeFromPlanId?: PlanId;
 }
 
@@ -183,6 +184,20 @@ export class BillingService {
       return 0;
     }
     return Math.round(amount * 100);
+  }
+
+  private getCurrentOrderPriceCents(order: Pick<TransactionRecord, 'planId' | 'upgradeFromPlanId' | 'offerId'>): number {
+    if (order.planId) {
+      const targetPlan = resolvePlanById(order.planId);
+      if (order.upgradeFromPlanId) {
+        return Math.max(
+          0,
+          targetPlan.priceInCents - resolvePlanById(order.upgradeFromPlanId).priceInCents,
+        );
+      }
+      return targetPlan.priceInCents;
+    }
+    return this.amountToCents(resolveOfferSnapshot(order.offerId, 'BRL').amount);
   }
 
   public paymentMatchesOrder(
@@ -817,7 +832,15 @@ export class BillingService {
         return { received: true, credited: false };
       }
 
-      const statusesEligibleForApprovedPayment = ['PENDING', 'PRICE_STALE', 'EXPIRED'];
+      const statusesEligibleForApprovedPayment = [
+        'PENDING',
+        'PRICE_STALE',
+        'EXPIRED',
+        // Permite reprocessar um pagamento que foi colocado em revisão por
+        // uma validação antiga de preço. A validação atual ainda exige valor
+        // e moeda exatamente iguais antes de liberar a entrega.
+        'PAYMENT_REQUIRES_REVIEW',
+      ];
       // PRICE_STALE/EXPIRED describe an unpaid checkout and must not hide a later approved payment.
       if (!statusesEligibleForApprovedPayment.includes(order.status ?? '')) {
         this.trace('BILLING_WEBHOOK_ALREADY_PROCESSED', {
@@ -830,9 +853,7 @@ export class BillingService {
       }
 
       const expectedCents = this.amountToCents(order.amount);
-      const currentPriceCents = this.amountToCents(
-        resolveOfferSnapshot(order.offerId, 'BRL').amount,
-      );
+      const currentPriceCents = this.getCurrentOrderPriceCents(order);
       const paidCents = this.amountToCents(paymentDataRaw.transaction_amount);
       const paidCurrency = paymentDataRaw.currency_id?.toUpperCase();
       const hasStalePrice = expectedCents !== currentPriceCents;
@@ -845,11 +866,11 @@ export class BillingService {
         await this.dynamoClient.send(new UpdateCommand({
           TableName: this.transactionsTable,
           Key: { paymentId: externalRef },
-          ConditionExpression: '#status IN (:pending, :priceStale, :expired)',
+          ConditionExpression: '#status IN (:pending, :priceStale, :expired, :requiresReview)',
           UpdateExpression: 'SET #status = :mismatch, mpPaymentId = :mpPaymentId, updatedAt = :updatedAt REMOVE paymentUrl',
           ExpressionAttributeNames: { '#status': 'status' },
           ExpressionAttributeValues: {
-            ':pending': 'PENDING', ':priceStale': 'PRICE_STALE', ':expired': 'EXPIRED',
+            ':pending': 'PENDING', ':priceStale': 'PRICE_STALE', ':expired': 'EXPIRED', ':requiresReview': 'PAYMENT_REQUIRES_REVIEW',
             ':mismatch': invalidStatus,
             ':mpPaymentId': mpPaymentId, ':updatedAt': Date.now(),
           },
@@ -898,13 +919,14 @@ export class BillingService {
           new UpdateCommand({
             TableName: this.transactionsTable,
             Key: { paymentId: externalRef },
-            ConditionExpression: '#status IN (:pending, :priceStale, :expired)',
+            ConditionExpression: '#status IN (:pending, :priceStale, :expired, :requiresReview)',
             UpdateExpression: 'SET #status = :processing, mpPaymentId = :mpPaymentId, updatedAt = :updatedAt',
             ExpressionAttributeNames: { '#status': 'status' },
             ExpressionAttributeValues: {
               ':pending': 'PENDING',
               ':priceStale': 'PRICE_STALE',
               ':expired': 'EXPIRED',
+              ':requiresReview': 'PAYMENT_REQUIRES_REVIEW',
               ':processing': 'PROCESSING',
               ':mpPaymentId': mpPaymentId,
               ':updatedAt': Date.now(),
@@ -920,10 +942,40 @@ export class BillingService {
         return { received: true, credited: false, duplicate: true };
       }
 
+      // O pagamento foi validado e a ordem foi reservada atomically. Enviamos
+      // esta confirmação antes de iniciar a geração, sem fazer a entrega
+      // depender do SES: uma indisponibilidade de e-mail não pode deixar o
+      // pagamento preso em PROCESSING.
+      if (order.isMicroSaas) {
+        await this.sendPaymentConfirmationWithRetry({
+          to: order.email!,
+          orderId: externalRef,
+          amount: order.amount,
+          currency: order.currency,
+          lang: order.uiLanguage,
+        });
+      }
+
       if (order.isMicroSaas) {
         if (order.planId && this.deliveryService) {
-          await this.deliveryService.dispatchKitDelivery({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, planId: order.planId });
-          return { received: true, credited: true };
+          try {
+            if (order.publicEditToken) {
+              await this.resumesService.ensurePaidPublicDraftCompleted(
+                order.resumeId!,
+                order.publicEditToken,
+                externalRef,
+                order.offerId === 'PDF_ONLY' || order.offerId === 'resume_pdf' ? 'PDF_ONLY' : 'COMPLETE',
+              );
+            }
+            const kit = await this.deliveryService.dispatchKitDelivery({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, planId: order.planId });
+            return { received: true, credited: kit.status === 'COMPLETED' };
+          } catch (error: unknown) {
+            await this.markTransactionStatus(externalRef, 'CREDIT_FAILED', {
+              requestId: payload.requestId,
+              error: this.serializeUnknownError(error),
+            });
+            throw error;
+          }
         }
         return this.dispatchOfferDelivery({
           orderId: externalRef,
@@ -1091,21 +1143,24 @@ export class BillingService {
       typeof order?.publicEditToken === 'string' ? order.publicEditToken : undefined;
     const isPdfOnly = offerId === 'resume_pdf' || offerId === 'PDF_ONLY';
     const isComplete = offerId === 'resume_complete' || offerId === 'COMPLETE';
-    if (publicEditToken && (isPdfOnly || isComplete)) {
-      await this.capturePostHogEvent('generation_started_after_payment', userId, {
-        orderId,
-        resumeId,
-        offerCode: isPdfOnly ? 'PDF_ONLY' : 'COMPLETE',
-      });
-      await this.resumesService.ensurePaidPublicDraftCompleted(
-        resumeId,
-        publicEditToken,
-        orderId,
-        isPdfOnly ? 'PDF_ONLY' : 'COMPLETE',
-      );
-    }
 
     try {
+      // Esta etapa precisa estar dentro do try. Antes, uma falha na geração
+      // do draft escapava antes do catch e deixava a ordem eternamente em
+      // PROCESSING, impedindo o polling e novas tentativas.
+      if (publicEditToken && (isPdfOnly || isComplete)) {
+        await this.capturePostHogEvent('generation_started_after_payment', userId, {
+          orderId,
+          resumeId,
+          offerCode: isPdfOnly ? 'PDF_ONLY' : 'COMPLETE',
+        });
+        await this.resumesService.ensurePaidPublicDraftCompleted(
+          resumeId,
+          publicEditToken,
+          orderId,
+          isPdfOnly ? 'PDF_ONLY' : 'COMPLETE',
+        );
+      }
 
       // Gera o PDF
       if (shouldGeneratePdf) {
@@ -1216,6 +1271,7 @@ export class BillingService {
       } else {
         this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
       }
+      this.monitoringService?.trackPaymentConfirmed(orderId, userId, order?.planId, amount ?? undefined);
 
 
 
@@ -1483,8 +1539,7 @@ export class BillingService {
       const isExpired = typeof order.checkoutExpiresAt !== 'number' || order.checkoutExpiresAt <= now;
       let hasCurrentPrice = false;
       try {
-        const expectedOffer = resolveOfferSnapshot(order.offerId, 'BRL');
-        hasCurrentPrice = this.amountToCents(order.amount) === this.amountToCents(expectedOffer.amount);
+        hasCurrentPrice = this.amountToCents(order.amount) === this.getCurrentOrderPriceCents(order);
       } catch {
         hasCurrentPrice = false;
       }
@@ -1531,7 +1586,13 @@ export class BillingService {
       }
     }
 
-    if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
+    if (order.isMicroSaas && order.planId) {
+      response.productStatus = order.status === 'APPROVED_CREDITED'
+        ? 'READY'
+        : order.status === 'PROCESSING'
+          ? 'GENERATING'
+          : 'FAILED';
+    } else if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
       const deliverables = legacyDeliverables(order.deliverables);
       try {
         if (!deliverables.includes('PDF')) throw new Error('PDF not included');
@@ -1651,8 +1712,7 @@ export class BillingService {
       const isExpired = typeof order.checkoutExpiresAt !== 'number' || order.checkoutExpiresAt <= now;
       let hasCurrentPrice = false;
       try {
-        const expectedOffer = resolveOfferSnapshot(order.offerId, 'BRL');
-        hasCurrentPrice = this.amountToCents(order.amount) === this.amountToCents(expectedOffer.amount);
+        hasCurrentPrice = this.amountToCents(order.amount) === this.getCurrentOrderPriceCents(order);
       } catch {
         hasCurrentPrice = false;
       }
@@ -1690,7 +1750,13 @@ export class BillingService {
     }
 
     let productStatus: string | undefined = undefined;
-    if (order.isMicroSaas && status === 'APPROVED_CREDITED') {
+    if (order.isMicroSaas && order.planId) {
+      // Pedidos de kit não possuem PDF/DOCX legacy para validar. O status da
+      // transação é atualizado pelo DeliveryService quando o kit termina.
+      if (status === 'APPROVED_CREDITED') productStatus = 'READY';
+      else if (status === 'PROCESSING') productStatus = 'GENERATING';
+      else if (status === 'DELIVERY_FAILED' || status === 'CREDIT_FAILED') productStatus = 'FAILED';
+    } else if (order.isMicroSaas && status === 'APPROVED_CREDITED') {
       const deliverables = legacyDeliverables(order.deliverables);
       try {
         if (!deliverables.includes('PDF')) {
@@ -1854,6 +1920,45 @@ export class BillingService {
         },
       }),
     );
+  }
+
+  private async sendPaymentConfirmationWithRetry(input: {
+    to: string;
+    orderId: string;
+    amount?: number;
+    currency?: string;
+    lang?: string;
+  }): Promise<void> {
+    const orderPageUrl = `${(process.env.FRONTEND_URL ?? 'https://applin.com.br').replace(/\/+$/, '')}/pedido/${encodeURIComponent(input.orderId)}`;
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        await this.mailService.sendPaymentConfirmationEmail({
+          to: input.to,
+          orderId: input.orderId,
+          orderPageUrl,
+          amount: input.amount,
+          currency: input.currency,
+          lang: input.lang,
+        });
+        this.logger.log(JSON.stringify({
+          event: 'BILLING_PAYMENT_CONFIRMATION_EMAIL_SENT',
+          orderId: input.orderId,
+          attempt: attempt + 1,
+        }));
+        return;
+      } catch (error: unknown) {
+        lastError = error;
+        if (attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+        }
+      }
+    }
+    this.logger.error(JSON.stringify({
+      event: 'BILLING_PAYMENT_CONFIRMATION_EMAIL_FAILED',
+      orderId: input.orderId,
+      error: this.serializeUnknownError(lastError),
+    }));
   }
 
   private serializeUnknownError(error: unknown): string {
@@ -2084,9 +2189,7 @@ export class BillingService {
         ExclusiveStartKey: exclusiveStartKey,
       }));
       for (const order of (result.Items ?? []) as TransactionRecord[]) {
-        const currentPriceCents = this.amountToCents(
-          resolveOfferSnapshot(order.offerId, 'BRL').amount,
-        );
+        const currentPriceCents = this.getCurrentOrderPriceCents(order);
         if (!order.isMicroSaas ||
             this.amountToCents(order.amount) === currentPriceCents) continue;
         try {

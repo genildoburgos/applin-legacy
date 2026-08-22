@@ -21,11 +21,16 @@ export interface SendMailInput {
   idempotencyKey?: string;
   /** FROM customizado para separar reputação transacional vs marketing */
   from?: string;
+  category?: EmailCategory;
 }
 
-export type EmailCategory = 'TRANSACTIONAL';
+export type EmailCategory = 'TRANSACTIONAL' | 'MARKETING';
 
-export function getEmailCategory(_type: string): EmailCategory {
+export function getEmailCategory(type: string): EmailCategory {
+  const normalized = type.trim().toLowerCase();
+  if (normalized.includes('marketing') || normalized.includes('campaign') || normalized.includes('paywall') || normalized.includes('nurtur') || normalized.includes('recovery')) {
+    return 'MARKETING';
+  }
   return 'TRANSACTIONAL';
 }
 
@@ -38,8 +43,11 @@ import {
   buildAppAuthChallengeText,
   buildKitDeliveryHtml,
   buildKitDeliveryText,
+  buildPaymentConfirmationHtml,
+  buildPaymentConfirmationText,
   MicroSaasDeliveryInput,
   OrderCreatedEmailInput,
+  PaymentConfirmationEmailInput,
 } from './templates/transactional.templates';
 
 @Injectable()
@@ -187,6 +195,16 @@ export class MailService {
 
   async sendEmail(input: SendMailInput): Promise<void> {
     const emailType = input.type || 'unknown';
+    const category = input.category ?? getEmailCategory(emailType);
+    if (category === 'MARKETING') {
+      this.logger.warn(JSON.stringify({
+        event: 'EMAIL_MARKETING_BLOCKED',
+        type: emailType,
+        to: input.to,
+        timestamp: Date.now(),
+      }));
+      return;
+    }
     try {
       const hasHeaders = input.headers && Object.keys(input.headers).length > 0;
       const hasLogo = input.html && input.html.includes('cid:logo-full');
@@ -247,6 +265,10 @@ export class MailService {
     }
   }
 
+  async sendCategorizedEmail(input: SendMailInput & { category: EmailCategory }): Promise<void> {
+    return this.sendEmail(input);
+  }
+
   async sendMicroSaasDeliveryEmail(input: MicroSaasDeliveryInput): Promise<void> {
     const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
     const isPdfOnly = input.offerId === 'PDF_ONLY' || input.offerId === 'resume_pdf';
@@ -305,6 +327,32 @@ export class MailService {
       subject: subjects[lang],
       html: buildOrderCreatedHtml(input),
       text: buildOrderCreatedText(input),
+    });
+  }
+
+  async sendPaymentConfirmationEmail(input: PaymentConfirmationEmailInput): Promise<void> {
+    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+    const subjects = {
+      pt: 'Pagamento confirmado — sua geração já começou - Applin',
+      en: 'Payment confirmed — generation has started - Applin',
+      es: 'Pago confirmado — la generación ya comenzó - Applin',
+    };
+    await this.sendEmail({
+      to: input.to,
+      type: 'payment_confirmation',
+      subject: subjects[lang],
+      html: buildPaymentConfirmationHtml(input),
+      text: buildPaymentConfirmationText(input),
+    });
+  }
+
+  async sendAccountDeletedEmail(email: string): Promise<void> {
+    await this.sendEmail({
+      to: email,
+      subject: 'Seus dados foram removidos do Applin',
+      type: 'account_deleted',
+      html: '<p>Seu pedido de exclusão foi processado. Os dados pessoais vinculados à sua conta foram removidos.</p>',
+      text: 'Seu pedido de exclusão foi processado. Os dados pessoais vinculados à sua conta foram removidos.',
     });
   }
 }

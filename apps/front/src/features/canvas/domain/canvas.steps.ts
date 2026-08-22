@@ -50,6 +50,7 @@ export const CANVAS3_STEPS_ORDER: Canvas3Step[] = [
   'email',
   'situation',
   'experience',
+  'profession',
   'job',
   'resume',
   'plans',
@@ -66,6 +67,7 @@ export const PROGRESS_BAR_STEPS: Canvas3Step[] = [
   'email',
   'situation',
   'experience',
+  'profession',
   'job',
   'resume',
 ];

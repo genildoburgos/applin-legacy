@@ -15,9 +15,11 @@ export class AppAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AppAuthenticatedRequest>();
     const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
-    if (scheme !== 'Bearer' || !token) throw new UnauthorizedException('Missing app session');
-    request.appAccount = await this.appAuthService.authenticate(token);
-    request.appAccessToken = token;
+    const cookieToken = request.cookies?.applin_session;
+    const sessionToken = cookieToken || (scheme === 'Bearer' ? token : undefined);
+    if (!sessionToken) throw new UnauthorizedException('Missing app session');
+    request.appAccount = await this.appAuthService.authenticate(sessionToken);
+    request.appAccessToken = sessionToken;
     return true;
   }
 }

@@ -125,7 +125,7 @@ export function PlansStep() {
         } else if (status.status === 'EXPIRED' || status.status === 'PRICE_STALE') {
           setCheckoutState('expired');
           return;
-        } else if (status.status === 'CREDIT_FAILED' || status.status === 'failure') {
+        } else if (status.status === 'CREDIT_FAILED' || status.status === 'DELIVERY_FAILED' || status.status === 'failure') {
           setCheckoutError('O pagamento não foi concluído. Tente novamente.');
           setCheckoutState('error');
           return;

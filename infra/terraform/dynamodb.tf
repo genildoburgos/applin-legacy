@@ -309,9 +309,20 @@ resource "aws_dynamodb_table" "kits" {
     type = "S"
   }
 
+  attribute {
+    name = "userId"
+    type = "S"
+  }
+
   global_secondary_index {
     name            = "ResumeIdIndex"
     hash_key        = "resumeId"
+    projection_type = "ALL"
+  }
+
+  global_secondary_index {
+    name            = "UserIndex"
+    hash_key        = "userId"
     projection_type = "ALL"
   }
 

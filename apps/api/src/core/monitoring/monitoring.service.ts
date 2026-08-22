@@ -41,6 +41,16 @@ interface BillingMetricsData {
   couponDeliveries: number;
 }
 
+interface KitMetricsData {
+  generationsStarted: number;
+  generationsCompleted: number;
+  generationsFailed: number;
+  deliveriesCompleted: number;
+  deliveriesFailed: number;
+  dlqEntries: number;
+  downloadsServed: number;
+}
+
 interface AiMetricsData {
   successCount: number;
   errorsCount: number;
@@ -101,6 +111,7 @@ export interface MonitoringSnapshot {
     totalRevenue: number;
     couponDeliveries: number;
   };
+  kits: KitMetricsData;
   ai: {
     successCount: number;
     errorsCount: number;
@@ -169,6 +180,16 @@ export class MonitoringService {
     paymentsFailed: 0,
     totalRevenue: 0,
     couponDeliveries: 0,
+  };
+
+  private readonly kitMetrics: KitMetricsData = {
+    generationsStarted: 0,
+    generationsCompleted: 0,
+    generationsFailed: 0,
+    deliveriesCompleted: 0,
+    deliveriesFailed: 0,
+    dlqEntries: 0,
+    downloadsServed: 0,
   };
 
   private readonly aiMetrics: AiMetricsData = {
@@ -317,6 +338,41 @@ export class MonitoringService {
   trackPaymentFailed(): void {
     this.billingMetrics.paymentsFailed++;
     this.logMetric('billing_paymentsFailed', 1);
+  }
+
+  trackKitGenerationStarted(kitId: string, userId: string, planId: string): void {
+    this.kitMetrics.generationsStarted += 1;
+    this.logger.log(JSON.stringify({ event: 'KIT_GENERATION_STARTED', kitId, userId, planId, timestamp: Date.now(), status: 'STARTED' }));
+  }
+
+  trackKitGenerationCompleted(kitId: string, durationMs: number, status: 'COMPLETED' | 'FAILED', materialsGenerated: string[]): void {
+    if (status === 'COMPLETED') this.kitMetrics.generationsCompleted += 1;
+    else this.kitMetrics.generationsFailed += 1;
+    this.logger.log(JSON.stringify({ event: `KIT_GENERATION_${status}`, kitId, durationMs, status, materialsGenerated, timestamp: Date.now() }));
+  }
+
+  trackKitDeliveryCompleted(kitId: string, userId: string): void {
+    this.kitMetrics.deliveriesCompleted += 1;
+    this.logger.log(JSON.stringify({ event: 'KIT_DELIVERY_COMPLETED', kitId, userId, timestamp: Date.now() }));
+  }
+
+  trackKitDeliveryFailed(kitId: string, orderId: string, retryCount: number, error: string): void {
+    this.kitMetrics.deliveriesFailed += 1;
+    this.logger.error(JSON.stringify({ event: 'KIT_DELIVERY_FAILED', kitId, orderId, retryCount, error, timestamp: Date.now() }));
+  }
+
+  trackDlqEntry(kitId: string, orderId: string, retryCount: number, reason: string): void {
+    this.kitMetrics.dlqEntries += 1;
+    this.logger.error(JSON.stringify({ event: 'DLQ_ENTRY_CREATED', kitId, orderId, retryCount, reason, timestamp: Date.now() }));
+  }
+
+  trackMaterialDownloaded(kitId: string, materialType: string, userId: string): void {
+    this.kitMetrics.downloadsServed += 1;
+    this.logger.log(JSON.stringify({ event: 'MATERIAL_DOWNLOADED', kitId, materialType, userId, timestamp: Date.now() }));
+  }
+
+  trackPaymentConfirmed(orderId: string, userId: string, planId: string | undefined, amount: number | undefined): void {
+    this.logger.log(JSON.stringify({ event: 'PAYMENT_CONFIRMED', orderId, userId, planId: planId ?? null, amount: amount ?? null, provider: 'MERCADO_PAGO', timestamp: Date.now() }));
   }
 
   /**
@@ -620,6 +676,7 @@ export class MonitoringService {
         totalRevenue: this.billingMetrics.totalRevenue,
         couponDeliveries: this.billingMetrics.couponDeliveries,
       },
+      kits: { ...this.kitMetrics },
       ai: {
         successCount: this.aiMetrics.successCount,
         errorsCount: this.aiMetrics.errorsCount,

@@ -514,6 +514,7 @@ function OrderStatusContent() {
       const isTerminal =
         isInvalidCheckoutStatus(data.status) ||
         data.status === 'CREDIT_FAILED' ||
+        data.status === 'DELIVERY_FAILED' ||
         data.status === 'failure' ||
         (data.status === 'APPROVED_CREDITED' &&
           (!data.isMicroSaas || data.productStatus === 'READY'));
@@ -525,7 +526,7 @@ function OrderStatusContent() {
         }
       }
 
-      if (data.status === 'CREDIT_FAILED' || data.status === 'failure') return true;
+      if (data.status === 'CREDIT_FAILED' || data.status === 'DELIVERY_FAILED' || data.status === 'failure') return true;
       if (isInvalidCheckoutStatus(data.status)) return true;
 
       if (data.status === 'APPROVED_CREDITED') {
@@ -619,7 +620,8 @@ function OrderStatusContent() {
   const isInvalidCheckout = isInvalidCheckoutStatus(status);
   const invalidAction = invalidCheckoutAction(status);
   const isPaymentMismatch = invalidAction === 'support';
-  const isFailed = status === 'CREDIT_FAILED' || status === 'failure' || status === 'NOT_FOUND' || isInvalidCheckout || urlStatus === 'failure';
+  const isDeliveryFailure = status === 'CREDIT_FAILED' || status === 'DELIVERY_FAILED';
+  const isFailed = isDeliveryFailure || status === 'failure' || status === 'NOT_FOUND' || isInvalidCheckout || urlStatus === 'failure';
   const isPending = !isApproved && !isFailed;
   const isProductReady = productStatus === 'READY';
 
@@ -687,7 +689,9 @@ function OrderStatusContent() {
                       ? t('order.paymentMismatch')
                       : isInvalidCheckout
                         ? t('order.checkoutExpired')
-                    : isFailed
+                    : isDeliveryFailure
+                      ? t('order.deliveryFailed')
+                      : isFailed
                       ? t('order.paymentFailed')
                       : t('order.awaitingPayment')}
             </CardTitle>
@@ -776,11 +780,13 @@ function OrderStatusContent() {
                       ? t('order.paymentMismatchDesc')
                       : isInvalidCheckout
                         ? t('order.checkoutExpiredDesc')
+                        : isDeliveryFailure
+                          ? t('order.deliveryFailedDesc')
                     : t('order.paymentFailedDesc')}
                 </p>
                 <div className="grid grid-cols-1 gap-2.5">
                   {/* Retry payment — direct link to Mercado Pago / Stripe session */}
-                  {paymentUrl && status !== 'NOT_FOUND' && !isInvalidCheckout && (
+                  {paymentUrl && status !== 'NOT_FOUND' && !isInvalidCheckout && !isDeliveryFailure && (
                     <Button
                       asChild
                       variant="brand"
@@ -813,19 +819,19 @@ function OrderStatusContent() {
                       </Link>
                     </Button>
                   )}
-                  {invalidAction === 'support' && (
+                  {(invalidAction === 'support' || isDeliveryFailure) && (
                     <Button asChild variant="brand" className="w-full h-12 gap-2 text-sm font-bold">
                       <a href={support.link} target="_blank" rel="noopener noreferrer">
                         {t('order.contactSupport')} ({support.label})
                       </a>
                     </Button>
                   )}
-                  <Button asChild variant="outline" className="w-full border-border/60">
+                  {!isDeliveryFailure && <Button asChild variant="outline" className="w-full border-border/60">
                     <Link href={returnUrl || '/canvas'}>
                       <ArrowLeft size={14} className="mr-2" />
                       {t('order.backAndRetry')}
                     </Link>
-                  </Button>
+                  </Button>}
                 </div>
                 {status !== 'NOT_FOUND' && (
                   <p className="text-xs text-muted-foreground/70 pt-1">

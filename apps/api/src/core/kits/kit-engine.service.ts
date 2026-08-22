@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger, Optional } from "@nestjs/common";
 import { S3Service } from "../../infrastructure/aws/s3/s3.service";
 import { AiGatewayService } from "../../infrastructure/ai/ai-gateway.service";
 import { KitRepository } from "./kit.repository";
@@ -14,6 +14,8 @@ import type {
   MaterialTelemetry,
   TelemetryErrorCategory,
 } from "./interfaces/telemetry.interfaces";
+import { MonitoringService } from '../monitoring/monitoring.service';
+import { ResumesService } from '../resumes/resumes.service';
 
 interface GenerationSuccess {
   ok: true;
@@ -29,6 +31,7 @@ type GenerationResult = GenerationSuccess | GenerationFailure;
 
 @Injectable()
 export class KitEngineService {
+  private readonly logger = new Logger(KitEngineService.name);
   constructor(
     private readonly repository: KitRepository,
     private readonly stateMachine: KitStateMachineService,
@@ -38,10 +41,14 @@ export class KitEngineService {
     private readonly coverAgent: CoverLetterAgentService,
     private readonly textsAgent: ApplicationTextsAgentService,
     private readonly interviewAgent: InterviewScriptAgentService,
+    @Optional() private readonly resumes?: ResumesService,
+    @Optional() private readonly monitoring?: MonitoringService,
   ) {}
 
   async generateKit(kitId: string): Promise<void> {
     const kit = await this.repository.requireKit(kitId);
+    const startedAt = Date.now();
+    this.monitoring?.trackKitGenerationStarted(kit.kitId, kit.userId, kit.planId);
     if (kit.status === "PENDING")
       await this.stateMachine.transitionKitStatus(
         kitId,
@@ -52,9 +59,25 @@ export class KitEngineService {
     const materials = getMaterialsForPlan(current.planId).filter(
       (type) => current.materials[type]?.status !== "COMPLETED",
     );
+    let candidateData: Record<string, unknown> = {};
+    let jobDescription: string | null = current.jobDescription ?? null;
+    if (this.resumes) {
+      try {
+        const resume = await this.resumes.findOne(current.resumeId);
+        candidateData = resume.data ?? {};
+        jobDescription = resume.jobDescription ?? jobDescription;
+      } catch (error: unknown) {
+        this.logger.warn(JSON.stringify({
+          event: 'KIT_RESUME_CONTEXT_UNAVAILABLE',
+          kitId,
+          resumeId: current.resumeId,
+          error: error instanceof Error ? error.message : String(error),
+        }));
+      }
+    }
     const input: AgentInput = {
-      candidateData: {},
-      jobDescription: null,
+      candidateData,
+      jobDescription,
       companyName: null,
       candidateId: current.resumeId,
     };
@@ -64,6 +87,11 @@ export class KitEngineService {
       ),
     );
     await this.stateMachine.reevaluateKitStatus(kitId);
+    const completed = await this.repository.requireKit(kitId);
+    const materialTypes = Object.entries(completed.materials).filter(([, material]) => material.status === 'COMPLETED').map(([type]) => type);
+    const status = completed.status === 'COMPLETED' ? 'COMPLETED' : 'FAILED';
+    this.monitoring?.trackKitGenerationCompleted(kitId, Date.now() - startedAt, status, materialTypes);
+    this.logger.log(JSON.stringify({ event: `KIT_GENERATION_${status}`, kitId, durationMs: Date.now() - startedAt, materialsGenerated: materialTypes }));
   }
 
   async retryMaterial(

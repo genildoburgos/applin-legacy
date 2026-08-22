@@ -100,6 +100,7 @@ export class AppAuthService {
     }
 
     const account = await this.ensureAccount(challenge.email, now);
+    if (account.status === 'DELETED') throw new UnauthorizedException('Account has been deleted');
     const sessionId = crypto.randomUUID();
     const secret = crypto.randomBytes(32).toString('base64url');
     const expiresAt = now + SESSION_TTL_MS;
@@ -141,7 +142,9 @@ export class AppAuthService {
       Key: { id: session.accountId },
     }));
     if (!accountResult.Item) throw new UnauthorizedException('App account not found');
-    return accountResult.Item as AppAccountEntity;
+    const account = accountResult.Item as AppAccountEntity;
+    if (account.status === 'DELETED') throw new UnauthorizedException('Account has been deleted');
+    return account;
   }
 
   async revoke(accessToken: string): Promise<void> {

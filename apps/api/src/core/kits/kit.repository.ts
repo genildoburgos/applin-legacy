@@ -30,6 +30,8 @@ export class KitRepository {
     userId: string;
     planId: PlanId;
     orderId?: string;
+    sourceKitId?: string;
+    jobDescription?: string;
   }): Promise<KitRecord> {
     const now = Date.now();
     const kit: KitRecord = {
@@ -42,6 +44,8 @@ export class KitRepository {
       createdAt: now,
       updatedAt: now,
       orderId: input.orderId,
+      sourceKitId: input.sourceKitId,
+      jobDescription: input.jobDescription,
     };
     for (const material of getMaterialsForPlan(input.planId))
       kit.materials[material] = {
@@ -73,8 +77,46 @@ export class KitRepository {
   async getKitsByUser(userId: string): Promise<KitRecord[]> {
     return this.query("UserIndex", "userId", userId);
   }
+
+  async findByUserId(userId: string): Promise<KitRecord[]> {
+    return this.getKitsByUser(userId);
+  }
+
+  async updateKitUserId(kitId: string, userId: string): Promise<void> {
+    await this.client.send(new UpdateCommand({
+      TableName: this.table,
+      Key: { kitId },
+      UpdateExpression: 'SET userId = :userId, updatedAt = :updatedAt',
+      ConditionExpression: 'attribute_exists(kitId)',
+      ExpressionAttributeValues: { ':userId': userId, ':updatedAt': Date.now() },
+    }));
+  }
+
+  async anonymizeKit(kitId: string): Promise<void> {
+    const kit = await this.requireKit(kitId);
+    const materials = Object.fromEntries(Object.entries(kit.materials).map(([type, material]) => [type, {
+      ...material,
+      s3Key: null,
+      error: null,
+    }]));
+    const now = Date.now();
+    await this.client.send(new UpdateCommand({
+      TableName: this.table,
+      Key: { kitId },
+      UpdateExpression: 'SET userId = :userId, resumeId = :resumeId, materials = :materials, anonymizedAt = :anonymizedAt, updatedAt = :updatedAt REMOVE jobDescription, sourceKitId',
+      ConditionExpression: 'attribute_exists(kitId)',
+      ExpressionAttributeValues: {
+        ':userId': 'DELETED_USER',
+        ':resumeId': 'ANONYMIZED',
+        ':materials': materials,
+        ':anonymizedAt': now,
+        ':updatedAt': now,
+      },
+    }));
+  }
   async getKitsByResume(resumeId: string): Promise<KitRecord[]> {
-    return this.query("ResumeIndex", "resumeId", resumeId);
+    // O índice provisionado pelo Terraform chama-se ResumeIdIndex.
+    return this.query("ResumeIdIndex", "resumeId", resumeId);
   }
   async scanForTelemetry(from?: number, to?: number): Promise<KitRecord[]> {
     const items: KitRecord[] = [];

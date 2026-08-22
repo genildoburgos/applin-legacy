@@ -11,6 +11,7 @@ import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { BadRequestException, Logger, ValidationError, ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 import { HttpLoggingInterceptor } from './core/monitoring/http-logging.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
@@ -40,13 +41,13 @@ async function bootstrap() {
   expressApp.set('trust proxy', true);
 
   const nodeEnv = (process.env.NODE_ENV ?? 'development').toLowerCase();
-  const isProduction = nodeEnv === 'production';
   const corsOrigins = (process.env.CORS_ORIGINS ?? '')
     .split(',')
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0);
 
   app.use(helmet());
+  app.use(cookieParser());
   app.enableCors({
     origin: corsOrigins.length > 0 ? corsOrigins : false,
     credentials: true,
@@ -96,7 +97,7 @@ async function bootstrap() {
     .addTag('IA')
     .build();
 
-  if (!isProduction) {
+  if (process.env.SWAGGER_ENABLED !== 'false') {
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api', app, document);
     Logger.log(`Swagger habilitado em http://localhost:${port}/api`, 'Bootstrap');

@@ -156,6 +156,43 @@ describe('ResumesService public drafts', () => {
     );
   });
 
+  it('derives an ATS target from the profession when the public job step is skipped', async () => {
+    const result = await service.createPublicDraft({
+      ...createDto,
+      idempotencyKey: 'create-no-job-000001',
+      jobDescription: '',
+      profession: 'Analista de dados',
+    });
+    const persisted = store.get(result.draftId);
+    const decryptDraftPayload = (
+      service as unknown as {
+        decryptDraftPayload: (resume: ResumeEntity, token: string) => { jobDescription: string };
+      }
+    ).decryptDraftPayload;
+
+    expect(decryptDraftPayload.call(service, persisted as ResumeEntity, result.publicEditToken)).toMatchObject({
+      jobDescription: 'Atuação profissional desejada: Analista de dados',
+    });
+  });
+
+  it('uses a generic ATS target when neither a job nor a profession is provided', async () => {
+    const result = await service.createPublicDraft({
+      ...createDto,
+      idempotencyKey: 'create-no-target-0001',
+      jobDescription: '',
+    });
+    const persisted = store.get(result.draftId);
+    const decryptDraftPayload = (
+      service as unknown as {
+        decryptDraftPayload: (resume: ResumeEntity, token: string) => { jobDescription: string };
+      }
+    ).decryptDraftPayload;
+
+    expect(decryptDraftPayload.call(service, persisted as ResumeEntity, result.publicEditToken)).toMatchObject({
+      jobDescription: 'Objetivo profissional geral para otimização ATS.',
+    });
+  });
+
   it('returns the same draft and token for a duplicate create key', async () => {
     const first = await service.createPublicDraft(createDto);
     const second = await service.createPublicDraft(createDto);

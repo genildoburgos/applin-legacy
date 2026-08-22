@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 import { DynamoDBModule } from "../../infrastructure/database/dynamodb.module";
 import { AwsModule } from "../../infrastructure/aws/s3/aws.module";
 import { AiModule } from "../../infrastructure/ai/ai.module";
@@ -17,9 +17,11 @@ import { InterviewScriptAgentService } from "./agents/interview-script-agent.ser
 import { KitEngineService } from "./kit-engine.service";
 import { DeliveryService } from "./delivery.service";
 import { KitRecoveryService } from "./kit-recovery.service";
+import { AppAuthModule } from '../app-auth/app-auth.module';
+import { ResumesModule } from '../resumes/resumes.module';
 
 @Module({
-  imports: [DynamoDBModule, AwsModule, AiModule, MailModule],
+  imports: [DynamoDBModule, AwsModule, AiModule, MailModule, ResumesModule, forwardRef(() => AppAuthModule)],
   controllers: [
     KitsController,
   ],

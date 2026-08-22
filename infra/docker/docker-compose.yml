@@ -1,3 +1,8 @@
+x-frontend-runtime: &frontend-runtime
+  # O BFF do Next.js usa esta variável em runtime para encaminhar /api/*.
+  # O fallback aponta para a API interna do compose, nunca para produção.
+  API_BASE_URL: ${API_BASE_URL:-http://api:3000}
+
 services:
   front:
     image: genildodocker/applin-front-seo:${FRONT_TAG:-latest}
@@ -9,7 +14,7 @@ services:
     # ports:
     #   - "127.0.0.1:3001:3000"
     environment:
-      - API_BASE_URL=http://api:3000
+      <<: *frontend-runtime
     healthcheck:
       test:
         - CMD-SHELL
@@ -35,6 +40,8 @@ services:
     container_name: applin-app
     init: true
     restart: always
+    environment:
+      <<: *frontend-runtime
     expose:
       - "3002"
     # ports:

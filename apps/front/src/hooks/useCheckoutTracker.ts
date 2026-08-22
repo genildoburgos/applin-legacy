@@ -20,6 +20,8 @@ export type CheckoutStatus =
   | 'error'
   | 'expired';
 
+export type CheckoutFailureReason = 'delivery' | 'network' | 'payment' | null;
+
 interface UseCheckoutTrackerOptions {
   email: string | null;
   resumeId: string | null;
@@ -44,6 +46,7 @@ export function useCheckoutTracker({
   const addToast = useToastStore((state) => state.addToast);
 
   const [status, setStatus] = useState<CheckoutStatus>('idle');
+  const [failureReason, setFailureReason] = useState<CheckoutFailureReason>(null);
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState('');
@@ -103,10 +106,16 @@ export function useCheckoutTracker({
           // Approved, but still generating
           setStatus('processing');
         }
-      } else if (txStatus === 'CREDIT_FAILED' || txStatus === 'failure') {
+      } else if (txStatus === 'CREDIT_FAILED' || txStatus === 'DELIVERY_FAILED' || txStatus === 'failure') {
         stopPolling();
+        setFailureReason(txStatus === 'CREDIT_FAILED' || txStatus === 'DELIVERY_FAILED' ? 'delivery' : 'payment');
         setStatus('error');
-        addToast('Pagamento recusado. Tente novamente ou use outro método.', 'error');
+        addToast(
+          txStatus === 'CREDIT_FAILED' || txStatus === 'DELIVERY_FAILED'
+            ? 'Pagamento confirmado, mas a geração ainda precisa ser concluída. Não faça outro pagamento.'
+            : 'Pagamento recusado. Tente novamente ou use outro método.',
+          'error',
+        );
         return;
       } else if (txStatus === 'EXPIRED' || txStatus === 'PRICE_STALE') {
         stopPolling();
@@ -119,8 +128,11 @@ export function useCheckoutTracker({
           'info'
         );
         return;
+      } else if (txStatus === 'PROCESSING' && prodStatus === 'GENERATING') {
+        // O pagamento já foi confirmado; agora os dados/arquivos estão sendo gerados.
+        setStatus('processing');
       } else {
-        // Still pending/processing
+        // Ainda aguardando a confirmação do provedor
         setStatus((prev) => (prev === 'popup_blocked' ? 'popup_blocked' : 'waiting'));
       }
 
@@ -139,6 +151,7 @@ export function useCheckoutTracker({
       // If we hit too many network errors, stop polling
       if (consecutiveErrorsRef.current >= 5) {
         stopPolling();
+        setFailureReason('network');
         setStatus('error');
         addToast('Erro ao conectar ao servidor. Verifique sua conexão.', 'error');
         return;
@@ -192,6 +205,7 @@ export function useCheckoutTracker({
     if (status === 'creating') return;
 
     setStatus('creating');
+    setFailureReason(null);
     setCouponError(null);
 
     // 1. Synchronously open a new blank tab to bypass pop-up blocker
@@ -382,6 +396,7 @@ export function useCheckoutTracker({
   const resetTracker = useCallback(() => {
     stopPolling();
     setStatus('idle');
+    setFailureReason(null);
     setPendingOrderId(null);
     setPaymentUrl(null);
     setCouponCode('');
@@ -405,6 +420,7 @@ export function useCheckoutTracker({
 
   return {
     status,
+    failureReason,
     pendingOrderId,
     paymentUrl,
     couponCode,

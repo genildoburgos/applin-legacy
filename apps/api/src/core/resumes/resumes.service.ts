@@ -163,6 +163,8 @@ export interface PublicResumeAccess {
 
 const EXTRACTION_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const EXTRACTION_CACHE_MAX_ENTRIES = 100;
+const DEFAULT_PUBLIC_JOB_DESCRIPTION =
+  'Objetivo profissional geral para otimização ATS.';
 const COMPLETE_OFFER_CODES = new Set(['COMPLETE', 'resume_complete']);
 const PDF_ONLY_OFFER_CODES = new Set(['PDF_ONLY', 'resume_pdf']);
 const BASIC_PUBLIC_EDIT_FIELDS = new Set([
@@ -275,12 +277,22 @@ export class ResumesService {
   private buildPublicDraftPayload(
     dto: CreatePublicDraftDto,
   ): PublicDraftPayload {
+    const providedJobDescription = dto.jobDescription?.trim();
+    const profession = dto.profession?.trim();
+    // O fluxo público permite pular a etapa da vaga. Nesse caso a profissão
+    // escolhida ainda fornece um alvo válido para a otimização ATS.
+    const jobDescription = providedJobDescription || (
+      profession
+        ? `Atuação profissional desejada: ${profession}`
+        : DEFAULT_PUBLIC_JOB_DESCRIPTION
+    );
+
     return {
       email: dto.email.trim().toLowerCase(),
       rawText: dto.rawText?.trim(),
       fileBase64: dto.fileBase64,
       fileMimeType: dto.fileMimeType,
-      jobDescription: dto.jobDescription.trim(),
+      jobDescription,
       targetLanguage: dto.targetLanguage,
       selectedTemplate: dto.selectedTemplate,
       consentGiven: dto.consentGiven ?? false,
@@ -291,7 +303,7 @@ export class ResumesService {
       structuredResumeData: dto.structuredResumeData,
       context: {
         sourceType: dto.sourceType,
-        profession: dto.profession,
+        profession,
         situation: dto.situation,
         experienceType: dto.experienceType,
         resumeStatus: dto.resumeStatus,
@@ -565,10 +577,37 @@ export class ResumesService {
     orderId: string,
     offerCode: 'PDF_ONLY' | 'COMPLETE',
   ): Promise<void> {
-    const current = await this.findOne(draftId);
+    let current = await this.findOne(draftId);
     if (!current.generationStatus || current.generationStatus === 'COMPLETED') return;
     if (current.generationStatus === 'FAILED') {
-      throw new BadRequestException('Public draft generation failed');
+      // A falha anterior pode ter ocorrido antes do pagamento (por exemplo,
+      // extração/IA temporariamente indisponível). Como o pagamento já foi
+      // confirmado, a entrega deve poder reprocessar o mesmo draft uma vez,
+      // mantendo a proteção de concorrência do finalize.
+      try {
+        await this.dynamoClient.send(
+          new UpdateCommand({
+            TableName: this.tableName,
+            Key: { id: draftId },
+            UpdateExpression:
+              'SET generationStatus = :draft, updatedAt = :updatedAt REMOVE generationError, finalizeIdempotencyHash',
+            ConditionExpression: 'generationStatus = :failed',
+            ExpressionAttributeValues: {
+              ':failed': 'FAILED',
+              ':draft': 'DRAFT',
+              ':updatedAt': Date.now(),
+            },
+          }),
+        );
+        current = { ...current, generationStatus: 'DRAFT' };
+      } catch (error: unknown) {
+        if (!this.isConditionalCheckFailure(error)) throw error;
+        current = await this.findOne(draftId);
+        if (!current.generationStatus || current.generationStatus === 'COMPLETED') return;
+        if (current.generationStatus !== 'DRAFT') {
+          throw new BadRequestException('Public draft generation failed');
+        }
+      }
     }
 
     await this.finalizePublicDraft(
@@ -1383,9 +1422,9 @@ export class ResumesService {
     const structuredRawText = this.buildStructuredResumeText(structuredResumeData, context);
     const normalizedRawText = rawText?.trim() || structuredRawText;
     const normalizedJobDescription = jobDescription?.trim() || (
-      context?.sourceType === 'from_scratch' && context.hasJob === false && context.profession?.trim()
+      context?.profession?.trim()
         ? `Atuação profissional desejada: ${context.profession.trim()}`
-        : ''
+        : DEFAULT_PUBLIC_JOB_DESCRIPTION
     );
     const attribution = sanitizeAttributionSnapshot(attributionInput);
 

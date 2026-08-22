@@ -21,6 +21,9 @@ export interface KitRecord {
   createdAt: number;
   updatedAt: number;
   orderId?: string;
+  sourceKitId?: string;
+  jobDescription?: string;
+  anonymizedAt?: number;
 }
 export type DeliveryFailureStatus =
   | "PENDING"

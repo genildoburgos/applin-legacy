@@ -36,6 +36,15 @@ export interface OrderCreatedEmailInput {
   lang?: string;
 }
 
+export interface PaymentConfirmationEmailInput {
+  to: string;
+  orderId: string;
+  orderPageUrl: string;
+  amount?: number;
+  currency?: string;
+  lang?: string;
+}
+
 export interface AppAuthChallengeEmailInput {
   code: string;
   expiresInMinutes: number;
@@ -412,6 +421,85 @@ export function buildOrderCreatedText(input: OrderCreatedEmailInput): string {
     `${t.order} ${input.orderId}\n\n`,
     'Equipe Applin\nsuporte@applin.com.br | applin.com.br',
   ].join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Pagamento Confirmado (antes da geração dos arquivos)
+// Modo: BRANDED_TRANSACTIONAL — confirmação transacional
+// ---------------------------------------------------------------------------
+
+export function buildPaymentConfirmationHtml(input: PaymentConfirmationEmailInput): string {
+  const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+  const amount = typeof input.amount === 'number'
+    ? new Intl.NumberFormat(lang === 'pt' ? 'pt-BR' : lang, {
+        style: 'currency',
+        currency: input.currency ?? 'BRL',
+      }).format(input.amount)
+    : undefined;
+  const i18n = {
+    pt: {
+      title: 'Pagamento confirmado',
+      desc: 'Recebemos seu pagamento com segurança. Já iniciamos a geração dos seus dados e arquivos.',
+      status: 'Você não precisa fazer mais nada: acompanhe o processamento pela página do pedido.',
+      cta: 'Acompanhar pedido',
+      order: 'Pedido:',
+      value: 'Valor:',
+      preheader: 'Pagamento confirmado — sua geração já foi iniciada.',
+      footerExplanation: 'Você recebeu este e-mail porque um pagamento do seu pedido foi confirmado na Applin.',
+    },
+    en: {
+      title: 'Payment confirmed',
+      desc: 'We securely received your payment. Generation of your data and files has started.',
+      status: 'You do not need to do anything else: follow the progress on your order page.',
+      cta: 'Track order',
+      order: 'Order:',
+      value: 'Amount:',
+      preheader: 'Payment confirmed — generation has started.',
+      footerExplanation: 'You received this email because a payment for your Applin order was confirmed.',
+    },
+    es: {
+      title: 'Pago confirmado',
+      desc: 'Recibimos tu pago de forma segura. Ya iniciamos la generación de tus datos y archivos.',
+      status: 'No necesitas hacer nada más: sigue el procesamiento en la página del pedido.',
+      cta: 'Seguir pedido',
+      order: 'Pedido:',
+      value: 'Importe:',
+      preheader: 'Pago confirmado — la generación ya comenzó.',
+      footerExplanation: 'Recibiste este correo porque se confirmó un pago de tu pedido en Applin.',
+    },
+  };
+  const t = i18n[lang];
+  const bodyContent = `
+    <p style="font-weight: 600; margin-bottom: 16px;">${t.title}</p>
+    <p style="color: #4a5568; margin-bottom: 16px;">${t.desc}</p>
+    <p style="color: #4a5568; margin-bottom: 24px;">${t.status}</p>
+    <div style="margin: 24px 0; text-align: center;">
+      ${buildBrandedCta(input.orderPageUrl, t.cta)}
+    </div>
+    <p style="font-size: 13px; color: #718096; margin-top: 20px;">
+      ${t.order} ${escapeHtml(input.orderId)}${amount ? `<br>${t.value} ${escapeHtml(amount)}` : ''}
+    </p>
+    ${buildPaymentProviderNote(input.orderPageUrl, lang)}
+  `;
+
+  return buildMasterLayoutHtml({
+    layoutMode: 'BRANDED_TRANSACTIONAL',
+    preheader: t.preheader,
+    bodyContent,
+    footerExplanation: t.footerExplanation,
+    lang,
+  });
+}
+
+export function buildPaymentConfirmationText(input: PaymentConfirmationEmailInput): string {
+  const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+  const messages = {
+    pt: ['Pagamento confirmado.', 'Recebemos seu pagamento com segurança e já iniciamos a geração dos seus dados e arquivos.', 'Acompanhe seu pedido:', 'Pedido:'],
+    en: ['Payment confirmed.', 'We securely received your payment and started generating your data and files.', 'Track your order:', 'Order:'],
+    es: ['Pago confirmado.', 'Recibimos tu pago de forma segura y comenzamos a generar tus datos y archivos.', 'Sigue tu pedido:', 'Pedido:'],
+  };
+  const [title, description, cta, orderLabel] = messages[lang];
+  return `${title}\n\n${description}\n\n${cta} ${input.orderPageUrl}\n\n${orderLabel} ${input.orderId}\n\nEquipe Applin\nsuporte@applin.com.br | applin.com.br`;
 }
 
 // ---------------------------------------------------------------------------

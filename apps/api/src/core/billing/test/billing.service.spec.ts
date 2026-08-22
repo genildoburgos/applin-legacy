@@ -43,6 +43,7 @@ describe('BillingService', () => {
   const mailServiceMock = {
     sendMicroSaasDeliveryEmail: jest.fn(),
     sendOrderCreatedEmail: jest.fn().mockResolvedValue(undefined),
+    sendPaymentConfirmationEmail: jest.fn().mockResolvedValue(undefined),
   };
   const pdfRendererServiceMock = {
     generateFromResume: jest.fn(),
@@ -570,6 +571,12 @@ describe('BillingService', () => {
     });
 
     expect(result).toEqual({ received: true, credited: true });
+    expect(mailServiceMock.sendPaymentConfirmationEmail).toHaveBeenCalledWith(expect.objectContaining({
+      to: 'foo@bar.com',
+      orderId: 'ord_template_1',
+      orderPageUrl: 'http://localhost:3001/pedido/ord_template_1',
+      amount: 19,
+    }));
     expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith(
       'resume-order-1',
       'anon_foo@bar.com',
