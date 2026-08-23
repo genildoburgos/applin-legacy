@@ -131,12 +131,12 @@ describe('BillingService', () => {
       init_point: 'https://mp.test/public-checkout',
     });
 
-    const result = await service.createMicroSaasPreference(
-      'Foo@Bar.com',
-      'resume-1',
-      'token-1',
-      '/canvas',
-    );
+    const result = await service.createMicroSaasPreference({
+      email: 'Foo@Bar.com',
+      resumeId: 'resume-1',
+      publicEditToken: 'token-1',
+      returnUrl: '/canvas',
+    });
 
     expect(resumesServiceMock.getPublicResumeCheckoutContext).toHaveBeenCalledWith(
       'resume-1',
@@ -164,11 +164,11 @@ describe('BillingService', () => {
 
   it('rejeita checkout publico quando email enviado nao bate com dono do resume', async () => {
     await expect(
-      service.createMicroSaasPreference(
-        'other@bar.com',
-        'resume-1',
-        'token-1',
-      ),
+      service.createMicroSaasPreference({
+        email: 'other@bar.com',
+        resumeId: 'resume-1',
+        publicEditToken: 'token-1',
+      }),
     ).rejects.toBeInstanceOf(BadRequestException);
 
     expect(preferenceCreateMock).not.toHaveBeenCalled();
@@ -176,10 +176,13 @@ describe('BillingService', () => {
 
   it('persiste snapshot e cria Mercado Pago com a oferta resume_pdf', async () => {
     preferenceCreateMock.mockResolvedValue({ id: 'pref-pdf', init_point: 'https://mp.test/pdf' });
-    await service.createMicroSaasPreference(
-      'foo@bar.com', 'resume-1', 'token-1', undefined, undefined, undefined,
-      undefined, undefined, 'pt', undefined, 'resume_pdf',
-    );
+    await service.createMicroSaasPreference({
+      email: 'foo@bar.com',
+      resumeId: 'resume-1',
+      publicEditToken: 'token-1',
+      uiLanguage: 'pt',
+      offerId: 'resume_pdf',
+    });
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({ body: expect.objectContaining({
       items: [expect.objectContaining({ unit_price: 9.9, currency_id: 'BRL',
@@ -216,16 +219,13 @@ describe('BillingService', () => {
     });
     const deliverSpy = jest.spyOn(service, 'deliverMicroSaasProduct');
 
-    const result = await service.createMicroSaasPreference(
-      'foo@bar.com',
-      'resume-1',
-      'token-1',
-      '/canvas',
-      undefined,
-      undefined,
-      undefined,
-      'APPLIN_ADMIN_FREE',
-    );
+    const result = await service.createMicroSaasPreference({
+      email: 'foo@bar.com',
+      resumeId: 'resume-1',
+      publicEditToken: 'token-1',
+      returnUrl: '/canvas',
+      couponCode: 'APPLIN_ADMIN_FREE',
+    });
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
@@ -252,17 +252,14 @@ describe('BillingService', () => {
       .spyOn(service, 'deliverMicroSaasProduct')
       .mockResolvedValue({ received: true, credited: true });
 
-    const result = await service.createMicroSaasPreference(
-      'foo@bar.com',
-      'resume-1',
-      'token-1',
-      '/canvas',
-      undefined,
-      undefined,
-      undefined,
-      'secret_admin_coupon',
-      'pt',
-    );
+    const result = await service.createMicroSaasPreference({
+      email: 'foo@bar.com',
+      resumeId: 'resume-1',
+      publicEditToken: 'token-1',
+      returnUrl: '/canvas',
+      couponCode: 'secret_admin_coupon',
+      uiLanguage: 'pt',
+    });
 
     expect(preferenceCreateMock).not.toHaveBeenCalled();
     expect(deliverSpy).toHaveBeenCalledWith(
@@ -793,7 +790,6 @@ describe('BillingService', () => {
   });
 
   it('mantém pedido aprovado funcionando sem consultar o catálogo atual', async () => {
-    process.env.BILLING_RESUME_PDF_ENABLED = 'false';
     delete process.env.BILLING_RESUME_PDF_PRICE;
     resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'historical-pdf' });
     dynamoClientMock.send.mockResolvedValue({ Item: {
@@ -809,7 +805,6 @@ describe('BillingService', () => {
 
   it('marca pedido pendente de oferta desabilitada como PRICE_STALE', async () => {
     delete process.env.BILLING_RESUME_PDF_PRICE;
-    delete process.env.BILLING_RESUME_PDF_ENABLED;
     dynamoClientMock.send.mockResolvedValueOnce({ Item: {
       paymentId: 'ord_stale', status: 'PENDING', isMicroSaas: true,
       offerId: 'resume_pdf', currency: 'BRL', paymentUrl: 'provider-url',
@@ -832,22 +827,54 @@ describe('BillingService', () => {
     }));
   });
 
-  it('também protege DOCX na consulta legada autenticada por token', async () => {
-    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'pdf-url' });
-    dynamoClientMock.send.mockResolvedValue({ Item: {
-      paymentId: 'ord_pdf_token', status: 'APPROVED_CREDITED', isMicroSaas: true,
-      userId: 'anon_user', resumeId: 'resume-1', offerId: 'resume_pdf',
-      deliverables: ['PDF'], catalogVersion: 1,
-    } });
+  it('compartilha a resolução de expiração com o endpoint de progresso', async () => {
+    const order = {
+      paymentId: 'ord_progress_expired',
+      provider: 'MERCADO_PAGO',
+      status: 'PENDING',
+      isMicroSaas: true,
+      userId: 'anon_user',
+      resumeId: 'resume-1',
+      amount: 19,
+      currency: 'BRL',
+      checkoutExpiresAt: Date.now() - 1_000,
+    };
+    dynamoClientMock.send.mockImplementation((command) => command instanceof GetCommand
+      ? Promise.resolve({ Item: order })
+      : Promise.resolve({}));
 
-    const result = await service.getTransactionStatusWithTokenValidation(
-      'ord_pdf_token',
+    await expect(service.getTransactionProgressWithTokenValidation(
+      'ord_progress_expired',
+      'edit-token',
+    )).resolves.toEqual({ status: 'EXPIRED' });
+
+    expect(resumesServiceMock.assertPublicResumeAccess).toHaveBeenCalledWith(
+      'resume-1',
       'edit-token',
     );
+    expect(dynamoClientMock.send.mock.calls.some(([command]) => command instanceof UpdateCommand))
+      .toBe(true);
+  });
 
-    expect(result.downloadUrl).toBe('pdf-url');
-    expect(result).not.toHaveProperty('docxUrl');
-    expect(resumesServiceMock.getGeneratedDocxDownloadUrl).not.toHaveBeenCalled();
+  it('compartilha o productStatus dos kits com o endpoint de progresso', async () => {
+    dynamoClientMock.send.mockImplementation((command) => command instanceof GetCommand
+      ? Promise.resolve({ Item: {
+        paymentId: 'ord_kit_progress',
+        status: 'PROCESSING',
+        isMicroSaas: true,
+        planId: 'APPLICATION_KIT',
+        userId: 'anon_user',
+        resumeId: 'resume-1',
+      } })
+      : Promise.resolve({}));
+
+    await expect(service.getTransactionProgressWithTokenValidation(
+      'ord_kit_progress',
+      'edit-token',
+    )).resolves.toEqual({
+      status: 'PROCESSING',
+      productStatus: 'GENERATING',
+    });
   });
 
   it.each([[9.9, 'BRL'], [19, 'USD']])('bloqueia entrega com pagamento %s %s', async (amount, currency) => {
@@ -926,7 +953,11 @@ describe('BillingService', () => {
       ? Promise.reject(new Error('DynamoDB unavailable'))
       : Promise.resolve({}));
 
-    await expect(service.createMicroSaasPreference('foo@bar.com', 'resume-1', 'token-1'))
+    await expect(service.createMicroSaasPreference({
+      email: 'foo@bar.com',
+      resumeId: 'resume-1',
+      publicEditToken: 'token-1',
+    }))
       .rejects.toBeInstanceOf(InternalServerErrorException);
     expect(mailServiceMock.sendOrderCreatedEmail).not.toHaveBeenCalled();
     expect(dynamoClientMock.send.mock.calls.filter(([command]) => command instanceof UpdateCommand))

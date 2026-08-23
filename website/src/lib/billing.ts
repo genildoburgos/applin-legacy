@@ -5,45 +5,18 @@ const currencyFormatter = new Intl.NumberFormat('pt-BR', {
 });
 
 const MICRO_SAAS_PRICE_ENV = parseFloat(process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE ?? '');
-const MICRO_SAAS_PRICE_BR = Number.isFinite(MICRO_SAAS_PRICE_ENV) && MICRO_SAAS_PRICE_ENV > 0
+const MICRO_SAAS_PRICE = Number.isFinite(MICRO_SAAS_PRICE_ENV) && MICRO_SAAS_PRICE_ENV > 0
   ? MICRO_SAAS_PRICE_ENV
-  : 19.00;
+  : 19;
 
-const MICRO_SAAS_PRICE_USD_ENV = parseFloat(process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE_USD ?? '');
-const MICRO_SAAS_PRICE_USD = Number.isFinite(MICRO_SAAS_PRICE_USD_ENV) && MICRO_SAAS_PRICE_USD_ENV > 0
-  ? MICRO_SAAS_PRICE_USD_ENV
-  : 9.90;
-
-export const PRICING_CONFIG = {
-  BR: {
-    currency: 'BRL',
-    amount: MICRO_SAAS_PRICE_BR,
-    provider: 'mercadopago',
-  },
-  US: {
-    currency: 'USD',
-    amount: MICRO_SAAS_PRICE_USD,
-    provider: 'stripe',
-  },
-};
-
-export const MICRO_SAAS_PRICE = PRICING_CONFIG.BR.amount;
-export const MICRO_SAAS_PRICE_LABEL = formatCurrency(MICRO_SAAS_PRICE);
+export const MICRO_SAAS_PRICE_LABEL = currencyFormatter.format(MICRO_SAAS_PRICE);
 
 export function formatCurrency(value: number): string {
   return currencyFormatter.format(value);
 }
 
-export function formatDynamicCurrency(region: 'BR' | 'US', lang: string, multiplier: number = 1): string {
-  const config = PRICING_CONFIG[region];
-  const value = config.amount * multiplier;
-
-  if (config.currency === 'USD') {
-    return lang.startsWith('es') 
-      ? `USD ${new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2 }).format(value)}`
-      : `$${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(value)} USD`;
-  }
-  
+export function formatDynamicCurrency(lang: string, multiplier: number = 1): string {
+  const value = MICRO_SAAS_PRICE * multiplier;
   return lang.startsWith('en')
     ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' }).format(value)
     : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
@@ -69,46 +42,26 @@ export function formatCreditsExpiry(creditsExpiry: string | null): string {
   return `Expira em ${daysLeft} dias (${formattedDate})`;
 }
 
-const COMPLETE_PRICE_BR = parseFloat(process.env.NEXT_PUBLIC_OFFER_COMPLETE_PRICE_BRL ?? '') || MICRO_SAAS_PRICE_BR;
-const COMPLETE_PRICE_USD = parseFloat(process.env.NEXT_PUBLIC_OFFER_COMPLETE_PRICE_USD ?? '') || MICRO_SAAS_PRICE_USD;
-
-const PDF_ONLY_PRICE_BR = parseFloat(process.env.NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_BRL ?? '') || 9.90;
-const PDF_ONLY_PRICE_USD = parseFloat(process.env.NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_USD ?? '') || 4.90;
-
-const PRO_INTERVIEW_PRICE_BR = parseFloat(process.env.NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_BRL ?? '') || 29.00;
-const PRO_INTERVIEW_PRICE_USD = parseFloat(process.env.NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_USD ?? '') || 14.90;
+const COMPLETE_PRICE = parseFloat(process.env.NEXT_PUBLIC_OFFER_COMPLETE_PRICE_BRL ?? '') || MICRO_SAAS_PRICE;
+const PDF_ONLY_PRICE = parseFloat(process.env.NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_BRL ?? '') || 9.90;
 
 export const OFFERS_PRICING = {
-  COMPLETE: { BR: COMPLETE_PRICE_BR, US: COMPLETE_PRICE_USD },
-  PDF_ONLY: { BR: PDF_ONLY_PRICE_BR, US: PDF_ONLY_PRICE_USD },
-  PRO_INTERVIEW: { BR: PRO_INTERVIEW_PRICE_BR, US: PRO_INTERVIEW_PRICE_USD },
+  COMPLETE: COMPLETE_PRICE,
+  PDF_ONLY: PDF_ONLY_PRICE,
 };
 
-export type BillingOfferCode = 'COMPLETE' | 'PDF_ONLY' | 'PRO_INTERVIEW';
-export type BillingRegion = 'BR' | 'US';
+export type BillingOfferCode = 'COMPLETE' | 'PDF_ONLY';
 
-export function getOfferPrice(
-  offerCode: BillingOfferCode,
-  region: BillingRegion,
-): number {
-  return OFFERS_PRICING[offerCode]?.[region] ?? (offerCode === 'PDF_ONLY' ? 9.90 : 19.00);
+export function getOfferPrice(offerCode: BillingOfferCode): number {
+  return OFFERS_PRICING[offerCode] ?? (offerCode === 'PDF_ONLY' ? 9.90 : 19.00);
 }
 
 export function formatOfferPrice(
   offerCode: BillingOfferCode,
-  region: BillingRegion,
   lang: string,
-  multiplier: number = 1
+  multiplier: number = 1,
 ): string {
-  const amount = getOfferPrice(offerCode, region) * multiplier;
-  const config = PRICING_CONFIG[region];
-
-  if (config.currency === 'USD') {
-    return lang.startsWith('es')
-      ? `USD ${new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2 }).format(amount)}`
-      : `$${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(amount)} USD`;
-  }
-
+  const amount = getOfferPrice(offerCode) * multiplier;
   return lang.startsWith('en')
     ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' }).format(amount)
     : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount);

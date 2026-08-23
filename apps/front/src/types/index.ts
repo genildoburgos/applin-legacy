@@ -108,22 +108,6 @@ export interface CheckoutResponse {
   orderId: string;
 }
 
-export interface BillingHistoryItem {
-  paymentId: string;
-  provider: string;
-  status: string;
-  credits: number;
-  packageId: string | null;
-  packageTitle: string | null;
-  createdAt: number;
-  updatedAt: number;
-}
-
-export interface BillingHistoryResponse {
-  items: BillingHistoryItem[];
-  nextCursor: string | null;
-}
-
 // --- Candidate Profile ---
 export interface CandidateProfile {
   id: string;

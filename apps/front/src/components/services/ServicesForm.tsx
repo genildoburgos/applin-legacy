@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from 'react';
 import { FileText, Upload, CheckCircle2 } from 'lucide-react';
-import { useBillingRegion } from '@/hooks/useBillingRegion';
 import { getAttributionSnapshot } from '@/lib/attribution';
 import { billingService } from '@/services/billing.service';
 import { publicDraftService } from '@/services/public-draft.service';
@@ -28,7 +27,6 @@ type ServicesLanguage = 'pt' | 'en' | 'es';
 type ServicesTemplate = 'harvard' | 'minimalist' | 'professional' | 'linkedin' | 'modern';
 
 export default function ServicesForm() {
-  const billingRegion = useBillingRegion();
   const [email, setEmail] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [rawText, setRawText] = useState('');
@@ -113,24 +111,17 @@ export default function ServicesForm() {
         attribution,
       });
 
-      trackEvent('checkout_started', { planId, origin: 'servicos', billingRegion });
+      trackEvent('checkout_started', { planId, origin: 'servicos' });
 
-      const checkout = await billingService.createPublicCheckout(
+      const checkout = await billingService.createPublicCheckout({
         email,
-        draft.draftId,
-        draft.publicEditToken,
-        '/pagamento/retorno',
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        billingRegion,
-        targetLanguage,
+        resumeId: draft.draftId,
+        publicEditToken: draft.publicEditToken,
+        returnUrl: '/pagamento/retorno',
+        uiLanguage: targetLanguage,
         attribution,
-        undefined,
-        undefined,
         planId,
-      );
+      });
 
       window.location.assign(checkout.initPoint);
     } catch (requestError) {

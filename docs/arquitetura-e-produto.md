@@ -105,7 +105,6 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
       "resumeId": "resume_uuid",
       "publicEditToken": "token_secreto_de_edicao",
       "returnUrl": "/canvas",
-      "billingRegion": "BR",
       "utmSource": "google",
       "utmMedium": "cpc",
       "utmCampaign": "vaga_engenheiro",

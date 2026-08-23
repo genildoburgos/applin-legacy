@@ -58,19 +58,20 @@ describe('BillingController (e2e)', () => {
       initPoint: 'https://mp.test/init',
       preferenceId: 'pref-e2e-1',
     });
-    expect(billingServiceMock.createMicroSaasPreference).toHaveBeenCalledWith(
-      'user-e2e-billing@example.com',
-      'resume-e2e-1',
-      '',
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      expect.any(Object),
-      undefined,
-    );
+    expect(billingServiceMock.createMicroSaasPreference).toHaveBeenCalledWith({
+      email: 'user-e2e-billing@example.com',
+      resumeId: 'resume-e2e-1',
+      publicEditToken: '',
+      returnUrl: undefined,
+      utmSource: undefined,
+      utmMedium: undefined,
+      utmCampaign: undefined,
+      couponCode: undefined,
+      uiLanguage: undefined,
+      attribution: expect.any(Object),
+      offerId: undefined,
+      planId: undefined,
+    });
   });
 
   it('POST /billing/webhook public responds without JWT', async () => {

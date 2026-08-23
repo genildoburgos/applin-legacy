@@ -38,48 +38,28 @@ export class BillingController {
       hasPublicEditToken: Boolean(dto.publicEditToken),
       returnUrl: dto.returnUrl ?? null,
       hasCoupon: Boolean(dto.couponCode),
-      billingRegion: dto.billingRegion,
     });
 
 
-    const checkoutArgs = [
-      dto.email,
-      dto.resumeId,
-      dto.publicEditToken ?? '',
-      dto.returnUrl,
-      dto.utmSource,
-      dto.utmMedium,
-      dto.utmCampaign,
-      dto.couponCode,
-      dto.uiLanguage,
-      dto.attribution ?? {
+    return this.billingService.createMicroSaasPreference({
+      email: dto.email,
+      resumeId: dto.resumeId,
+      publicEditToken: dto.publicEditToken ?? '',
+      returnUrl: dto.returnUrl,
+      utmSource: dto.utmSource,
+      utmMedium: dto.utmMedium,
+      utmCampaign: dto.utmCampaign,
+      couponCode: dto.couponCode,
+      uiLanguage: dto.uiLanguage,
+      attribution: dto.attribution ?? {
         firstTouch: dto.firstTouch,
         lastTouch: dto.lastTouch,
         landingPage: dto.landingPage,
         referrer: dto.referrer,
       },
-      dto.offerCode ?? dto.offerId,
-    ] as const;
-    if (!dto.planId) return this.billingService.createMicroSaasPreference(...checkoutArgs);
-    return this.billingService.createMicroSaasPreference(
-      dto.email,
-      dto.resumeId,
-      dto.publicEditToken ?? '',
-      dto.returnUrl,
-      dto.utmSource,
-      dto.utmMedium,
-      dto.utmCampaign,
-      dto.couponCode,
-      dto.uiLanguage,
-      dto.attribution ?? {
-        firstTouch: dto.firstTouch,
-        lastTouch: dto.lastTouch,
-        landingPage: dto.landingPage,
-        referrer: dto.referrer,
-      },
-      dto.offerCode ?? dto.offerId,
-      dto.planId,
-    );
+      offerId: dto.offerCode ?? dto.offerId,
+      planId: dto.planId,
+    });
   }
 
   @Get('public-status/:paymentId')

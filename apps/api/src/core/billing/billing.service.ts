@@ -5,7 +5,6 @@ import {
   PutCommand,
   UpdateCommand,
   ScanCommand,
-  DeleteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import {
   BadRequestException,
@@ -48,6 +47,10 @@ import {
 import { resolvePlanById, type PlanId } from '../kits/catalog/plan.catalog';
 import { DeliveryService } from '../kits/delivery.service';
 import { KitRepository } from '../kits/kit.repository';
+import {
+  LegacyPaymentService,
+  type LegacyPaymentResult,
+} from './legacy-payment.service';
 interface AtsReport {
   alignmentScore: number;
   strengths: string[];
@@ -56,45 +59,29 @@ interface AtsReport {
   recommendations: string[];
 }
 
-interface PaymentMetadata {
-  credits?: unknown;
-  packageId?: unknown;
-  package_id?: unknown;
-  isMicroSaas?: unknown;
-  ismicrosaas?: unknown;
-  is_micro_saas?: unknown;
-  email?: unknown;
-  owneremail?: unknown;
-  resumeId?: unknown;
-  resumeid?: unknown;
-  resume_id?: unknown;
-  templateId?: unknown;
-  templateid?: unknown;
-  template_id?: unknown;
-}
-
-interface PaymentItem {
-  id?: unknown;
-}
-
-interface PaymentAdditionalInfo {
-  items?: PaymentItem[];
-}
-
-interface PaymentResult {
-  id?: string | number;
+interface PaymentResult extends LegacyPaymentResult {
   status?: string;
-  external_reference?: string;
-  metadata?: PaymentMetadata;
-  additional_info?: PaymentAdditionalInfo;
-  transaction_amount?: number;
-  currency_id?: string;
 }
 
 interface CheckoutReturnUrls {
   success: string;
   failure: string;
   pending: string;
+}
+
+export interface CreateMicroSaasPreferenceInput {
+  email: string;
+  resumeId: string;
+  publicEditToken: string;
+  returnUrl?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  couponCode?: string;
+  uiLanguage?: string;
+  attribution?: AttributionSnapshot;
+  offerId?: string;
+  planId?: PlanId;
 }
 
 export interface TransactionRecord {
@@ -144,6 +131,7 @@ export class BillingService {
   private readonly transactionsTable =
     process.env.TABLE_TRANSACTIONS ?? 'Transactions';
   private readonly mpClient: MercadoPagoConfig;
+  private readonly legacyPaymentService: LegacyPaymentService;
 
   constructor(
     @Inject('DYNAMO_CLIENT')
@@ -167,10 +155,13 @@ export class BillingService {
       );
     }
     this.mpClient = new MercadoPagoConfig({ accessToken });
-  }
-
-  public getMicroSaasPrice(): number {
-    return resolveOfferSnapshot(DEFAULT_OFFER_ID, 'BRL').amount;
+    this.legacyPaymentService = new LegacyPaymentService({
+      resolveDeliveryTemplateId: (resumeId, snapshotTemplateId) =>
+        this.resolveDeliveryTemplateId(resumeId, snapshotTemplateId),
+      tryCreateTransactionRecord: (input) =>
+        this.tryCreateTransactionRecord(input),
+      dispatchOfferDelivery: (input) => this.dispatchOfferDelivery(input),
+    });
   }
 
   public calculateUpgradePrice(currentPlanId: PlanId, targetPlanId: PlanId): number {
@@ -270,23 +261,27 @@ export class BillingService {
   }
 
   async createMicroSaasPreference(
-    email: string,
-    resumeId: string,
-    publicEditToken: string,
-    returnUrl?: string,
-    utmSource?: string,
-    utmMedium?: string,
-    utmCampaign?: string,
-    couponCode?: string,
-    uiLanguage?: string,
-    attributionInput?: AttributionSnapshot,
-    offerId?: string,
-    planId?: PlanId,
+    input: CreateMicroSaasPreferenceInput,
   ): Promise<{
     initPoint: string;
     preferenceId: string;
     orderId: string;
   }> {
+    const {
+      email,
+      resumeId,
+      publicEditToken,
+      returnUrl,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      couponCode,
+      uiLanguage,
+      attribution: attributionInput,
+      offerId,
+      planId,
+    } = input;
+
     this.trace('CHECKOUT_PREFERENCE_START_MICRO_SAAS', {
       email,
       resumeId,
@@ -1008,98 +1003,13 @@ export class BillingService {
         return { received: true, credited: false };
       }
 
-    } else {
-      // ================= FLUXO LEGADO =================
-      const paymentId = mpPaymentId;
-      const userId = externalRef; // no legado, external_reference era o userId
-
-      const isMicroSaas =
-        paymentDataRaw.metadata?.ismicrosaas === true ||
-        paymentDataRaw.metadata?.ismicrosaas === 'true' ||
-        paymentDataRaw.metadata?.isMicroSaas === true ||
-        paymentDataRaw.metadata?.isMicroSaas === 'true' ||
-        paymentDataRaw.metadata?.is_micro_saas === true ||
-        paymentDataRaw.metadata?.is_micro_saas === 'true' ||
-        paymentDataRaw.additional_info?.items?.[0]?.id === 'micro_saas_resume';
-
-      if (isMicroSaas) {
-        const legacyOffer = resolveOfferSnapshot(DEFAULT_OFFER_ID, 'BRL');
-        const paidCents = this.amountToCents(paymentDataRaw.transaction_amount);
-        const expectedCents = this.amountToCents(legacyOffer.amount);
-        const paidCurrency = paymentDataRaw.currency_id?.toUpperCase();
-        if (paidCents !== expectedCents || paidCurrency !== legacyOffer.currency) {
-          this.logger.warn(JSON.stringify({
-            event: 'MICRO_SAAS_LEGACY_PAYMENT_AMOUNT_MISMATCH',
-            paymentId,
-            expectedCents,
-            paidCents,
-            expectedCurrency: legacyOffer.currency,
-            paidCurrency: paidCurrency ?? null,
-          }));
-          return { received: true, credited: false };
-        }
-        const emailRaw = paymentDataRaw.metadata?.email ?? paymentDataRaw.metadata?.owneremail;
-        const email = typeof emailRaw === 'string' ? emailRaw : undefined;
-        const resumeIdRaw = paymentDataRaw.metadata?.resumeid ?? paymentDataRaw.metadata?.resumeId ?? paymentDataRaw.metadata?.resume_id;
-        const resumeId = typeof resumeIdRaw === 'string' ? resumeIdRaw : undefined;
-        const templateId = await this.resolveDeliveryTemplateId(
-          resumeId,
-          paymentDataRaw.metadata?.templateid ??
-            paymentDataRaw.metadata?.templateId ??
-            paymentDataRaw.metadata?.template_id,
-        );
-
-        this.logger.log(
-          JSON.stringify({
-            event: 'MICRO_SAAS_PAYMENT_APPROVED_LEGACY',
-            paymentId,
-            resumeId,
-            templateId,
-          }),
-        );
-
-        if (!email || !resumeId) {
-          throw new BadRequestException('Micro SaaS payment missing email or resumeId metadata');
-        }
-
-        const inserted = await this.tryCreateTransactionRecord({
-          paymentId,
-          userId,
-          credits: 0,
-          packageId: 'micro_saas',
-          packageTitle: legacyOffer.offerTitle,
-          requestId: payload.requestId,
-          status: 'PROCESSING',
-          amount: legacyOffer.amount,
-          currency: legacyOffer.currency,
-          templateId,
-          offerId: legacyOffer.offerId,
-          offerTitle: legacyOffer.offerTitle,
-          deliverables: legacyOffer.deliverables,
-          catalogVersion: legacyOffer.catalogVersion,
-        });
-
-        if (!inserted) {
-          return { received: true, credited: false, duplicate: true };
-        }
-
-        return this.dispatchOfferDelivery({
-          orderId: paymentId,
-          mpPaymentId,
-          userId,
-          email,
-          resumeId,
-          amount: legacyOffer.amount,
-          requestId: payload.requestId,
-          templateId,
-          offerId: legacyOffer.offerId,
-          deliverables: legacyOffer.deliverables,
-        });
-      } else {
-        this.logger.warn(`Legacy payment ${paymentId} is not a Micro-SaaS payment, ignoring`);
-        return { received: true, credited: false };
-      }
     }
+
+    return this.legacyPaymentService.process({
+      payment: paymentDataRaw,
+      paymentId: mpPaymentId,
+      requestId: payload.requestId,
+    });
   }
 
   public dispatchOfferDelivery(
@@ -1474,6 +1384,121 @@ export class BillingService {
     return this.getTransactionStatus(paymentId);
   }
 
+  private async getTransactionRecord(
+    paymentId: string,
+  ): Promise<TransactionRecord | undefined> {
+    const result = await this.dynamoClient.send(
+      new GetCommand({
+        TableName: this.transactionsTable,
+        Key: { paymentId },
+      }),
+    );
+
+    return result.Item as TransactionRecord | undefined;
+  }
+
+  private isMercadoPagoOrder(order: TransactionRecord): boolean {
+    return !order.provider || order.provider.toLowerCase().includes('mercado');
+  }
+
+  private async resolveOrderState(
+    order: TransactionRecord,
+    options: {
+      retryOnConflict: boolean;
+      expireNonMercadoPago: boolean;
+    },
+  ): Promise<{ order: TransactionRecord; status: string }> {
+    let status = order.status || 'PENDING';
+
+    if (this.isMercadoPagoOrder(order) && status === 'PENDING') {
+      const now = Date.now();
+      const isExpired =
+        typeof order.checkoutExpiresAt !== 'number' ||
+        order.checkoutExpiresAt <= now;
+      let hasCurrentPrice = false;
+
+      try {
+        hasCurrentPrice =
+          this.amountToCents(order.amount) ===
+          this.getCurrentOrderPriceCents(order);
+      } catch {
+        hasCurrentPrice = false;
+      }
+
+      if (isExpired || !hasCurrentPrice) {
+        const invalidStatus = isExpired ? 'EXPIRED' : 'PRICE_STALE';
+
+        try {
+          await this.dynamoClient.send(
+            new UpdateCommand({
+              TableName: this.transactionsTable,
+              Key: { paymentId: order.paymentId },
+              ConditionExpression: '#status = :pending',
+              UpdateExpression:
+                'SET #status = :invalidStatus, updatedAt = :updatedAt REMOVE paymentUrl',
+              ExpressionAttributeNames: { '#status': 'status' },
+              ExpressionAttributeValues: {
+                ':pending': 'PENDING',
+                ':invalidStatus': invalidStatus,
+                ':updatedAt': now,
+              },
+            }),
+          );
+        } catch (error: unknown) {
+          if (!this.isConditionalCheckFailure(error)) {
+            throw error;
+          }
+
+          if (options.retryOnConflict) {
+            const refetchedOrder = await this.getTransactionRecord(order.paymentId);
+            if (refetchedOrder) {
+              return this.resolveOrderState(refetchedOrder, {
+                ...options,
+                retryOnConflict: false,
+              });
+            }
+          }
+        }
+
+        if (status === 'PENDING') {
+          status = invalidStatus;
+        }
+      }
+    } else if (
+      options.expireNonMercadoPago &&
+      !this.isMercadoPagoOrder(order) &&
+      status === 'PENDING' &&
+      order.checkoutExpiresAt &&
+      order.checkoutExpiresAt <= Date.now()
+    ) {
+      status = 'EXPIRED';
+    }
+
+    return { order, status };
+  }
+
+  private resolveKitProductStatus(
+    order: TransactionRecord,
+    status: string,
+    fallbackToFailed: boolean,
+  ): string | undefined {
+    if (!order.isMicroSaas || !order.planId) {
+      return undefined;
+    }
+
+    if (status === 'APPROVED_CREDITED') {
+      return 'READY';
+    }
+    if (status === 'PROCESSING') {
+      return 'GENERATING';
+    }
+    if (status === 'DELIVERY_FAILED' || status === 'CREDIT_FAILED') {
+      return 'FAILED';
+    }
+
+    return fallbackToFailed ? 'FAILED' : undefined;
+  }
+
   async getTransactionStatus(paymentId: string, retryOnConflict = true): Promise<{
     status: string; 
     downloadUrl?: string; 
@@ -1493,25 +1518,25 @@ export class BillingService {
     includedArtifacts?: string[];
     reportUnlocked?: boolean;
   }> {
-    const result = await this.dynamoClient.send(
-      new GetCommand({
-        TableName: this.transactionsTable,
-        Key: { paymentId },
-      }),
-    );
-
-    const order = result.Item as TransactionRecord | undefined;
+    const order = await this.getTransactionRecord(paymentId);
 
     if (!order) {
       return { status: 'NOT_FOUND' };
     }
 
-    let offerCode = order.offerId ?? 'COMPLETE';
+    const resolvedState = await this.resolveOrderState(order, {
+      retryOnConflict,
+      expireNonMercadoPago: false,
+    });
+    const resolvedOrder = resolvedState.order;
+    let status = resolvedState.status;
+
+    let offerCode = resolvedOrder.offerId ?? 'COMPLETE';
     if (offerCode === 'resume_complete') offerCode = 'COMPLETE';
     if (offerCode === 'resume_pdf') offerCode = 'PDF_ONLY';
     if (offerCode === 'career_kit') offerCode = 'PRO_INTERVIEW';
 
-    const deliverables = legacyDeliverables(order.deliverables);
+    const deliverables = legacyDeliverables(resolvedOrder.deliverables);
 
     const response: {
       status: string;
@@ -1533,83 +1558,54 @@ export class BillingService {
       includedArtifacts?: string[];
       reportUnlocked?: boolean;
     } = {
-      status: order.status || 'PENDING',
-      isMicroSaas: !!order.isMicroSaas,
+      status,
+      isMicroSaas: !!resolvedOrder.isMicroSaas,
       offerCode,
-      offerLabel: order.offerTitle ?? (offerCode === 'PDF_ONLY' ? 'Currículo Otimizado (PDF)' : 'Currículo Otimizado (PDF + DOCX + Relatório ATS)'),
-      amount: order.amount ?? (offerCode === 'PDF_ONLY' ? 9.90 : 19.00),
-      currency: order.currency ?? 'BRL',
+      offerLabel: resolvedOrder.offerTitle ?? (offerCode === 'PDF_ONLY' ? 'Currículo Otimizado (PDF)' : 'Currículo Otimizado (PDF + DOCX + Relatório ATS)'),
+      amount: resolvedOrder.amount ?? (offerCode === 'PDF_ONLY' ? 9.90 : 19.00),
+      currency: resolvedOrder.currency ?? 'BRL',
       includedArtifacts: deliverables.map((d) => d.toLowerCase()),
       reportUnlocked: deliverables.includes('ATS_REPORT'),
     };
 
     // Retorna o link de pagamento se o pedido está pendente ou falhou (para nova tentativa)
-    const isMercadoPago = !order.provider || order.provider.toLowerCase().includes('mercado');
-    if (isMercadoPago && order.status === 'PENDING') {
-      const now = Date.now();
-      const isExpired = typeof order.checkoutExpiresAt !== 'number' || order.checkoutExpiresAt <= now;
-      let hasCurrentPrice = false;
-      try {
-        hasCurrentPrice = this.amountToCents(order.amount) === this.getCurrentOrderPriceCents(order);
-      } catch {
-        hasCurrentPrice = false;
-      }
-      if (isExpired || !hasCurrentPrice) {
-        const invalidStatus = isExpired ? 'EXPIRED' : 'PRICE_STALE';
-        try {
-          await this.dynamoClient.send(new UpdateCommand({
-            TableName: this.transactionsTable, Key: { paymentId },
-            ConditionExpression: '#status = :pending',
-            UpdateExpression: 'SET #status = :invalidStatus, updatedAt = :updatedAt REMOVE paymentUrl',
-            ExpressionAttributeNames: { '#status': 'status' },
-            ExpressionAttributeValues: { ':pending': 'PENDING', ':invalidStatus': invalidStatus, ':updatedAt': now },
-          }));
-        } catch (error: unknown) {
-          if (retryOnConflict && this.isConditionalCheckFailure(error)) {
-            return this.getTransactionStatus(paymentId, false);
-          }
-          if (!this.isConditionalCheckFailure(error)) throw error;
-        }
-        response.status = invalidStatus;
-      } else if (order.paymentUrl) response.paymentUrl = order.paymentUrl;
+    const isMercadoPago = this.isMercadoPagoOrder(resolvedOrder);
+    if (status === 'PENDING' && isMercadoPago && resolvedOrder.paymentUrl) {
+      response.paymentUrl = resolvedOrder.paymentUrl;
     } else if (
       !isMercadoPago &&
-      order.status === 'PENDING' &&
-      order.paymentUrl &&
-      (!order.checkoutExpiresAt || order.checkoutExpiresAt > Date.now())
+      resolvedOrder.status === 'PENDING' &&
+      resolvedOrder.paymentUrl &&
+      (!resolvedOrder.checkoutExpiresAt || resolvedOrder.checkoutExpiresAt > Date.now())
     ) {
-      response.paymentUrl = order.paymentUrl;
+      response.paymentUrl = resolvedOrder.paymentUrl;
     } else if (
-      (order.status === 'CREDIT_FAILED' || order.status === 'failure') &&
-      order.paymentUrl &&
-      (!order.checkoutExpiresAt || order.checkoutExpiresAt > Date.now())
+      (resolvedOrder.status === 'CREDIT_FAILED' || resolvedOrder.status === 'failure') &&
+      resolvedOrder.paymentUrl &&
+      (!resolvedOrder.checkoutExpiresAt || resolvedOrder.checkoutExpiresAt > Date.now())
     ) {
-      response.paymentUrl = order.paymentUrl;
+      response.paymentUrl = resolvedOrder.paymentUrl;
     }
 
-    if (order.status === 'PENDING' && order.offerId) {
+    if (resolvedOrder.status === 'PENDING' && resolvedOrder.offerId) {
       try {
-        resolveOfferSnapshot(order.offerId, order.currency ?? 'BRL');
+        resolveOfferSnapshot(resolvedOrder.offerId, resolvedOrder.currency ?? 'BRL');
       } catch {
-        await this.markPriceStale(order.paymentId);
-        response.status = 'PRICE_STALE';
+        await this.markPriceStale(resolvedOrder.paymentId);
+        status = 'PRICE_STALE';
+        response.status = status;
         delete response.paymentUrl;
       }
     }
 
-    if (order.isMicroSaas && order.planId) {
-      response.productStatus = order.status === 'APPROVED_CREDITED'
-        ? 'READY'
-        : order.status === 'PROCESSING'
-          ? 'GENERATING'
-          : 'FAILED';
-    } else if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
-      const deliverables = legacyDeliverables(order.deliverables);
+    response.productStatus = this.resolveKitProductStatus(resolvedOrder, status, true);
+    if (!response.productStatus && resolvedOrder.isMicroSaas && status === 'APPROVED_CREDITED') {
+      const deliverables = legacyDeliverables(resolvedOrder.deliverables);
       try {
         if (!deliverables.includes('PDF')) throw new Error('PDF not included');
         const { url } = await this.resumesService.getGeneratedPdfDownloadUrl(
-          order.userId!,
-          order.resumeId!,
+          resolvedOrder.userId!,
+          resolvedOrder.resumeId!,
           604800,
           'attachment',
         );
@@ -1618,8 +1614,8 @@ export class BillingService {
 
         if (deliverables.includes('DOCX')) try {
           const docx = await this.resumesService.getGeneratedDocxDownloadUrl(
-            order.userId!,
-            order.resumeId!,
+            resolvedOrder.userId!,
+            resolvedOrder.resumeId!,
             604800,
           );
           response.docxUrl = docx.url;
@@ -1629,7 +1625,7 @@ export class BillingService {
 
         // Inclui o relatório ATS completo na resposta (o usuário já pagou, sem paywall)
         if (deliverables.includes('ATS_REPORT')) try {
-          const analysis = await this.analysisService.getByResumeId(order.resumeId!);
+          const analysis = await this.analysisService.getByResumeId(resolvedOrder.resumeId!);
           if (analysis) {
             response.analysis = {
               alignmentScore: analysis.alignmentScore,
@@ -1641,15 +1637,15 @@ export class BillingService {
           }
         } catch (analysisErr) {
           this.logger.warn(
-            `Falha ao carregar relatório ATS para a página de pedido (resumeId=${order.resumeId}): ${analysisErr instanceof Error ? analysisErr.message : analysisErr}`,
+            `Falha ao carregar relatório ATS para a página de pedido (resumeId=${resolvedOrder.resumeId}): ${analysisErr instanceof Error ? analysisErr.message : analysisErr}`,
           );
         }
 
-        if (deliverables.includes('DOCX') && order.resumeId) try {
-          const publicEditToken = order.publicEditToken
-            ?? await this.resumesService.issuePublicEditTokenForPaidOrder(order.resumeId);
+        if (deliverables.includes('DOCX') && resolvedOrder.resumeId) try {
+          const publicEditToken = resolvedOrder.publicEditToken
+            ?? await this.resumesService.issuePublicEditTokenForPaidOrder(resolvedOrder.resumeId);
 
-          if (!order.publicEditToken) {
+          if (!resolvedOrder.publicEditToken) {
             await this.dynamoClient.send(new UpdateCommand({
               TableName: this.transactionsTable,
               Key: { paymentId },
@@ -1661,7 +1657,7 @@ export class BillingService {
             }));
           }
 
-          const editableResume = await this.resumesService.getPublicResume(order.resumeId, publicEditToken);
+          const editableResume = await this.resumesService.getPublicResume(resolvedOrder.resumeId, publicEditToken);
           response.resumeId = editableResume.resumeId;
           response.previewData = editableResume.previewData;
           response.publicEditToken = publicEditToken;
@@ -1669,7 +1665,7 @@ export class BillingService {
           response.targetLanguage = editableResume.targetLanguage;
         } catch (editableResumeErr) {
           this.logger.warn(
-            `Falha ao carregar editor completo para a página de pedido (resumeId=${order.resumeId}): ${editableResumeErr instanceof Error ? editableResumeErr.message : editableResumeErr}`,
+            `Falha ao carregar editor completo para a página de pedido (resumeId=${resolvedOrder.resumeId}): ${editableResumeErr instanceof Error ? editableResumeErr.message : editableResumeErr}`,
           );
         }
       } catch (_error) {
@@ -1691,14 +1687,7 @@ export class BillingService {
       throw new ForbiddenException('x-resume-edit-token header is required');
     }
 
-    const result = await this.dynamoClient.send(
-      new GetCommand({
-        TableName: this.transactionsTable,
-        Key: { paymentId },
-      }),
-    );
-
-    const order = result.Item as TransactionRecord | undefined;
+    const order = await this.getTransactionRecord(paymentId);
 
     if (!order) {
       return { status: 'NOT_FOUND' };
@@ -1714,68 +1703,23 @@ export class BillingService {
       throw new ForbiddenException('Order not associated with a resume');
     }
 
-    let status = order.status || 'PENDING';
-    const now = Date.now();
-    
-    // Server expiration check (like in getTransactionStatus)
-    const isMercadoPago = !order.provider || order.provider.toLowerCase().includes('mercado');
-    if (isMercadoPago && status === 'PENDING') {
-      const isExpired = typeof order.checkoutExpiresAt !== 'number' || order.checkoutExpiresAt <= now;
-      let hasCurrentPrice = false;
-      try {
-        hasCurrentPrice = this.amountToCents(order.amount) === this.getCurrentOrderPriceCents(order);
-      } catch {
-        hasCurrentPrice = false;
-      }
-      if (isExpired || !hasCurrentPrice) {
-        const invalidStatus = isExpired ? 'EXPIRED' : 'PRICE_STALE';
-        try {
-          await this.dynamoClient.send(new UpdateCommand({
-            TableName: this.transactionsTable, Key: { paymentId },
-            ConditionExpression: '#status = :pending',
-            UpdateExpression: 'SET #status = :invalidStatus, updatedAt = :updatedAt REMOVE paymentUrl',
-            ExpressionAttributeNames: { '#status': 'status' },
-            ExpressionAttributeValues: { ':pending': 'PENDING', ':invalidStatus': invalidStatus, ':updatedAt': now },
-          }));
-        } catch (error: unknown) {
-          if (this.isConditionalCheckFailure(error)) {
-            // Re-fetch and check
-            const refetched = await this.dynamoClient.send(new GetCommand({
-              TableName: this.transactionsTable, Key: { paymentId },
-            }));
-            const refetchedOrder = refetched.Item as TransactionRecord | undefined;
-            status = refetchedOrder?.status || invalidStatus;
-          } else {
-            throw error;
-          }
-        }
-        if (status === 'PENDING') status = invalidStatus;
-      }
-    } else if (
-      !isMercadoPago &&
-      status === 'PENDING' &&
-      order.checkoutExpiresAt &&
-      order.checkoutExpiresAt <= now
-    ) {
-      status = 'EXPIRED';
-    }
+    const resolvedState = await this.resolveOrderState(order, {
+      retryOnConflict: true,
+      expireNonMercadoPago: true,
+    });
+    const resolvedOrder = resolvedState.order;
+    const status = resolvedState.status;
 
-    let productStatus: string | undefined = undefined;
-    if (order.isMicroSaas && order.planId) {
-      // Pedidos de kit não possuem PDF/DOCX legacy para validar. O status da
-      // transação é atualizado pelo DeliveryService quando o kit termina.
-      if (status === 'APPROVED_CREDITED') productStatus = 'READY';
-      else if (status === 'PROCESSING') productStatus = 'GENERATING';
-      else if (status === 'DELIVERY_FAILED' || status === 'CREDIT_FAILED') productStatus = 'FAILED';
-    } else if (order.isMicroSaas && status === 'APPROVED_CREDITED') {
-      const deliverables = legacyDeliverables(order.deliverables);
+    let productStatus = this.resolveKitProductStatus(resolvedOrder, status, false);
+    if (!productStatus && resolvedOrder.isMicroSaas && status === 'APPROVED_CREDITED') {
+      const deliverables = legacyDeliverables(resolvedOrder.deliverables);
       try {
         if (!deliverables.includes('PDF')) {
           productStatus = 'READY'; // If PDF is not even required, it's immediately ready
         } else {
           await this.resumesService.getGeneratedPdfDownloadUrl(
-            order.userId!,
-            order.resumeId!,
+            resolvedOrder.userId!,
+            resolvedOrder.resumeId!,
             3600,
             'attachment',
           );
@@ -1790,84 +1734,6 @@ export class BillingService {
       status,
       productStatus,
     };
-  }
-
-  async getTransactionStatusWithTokenValidation(
-    paymentId: string,
-    publicEditToken?: string,
-  ): Promise<{
-    status: string;
-    downloadUrl?: string;
-    docxUrl?: string;
-    productStatus?: string;
-  }> {
-    const result = await this.dynamoClient.send(
-      new GetCommand({
-        TableName: this.transactionsTable,
-        Key: { paymentId },
-      }),
-    );
-
-    const order = result.Item as TransactionRecord | undefined;
-
-    if (!order) {
-      return { status: 'NOT_FOUND' };
-    }
-
-    // Validate possession: if the order has a resumeId, require a valid edit token
-    if (order.resumeId) {
-      await this.resumesService.assertPublicResumeAccess(
-        order.resumeId,
-        publicEditToken,
-      );
-    } else if (!publicEditToken) {
-      throw new ForbiddenException(
-        'x-resume-edit-token header is required',
-      );
-    }
-
-    const response: {
-      status: string;
-      isMicroSaas: boolean;
-      downloadUrl?: string;
-      docxUrl?: string;
-      productStatus?: string;
-    } = {
-      status: order.status || 'PENDING',
-      isMicroSaas: !!order.isMicroSaas,
-    };
-
-    if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
-      const deliverables = legacyDeliverables(order.deliverables);
-      try {
-        if (!deliverables.includes('PDF')) {
-          return response;
-        }
-        const { url } = await this.resumesService.getGeneratedPdfDownloadUrl(
-          order.userId!,
-          order.resumeId!,
-          3600,
-          'attachment',
-        );
-        response.downloadUrl = url;
-        response.productStatus = 'READY';
-
-        if (deliverables.includes('DOCX')) try {
-          const docx = await this.resumesService.getGeneratedDocxDownloadUrl(
-            order.userId!,
-            order.resumeId!,
-            3600,
-          );
-          response.docxUrl = docx.url;
-        } catch (_docxError) {
-          // Ignore DOCX error if PDF is ready
-        }
-      } catch (_error) {
-        response.productStatus = 'GENERATING';
-      }
-    }
-
-    return response;
   }
 
   private async capturePostHogEvent(
@@ -1987,10 +1853,6 @@ export class BillingService {
       }
     }
     return String(error);
-  }
-
-  private resolvePackageTitleSafe(_packageId: string | undefined): string | undefined {
-    return undefined;
   }
 
   private parseTemplateId(value: unknown): ResumeTemplateId | undefined {
@@ -2220,44 +2082,6 @@ export class BillingService {
     } while (exclusiveStartKey);
     if (sanitizedCount > 0) this.logger.warn(JSON.stringify({ event: 'MERCADO_PAGO_PENDING_PRICE_SANITIZED', sanitizedCount }));
     return sanitizedCount;
-  }
-
-  async listTransactionsPaginated(
-    limit: number,
-    cursor?: string,
-  ): Promise<{ items: TransactionRecord[]; lastEvaluatedKey?: Record<string, any> }> {
-    let exclusiveStartKey: Record<string, any> | undefined = undefined;
-    if (cursor) {
-      try {
-        exclusiveStartKey = JSON.parse(
-          Buffer.from(cursor, 'base64').toString('utf8'),
-        );
-      } catch (e) {
-        this.logger.warn(`Failed to parse transactions pagination cursor: ${cursor}`, e);
-      }
-    }
-
-    const result = await this.dynamoClient.send(
-      new ScanCommand({
-        TableName: this.transactionsTable,
-        Limit: limit,
-        ExclusiveStartKey: exclusiveStartKey,
-      }),
-    );
-
-    return {
-      items: (result.Items as TransactionRecord[]) || [],
-      lastEvaluatedKey: result.LastEvaluatedKey,
-    };
-  }
-
-  async deleteTransaction(paymentId: string): Promise<void> {
-    await this.dynamoClient.send(
-      new DeleteCommand({
-        TableName: this.transactionsTable,
-        Key: { paymentId },
-      }),
-    );
   }
 
   private isConditionalCheckFailure(error: unknown): boolean {

@@ -163,11 +163,6 @@ export class CreatePublicCheckoutDto {
 
   @IsOptional()
   @IsString()
-  @IsIn(['BR', 'US'])
-  billingRegion?: string;
-
-  @IsOptional()
-  @IsString()
   @IsIn(['pt', 'en', 'es'])
   uiLanguage?: string;
 

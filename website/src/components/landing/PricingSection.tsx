@@ -114,7 +114,7 @@ export default function PricingSection() {
         {/* Pricing grid */}
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-3 items-stretch">
           {plans.map((plan) => {
-            const priceLabel = plan.offerCode ? formatOfferPrice(plan.offerCode, "BR", routeLocale) : t(plan.priceKey);
+            const priceLabel = plan.offerCode ? formatOfferPrice(plan.offerCode, routeLocale) : t(plan.priceKey);
             const href = plan.href === "canvas" ? buildCanvasUrl() : plan.href;
 
             return (

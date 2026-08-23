@@ -22,10 +22,6 @@ vi.mock('@/lib/analytics', () => ({
   trackEvent: vi.fn(),
 }));
 
-vi.mock('@/hooks/useBillingRegion', () => ({
-  useBillingRegion: () => 'BR',
-}));
-
 vi.mock('@/lib/attribution', () => ({
   getAttributionSnapshot: () => ({}),
   getLegacyUtmFields: () => ({ utmSource: null, utmMedium: null, utmCampaign: null }),

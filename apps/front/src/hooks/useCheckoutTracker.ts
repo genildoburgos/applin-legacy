@@ -4,9 +4,7 @@ import { billingService } from '@/services/billing.service';
 import { trackEvent } from '@/lib/analytics';
 import { getAttributionSnapshot, getLegacyUtmFields } from '@/lib/attribution';
 import { useToastStore } from '@/store/toastStore';
-import { useBillingRegion } from '@/hooks/useBillingRegion';
-import type { BillingOfferCode } from '@/lib/billing';
-import type { PlanId } from '@/features/canvas/domain';
+import type { BillingOfferCode, PlanId } from '@/lib/billing';
 
 export const PENDING_ORDER_KEY = 'applin_pending_order_id';
 
@@ -42,7 +40,6 @@ export function useCheckoutTracker({
   origin,
 }: UseCheckoutTrackerOptions) {
   const router = useRouter();
-  const billingRegion = useBillingRegion();
   const addToast = useToastStore((state) => state.addToast);
 
   const [status, setStatus] = useState<CheckoutStatus>('idle');
@@ -246,28 +243,25 @@ export function useCheckoutTracker({
       trackEvent('payment_started', {
         resumeId: activeResumeId,
         offerCode,
-        billingRegion,
         coupon: activeCoupon ?? null,
         atsScore: analysisScore ?? null,
         origin,
       });
 
-      const data = await billingService.createPublicCheckout(
-        activeEmail,
-        activeResumeId,
-        activeToken,
-        '/canvas',
+      const data = await billingService.createPublicCheckout({
+        email: activeEmail,
+        resumeId: activeResumeId,
+        publicEditToken: activeToken,
+        returnUrl: '/canvas',
         utmSource,
         utmMedium,
         utmCampaign,
-        activeCoupon,
-        billingRegion,
-        language,
+        couponCode: activeCoupon,
+        uiLanguage: language,
         attribution,
-        undefined,
         offerCode,
         planId,
-      );
+      });
 
       if (data.orderId) {
         localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
@@ -359,7 +353,6 @@ export function useCheckoutTracker({
     resumeId,
     publicEditToken,
     couponCode,
-    billingRegion,
     language,
     analysisScore,
     origin,

@@ -23,18 +23,16 @@ describe('billingService.createPublicCheckout', () => {
       },
     });
 
-    await billingService.createPublicCheckout(
-      'foo@bar.com',
-      'resume-1',
-      'token-1',
-      '/canvas/resultado',
-      'google',
-      'cpc',
-      'brand',
-      undefined,
-      'BR',
-      'pt',
-      {
+    await billingService.createPublicCheckout({
+      email: 'foo@bar.com',
+      resumeId: 'resume-1',
+      publicEditToken: 'token-1',
+      returnUrl: '/canvas/resultado',
+      utmSource: 'google',
+      utmMedium: 'cpc',
+      utmCampaign: 'brand',
+      uiLanguage: 'pt',
+      attribution: {
         landingPage: '/curriculo-com-ia',
         referrer: 'https://google.com',
         expiresAt: '2026-08-01T00:00:00.000Z',
@@ -46,7 +44,7 @@ describe('billingService.createPublicCheckout', () => {
           utm_source: 'google',
         },
       },
-    );
+    });
 
     expect(api.post).toHaveBeenCalledWith(
       '/billing/public-checkout',

@@ -5,7 +5,6 @@ describe('offers catalog', () => {
   beforeEach(() => {
     process.env.BILLING_MICRO_SAAS_PRICE = '19';
     process.env.BILLING_RESUME_PDF_PRICE = '9.90';
-    process.env.BILLING_OFFER_PRO_INTERVIEW_PRICE_BRL = '67';
   });
 
   it('usa resume_complete quando offerId nao e informado', () => {
@@ -29,10 +28,7 @@ describe('offers catalog', () => {
     expect(() => resolveOfferSnapshot('resume_pdf', 'USD')).toThrow(BadRequestException);
   });
 
-  it('resolve o plano de candidatura com entrevista quando configurado', () => {
-    expect(resolveOfferSnapshot('career_kit', 'BRL')).toEqual(expect.objectContaining({
-      offerId: 'PRO_INTERVIEW', amount: 67, currency: 'BRL',
-      deliverables: ['PDF', 'DOCX', 'ATS_REPORT', 'COVER_LETTER', 'INTERVIEW_SCRIPT'],
-    }));
+  it('rejeita o kit de carreira legado enquanto não houver entrega correspondente', () => {
+    expect(() => resolveOfferSnapshot('career_kit', 'BRL')).toThrow(BadRequestException);
   });
 });

@@ -785,7 +785,7 @@ function OrderStatusContent() {
                     : t('order.paymentFailedDesc')}
                 </p>
                 <div className="grid grid-cols-1 gap-2.5">
-                  {/* Retry payment — direct link to Mercado Pago / Stripe session */}
+                  {/* Retry payment — direct link to Mercado Pago */}
                   {paymentUrl && status !== 'NOT_FOUND' && !isInvalidCheckout && !isDeliveryFailure && (
                     <Button
                       asChild

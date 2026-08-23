@@ -13,7 +13,7 @@
 ## Regras Críticas
 
 1. **Preços:** NUNCA hardcode valores monetários. Use `MICRO_SAAS_PRICE_LABEL` importado de `@/lib/billing`.
-2. **Gateway de pagamento:** O hook `useBillingRegion` detecta se o usuário é BR ou internacional e o resultado deve ser enviado como `billingRegion` no payload de `POST /billing/public-checkout`.
+2. **Gateway de pagamento:** O checkout usa Mercado Pago em BRL; não há seleção de região no payload de `POST /billing/public-checkout`.
 3. **useSearchParams / useUtmParams:** Todo componente que use esses hooks DEVE estar dentro de um `<Suspense>` boundary para não quebrar o Static Generation do Next.js.
 4. **landingPages.ts é imutável:** Nunca altere o arquivo `src/config/landingPages.ts` durante implementações de feature. Ele é o registro de cópia de marketing e tem snapshot de teste.
 5. **Sem `any`:** Defina sempre interfaces/tipos. O projeto usa TypeScript estrito.
@@ -53,7 +53,7 @@ O componente `CanvasFlow.tsx` é o orquestrador central. Ele gerencia:
 - Chamada a `POST /resumes/public/generate`
 - Persistência do estado em `localStorage` (24h TTL, chave `applin_canvas_resume_state`)
 - Preview do currículo via `ResumePreviewCanvas`
-- Fluxo de checkout (MP ou Stripe, dependendo da região)
+- Fluxo de checkout (Mercado Pago em BRL)
 - Banner de pedido pendente (`applin_pending_order_id`)
 - Recuperação de sessão via `?resumeId=X&token=Y` (links dos e-mails de recovery)
 

@@ -1,6 +1,6 @@
 import { api } from '../lib/api';
 import type { AttributionSnapshot } from '../lib/attribution';
-import { BillingHistoryResponse, CheckoutResponse, ResumeAnalysis } from '../types';
+import { CheckoutResponse, ResumeAnalysis } from '../types';
 
 type PublicOrderStatusResponse = {
   status: string;
@@ -22,6 +22,22 @@ type PublicOrderStatusResponse = {
   targetLanguage?: 'pt' | 'en' | 'es';
 };
 
+export interface CreatePublicCheckoutInput {
+  email: string;
+  resumeId: string;
+  publicEditToken?: string;
+  returnUrl?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  couponCode?: string;
+  uiLanguage?: string;
+  attribution?: AttributionSnapshot;
+  offerId?: string;
+  offerCode?: string;
+  planId?: 'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERVIEW_KIT';
+}
+
 function buildCheckoutAttribution(
   attribution?: AttributionSnapshot,
 ): Omit<AttributionSnapshot, 'expiresAt'> | undefined {
@@ -36,33 +52,22 @@ function buildCheckoutAttribution(
 }
 
 export const billingService = {
-  createCheckout: async (
-    packageId: string,
-    returnUrl?: string,
-  ): Promise<CheckoutResponse> => {
-    const { data } = await api.post<CheckoutResponse>('/billing/checkout', {
-      packageId,
+  createPublicCheckout: async (input: CreatePublicCheckoutInput): Promise<CheckoutResponse> => {
+    const {
+      email,
+      resumeId,
+      publicEditToken,
       returnUrl,
-    });
-    return data;
-  },
-
-  createPublicCheckout: async (
-    email: string,
-    resumeId: string,
-    publicEditToken?: string,
-    returnUrl?: string,
-    utmSource?: string,
-    utmMedium?: string,
-    utmCampaign?: string,
-    couponCode?: string,
-    billingRegion?: string,
-    uiLanguage?: string,
-    attribution?: AttributionSnapshot,
-    offerId?: string,
-    offerCode?: string,
-    planId?: 'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERVIEW_KIT',
-  ): Promise<CheckoutResponse> => {
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      couponCode,
+      uiLanguage,
+      attribution,
+      offerId,
+      offerCode,
+      planId,
+    } = input;
     const checkoutAttribution = buildCheckoutAttribution(attribution);
 
     const { data } = await api.post<CheckoutResponse>('/billing/public-checkout', {
@@ -80,28 +85,11 @@ export const billingService = {
       ...(attribution?.landingPage ? { landingPage: attribution.landingPage } : {}),
       ...(attribution?.referrer ? { referrer: attribution.referrer } : {}),
       ...(couponCode ? { couponCode } : {}),
-      ...(billingRegion ? { billingRegion } : {}),
       ...(uiLanguage ? { uiLanguage } : {}),
       ...(offerId ? { offerId } : {}),
       ...(offerCode ? { offerCode } : {}),
       ...(planId ? { planId } : {}),
     });
-    return data;
-  },
-
-  getPublicStatus: async (paymentId: string): Promise<{ 
-    status: string; 
-    downloadUrl?: string; 
-    docxUrl?: string;
-    productStatus?: string;
-    isMicroSaas?: boolean;
-    offerCode?: string;
-    amount?: number;
-    currency?: string;
-	    includedArtifacts?: string[];
-	    reportUnlocked?: boolean;
-	  }> => {
-    const { data } = await api.get(`/billing/public-status/${paymentId}`);
     return data;
   },
 
@@ -133,9 +121,4 @@ export const billingService = {
     return data;
   },
 
-  getHistory: async (limit?: number, cursor?: string): Promise<BillingHistoryResponse> => {
-    const params = { limit, cursor };
-    const { data } = await api.get<BillingHistoryResponse>('/billing/history', { params });
-    return data;
-  },
 };

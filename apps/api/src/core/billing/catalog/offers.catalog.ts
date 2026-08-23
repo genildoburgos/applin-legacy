@@ -1,11 +1,5 @@
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 
-export enum UnlockOfferCode {
-  PDF_ONLY = 'PDF_ONLY',
-  COMPLETE = 'COMPLETE',
-  PRO_INTERVIEW = 'PRO_INTERVIEW',
-}
-
 export type OfferId =
   | 'resume_complete'
   | 'resume_pdf'
@@ -14,7 +8,7 @@ export type OfferId =
   | 'COMPLETE'
   | 'PRO_INTERVIEW';
 
-export type OfferCurrency = 'BRL' | 'USD';
+export type OfferCurrency = 'BRL';
 export type OfferDeliverable =
   | 'PDF'
   | 'DOCX'
@@ -62,7 +56,9 @@ export const OFFERS_CATALOG: readonly OfferCatalogEntry[] = [
   {
     id: 'PRO_INTERVIEW',
     title: 'Kit de Carreira',
-    enabled: true,
+    // The current delivery pipeline does not produce the cover letter and
+    // interview script promised by this legacy offer.
+    enabled: false,
     prices: { BRL: 'BILLING_OFFER_PRO_INTERVIEW_PRICE_BRL' },
     deliverables: ['PDF', 'DOCX', 'ATS_REPORT', 'COVER_LETTER', 'INTERVIEW_SCRIPT'],
     catalogVersion: 1,
@@ -71,7 +67,7 @@ export const OFFERS_CATALOG: readonly OfferCatalogEntry[] = [
 
 export function resolveOfferSnapshot(
   requestedOfferId: string | undefined,
-  currency: OfferCurrency,
+  currency: string,
 ): OfferSnapshot {
   let offerId = requestedOfferId ?? DEFAULT_OFFER_ID;
   if (offerId === 'resume_complete') offerId = 'COMPLETE';
@@ -95,8 +91,6 @@ export function resolveOfferSnapshot(
       amountStr = process.env.BILLING_MICRO_SAAS_PRICE;
     } else if (offerId === 'PDF_ONLY') {
       amountStr = process.env.BILLING_RESUME_PDF_PRICE;
-    } else if (offerId === 'PRO_INTERVIEW') {
-      amountStr = process.env.BILLING_CAREER_KIT_PRICE;
     }
   }
 
@@ -109,7 +103,7 @@ export function resolveOfferSnapshot(
     offerId: offer.id,
     offerTitle: offer.title,
     amount,
-    currency,
+    currency: 'BRL',
     deliverables: [...offer.deliverables],
     catalogVersion: offer.catalogVersion,
   };

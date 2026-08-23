@@ -7,14 +7,14 @@ Interface visual do Applin: funil transacional sem cadastro, suporte a PT/EN/ES,
 ## Fluxo Principal
 
 ```
-/lp/* ou /curriculo-*  →  /canvas  →  Mercado Pago / Stripe  →  /pedido/[orderId]
+/lp/* ou /curriculo-*  →  /canvas  →  Mercado Pago  →  /pedido/[orderId]
  (aquisição/SEO)         (geração IA    (checkout)               (status + download)
                           + paywall)
 ```
 
 1. **Landing Pages (`/lp/*`, `/curriculo-*`):** Cada canal tem sua variante de copy. UTMs propagados automaticamente para o `/canvas` via `useUtmParams`.
 2. **Canvas (`/canvas`):** Formulário → geração IA → preview + score ATS → paywall → checkout. Estado persistido em `localStorage` por 24h.
-3. **Checkout:** `POST /billing/public-checkout` com `billingRegion: 'BR'` (MP) ou `'US'` (Stripe), detectado por `useBillingRegion`.
+3. **Checkout:** `POST /billing/public-checkout` no Mercado Pago, sempre em BRL.
 4. **Pedido (`/pedido/[orderId]`):** Polling de `GET /billing/public-order/:orderId` até `status: APPROVED_CREDITED`. Exibe links de download PDF + DOCX.
 
 ---
@@ -38,7 +38,7 @@ npm run test           # vitest
 | Regra | Detalhe |
 |-------|---------|
 | **Preços** | Nunca hardcode. Use `MICRO_SAAS_PRICE_LABEL` de `@/lib/billing` |
-| **Gateway** | Detectado por `useBillingRegion`. Envie `billingRegion` no payload de checkout |
+| **Gateway** | Mercado Pago. O checkout usa BRL e não recebe seleção de região |
 | **useSearchParams** | Todo componente que usa `useSearchParams` / `useUtmParams` DEVE estar em `<Suspense>` |
 | **landingPages.ts** | Imutável — registro centralizado de todas as cópias de LP. Nunca altere durante features |
 | **Tailwind dinâmico** | Nunca interpole classes (`md:grid-cols-${n}`). Use mapas com strings literais |

@@ -40,7 +40,7 @@ O Applin usa um modelo **transacional de pagamento único por uso** — sem plan
   - Coluna esquerda: `GuidedHeroForm` (email, currículo, vaga).
   - Coluna direita: `ResumePreviewCanvas` (preview HTML + score ATS).
   - Estado persistido em `localStorage` por 24h (`applin_canvas_resume_state`).
-- **Checkout:** `useBillingRegion` detecta `BR` (Mercado Pago) ou `US` (Stripe). Envia `billingRegion` no payload de `POST /billing/public-checkout`.
+- **Checkout:** Mercado Pago em BRL. O payload de `POST /billing/public-checkout` não recebe seleção de região.
 - **`/pedido/[orderId]`:** Polling de status. Exibe download links quando `APPROVED_CREDITED`.
 - **Preços:** Use `MICRO_SAAS_PRICE_LABEL` de `@/lib/billing`. Nunca hardcode.
 - **UTMs:** `useUtmParams` lê da URL e propaga para o canvas. Sempre em `<Suspense>`.
