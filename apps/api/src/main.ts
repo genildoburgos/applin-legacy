@@ -92,6 +92,25 @@ async function bootstrap() {
       'https://github.com/genildoburgos',
       'gnldburgos@gmail.com',
     )
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'AppSession',
+        description: 'Cole aqui o accessToken retornado por POST /app/auth/verify.',
+      },
+      'app-session',
+    )
+    .addCookieAuth(
+      'applin_session',
+      {
+        type: 'apiKey',
+        in: 'cookie',
+        description: 'Cookie httpOnly criado por POST /app/auth/verify.',
+      },
+      'app-session-cookie',
+    )
+    .addTag('AppAuth', 'Fluxo passwordless: solicitar código, verificar sessão, consultar conta e fazer logout.')
     .addTag('currículos')
     .addTag('ATS')
     .addTag('IA')
