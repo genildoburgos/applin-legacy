@@ -108,7 +108,7 @@ api.interceptors.response.use(
       // possuem seu próprio fluxo de sessão. A página /app consulta /me ao
       // carregar para descobrir se existe uma sessão; nesse primeiro acesso,
       // um 401 é esperado e deve apenas exibir o formulário de código OTP.
-      const publicPaths = ['/', '/login', '/cadastro', '/esqueci-senha', '/resetar-senha', '/termos', '/privacidade', '/ajuda', '/canvas'];
+      const publicPaths = ['/', '/login', '/cadastro', '/esqueci-senha', '/resetar-senha', '/termos', '/privacidade', '/ajuda', '/canvas', '/servicos', '/pagamento/retorno'];
       const isPublicPage =
         publicPaths.includes(window.location.pathname) ||
         window.location.pathname.startsWith('/pedido') ||

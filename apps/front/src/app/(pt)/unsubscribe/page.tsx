@@ -42,7 +42,7 @@ function UnsubscribeContent() {
 
             <div className="flex flex-col items-center gap-3">
               <Link
-                href="/canvas"
+                href="/servicos"
                 className="inline-flex items-center justify-center rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
               >
                 Otimizar meu currículo

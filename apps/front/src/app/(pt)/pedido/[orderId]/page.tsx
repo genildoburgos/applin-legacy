@@ -404,7 +404,7 @@ function DeliveryLayout({
               {t('order.anotherJobDesc')}
             </p>
             <Button asChild variant="outline" size="sm" className="w-full gap-1.5 border-border/60 hover:bg-surface-hover/50 transition-all" id="btn-new-version">
-              <Link href="/canvas">
+              <Link href="/servicos">
                 {t('order.newVersion')} <ArrowRight size={13} />
               </Link>
             </Button>
@@ -750,7 +750,7 @@ function OrderStatusContent() {
                   {t('order.creditsAdded')}
                 </p>
                 <Button asChild variant="brand" className="w-full h-12 gap-2 text-sm font-bold">
-                  <Link href={returnUrl || '/canvas'}>{t('order.accessApp')}</Link>
+                  <Link href={returnUrl || '/servicos'}>{t('order.accessApp')}</Link>
                 </Button>
               </div>
             )}
@@ -813,7 +813,7 @@ function OrderStatusContent() {
                   )}
                   {invalidAction === 'new-checkout' && (
                     <Button asChild variant="brand" className="w-full h-12 gap-2 text-sm font-bold">
-                      <Link href={returnUrl || '/canvas'}>
+                      <Link href={returnUrl || '/servicos'}>
                         <ArrowRight size={15} />
                         {t('order.createNewCheckout')}
                       </Link>
@@ -827,7 +827,7 @@ function OrderStatusContent() {
                     </Button>
                   )}
                   {!isDeliveryFailure && <Button asChild variant="outline" className="w-full border-border/60">
-                    <Link href={returnUrl || '/canvas'}>
+                    <Link href={returnUrl || '/servicos'}>
                       <ArrowLeft size={14} className="mr-2" />
                       {t('order.backAndRetry')}
                     </Link>

@@ -300,7 +300,7 @@ export function buildCanvasUrlWithAttribution(
     if (value) params.set(key, value);
   }
   const query = params.toString();
-  return query ? `/canvas?${query}` : '/canvas';
+  return query ? `/servicos?${query}` : '/servicos';
 }
 
 export function getLegacyUtmFields(snapshot = getAttributionSnapshot()): LegacyUtmFields {

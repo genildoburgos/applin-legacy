@@ -604,16 +604,27 @@ export class BillingService {
     );
   }
 
-  private resolveCheckoutReturnUrls(orderId: string, _returnUrl?: string): CheckoutReturnUrls {
+  private resolveCheckoutReturnUrls(orderId: string, returnUrl?: string): CheckoutReturnUrls {
     const frontendBaseUrl =
       process.env.FRONTEND_URL ??
       process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
       'http://localhost:3001';
     
-    const path = `/pedido/${orderId}`;
+    // The new services flow returns to a neutral confirmation page. Legacy
+    // callers that still send /canvas keep the historical order page until
+    // their frontend is migrated.
+    const requestedPath = this.sanitizeReturnPath(returnUrl);
+    const path = requestedPath === '/pagamento/retorno'
+      ? requestedPath
+      : `/pedido/${orderId}`;
     const successUrl = new URL(path, frontendBaseUrl);
     const pendingUrl = new URL(path, frontendBaseUrl);
     const failureUrl = new URL(path, frontendBaseUrl);
+    if (path === '/pagamento/retorno') {
+      successUrl.searchParams.set('orderId', orderId);
+      pendingUrl.searchParams.set('orderId', orderId);
+      failureUrl.searchParams.set('orderId', orderId);
+    }
     failureUrl.searchParams.set('status', 'failure');
 
     return {

@@ -62,13 +62,13 @@ function getPersonaFromPathname(pathname: string | null): string | undefined {
 
 /**
  * Reads UTM parameters from the current URL and returns a helper
- * to build canvas/canvas links with those parameters propagated.
+ * to build service links with those parameters propagated.
  *
  * @example
  * const { buildCanvasUrl } = useUtmParams();
  * // Current URL: /lp/instagram?utm_source=instagram&utm_medium=bio&utm_campaign=test
- * buildCanvasUrl() // => '/canvas?utm_source=instagram&utm_medium=bio&utm_campaign=test'
- * buildCanvasUrl({ overrides: { utm_campaign: 'other' } }) // => '/canvas?utm_source=instagram&utm_medium=bio&utm_campaign=other'
+ * buildCanvasUrl() // => '/servicos?utm_source=instagram&utm_medium=bio&utm_campaign=test'
+ * buildCanvasUrl({ overrides: { utm_campaign: 'other' } }) // => '/servicos?utm_source=instagram&utm_medium=bio&utm_campaign=other'
  */
 export function useUtmParams() {
   const [utmParams, setUtmParams] = useState<UtmParams>({});
@@ -116,7 +116,7 @@ export function useUtmParams() {
     }
 
     const query = params.toString();
-    return query ? `/canvas?${query}` : '/canvas';
+    return query ? `/servicos?${query}` : '/servicos';
   }
 
   return { utmParams, hasUtms, buildCanvasUrl, isReady };

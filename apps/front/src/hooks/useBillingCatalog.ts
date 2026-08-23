@@ -29,7 +29,7 @@ export function useBillingCatalog() {
 
   return {
     config,
-    offers: [],
+    offers: config?.plans ?? [],
     isLoading,
     error,
     reload: loadCatalog,

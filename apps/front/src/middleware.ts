@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname === '/') return NextResponse.redirect(new URL('/canvas', request.url), 307);
+  if (request.nextUrl.pathname === '/') return NextResponse.redirect(new URL('/servicos', request.url), 307);
   return NextResponse.next();
 }
 

@@ -139,8 +139,8 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
               </div>
             </div>
             <div className="flex flex-col items-center gap-2 w-full md:w-auto">
-              <Link 
-                href="/canvas" 
+              <Link
+                href="/servicos"
                 className="inline-flex h-14 w-full md:w-auto min-w-[240px] items-center justify-center gap-2 rounded-full bg-primary px-8 text-base font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/95 hover:scale-[1.01] active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
               >
                 {t('footer.ctaBtn')} <ArrowRight className="h-4 w-4" />
@@ -178,8 +178,8 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
             <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">{t('footer.product')}</h3>
             <ul className="flex flex-col space-y-3 items-center sm:items-start text-sm font-medium">
               <li>
-                <Link 
-                  href="/canvas" 
+                <Link
+                  href="/servicos"
                   className="inline-block text-primary transition-colors duration-200 hover:text-primary/80 font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
                 >
                   {t('footer.createResume')}

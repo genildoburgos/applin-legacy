@@ -6,9 +6,16 @@ export interface MessageResponse {
 }
 
 // --- App / Health ---
+export interface AppPlanConfig {
+  id: 'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERVIEW_KIT';
+  name: string;
+  priceInCents: number;
+}
+
 export interface AppConfigResponse {
   supportUrl: string | null;
   microSaasPrice?: number;
+  plans?: AppPlanConfig[];
 }
 
 export interface HealthResponse {

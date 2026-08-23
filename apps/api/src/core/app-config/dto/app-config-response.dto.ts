@@ -1,5 +1,16 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+export class PublicPlanConfigDto {
+  @ApiProperty({ enum: ['CURRICULUM_PRO', 'APPLICATION_KIT', 'INTERVIEW_KIT'] })
+  id: 'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERVIEW_KIT';
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ description: 'Preço em centavos de BRL.' })
+  priceInCents: number;
+}
+
 export class AppConfigResponseDto {
   @ApiProperty({
     description: 'Link de suporte (WhatsApp) configurado via ambiente.',
@@ -21,4 +32,7 @@ export class AppConfigResponseDto {
     example: 19.00,
   })
   microSaasPrice: number;
+
+  @ApiProperty({ type: [PublicPlanConfigDto] })
+  plans: PublicPlanConfigDto[];
 }

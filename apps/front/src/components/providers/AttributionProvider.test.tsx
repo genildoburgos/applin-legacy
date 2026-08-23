@@ -65,7 +65,7 @@ describe("AttributionProvider", () => {
     expect(snapshot.firstTouch.utm_source).toBe("telegram");
     expect(snapshot.firstTouch.utm_content).toBe("texto_principal");
     expect(snapshot.lastTouch.utm_source).toBe("google");
-    expect(buildCanvasUrlWithAttribution()).toBe("/canvas?utm_source=google&utm_medium=cpc&utm_campaign=brand");
+    expect(buildCanvasUrlWithAttribution()).toBe("/servicos?utm_source=google&utm_medium=cpc&utm_campaign=brand");
   });
 
   it("updates last touch on a later direct visit and stops propagating old UTMs", () => {
@@ -80,7 +80,7 @@ describe("AttributionProvider", () => {
     expect(snapshot.firstTouch?.utm_source).toBe("google");
     expect(snapshot.lastTouch?.trafficType).toBe("direct");
     expect(snapshot.lastTouch?.utm_source).toBeUndefined();
-    expect(buildCanvasUrlWithAttribution()).toBe("/canvas");
+    expect(buildCanvasUrlWithAttribution()).toBe("/servicos");
   });
 
   it("deletes expired attribution context and starts a new 30-day window", () => {
@@ -111,7 +111,7 @@ describe("AttributionProvider", () => {
     expect(snapshot.firstTouch?.utm_source).toBeUndefined();
     expect(snapshot.lastTouch?.trafficType).toBe("direct");
     expect(snapshot.expiresAt).toBeDefined();
-    expect(buildCanvasUrlWithAttribution()).toBe("/canvas");
+    expect(buildCanvasUrlWithAttribution()).toBe("/servicos");
   });
 
   it("keeps lastTouch UTMs when navigating internally from LP to /canvas without UTMs", () => {
@@ -124,7 +124,7 @@ describe("AttributionProvider", () => {
     expect(snapshot.firstTouch?.utm_source).toBe("instagram");
     expect(snapshot.lastTouch?.utm_source).toBe("instagram");
     expect(snapshot.lastTouch?.trafficType).toBe("utm");
-    expect(buildCanvasUrlWithAttribution()).toBe("/canvas?utm_source=instagram&utm_medium=stories");
+    expect(buildCanvasUrlWithAttribution()).toBe("/servicos?utm_source=instagram&utm_medium=stories");
   });
 
   it("does not overwrite lastTouch on internal navigation with an internal referrer", () => {
@@ -144,7 +144,7 @@ describe("AttributionProvider", () => {
     expect(snapshot.firstTouch?.utm_source).toBe("instagram");
     expect(snapshot.lastTouch?.utm_source).toBe("instagram");
     expect(snapshot.lastTouch?.trafficType).toBe("utm");
-    expect(buildCanvasUrlWithAttribution()).toBe("/canvas?utm_source=instagram&utm_medium=stories");
+    expect(buildCanvasUrlWithAttribution()).toBe("/servicos?utm_source=instagram&utm_medium=stories");
   });
 
   it("registers external referral without UTMs as referral and updates lastTouch", () => {

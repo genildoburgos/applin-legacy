@@ -19,7 +19,7 @@ export default function ResultadoHeader() {
     <header className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/40 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
       <div className="container mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
         <Link
-          href="/canvas"
+          href="/servicos"
           className="group flex shrink-0 cursor-pointer items-center gap-2"
           aria-label="Início"
         >

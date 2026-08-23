@@ -45,7 +45,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const isOrganicResumePage =
         Boolean(institutionalRoute?.routeId?.startsWith('curriculo-')) || pathname.startsWith('/curriculo-');
     const hasLandingSectionLinks = isMainLanding || isCampaignPage || isOrganicResumePage;
-    const isCanvasPage = pathname === '/canvas' || pathname.startsWith('/canvas/');
+    const isCanvasPage = pathname === '/canvas' || pathname.startsWith('/canvas/') || pathname === '/servicos' || pathname.startsWith('/servicos/');
     const isPedidoPage = pathname === '/pedido' || pathname.startsWith('/pedido/');
     const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
     const isFeedbackPage = pathname === '/feedback' || pathname.startsWith('/feedback/');
@@ -115,7 +115,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             {!hideCTA && (
                                 <Suspense fallback={
                                     <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
-                                        <Link href="/canvas" suppressHydrationWarning>{t('header.cta')}</Link>
+                                        <Link href="/servicos" suppressHydrationWarning>{t('header.cta')}</Link>
                                     </Button>
                                 }>
                                     <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
@@ -162,7 +162,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                     {!hideCTA && (
                         <Suspense fallback={
                             <Button asChild variant="brand" className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                                <Link href="/canvas">{t('header.cta')}</Link>
+                                <Link href="/servicos">{t('header.cta')}</Link>
                             </Button>
                         }>
                             <HeaderCTA className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />

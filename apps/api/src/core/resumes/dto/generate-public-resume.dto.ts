@@ -83,11 +83,12 @@ export class GeneratePublicResumeDto {
   @ApiProperty({
     description: 'Idioma alvo do resumo.',
     default: 'pt',
+    enum: ['pt', 'en', 'es'],
   })
   @IsOptional()
   @IsString()
-  @IsIn(['pt'])
-  targetLanguage = 'pt' as const;
+  @IsIn(['pt', 'en', 'es'])
+  targetLanguage: 'pt' | 'en' | 'es' = 'pt';
 
   @ApiProperty({
     example: 'user@email.com',
