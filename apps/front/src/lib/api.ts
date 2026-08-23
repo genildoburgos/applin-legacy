@@ -104,12 +104,17 @@ api.interceptors.response.use(
         return Promise.reject(error);
       }
 
-      // Evitar loop de deslogue se já estivermos na home ou login ou páginas do micro-saas
+      // Evitar loop de deslogue se já estivermos na home, login ou páginas que
+      // possuem seu próprio fluxo de sessão. A página /app consulta /me ao
+      // carregar para descobrir se existe uma sessão; nesse primeiro acesso,
+      // um 401 é esperado e deve apenas exibir o formulário de código OTP.
       const publicPaths = ['/', '/login', '/cadastro', '/esqueci-senha', '/resetar-senha', '/termos', '/privacidade', '/ajuda', '/canvas'];
       const isPublicPage =
         publicPaths.includes(window.location.pathname) ||
         window.location.pathname.startsWith('/pedido') ||
-        window.location.pathname.includes('/auth');
+        window.location.pathname.includes('/auth') ||
+        window.location.pathname === '/app' ||
+        window.location.pathname.startsWith('/app/');
 
       if (!isPublicPage) {
         useAuthStore.getState().clearSession();
