@@ -24,7 +24,7 @@ import ResumeEditorTabs from './ResumeEditorTabs';
 import type { ResumeAccess } from '@/lib/resumeAccess';
 import { DEFAULT_PUBLIC_RESUME_ACCESS } from '@/lib/resumeAccess';
 
-import SkeletonPreview from '@/components/canvas/SkeletonPreview';
+import SkeletonPreview from '@/components/curriculos/preview/SkeletonPreview';
 
 interface EditResumeModalProps {
   isOpen: boolean;

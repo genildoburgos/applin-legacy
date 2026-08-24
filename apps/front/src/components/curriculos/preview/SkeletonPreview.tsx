@@ -14,7 +14,6 @@ interface SkeletonPreviewProps {
   className?: string;
 }
 
-/** Extrai dados básicos do currículo via regex */
 function extractResumeData(text: string) {
   if (!text || text.trim().length < 10) return null;
 
@@ -62,7 +61,6 @@ export default function SkeletonPreview({
   const [renderError, setRenderError] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRenderError(false);
   }, [file]);
 
@@ -88,10 +86,7 @@ export default function SkeletonPreview({
       <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-2 text-center" suppressHydrationWarning>
         {t('skeleton.currentResumePreview')}
       </div>
-      {/* Card preview único */}
       <div className="relative w-full rounded-2xl overflow-hidden flex flex-col">
-
-        {/* Body/Meio: Conteúdo do preview */}
         <div className="w-full flex-1 flex items-center justify-center">
           {hasLiveData && resumeData ? (
             <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 overflow-hidden flex flex-col px-5 py-5">
@@ -142,7 +137,6 @@ export default function SkeletonPreview({
               )}
             </div>
           ) : hasResume ? (
-            /* Modo arquivo — PDF recebido ou outro */
             isPdf ? (
               <PdfPagePreview file={file!} onError={handleRenderError} />
             ) : (
@@ -152,7 +146,6 @@ export default function SkeletonPreview({
               </div>
             )
           ) : (
-            /* Estado vazio — Painel de Valor */
             <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-xl bg-gradient-to-b from-surface via-background to-surface shadow-md border border-border/60 flex flex-col items-start justify-center p-5 text-left gap-3">
               <p className="text-xs font-bold text-foreground border-b border-border/50 pb-2 w-full" suppressHydrationWarning>
                 {t('skeleton.valueTitle', { defaultValue: 'Sua análise será gerada em poucos passos' })}
@@ -179,7 +172,6 @@ export default function SkeletonPreview({
           )}
         </div>
 
-        {/* Footer/Rodapé: Palavras-chave */}
         {extractedKeywords.length > 0 && (
           <div className="w-full pt-4 pb-1 flex flex-col items-center gap-1.5">
             <span className="text-[10px] font-semibold text-muted-foreground" suppressHydrationWarning>
@@ -197,7 +189,6 @@ export default function SkeletonPreview({
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

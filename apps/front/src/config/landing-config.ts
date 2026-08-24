@@ -445,6 +445,18 @@ export const faqVariantExtras: Record<string, FAQItem[]> = {
   ],
 };
 
+export interface TestimonialItem {
+  id: string;
+  name: string;
+  role: string;
+  context: string;
+  initials: string;
+  text: string;
+  imageSrc?: string;
+  photoUrl?: string;
+  imageAlt?: string;
+}
+
 export const featuredTestimonial: TestimonialItem = {
   id: "genildo-burgos",
   name: "Genildo Burgos",
@@ -454,7 +466,6 @@ export const featuredTestimonial: TestimonialItem = {
   text: "Eu criei o Applin porque estava cansado de reescrever meu próprio currículo pra cada vaga diferente. Hoje uso a mesma ferramenta que construí em toda candidatura minha.",
   imageSrc: "/testimonials/prova-applin/Genildo-Burgos-Analista-De-Automacao.png",
   imageAlt: "Foto de Genildo Burgos",
-  linkedinUrl: "https://www.linkedin.com/in/genildo-burgos/",
 };
 
 export const testimonials: TestimonialItem[] = [
@@ -464,10 +475,9 @@ export const testimonials: TestimonialItem[] = [
     role: "",
     context: "Desenvolvedor Backend",
     initials: "DC",
-    text: "Usei a Applin para adaptar meu currículo para uma vaga de estágio em marketing. **O texto ficou mais alinhado com as responsabilidades da vaga** e eu apliquei com mais segurança.",
+    text: "Usei a Applin para adaptar meu currículo. **O texto ficou mais alinhado com as responsabilidades da vaga** e eu apliquei com mais segurança.",
     imageSrc: "/testimonials/prova-applin/dimas-casemiro-desenvolvedor-backedn.jpeg",
     imageAlt: "Foto de Dimas Casemiro",
-    linkedinUrl: "https://www.linkedin.com/in/dimasnet/",
   },
   {
     id: "gabriel-silva",
@@ -478,7 +488,6 @@ export const testimonials: TestimonialItem[] = [
     text: "Para meu primeiro estágio, eu não sabia o que destacar. **A Applin organizou cursos, projetos e atividades acadêmicas em um currículo mais claro** e profissional.",
     imageSrc: "/testimonials/prova-applin/gabriel-silva-desenvolvedor-de-software.jpeg",
     imageAlt: "Foto de Gabriel Silva",
-    linkedinUrl: "https://www.linkedin.com/in/gabriel-silva-software/",
   },
   {
     id: "vitor-silvestre",
@@ -486,10 +495,9 @@ export const testimonials: TestimonialItem[] = [
     role: "",
     context: "Estagiário de Engenharia de Dados",
     initials: "VS",
-    text: "Adaptei para uma vaga de dados júnior e percebi que eu ignorava termos importantes da descrição. **A Applin mostrou o que priorizar** no resumo e nas experiências.",
+    text: "Adaptei para uma vaga de dados júnior e percebi que ignorava termos importantes da descrição. **A Applin mostrou o que priorizar** no resumo e nas experiências.",
     imageSrc: "/testimonials/prova-applin/vitor-silvestre-estagiagio-engenharia-de-dados.jpeg",
     imageAlt: "Foto de Vitor Silvestre",
-    linkedinUrl: "https://www.linkedin.com/in/vitorsilvestre1/",
   },
   {
     id: "paula-andreza",
@@ -500,7 +508,26 @@ export const testimonials: TestimonialItem[] = [
     text: "Eu estava em transição da área de saúde para engenharia de alimentos e o meu currículo tinha focos genéricos. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas.",
     imageSrc: "/testimonials/prova-applin/Paula-Andreza-Engenheira-de-Alimentos.jpeg",
     imageAlt: "Foto de Paula Andreza",
-    linkedinUrl: "https://www.linkedin.com/in/paula-andreza-6536ab310/",
+  },
+  {
+    id: "patricia-paz",
+    name: "Patricia Paz",
+    role: "",
+    context: "Professora de Educação Física",
+    initials: "PP",
+    text: "Consegui organizar minhas aulas, projetos e qualificações em uma estrutura extremamente clara e profissional. Foi fundamental na minha candidatura.",
+    imageSrc: "/testimonials/prova-applin/Patricia-Paz-Professora-Educação-Fisica.jpg",
+    imageAlt: "Foto de Patricia Paz",
+  },
+  {
+    id: "camila-rocha",
+    name: "Camila Rocha",
+    role: "",
+    context: "Assistente Administrativo",
+    initials: "CR",
+    text: "Quem usa a Gupy sabe a frustração de enviar currículos e só receber reprovação automática. O jogo mudou quando usei o Applin para **ajustar as palavras-chave que o sistema procurava**. Meu currículo passou da triagem e me ligaram pra entrevista!",
+    imageSrc: "/testimonials/camila-r.webp",
+    imageAlt: "Foto de Camila Rocha",
   },
   {
     id: "mariana-v",
@@ -513,15 +540,44 @@ export const testimonials: TestimonialItem[] = [
     imageAlt: "Foto de Mariana V.",
   },
   {
-    id: "camila-rocha",
-    name: "Camila Rocha",
+    id: "andre-f",
+    name: "André F.",
     role: "",
-    context: "Assistente Administrativo",
-    initials: "CR",
-    text: "Quem usa a Gupy sabe a frustração que é enviar dezenas de currículos e só receber reprovação automática. O jogo mudou quando usei o Applin para **ajustar as palavras-chave que o sistema procurava**. Meu currículo passou da triagem e me ligaram pra entrevista!",
-    imageSrc: "/testimonials/camila-r.webp",
-    imageAlt: "Foto de Camila Rocha",
-    linkedinUrl: "",
+    context: "Engenheiro de Processos",
+    initials: "AF",
+    text: "O relatório de compatibilidade apontou pontos fracos que eu nem imaginava no meu currículo. Corrigi a formatação e as palavras-chave e recebi retorno em 3 dias.",
+    imageSrc: "/testimonials/andre-f.webp",
+    imageAlt: "Foto de André F.",
+  },
+  {
+    id: "lucas-m",
+    name: "Lucas M.",
+    role: "",
+    context: "Analista de Suporte TI",
+    initials: "LM",
+    text: "A formatação ATS Safe em coluna única garantiu que meu currículo fosse lido sem erros nos portais de vaga. Excelente resultado.",
+    imageSrc: "/testimonials/lucas-m.webp",
+    imageAlt: "Foto de Lucas M.",
+  },
+  {
+    id: "juliana-a",
+    name: "Juliana A.",
+    role: "",
+    context: "Coordenadora de Recursos Humanos",
+    initials: "JA",
+    text: "Como profissional de RH, sei como os sistemas de triagem filtram candidatos. O Applin gera uma estrutura impecável que passa com facilidade no filtro inicial.",
+    imageSrc: "/testimonials/juliana-a.webp",
+    imageAlt: "Foto de Juliana A.",
+  },
+  {
+    id: "caroline-n",
+    name: "Caroline N.",
+    role: "",
+    context: "Especialista em Marketing Digital",
+    initials: "CN",
+    text: "A adaptação rápida para cada vaga me economizou horas de trabalho. Recomendo para quem quer candidaturas mais estratégicas.",
+    imageSrc: "/testimonials/caroline-n.webp",
+    imageAlt: "Foto de Caroline N.",
   },
 ];
 
