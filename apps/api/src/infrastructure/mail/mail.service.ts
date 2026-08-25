@@ -39,12 +39,11 @@ import {
   buildMicroSaasDeliveryText,
   buildOrderCreatedHtml,
   buildOrderCreatedText,
-  buildAppAuthChallengeHtml,
-  buildAppAuthChallengeText,
   buildKitDeliveryHtml,
   buildKitDeliveryText,
   buildPaymentConfirmationHtml,
   buildPaymentConfirmationText,
+  KitDeliveryLink,
   MicroSaasDeliveryInput,
   OrderCreatedEmailInput,
   PaymentConfirmationEmailInput,
@@ -290,27 +289,14 @@ export class MailService {
     });
   }
 
-  async sendAppAuthChallengeEmail(input: {
-    email: string;
-    code: string;
-    expiresInMinutes: number;
-  }): Promise<void> {
-    await this.sendEmail({
-      to: input.email,
-      subject: 'Seu código de acesso ao Applin',
-      text: buildAppAuthChallengeText(input),
-      html: buildAppAuthChallengeHtml(input),
-      type: 'app_auth_challenge',
-    });
-  }
-
-  async sendKitDeliveryEmail(input: { to: string; links: string[] }): Promise<void> {
+  async sendKitDeliveryEmail(input: { to: string; links: KitDeliveryLink[]; idempotencyKey?: string }): Promise<void> {
     await this.sendEmail({
       to: input.to,
       subject: 'Seu Kit de Carreira está pronto',
       type: 'kit_delivery',
       html: buildKitDeliveryHtml(input.links),
       text: buildKitDeliveryText(input.links),
+      idempotencyKey: input.idempotencyKey,
     });
   }
 
@@ -346,13 +332,4 @@ export class MailService {
     });
   }
 
-  async sendAccountDeletedEmail(email: string): Promise<void> {
-    await this.sendEmail({
-      to: email,
-      subject: 'Seus dados foram removidos do Applin',
-      type: 'account_deleted',
-      html: '<p>Seu pedido de exclusão foi processado. Os dados pessoais vinculados à sua conta foram removidos.</p>',
-      text: 'Seu pedido de exclusão foi processado. Os dados pessoais vinculados à sua conta foram removidos.',
-    });
-  }
 }

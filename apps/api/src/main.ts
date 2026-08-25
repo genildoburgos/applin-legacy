@@ -110,7 +110,6 @@ async function bootstrap() {
       },
       'app-session-cookie',
     )
-    .addTag('AppAuth', 'Fluxo passwordless: solicitar código, verificar sessão, consultar conta e fazer logout.')
     .addTag('currículos')
     .addTag('ATS')
     .addTag('IA')

@@ -1,8 +1,7 @@
-import { Controller, Get, Req } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AppConfigResponseDto } from './dto/app-config-response.dto';
 import { AppConfigService } from './app-config.service';
-import type { Request } from 'express';
 
 @ApiTags('app')
 @Controller('app')
@@ -18,14 +17,7 @@ export class AppConfigController {
     description: 'Configuracao publica carregada',
     type: AppConfigResponseDto,
   })
-  async getConfig(@Req() req: Request): Promise<AppConfigResponseDto> {
-    const authHeader = req.headers.authorization;
-    let token: string | undefined;
-
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      token = authHeader.split(' ')[1];
-    }
-
-    return this.appConfigService.getPublicConfig(token);
+  async getConfig(): Promise<AppConfigResponseDto> {
+    return this.appConfigService.getPublicConfig();
   }
 }

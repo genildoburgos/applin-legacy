@@ -7,10 +7,10 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 ## Responsabilidades
 
 - **Geração com IA:** Parsing de PDF/DOCX (ou texto bruto) e integração com Google Gemini (`gemini-2.5-flash`) para extração estruturada (`ExtractionAgentService`) e otimização ATS + scoring simultâneo (`OptimizationAgentService`).
-- **Shadow Profiles:** Criação automática de perfis anônimos `anon_{email_sanitizado}` no DynamoDB — sem cadastro, sem senha.
+- **Entrega sem conta:** O comprador não precisa criar conta nem usar o aplicativo; a identificação operacional fica no pedido e no e-mail.
 - **Renderização:** Preview HTML em tempo real e PDF final via Gotenberg (Chromium headless). DOCX via gerador interno.
 - **Checkout:** Criação de preferências no Mercado Pago.
-- **Webhook & Entrega:** Validação de assinatura HMAC-SHA256 (MP). Upload S3 (privado, presigned URLs 7 dias). Envio do e-mail de entrega com PDF + DOCX + relatório ATS via Amazon SES.
+- **Webhook & Entrega:** Validação de assinatura HMAC-SHA256 (MP). Geração dos materiais, upload no prefixo `kits/` e envio de links S3 permanentes por Amazon SES.
 - **PLG (Lead Capture):** Captura de leads (`POST /leads/capture`) com envio automático de template DOCX e upsell para o canvas.
 - **Monitoramento:** Métricas de sistema (CPU, RAM, uptime), HTTP (p95/p99), AI, billing e Docker via painel `/admin`.
 - **Alertas:** 2 bots Telegram — vendas (pagamento aprovado) e alertas (falhas operacionais).
@@ -21,7 +21,7 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 
 | Módulo | Localização | Responsabilidade |
 |--------|-------------|-----------------|
-| `ResumesModule` | `core/resumes` | Geração, edição pública, shadow profiles, análise ATS |
+| `ResumesModule` | `core/resumes` | Geração, edição pública e análise ATS |
 | `BillingModule` | `core/billing` | MP checkout, webhook, entrega, cupom admin |
 | `AuthModule` | `core/auth` | JWT admin, guards |
 | `LeadsModule` | `core/leads` | PLG lead capture + listagem admin |
@@ -31,7 +31,7 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 | `HealthModule` | `core/health` | Health check (`GET /health`) |
 | `AiModule` | `infrastructure/ai` | Gateway Gemini (rotação de chaves, fallback) |
 | `RendererModule` | `infrastructure/renderer` | PDF (Gotenberg) e DOCX |
-| `AwsModule` | `infrastructure/aws` | S3 upload + presigned URLs |
+| `AwsModule` | `infrastructure/aws` | S3 upload + URLs permanentes de entrega |
 | `MailModule` | `infrastructure/mail` | SES + templates HTML/texto |
 | `DynamoDBModule` | `infrastructure/database` | Client DynamoDB injetável |
 
@@ -85,7 +85,7 @@ src/
 | Método | Endpoint | Autenticação | Descrição |
 |--------|----------|-------------|-----------|
 | POST | `/billing/public-checkout` | — | Checkout MP |
-| GET | `/billing/public-order/:orderId` | — | Status do pedido + URLs de download |
+| GET | `/billing/public-order/:orderId` | — | Status operacional do pedido; materiais são enviados por e-mail |
 | POST | `/billing/webhook` | HMAC-SHA256 | Webhook Mercado Pago |
 
 ### Leads & Outros
@@ -142,7 +142,7 @@ CI/CD automático via GitHub Actions (`.github/workflows/api-ci.yml`):
 | `GOTENBERG_URL` | URL interna do Gotenberg (ex: `http://gotenberg:3000`) |
 | `AWS_REGION` | Região AWS |
 | `PROVIDER_ACCESS_KEY_ID` / `PROVIDER_SECRET_ACCESS_KEY` | Credenciais AWS |
-| `S3_BUCKET_NAME` | Nome do bucket S3 privado |
+| `S3_BUCKET_NAME` | Nome do bucket S3; somente `kits/*` é público para links permanentes |
 | `MAIL_FROM` | Remetente transacional |
 | `MAIL_FROM_MARKETING` | Remetente de marketing/recovery |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Bot de vendas |

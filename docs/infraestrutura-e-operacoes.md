@@ -222,6 +222,8 @@ sessões AppAuth existentes. Use valores diferentes entre staging e produção.
 
 Sistema de Monitoramento e Métricas
 
+> **Nota de reestruturação (e-mail-only):** o módulo de autenticação do aplicativo (`/app/auth`), as tabelas `app_accounts`, `app_auth_challenges` e `app_auth_sessions`, e o fluxo de histórico/download do app foram removidos da API. As referências históricas abaixo devem ser ignoradas; o único segredo de sessão pública mantido é `PUBLIC_DRAFT_SECRET`.
+
 ## Sistema de Monitoramento e Métricas
 
 O `MonitoringService` (`apps/api/src/core/monitoring/monitoring.service.ts`) é o serviço central de observabilidade do Applin. Ele coleta métricas de sistema, requisições HTTP, e-mails, currículos, billing e IA — disponibilizando tudo para o painel admin via snapshot JSON.

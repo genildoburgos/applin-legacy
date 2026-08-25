@@ -120,6 +120,12 @@ export class S3Service{
         }
     }
 
+    /** Stable URL for purchased materials delivered by email. */
+    getPermanentDownloadUrl(key: string): string {
+        const encodedKey = key.split('/').map((segment) => encodeURIComponent(segment)).join('/');
+        return `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${encodedKey}`;
+    }
+
     async deleteFile(key: string): Promise<void> {
         const command = new DeleteObjectCommand({
             Bucket: this.bucketName,

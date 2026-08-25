@@ -1,11 +1,8 @@
-import { forwardRef, Module } from "@nestjs/common";
+import { Module } from "@nestjs/common";
 import { DynamoDBModule } from "../../infrastructure/database/dynamodb.module";
 import { AwsModule } from "../../infrastructure/aws/s3/aws.module";
 import { AiModule } from "../../infrastructure/ai/ai.module";
 import { MailModule } from "../../infrastructure/mail/mail.module";
-import {
-  KitsController,
-} from "./kits.controller";
 import { KitRepository } from "./kit.repository";
 import { DeliveryFailureRepository } from "./dlq.repository";
 import { KitStateMachineService } from "./kit-state-machine.service";
@@ -17,14 +14,13 @@ import { InterviewScriptAgentService } from "./agents/interview-script-agent.ser
 import { KitEngineService } from "./kit-engine.service";
 import { DeliveryService } from "./delivery.service";
 import { KitRecoveryService } from "./kit-recovery.service";
-import { AppAuthModule } from '../app-auth/app-auth.module';
 import { ResumesModule } from '../resumes/resumes.module';
 
 @Module({
-  imports: [DynamoDBModule, AwsModule, AiModule, MailModule, ResumesModule, forwardRef(() => AppAuthModule)],
-  controllers: [
-    KitsController,
-  ],
+  imports: [DynamoDBModule, AwsModule, AiModule, MailModule, ResumesModule],
+  // Material delivery is email-only. The former authenticated /kits
+  // controller is intentionally not registered as an HTTP endpoint.
+  controllers: [],
   providers: [
     KitRepository,
     DeliveryFailureRepository,

@@ -16,6 +16,8 @@ import type {
 } from "./interfaces/telemetry.interfaces";
 import { MonitoringService } from '../monitoring/monitoring.service';
 import { ResumesService } from '../resumes/resumes.service';
+import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
+import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
 
 interface GenerationSuccess {
   ok: true;
@@ -41,6 +43,8 @@ export class KitEngineService {
     private readonly coverAgent: CoverLetterAgentService,
     private readonly textsAgent: ApplicationTextsAgentService,
     private readonly interviewAgent: InterviewScriptAgentService,
+    private readonly pdfRenderer: PdfRendererService,
+    private readonly docxGenerator: DocxGeneratorService,
     @Optional() private readonly resumes?: ResumesService,
     @Optional() private readonly monitoring?: MonitoringService,
   ) {}
@@ -141,6 +145,30 @@ export class KitEngineService {
       existing.status,
       "PROCESSING",
     );
+
+    // PDF/DOCX are real resume artifacts, not AI JSON payloads. Reuse the
+    // canonical renderer so the email contains the actual purchased files.
+    if (material === MaterialType.PDF || material === MaterialType.DOCX) {
+      try {
+        if (material === MaterialType.PDF) {
+          await this.pdfRenderer.generateFromResume(kit.resumeId, kit.userId);
+        } else {
+          await this.docxGenerator.generateFromResume(kit.resumeId, kit.userId);
+        }
+        const generatedResume = await this.resumes?.findOne(kit.resumeId);
+        const s3Key = material === MaterialType.PDF ? generatedResume?.pdfKey : generatedResume?.docxKey;
+        if (!s3Key) throw new Error(`${material} renderer did not persist an S3 key`);
+        await this.stateMachine.transitionMaterialStatus(kit.kitId, material, "PROCESSING", "COMPLETED", {
+          s3Key, generatedAt: Date.now(), error: null,
+        });
+      } catch (error: unknown) {
+        await this.stateMachine.transitionMaterialStatus(kit.kitId, material, "PROCESSING", "FAILED", {
+          error: error instanceof Error ? error.message : "Resume artifact generation failed",
+        });
+      }
+      return;
+    }
+
     const result = await this.executeWithTelemetry(input.candidateId, () =>
       this.generateValue(material, input),
     );
@@ -161,12 +189,7 @@ export class KitEngineService {
       return;
     }
     try {
-      const extension =
-        material === MaterialType.PDF
-          ? "pdf"
-          : material === MaterialType.DOCX
-            ? "docx"
-            : "json";
+      const extension = "json";
       const key = `kits/${kit.kitId}/${material}.${extension}`;
       await this.s3.uploadBufferWithKey(
         Buffer.from(JSON.stringify(result.value), "utf8"),

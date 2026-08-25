@@ -54,6 +54,18 @@ describe('S3Service', () => {
     expect(service).toBeDefined();
   });
 
+  it('builds a stable S3 delivery URL without a presigned expiry', () => {
+    expect(service.getPermanentDownloadUrl('kits/kit_abc/PDF.pdf')).toBe(
+      'https://mock-bucket.s3.us-east-1.amazonaws.com/kits/kit_abc/PDF.pdf',
+    );
+  });
+
+  it('encodes object key segments in a stable delivery URL', () => {
+    expect(service.getPermanentDownloadUrl('kits/kit abc/material final.json')).toBe(
+      'https://mock-bucket.s3.us-east-1.amazonaws.com/kits/kit%20abc/material%20final.json',
+    );
+  });
+
   describe('uploadFile', () => {
     const mockFile: Express.Multer.File = {
       fieldname: 'file',
