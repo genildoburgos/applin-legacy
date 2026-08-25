@@ -2,17 +2,17 @@
 
 ## Task 1: Backend — Create AnalysisAgentService
 
-- [x] 1.1 Create `apps/api/src/infrastructure/ai/analysis-agent/analysis-agent.service.ts` with system prompt for alignment analysis, using AiGatewayService with operation 'extract' (cheaper model)
-- [x] 1.2 Create `apps/api/src/infrastructure/ai/analysis-agent/analysis-agent.types.ts` with `AnalyzeAlignmentInput` and `AnalyzeAlignmentOutput` interfaces
-- [x] 1.3 Create `apps/api/src/infrastructure/ai/analysis-agent/analysis-agent.module.ts` exporting the service
+- [x] 1.1 Create `api/src/infrastructure/ai/analysis-agent/analysis-agent.service.ts` with system prompt for alignment analysis, using AiGatewayService with operation 'extract' (cheaper model)
+- [x] 1.2 Create `api/src/infrastructure/ai/analysis-agent/analysis-agent.types.ts` with `AnalyzeAlignmentInput` and `AnalyzeAlignmentOutput` interfaces
+- [x] 1.3 Create `api/src/infrastructure/ai/analysis-agent/analysis-agent.module.ts` exporting the service
 - [x] 1.4 Add `GEMINI_MODEL_ANALYSIS` env var support (defaults to `gemini-2.5-flash`) in the service
 - [x] 1.5 Add validation/normalization for AI response: clamp alignmentScore to 0-100, ensure arrays have at least 1 item, handle malformed responses gracefully
 - [ ] 1.6 Write unit tests for AnalysisAgentService with mocked AiGatewayService
 
 ## Task 2: Backend — Create ResumeAnalysis persistence layer
 
-- [x] 2.1 Create `apps/api/src/core/resumes/entities/resume-analysis.entity.ts` with `ResumeAnalysisEntity` interface
-- [x] 2.2 Create `apps/api/src/core/resumes/analysis.service.ts` with `create`, `getByResumeId`, and `existsForResume` methods using DynamoDB
+- [x] 2.1 Create `api/src/core/resumes/entities/resume-analysis.entity.ts` with `ResumeAnalysisEntity` interface
+- [x] 2.2 Create `api/src/core/resumes/analysis.service.ts` with `create`, `getByResumeId`, and `existsForResume` methods using DynamoDB
 - [x] 2.3 Add DynamoDB table configuration for `applin-resume-analyses` (partition key: `id`, GSI `ResumeIndex` on `resumeId`)
 - [x] 2.4 Add `TABLE_RESUME_ANALYSES` env var support (defaults to `applin-resume-analyses`)
 - [ ] 2.5 Write unit tests for analysis.service.ts with mocked DynamoDB client

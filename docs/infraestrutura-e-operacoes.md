@@ -62,7 +62,7 @@ O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lin
 
 | Etapa | Trigger | Ação |
 |-------|---------|------|
-| **build-and-test** | Push ou PR em `main`/`developer` (paths: `apps/api/**`) | `npm ci` → `npm run lint` → `npm run build` → `npm run test` |
+| **build-and-test** | Push ou PR em `main`/`developer` (paths: `api/**`) | `npm ci` → `npm run lint` → `npm run build` → `npm run test` |
 | **push_to_registry** | Push (merge) em `main` ou `developer` (somente) | Build multi-arch (QEMU/Buildx) → Push para Docker Hub |
 | **frontend-preview** | PR/push relevante com alterações do frontend | Validação do Vercel → preview deployment |
 
@@ -106,7 +106,7 @@ CMD ["node", "dist/main"]
 |---------|----------|-----------|
 | `infra/docker/test/docker-compose.yml` | Local (Testes) | Builda API, frontends e levanta Gotenberg, Tunnel e Proxy |
 | `infra/docker/docker-compose.yml` | Produção (VPS) | Puxa imagem do Docker Hub (`genildodocker/applin-api:${API_TAG:-latest}`) |
-| `apps/api/Dockerfile` | Build | Multi-stage build da API NestJS |
+| `api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
 | Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
 
@@ -184,7 +184,7 @@ openssl rand -base64 32
 O resultado possui 32 bytes de entropia e mais de 32 caracteres. Execute o comando
 duas vezes: uma para `PUBLIC_DRAFT_SECRET` e outra para `APP_AUTH_SECRET`. Não use o
 mesmo valor, não inclua o resultado em commits, tickets, logs ou documentação e não
-adicione secrets reais a `apps/api/.env.example` ou a arquivos `*.tfvars` versionados.
+adicione secrets reais a `api/.env.example` ou a arquivos `*.tfvars` versionados.
 
 Os valores devem existir em:
 
@@ -226,7 +226,7 @@ Sistema de Monitoramento e Métricas
 
 ## Sistema de Monitoramento e Métricas
 
-O `MonitoringService` (`apps/api/src/core/monitoring/monitoring.service.ts`) é o serviço central de observabilidade do Applin. Ele coleta métricas de sistema, requisições HTTP, e-mails, currículos, billing e IA — disponibilizando tudo para o painel admin via snapshot JSON.
+O `MonitoringService` (`api/src/core/monitoring/monitoring.service.ts`) é o serviço central de observabilidade do Applin. Ele coleta métricas de sistema, requisições HTTP, e-mails, currículos, billing e IA — disponibilizando tudo para o painel admin via snapshot JSON.
 
 ---
 

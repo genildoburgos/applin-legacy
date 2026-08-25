@@ -63,17 +63,17 @@ Auditar e reorganizar a estrutura da API NestJS garantindo separação clara ent
     - _Requirements: 1.4_
 
 - [x] 6. Validação de Integridade
-  - [x] 6.1 Executar `npm run build` em `apps/api` — deve retornar exit code 0
+  - [x] 6.1 Executar `npm run build` em `api` — deve retornar exit code 0
     - _Requirements: 5.1_
 
-  - [x] 6.2 Executar `npm run lint` em `apps/api` — deve retornar exit code 0
+  - [x] 6.2 Executar `npm run lint` em `api` — deve retornar exit code 0
     - _Requirements: 5.2_
 
-  - [x] 6.3 Executar `npm run test` em `apps/api` — deve retornar exit code 0
+  - [x] 6.3 Executar `npm run test` em `api` — deve retornar exit code 0
     - _Requirements: 5.3_
 
 - [x] 7. Documentação da Estrutura
-  - [x] 7.1 Atualizar `apps/api/README.md` com a estrutura de pastas final e responsabilidade de cada camada (Core, Infrastructure, Common)
+  - [x] 7.1 Atualizar `api/README.md` com a estrutura de pastas final e responsabilidade de cada camada (Core, Infrastructure, Common)
     - _Requirements: 6.1, 6.2_
 
 ## Notes

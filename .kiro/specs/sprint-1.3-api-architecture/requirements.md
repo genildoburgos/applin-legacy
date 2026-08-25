@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Sprint 1.3 — Reorganização da Arquitetura da API. Esta sprint revisa e organiza a estrutura interna da API NestJS (`apps/api/src`) separando claramente Módulos de Domínio, Infraestrutura e Agentes de IA. O objetivo é garantir que a estrutura esteja organizada e com responsabilidades bem definidas antes da expansão de funcionalidades das próximas sprints. Não há alteração de comportamento — apenas reorganização estrutural.
+Sprint 1.3 — Reorganização da Arquitetura da API. Esta sprint revisa e organiza a estrutura interna da API NestJS (`api/src`) separando claramente Módulos de Domínio, Infraestrutura e Agentes de IA. O objetivo é garantir que a estrutura esteja organizada e com responsabilidades bem definidas antes da expansão de funcionalidades das próximas sprints. Não há alteração de comportamento — apenas reorganização estrutural.
 
 ## Glossary
 
@@ -69,9 +69,9 @@ Sprint 1.3 — Reorganização da Arquitetura da API. Esta sprint revisa e organ
 
 #### Critérios de Aceitação
 
-1. WHEN a reorganização é concluída, THE API SHALL compilar sem erros (`npm run build` em apps/api retorna exit code 0).
-2. WHEN a reorganização é concluída, THE API SHALL passar lint sem erros (`npm run lint` em apps/api retorna exit code 0).
-3. WHEN a reorganização é concluída, THE API SHALL passar todos os testes existentes (`npm run test` em apps/api retorna exit code 0).
+1. WHEN a reorganização é concluída, THE API SHALL compilar sem erros (`npm run build` em api retorna exit code 0).
+2. WHEN a reorganização é concluída, THE API SHALL passar lint sem erros (`npm run lint` em api retorna exit code 0).
+3. WHEN a reorganização é concluída, THE API SHALL passar todos os testes existentes (`npm run test` em api retorna exit code 0).
 4. THE API SHALL não alterar nenhuma interface pública (endpoints, DTOs de request/response, formatos de webhook).
 5. THE API SHALL não alterar nenhum comportamento de runtime — apenas reorganizar imports, módulos e localização de arquivos.
 
@@ -83,5 +83,5 @@ Sprint 1.3 — Reorganização da Arquitetura da API. Esta sprint revisa e organ
 
 #### Critérios de Aceitação
 
-1. THE API SHALL manter ou atualizar um comentário ou documento (`README.md` em `apps/api/` ou seção no AGENTS.md) que descreva a estrutura de pastas e a responsabilidade de cada camada.
+1. THE API SHALL manter ou atualizar um comentário ou documento (`README.md` em `api/` ou seção no AGENTS.md) que descreva a estrutura de pastas e a responsabilidade de cada camada.
 2. THE API SHALL garantir que o documento reflita o estado real da estrutura após a reorganização.

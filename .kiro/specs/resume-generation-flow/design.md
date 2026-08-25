@@ -444,7 +444,7 @@ function usePostGenerationAnalysis() {
 ### Backend Analysis Generation (AnalysisAgentService)
 
 ```typescript
-// New service: apps/api/src/infrastructure/ai/analysis-agent/analysis-agent.service.ts
+// New service: api/src/infrastructure/ai/analysis-agent/analysis-agent.service.ts
 // Uses AiGatewayService with operation: 'extract' (cheaper model by default)
 
 const ANALYSIS_SYSTEM_PROMPT = `Você analisa o alinhamento entre um currículo otimizado e uma descrição de vaga.

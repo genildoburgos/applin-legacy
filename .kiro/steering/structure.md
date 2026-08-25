@@ -17,7 +17,7 @@ applin/
 └── .kiro/                          # Kiro specs and steering
 ```
 
-## Backend — `apps/api/src`
+## Backend — `api/src`
 
 ```
 src/

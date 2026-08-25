@@ -100,7 +100,7 @@ features/canvas/
     └── BackButton.tsx
 ```
 
-### Camada de API (Backend — `apps/api`)
+### Camada de API (Backend — `api`)
 
 O backend não requer mudanças estruturais significativas. Os endpoints existentes atendem o Canvas 3.0:
 

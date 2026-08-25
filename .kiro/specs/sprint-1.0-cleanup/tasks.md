@@ -8,8 +8,8 @@ Sprint subtrativo de limpeza do monolito Applin. Remove código morto, módulos 
 
 - [ ] 1. API Cleanup — Remove Telegram, AdminNotifications, MarketingImages e métricas
   - [ ] 1.1 Remove TelegramModule and all Telegram dependencies
-    - Delete `apps/api/src/infrastructure/telegram/` directory entirely (module, service, types)
-    - Remove `telegraf` or `node-telegram-bot-api` from `apps/api/package.json` dependencies
+    - Delete `api/src/infrastructure/telegram/` directory entirely (module, service, types)
+    - Remove `telegraf` or `node-telegram-bot-api` from `api/package.json` dependencies
     - Remove all imports/injections of `TelegramModule` and `TelegramService` from `OperationalEventsModule`, `AdminNotificationsModule`, `FeedbackModule` and their test files
     - Update `OperationalEventsModule` to have empty `imports: []` array
     - Ensure `OperationalEventsService` logs events via NestJS `Logger` without external messaging
@@ -21,16 +21,16 @@ Sprint subtrativo de limpeza do monolito Applin. Remove código morto, módulos 
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 12.1, 12.2, 12.3_
 
   - [ ] 1.2 Remove AdminNotificationsModule
-    - Delete `apps/api/src/core/admin-notifications/` directory (controllers, services, DTOs, tests)
+    - Delete `api/src/core/admin-notifications/` directory (controllers, services, DTOs, tests)
     - Remove `AdminNotificationsModule` import and reference from `app.module.ts`
     - Remove frontend `admin-notifications.service.ts`, its test file, and any imports in hooks/components
     - Verify no other API module injects providers from `AdminNotificationsModule`
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7_
 
   - [ ] 1.3 Remove MarketingImagesModule
-    - Delete `apps/api/src/core/marketing-images/` directory (controller, service, module, DTO)
+    - Delete `api/src/core/marketing-images/` directory (controller, service, module, DTO)
     - Remove `MarketingImagesModule` import and reference from `app.module.ts`
-    - Remove references in `apps/api/README.md` and `docs/arquitetura-e-produto.md`
+    - Remove references in `api/README.md` and `docs/arquitetura-e-produto.md`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
   - [ ] 1.4 Remove TABLE_GLOBAL_METRICS and refactor MonitoringService
@@ -45,22 +45,22 @@ Sprint subtrativo de limpeza do monolito Applin. Remove código morto, módulos 
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6_
 
   - [ ] 1.5 Hardcode AI configuration constants
-    - Create `apps/api/src/infrastructure/ai/ai.constants.ts` with `AI_CONFIG` object containing all 7 values as `const`
+    - Create `api/src/infrastructure/ai/ai.constants.ts` with `AI_CONFIG` object containing all 7 values as `const`
     - Replace all `process.env` / `ConfigService` reads for AI vars with direct constant imports
     - Remove 7 AI env vars from `.env.example`
     - Update unit tests that manipulate `process.env` for AI vars to validate against constants
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
 
   - [ ] 1.6 Hardcode email campaign delay constants
-    - Create `apps/api/src/core/email-campaigns/email-campaigns.constants.ts` with `RECOVERY_DELAYS` and `PAID_NURTURING_DELAYS` objects
+    - Create `api/src/core/email-campaigns/email-campaigns.constants.ts` with `RECOVERY_DELAYS` and `PAID_NURTURING_DELAYS` objects
     - Replace all `ConfigService.get()` reads for recovery delays in `EmailCampaignsService`
     - Replace all `ConfigService.get()` reads for paid nurturing delays in `schedulePaidCustomerFunnel`
     - Remove 10 email delay env vars from `.env.example`
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 14.1, 14.2, 14.3_
 
 - [ ] 2. Checkpoint — API builds and tests pass
-  - Run `npm run build` in `apps/api` — must compile with zero TypeScript errors
-  - Run `npm test` in `apps/api` — all remaining tests pass
+  - Run `npm run build` in `api` — must compile with zero TypeScript errors
+  - Run `npm test` in `api` — all remaining tests pass
   - Verify API starts without removed env vars and health check returns 200
   - Ensure all tests pass, ask the user if questions arise.
 
@@ -100,7 +100,7 @@ Sprint subtrativo de limpeza do monolito Applin. Remove código morto, módulos 
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
 
 - [ ] 4. Checkpoint — Canvas and API builds pass
-  - Run `npm run build` in both `apps/front` and `apps/api` — zero errors
+  - Run `npm run build` in both `apps/front` and `api` — zero errors
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 5. Front-End Cleanup — Remove admin panel, dead code, scripts, and background color
@@ -204,7 +204,7 @@ Sprint subtrativo de limpeza do monolito Applin. Remove código morto, módulos 
     - **Mapeamento exato de docker-compose (fonte → destino):**
       - `deploy/api/docker-compose.yml` (build local / dev) → **raiz do repositório** `docker-compose.yml`
       - `deploy/api/image/docker-compose.yml` (deploy por imagem) → `infra/docker/docker-compose.yml`
-    - Após mover, atualizar todos os comandos e referências internas nos arquivos movidos para refletir os novos caminhos relativos de contexto de build (ex: `context: ./apps/api` a partir da raiz, ou `context: ../../apps/api` a partir de `infra/docker/`)
+    - Após mover, atualizar todos os comandos e referências internas nos arquivos movidos para refletir os novos caminhos relativos de contexto de build (ex: `context: ./api` a partir da raiz, ou `context: ../../api` a partir de `infra/docker/`)
     - Create `infra/docker/` directory
     - Move Terraform files to `infra/terraform/` (if not already there)
     - Delete `deploy/` folder entirely after ambos os arquivos forem movidos e validados
@@ -235,8 +235,8 @@ Sprint subtrativo de limpeza do monolito Applin. Remove código morto, módulos 
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5_
 
 - [ ] 10. Final Checkpoint — Full build validation
-  - Run `npm run build` in both `apps/front` and `apps/api` — zero errors
-  - Run `npm test` in both `apps/front` and `apps/api` — all tests pass
+  - Run `npm run build` in both `apps/front` and `api` — zero errors
+  - Run `npm test` in both `apps/front` and `api` — all tests pass
   - Verify Docker build starts all 4 services without path errors
   - Grep codebase for references to removed modules (Telegram, AdminNotifications, MarketingImages, en.json, es.json)
   - Ensure all tests pass, ask the user if questions arise.

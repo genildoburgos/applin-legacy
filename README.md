@@ -87,7 +87,7 @@ applin/
 
 ```bash
 # Configure o .env baseando-se no .env.example
-cp apps/api/.env.example apps/api/.env
+cp api/.env.example api/.env
 
 # Sobe a API compilando o código local (+ Gotenberg + Docker proxy + Cloudflared)
 cp infra/docker/test/.env.example infra/docker/test/.env

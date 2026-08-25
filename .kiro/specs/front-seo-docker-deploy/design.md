@@ -2,7 +2,7 @@
 
 ## Introdução
 
-Este documento descreve a arquitetura técnica para containerização e deploy Docker da aplicação `apps/front-seo` (Next.js 16) na VPS de produção. O design segue os padrões já estabelecidos pela API (`apps/api`) — imagem multi-stage com `node:20-alpine`, usuário não-root, serviço no Docker Compose com limites de recursos, e pipeline GitHub Actions com `docker/metadata-action` para derivar tags. Não há ambiente de preview; o fluxo é único.
+Este documento descreve a arquitetura técnica para containerização e deploy Docker da aplicação `apps/front-seo` (Next.js 16) na VPS de produção. O design segue os padrões já estabelecidos pela API (`api`) — imagem multi-stage com `node:20-alpine`, usuário não-root, serviço no Docker Compose com limites de recursos, e pipeline GitHub Actions com `docker/metadata-action` para derivar tags. Não há ambiente de preview; o fluxo é único.
 
 ---
 

@@ -48,7 +48,7 @@ Plataforma Micro-SaaS transacional de otimização de currículos para ATS (Appl
 ## Estrutura de Pastas
 ```
 applin/
-├── apps/api/src/
+├── api/src/
 │   ├── core/           # Módulos de domínio (resumes, billing, auth, email-campaigns, leads, feedback, monitoring, admin-notifications, app-config, marketing-images, health)
 │   ├── infrastructure/ # Serviços externos (ai, aws, database, mail, renderer, telegram)
 │   └── common/         # Interceptors, filters, middleware, DTOs compartilhados

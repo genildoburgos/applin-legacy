@@ -54,9 +54,9 @@ Duas evolucões independentes: (1) melhorar o ExtractionAgentService para produz
     - _Requirements: 1.6_
 
   - [x] 1.6 Executar build, lint e testes para validar compatibilidade
-    - `npm run build` em apps/api — exit code 0
-    - `npm run lint` em apps/api — exit code 0
-    - `npm run test` em apps/api — exit code 0
+    - `npm run build` em api — exit code 0
+    - `npm run lint` em api — exit code 0
+    - `npm run test` em api — exit code 0
     - _Requirements: 1.6_
 
 - [x] 2. Telemetria de Geração de Materiais [ST-3.0-13]
@@ -99,9 +99,9 @@ Duas evolucões independentes: (1) melhorar o ExtractionAgentService para produz
     - _Requirements: 3.6_
 
   - [x] 2.8 Executar build, lint e testes para validar
-    - `npm run build` em apps/api — exit code 0
-    - `npm run lint` em apps/api — exit code 0
-    - `npm run test` em apps/api — exit code 0
+    - `npm run build` em api — exit code 0
+    - `npm run lint` em api — exit code 0
+    - `npm run test` em api — exit code 0
 
 ## Notes
 

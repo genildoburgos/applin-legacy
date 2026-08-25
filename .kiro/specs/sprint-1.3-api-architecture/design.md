@@ -116,7 +116,7 @@ Verificar que `common/shared/` contém apenas utilitários puros (sem dependênc
 ## Validação Final
 
 ```bash
-cd apps/api
+cd api
 npm run build   # exit code 0
 npm run lint    # exit code 0
 npm run test    # exit code 0

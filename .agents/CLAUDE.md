@@ -131,7 +131,7 @@ npm run test       # vitest
 docker compose -f docker-compose.yml up -d --build
 
 # Backend tests (inside container or with local node_modules)
-cd apps/api
+cd api
 npm run test
 npm run lint
 npm run build

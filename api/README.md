@@ -106,10 +106,10 @@ docker compose -f ../docker-compose.yml up -d --build
 docker logs applin-api --tail 50 -f
 
 # Rodar testes
-cd apps/api && npm run test
+cd api && npm run test
 
 # Lint
-cd apps/api && npm run lint
+cd api && npm run lint
 ```
 
 Swagger disponível em `http://localhost:3000/api`

@@ -117,7 +117,7 @@ sequenceDiagram
 **Decisão técnica**: O módulo `email-campaigns` não existe no código-fonte. A implementação consiste em garantir que nenhum código de marketing seja adicionado e adicionar um guard/flag no `MailService` que rejeita templates de marketing.
 
 ```typescript
-// apps/api/src/infrastructure/mail/mail.service.ts — extensão
+// api/src/infrastructure/mail/mail.service.ts — extensão
 export type EmailCategory = 'TRANSACTIONAL' | 'MARKETING';
 
 const ALLOWED_CATEGORIES: EmailCategory[] = ['TRANSACTIONAL'];
@@ -190,7 +190,7 @@ this.logger.log(JSON.stringify({
 **Decisão técnica**: Habilitar Swagger em produção (atualmente desabilitado). Adicionar decorators `@ApiOperation`, `@ApiResponse`, `@ApiTags`, `@ApiProperty` em todos os controllers e DTOs desta sprint.
 
 ```typescript
-// apps/api/src/main.ts — remover condição isProduction para Swagger
+// api/src/main.ts — remover condição isProduction para Swagger
 const document = SwaggerModule.createDocument(app, config);
 SwaggerModule.setup('api', app, document);
 
@@ -220,7 +220,7 @@ export class KitResponseDto {
 - `BillingService` — 80%
 - `AppAuthService` — 80% (cenários: challenge ok, código expirado, código inválido, tentativas excedidas, logout)
 
-**E2E flows** (`apps/api/test/`):
+**E2E flows** (`api/test/`):
 - `checkout-delivery.e2e-spec.ts` — checkout → webhook → kit gerado
 - `auth-otp.e2e-spec.ts` — request → verify → me → logout
 
@@ -255,7 +255,7 @@ export const config = { matcher: ['/'] };
 2. **Recuperação por email**: Novo endpoint `GET /app/guest/recover?email=x` retorna kits do shadow profile.
 
 ```typescript
-// apps/api/src/core/app-auth/app-auth.controller.ts — novo endpoint
+// api/src/core/app-auth/app-auth.controller.ts — novo endpoint
 @Get('guest/recover')
 async recoverGuest(@Query('email') email: string) {
   const sanitized = email.trim().toLowerCase();
@@ -309,7 +309,7 @@ const MATERIAL_LABELS: Record<MaterialType, { title: string; icon: string }> = {
 3. **Opção de senha futura**: Adicionar campo `passwordHash?: string` no `AppAccountEntity` (nullable, não exigido).
 
 ```typescript
-// apps/api/src/core/app-auth/guard/app-auth.guard.ts — atualização
+// api/src/core/app-auth/guard/app-auth.guard.ts — atualização
 async canActivate(context: ExecutionContext): Promise<boolean> {
   const request = context.switchToHttp().getRequest<AppAuthenticatedRequest>();
   
@@ -359,7 +359,7 @@ export interface AppAccountEntity {
 **Decisão técnica**: Novo serviço `AccountLinkingService` executado após `verifyChallenge` com sucesso.
 
 ```typescript
-// apps/api/src/core/app-auth/account-linking.service.ts
+// api/src/core/app-auth/account-linking.service.ts
 @Injectable()
 export class AccountLinkingService {
   constructor(

@@ -3,10 +3,10 @@ name: Services CI
 on:
   push:
     branches: [main, developer]
-    paths: ["services/**", "apps/api/**", ".github/workflows/services-ci.yml"]
+    paths: ["services/**", "api/**", ".github/workflows/services-ci.yml"]
   pull_request:
     branches: [main, developer]
-    paths: ["services/**", "apps/api/**", ".github/workflows/services-ci.yml"]
+    paths: ["services/**", "api/**", ".github/workflows/services-ci.yml"]
 
 jobs:
   lint-test-build:

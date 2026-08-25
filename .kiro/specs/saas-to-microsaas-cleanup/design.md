@@ -135,7 +135,7 @@ graph TD
 ### New: AdminAuthGuard
 
 ```typescript
-// apps/api/src/core/auth/guard/admin-auth.guard.ts
+// api/src/core/auth/guard/admin-auth.guard.ts
 @Injectable()
 export class AdminAuthGuard implements CanActivate {
   constructor(
@@ -183,7 +183,7 @@ export class AdminAuthGuard implements CanActivate {
 ### New: Admin Auth Controller
 
 ```typescript
-// apps/api/src/core/auth/admin-auth.controller.ts
+// api/src/core/auth/admin-auth.controller.ts
 @Controller('admin/auth')
 export class AdminAuthController {
   constructor(
@@ -226,7 +226,7 @@ export class AdminAuthController {
 ### Refactored: AuthModule (Post-Cleanup)
 
 ```typescript
-// apps/api/src/core/auth/auth.module.ts
+// api/src/core/auth/auth.module.ts
 @Module({
   imports: [
     ConfigModule,

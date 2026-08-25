@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This feature covers the transition from a full SaaS application to a micro-SaaS model. The current codebase mixes both models across frontend (apps/front), backend (apps/api), and infrastructure (infra). The goal is to cleanly remove all user-facing SaaS code (user registration, public login, user dashboards, account management, candidate profiles, multi-resume management, subscription billing) while preserving the micro-SaaS flow (public resume generation canvas, public checkout via Mercado Pago, sales/landing pages, admin monitoring, and email delivery).
+This feature covers the transition from a full SaaS application to a micro-SaaS model. The current codebase mixes both models across frontend (apps/front), backend (api), and infrastructure (infra). The goal is to cleanly remove all user-facing SaaS code (user registration, public login, user dashboards, account management, candidate profiles, multi-resume management, subscription billing) while preserving the micro-SaaS flow (public resume generation canvas, public checkout via Mercado Pago, sales/landing pages, admin monitoring, and email delivery).
 
 A key distinction: the system retains a lean JWT-based admin authentication layer for a protected admin dashboard. All public-facing auth (Google OAuth, user registration, login pages) is removed, but the admin can still authenticate via JWT to access metrics, logs, VPC control, and user/transaction monitoring.
 
@@ -11,7 +11,7 @@ The strategy involves: (1) creating a branch preserving the old SaaS code, (2) r
 ## Glossary
 
 - **Cleanup_Process**: The systematic removal of user-facing SaaS code from the codebase while preserving micro-SaaS functionality and admin capabilities
-- **Backend**: The NestJS API application located at `apps/api`
+- **Backend**: The NestJS API application located at `api`
 - **Frontend**: The Next.js application located at `apps/front`
 - **Infrastructure**: The Terraform-managed AWS resources located at `infra/terraform`
 - **MicroSaaS_Flow**: The public resume generation, payment, and delivery pipeline that does not require user authentication
@@ -61,8 +61,8 @@ The strategy involves: (1) creating a branch preserving the old SaaS code, (2) r
 
 #### Acceptance Criteria
 
-1. THE Cleanup_Process SHALL remove the `apps/api/src/core/users/` directory including controllers, services, entities, DTOs, cron jobs, and tests
-2. THE Cleanup_Process SHALL remove the `UsersModule` import and reference from `apps/api/src/app.module.ts`
+1. THE Cleanup_Process SHALL remove the `api/src/core/users/` directory including controllers, services, entities, DTOs, cron jobs, and tests
+2. THE Cleanup_Process SHALL remove the `UsersModule` import and reference from `api/src/app.module.ts`
 3. THE Cleanup_Process SHALL remove any cross-module references to `UsersModule` or `UsersService` from retained modules
 
 ### Requirement 4: Remove Candidate Profiles Module from Backend
@@ -71,8 +71,8 @@ The strategy involves: (1) creating a branch preserving the old SaaS code, (2) r
 
 #### Acceptance Criteria
 
-1. THE Cleanup_Process SHALL remove the `apps/api/src/core/candidate-profiles/` directory including controllers, services, entities, DTOs, and tests
-2. THE Cleanup_Process SHALL remove the `CandidateProfilesModule` import and reference from `apps/api/src/app.module.ts`
+1. THE Cleanup_Process SHALL remove the `api/src/core/candidate-profiles/` directory including controllers, services, entities, DTOs, and tests
+2. THE Cleanup_Process SHALL remove the `CandidateProfilesModule` import and reference from `api/src/app.module.ts`
 3. THE Cleanup_Process SHALL remove `CandidateProfilesService` injection from the `ResumesController` and refactor ownership checks that relied on candidate profiles
 
 ### Requirement 5: Remove User Dashboard Module from Backend
@@ -81,8 +81,8 @@ The strategy involves: (1) creating a branch preserving the old SaaS code, (2) r
 
 #### Acceptance Criteria
 
-1. THE Cleanup_Process SHALL remove the `apps/api/src/core/dashboard/` directory including controllers, services, and tests
-2. THE Cleanup_Process SHALL remove the `DashboardModule` import and reference from `apps/api/src/app.module.ts`
+1. THE Cleanup_Process SHALL remove the `api/src/core/dashboard/` directory including controllers, services, and tests
+2. THE Cleanup_Process SHALL remove the `DashboardModule` import and reference from `api/src/app.module.ts`
 
 ### Requirement 6: Remove Authenticated Billing Endpoints from Backend
 
