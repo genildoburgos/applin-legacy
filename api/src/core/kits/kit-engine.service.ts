@@ -84,7 +84,7 @@ export class KitEngineService {
       candidateData,
       jobDescription,
       companyName: null,
-      candidateId: current.resumeId,
+      resumeId: current.resumeId,
     };
     await Promise.allSettled(
       materials.map((material) =>
@@ -130,7 +130,7 @@ export class KitEngineService {
       candidateData: context.candidateData,
       jobDescription: context.jobDescription,
       companyName: null,
-      candidateId: current.resumeId,
+      resumeId: current.resumeId,
     });
     await this.stateMachine.reevaluateKitStatus(kitId);
   }
@@ -174,7 +174,7 @@ export class KitEngineService {
       return;
     }
 
-    const result = await this.executeWithTelemetry(input.candidateId, () =>
+    const result = await this.executeWithTelemetry(input.resumeId, () =>
       this.generateValue(material, input),
     );
     if (!result.ok) {
@@ -235,24 +235,24 @@ export class KitEngineService {
   }
 
   private async executeWithTelemetry(
-    candidateId: string,
+    resumeId: string,
     agentFn: () => Promise<unknown>,
   ): Promise<GenerationResult> {
     const startedAt = Date.now();
-    this.aiGateway.clearModelUsed(candidateId);
+    this.aiGateway.clearModelUsed(resumeId);
     try {
       const value = await agentFn();
       return {
         ok: true,
         value,
-        telemetry: this.createTelemetry(candidateId, startedAt, "COMPLETED"),
+        telemetry: this.createTelemetry(resumeId, startedAt, "COMPLETED"),
       };
     } catch (error: unknown) {
       return {
         ok: false,
         error,
         telemetry: this.createTelemetry(
-          candidateId,
+          resumeId,
           startedAt,
           "FAILED",
           this.classifyError(error),
@@ -262,13 +262,13 @@ export class KitEngineService {
   }
 
   private createTelemetry(
-    candidateId: string,
+    resumeId: string,
     startedAt: number,
     status: MaterialTelemetry["status"],
     errorCategory?: TelemetryErrorCategory,
   ): MaterialTelemetry {
     return {
-      aiModel: this.aiGateway.getModelUsed(candidateId) ?? "unknown",
+      aiModel: this.aiGateway.getModelUsed(resumeId) ?? "unknown",
       durationMs: Date.now() - startedAt,
       status,
       schemaVersion: 1,
@@ -312,7 +312,7 @@ export class KitEngineService {
       default:
         return {
           materialType: material,
-          resumeId: input.candidateId,
+          resumeId: input.resumeId,
           generatedAt: Date.now(),
         };
     }

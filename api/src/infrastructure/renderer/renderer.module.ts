@@ -1,5 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { ResumesModule } from '../../core/resumes/resumes.module';
+import { KitsModule } from '../../core/kits/kits.module';
 import { AwsModule } from '../aws/s3/aws.module';
 import { GotenbergPdfService } from './services/gotenberg-pdf.service';
 import { PdfRendererService } from './services/pdf-renderer.service';
@@ -15,7 +15,7 @@ import { DocxGeneratorService } from './services/docx-generator.service';
 
 @Module({
     imports: [
-        forwardRef(() => ResumesModule),
+        forwardRef(() => KitsModule),
         AwsModule,
     ],
     providers: [

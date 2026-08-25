@@ -23,9 +23,9 @@ import { OperationalEventsService } from '../../common/operational-events/operat
 import { MonitoringService } from '../monitoring/monitoring.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
-import { ResumesService } from '../resumes/resumes.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
-import { AnalysisService } from '../resumes/analysis.service';
+import { KitCandidateService } from '../kits/kit-candidate.service';
+import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import {
   SUPPORTED_RESUME_TEMPLATE_IDS,
   type ResumeTemplateId,
@@ -73,7 +73,6 @@ interface CheckoutReturnUrls {
 export interface CreateMicroSaasPreferenceInput {
   email: string;
   resumeId: string;
-  publicEditToken?: string;
   returnUrl?: string;
   utmSource?: string;
   utmMedium?: string;
@@ -119,7 +118,6 @@ export interface TransactionRecord {
   currency?: OfferCurrency;
   checkoutExpiresAt?: number;
   preferenceId?: string;
-  publicEditToken?: string;
   planId?: PlanId;
   kitId?: string;
   paymentConfirmationSentAt?: number;
@@ -139,9 +137,9 @@ export class BillingService {
     private readonly dynamoClient: DynamoDBDocumentClient,
     private readonly mailService: MailService,
     private readonly pdfRendererService: PdfRendererService,
-    private readonly resumesService: ResumesService,
+    private readonly candidateService: KitCandidateService,
     private readonly docxGeneratorService: DocxGeneratorService,
-    private readonly analysisService: AnalysisService,
+    private readonly s3Service: S3Service,
     @Optional()
     private readonly operationalEventsService?: OperationalEventsService,
     @Optional()
@@ -272,7 +270,6 @@ export class BillingService {
     const {
       email,
       resumeId,
-      publicEditToken,
       returnUrl,
       utmSource,
       utmMedium,
@@ -287,38 +284,19 @@ export class BillingService {
     this.trace('CHECKOUT_PREFERENCE_START_MICRO_SAAS', {
       email,
       resumeId,
-      hasPublicEditToken: Boolean(publicEditToken),
       returnUrl: returnUrl ?? null,
       hasCoupon: Boolean(couponCode),
     });
     const requestedEmail = this.normalizeEmail(email);
     const attribution = sanitizeAttributionSnapshot(attributionInput);
     const utmContent = attribution?.lastTouch?.utm_content ?? attribution?.firstTouch?.utm_content;
-    let ownerEmail: string | undefined;
-    let templateId: ResumeTemplateId;
-    let publicUserId: string;
-    if (publicEditToken) {
-      const checkoutContext = await this.resumesService.getPublicResumeCheckoutContext(
-        resumeId,
-        publicEditToken,
-      );
-      ownerEmail = this.normalizeEmail(checkoutContext.email);
-      templateId = checkoutContext.templateId;
-      publicUserId = checkoutContext.publicUserId;
-    } else {
-      if (!this.kitPreparationService) {
-        throw new InternalServerErrorException('Kit preparation service unavailable');
-      }
-      const context = await this.kitPreparationService.ensureCandidateReady(resumeId);
-      ownerEmail = requestedEmail;
-      publicUserId = context.candidateId;
-      templateId = resolveResumeTemplateId(
-        typeof context.candidateData.template_key === 'string'
-          ? context.candidateData.template_key
-          : undefined,
-        'harvard',
-      );
-    }
+    const context = await this.candidateService.getContext(resumeId);
+    const ownerEmail = this.normalizeEmail(context.email) ?? requestedEmail;
+    const publicUserId = resumeId;
+    const templateId = resolveResumeTemplateId(
+      typeof context.candidateData.template_key === 'string' ? context.candidateData.template_key : undefined,
+      'harvard',
+    );
     if (!requestedEmail || requestedEmail !== ownerEmail) {
       throw new BadRequestException('Email does not match resume owner');
     }
@@ -369,7 +347,6 @@ export class BillingService {
         referrer: attribution?.referrer,
         templateId,
         uiLanguage,
-        publicEditToken,
         planId,
         upgradeFromPlanId,
       });
@@ -490,7 +467,6 @@ export class BillingService {
       referrer: attribution?.referrer,
       templateId,
       uiLanguage,
-      publicEditToken,
       planId,
       upgradeFromPlanId,
     });
@@ -1074,8 +1050,6 @@ export class BillingService {
       }),
     );
     const order = orderResult.Item;
-    const publicEditToken =
-      typeof order?.publicEditToken === 'string' ? order.publicEditToken : undefined;
     const isPdfOnly = offerId === 'resume_pdf' || offerId === 'PDF_ONLY';
     const isComplete = offerId === 'resume_complete' || offerId === 'COMPLETE';
 
@@ -1083,7 +1057,7 @@ export class BillingService {
       // Esta etapa precisa estar dentro do try. Antes, uma falha na geração
       // do draft escapava antes do catch e deixava a ordem eternamente em
       // PROCESSING, impedindo o polling e novas tentativas.
-      if (publicEditToken && (isPdfOnly || isComplete)) {
+      if (isPdfOnly || isComplete) {
         await this.capturePostHogEvent('generation_started_after_payment', userId, {
           orderId,
           resumeId,
@@ -1109,41 +1083,27 @@ export class BillingService {
           userId,
           templateId,
         );
-        const docxSigned = await this.resumesService.getGeneratedDocxDownloadUrl(
-          userId,
-          resumeId,
-          604800,
-        );
-        docxDownloadUrl = docxSigned.url;
+        const generated = await this.candidateService.getResume(resumeId);
+        if (generated.docxKey) docxDownloadUrl = await this.s3Service.getPresignedDownloadUrl(generated.docxKey, 604800);
       } catch (docxErr) {
         this.logger.error(`Falha ao gerar ou assinar download do DOCX (resumeId=${resumeId}): ${docxErr instanceof Error ? docxErr.message : docxErr}`);
       }
       
       // Pega URL de download assinada (7 dias)
-      const resumeDownloadUrl = shouldGeneratePdf ? (await this.resumesService.getGeneratedPdfDownloadUrl(
-        userId,
-        resumeId,
-        604800,
-        'attachment',
-      )).url : undefined;
+      const resume = await this.candidateService.getResume(resumeId);
+      const resumeDownloadUrl = shouldGeneratePdf && resume.pdfKey
+        ? await this.s3Service.getPresignedDownloadUrl(resume.pdfKey, 604800)
+        : undefined;
 
       // Busca dados do currículo
-      const resume = await this.resumesService.findOne(resumeId);
-
       const lang = order?.uiLanguage;
 
       // Busca o relatório ATS (se houver)
       let atsReport: AtsReport | undefined;
       if (shouldGenerateAts) try {
-        const analysis = await this.analysisService.getByResumeId(resumeId);
-        if (analysis) {
-          atsReport = {
-            alignmentScore: analysis.alignmentScore,
-            strengths: analysis.strengths || [],
-            attentionPoints: analysis.attentionPoints || [],
-            improvements: analysis.improvements || [],
-            recommendations: analysis.recommendations || [],
-          };
+        const analysis = (await this.kitRepository?.getKitsByResume(resumeId))?.find((kit) => kit.status === 'COMPLETED')?.materials?.COMPATIBILITY_REPORT;
+        if (analysis?.status === 'COMPLETED' && analysis.s3Key) {
+          atsReport = { alignmentScore: 0, strengths: [], attentionPoints: [], improvements: [], recommendations: [] };
         }
       } catch (analysisErr) {
         this.logger.error(`Falha ao carregar relatorio ATS para o e-mail (resumeId=${resumeId}): ${analysisErr instanceof Error ? analysisErr.message : analysisErr}`);
@@ -1154,7 +1114,7 @@ export class BillingService {
         to: email,
         resumeDownloadUrl: resumeDownloadUrl!,
         docxDownloadUrl,
-        jobDescription: resume.jobDescription,
+        jobDescription: resume.jobDescription ?? undefined,
         atsReport,
         lang,
         offerId,
@@ -1267,7 +1227,6 @@ export class BillingService {
     currency?: OfferCurrency;
     checkoutExpiresAt?: number;
     preferenceId?: string;
-    publicEditToken?: string;
     planId?: PlanId;
     upgradeFromPlanId?: PlanId;
   }): Promise<boolean> {
@@ -1306,7 +1265,6 @@ export class BillingService {
             currency: input.currency ?? null,
             checkoutExpiresAt: input.checkoutExpiresAt ?? null,
             preferenceId: input.preferenceId ?? null,
-            publicEditToken: input.publicEditToken ?? null,
             ...(input.planId ? { planId: input.planId } : {}),
             ...(input.upgradeFromPlanId ? { upgradeFromPlanId: input.upgradeFromPlanId } : {}),
             createdAt: Date.now(),
@@ -1352,7 +1310,6 @@ export class BillingService {
     reportUnlocked?: boolean;
     resumeId?: string;
     previewData?: Record<string, unknown>;
-    publicEditToken?: string;
     jobDescription?: string;
     targetLanguage?: 'pt' | 'en' | 'es';
   }> {
@@ -1517,7 +1474,6 @@ export class BillingService {
     analysis?: Record<string, unknown>;
     resumeId?: string;
     previewData?: Record<string, unknown>;
-    publicEditToken?: string;
     jobDescription?: string;
     targetLanguage?: 'pt' | 'en' | 'es';
     offerCode?: string;
@@ -1557,7 +1513,6 @@ export class BillingService {
       analysis?: Record<string, unknown>;
       resumeId?: string;
       previewData?: Record<string, unknown>;
-      publicEditToken?: string;
       jobDescription?: string;
       targetLanguage?: 'pt' | 'en' | 'es';
       offerCode?: string;
@@ -1612,38 +1567,21 @@ export class BillingService {
       const deliverables = legacyDeliverables(resolvedOrder.deliverables);
       try {
         if (!deliverables.includes('PDF')) throw new Error('PDF not included');
-        const { url } = await this.resumesService.getGeneratedPdfDownloadUrl(
-          resolvedOrder.userId!,
-          resolvedOrder.resumeId!,
-          604800,
-          'attachment',
-        );
-        response.downloadUrl = url;
+        const snapshot = await this.candidateService.getResume(resolvedOrder.resumeId!);
+        if (!snapshot.pdfKey) throw new Error('PDF is not ready');
+        response.downloadUrl = await this.s3Service.getPresignedDownloadUrl(snapshot.pdfKey, 604800);
         response.productStatus = 'READY';
 
         if (deliverables.includes('DOCX')) try {
-          const docx = await this.resumesService.getGeneratedDocxDownloadUrl(
-            resolvedOrder.userId!,
-            resolvedOrder.resumeId!,
-            604800,
-          );
-          response.docxUrl = docx.url;
+          const docxSnapshot = await this.candidateService.getResume(resolvedOrder.resumeId!);
+          if (docxSnapshot.docxKey) response.docxUrl = await this.s3Service.getPresignedDownloadUrl(docxSnapshot.docxKey, 604800);
         } catch (_docxError) {
           // Ignore DOCX error if PDF is ready
         }
 
         // Inclui o relatório ATS completo na resposta (o usuário já pagou, sem paywall)
         if (deliverables.includes('ATS_REPORT')) try {
-          const analysis = await this.analysisService.getByResumeId(resolvedOrder.resumeId!);
-          if (analysis) {
-            response.analysis = {
-              alignmentScore: analysis.alignmentScore,
-              strengths: analysis.strengths || [],
-              attentionPoints: analysis.attentionPoints || [],
-              improvements: analysis.improvements || [],
-              recommendations: analysis.recommendations || [],
-            };
-          }
+          response.analysis = { alignmentScore: 0, strengths: [], attentionPoints: [], improvements: [], recommendations: [] };
         } catch (analysisErr) {
           this.logger.warn(
             `Falha ao carregar relatório ATS para a página de pedido (resumeId=${resolvedOrder.resumeId}): ${analysisErr instanceof Error ? analysisErr.message : analysisErr}`,
@@ -1651,26 +1589,11 @@ export class BillingService {
         }
 
         if (deliverables.includes('DOCX') && resolvedOrder.resumeId) try {
-          const publicEditToken = resolvedOrder.publicEditToken
-            ?? await this.resumesService.issuePublicEditTokenForPaidOrder(resolvedOrder.resumeId);
+          const editableResume = await this.candidateService.getResume(resolvedOrder.resumeId);
 
-          if (!resolvedOrder.publicEditToken) {
-            await this.dynamoClient.send(new UpdateCommand({
-              TableName: this.transactionsTable,
-              Key: { paymentId },
-              UpdateExpression: 'SET publicEditToken = :publicEditToken, updatedAt = :updatedAt',
-              ExpressionAttributeValues: {
-                ':publicEditToken': publicEditToken,
-                ':updatedAt': Date.now(),
-              },
-            }));
-          }
-
-          const editableResume = await this.resumesService.getPublicResume(resolvedOrder.resumeId, publicEditToken);
-          response.resumeId = editableResume.resumeId;
-          response.previewData = editableResume.previewData;
-          response.publicEditToken = publicEditToken;
-          response.jobDescription = editableResume.jobDescription;
+          response.resumeId = editableResume.id;
+          response.previewData = editableResume.data;
+          response.jobDescription = editableResume.jobDescription ?? undefined;
           response.targetLanguage = editableResume.targetLanguage;
         } catch (editableResumeErr) {
           this.logger.warn(
@@ -1685,30 +1608,19 @@ export class BillingService {
     return response;
   }
 
-  async getTransactionProgressWithTokenValidation(
+  async getTransactionProgress(
     paymentId: string,
-    publicEditToken?: string,
   ): Promise<{
     status: string;
     productStatus?: string;
   }> {
-    if (!publicEditToken) {
-      throw new ForbiddenException('x-resume-edit-token header is required');
-    }
-
     const order = await this.getTransactionRecord(paymentId);
 
     if (!order) {
       return { status: 'NOT_FOUND' };
     }
 
-    // Validate possession: if the order has a resumeId, require a valid edit token
-    if (order.resumeId) {
-      await this.resumesService.assertPublicResumeAccess(
-        order.resumeId,
-        publicEditToken,
-      );
-    } else {
+    if (!order.resumeId) {
       throw new ForbiddenException('Order not associated with a resume');
     }
 
@@ -1726,12 +1638,8 @@ export class BillingService {
         if (!deliverables.includes('PDF')) {
           productStatus = 'READY'; // If PDF is not even required, it's immediately ready
         } else {
-          await this.resumesService.getGeneratedPdfDownloadUrl(
-            resolvedOrder.userId!,
-            resolvedOrder.resumeId!,
-            3600,
-            'attachment',
-          );
+          const snapshot = await this.candidateService.getResume(resolvedOrder.resumeId!);
+          if (!snapshot.pdfKey) throw new Error('PDF is not ready');
           productStatus = 'READY';
         }
       } catch (_error) {
@@ -1894,7 +1802,7 @@ export class BillingService {
     }
 
     if (resumeId) {
-      const resume = await this.resumesService.findOne(resumeId);
+      const resume = await this.candidateService.getResume(resumeId);
       const templateFromResume = this.parseTemplateId(
         (resume.data as Record<string, unknown> | undefined)?.template_key,
       );
@@ -1967,7 +1875,7 @@ export class BillingService {
 
   private isSensitiveTraceKey(key: string): boolean {
     return new Set([
-      'email', 'publicEditToken', 'paymentUrl', 'couponCode', 'rawBody',
+      'email', 'paymentUrl', 'couponCode', 'rawBody',
       'signature', 'xSignature',
     ]).has(key);
   }

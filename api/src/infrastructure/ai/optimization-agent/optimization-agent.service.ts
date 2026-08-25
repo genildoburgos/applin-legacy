@@ -54,14 +54,14 @@ OTIMIZAÇÃO:
 - Verbos de ação no início dos bullets. Impactos curtos e verificáveis.
 
 LIMITES DA ANÁLISE ATS:
+- improvements: entre 2 e 3 itens, com título e descrição objetivos.
 - strengths: máx 3 itens, até 15 palavras cada.
 - attentionPoints: máx 2 itens, até 15 palavras cada.
 - recommendations: máx 2 itens, até 15 palavras cada.
-- improvements: 2–3 melhorias com título curto e descrição direta.
 - resultSummary: no idioma alvo, máx 2 frases, máx 320 caracteres. Cite cargo/empresa só se estiver explícito na vaga. Mencione no máximo 3 competências presentes no currículo e somente ajustes realmente realizados. Não repita o score, não prometa entrevista/aprovação/contratação e não invente fatos.`;
 
 export interface OptimizeResumeInput {
-  candidateId: string;
+  resumeId: string;
   jobDescription: string;
   resumeData: Record<string, unknown>;
   targetLanguage: 'pt' | 'en' | 'es';
@@ -142,7 +142,7 @@ ${buildLanguageDirective(input.targetLanguage)}`;
     const { parsed } = await this.aiGateway.generateJsonFromPrompt(
       systemPrompt,
       userPrompt,
-      { operation: 'optimize_and_analyze', candidateId: input.candidateId },
+      { operation: 'optimize_and_analyze', resumeId: input.resumeId },
     );
 
     const { resumeData: rawResumeData, analysis, warnings } = this.parseAndValidateOutput(parsed);
@@ -154,7 +154,7 @@ ${buildLanguageDirective(input.targetLanguage)}`;
     if (missingHints.length > 0) {
       this.logger.warn(
         JSON.stringify({
-          candidateId: input.candidateId,
+          resumeId: input.resumeId,
           operation: 'optimize_and_analyze',
           missingFields: missingHints,
         }),

@@ -25,9 +25,8 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 | `BillingModule` | `core/billing` | MP checkout, webhook, entrega, cupom admin |
 | `AuthModule` | `core/auth` | JWT admin, guards |
 | `LeadsModule` | `core/leads` | PLG lead capture + listagem admin |
-| `FeedbackModule` | `core/feedback` | Coleta de feedback pós-venda |
 | `MonitoringModule` | `core/monitoring` | Métricas sistema + HTTP + AI + Docker |
-| `AppConfigModule` | `core/app-config` | Configurações dinâmicas para o frontend |
+| `ConfigModule` | `core/config` | Configurações públicas para o frontend |
 | `HealthModule` | `core/health` | Health check (`GET /health`) |
 | `AiModule` | `infrastructure/ai` | Gateway Gemini (rotação de chaves, fallback) |
 | `RendererModule` | `infrastructure/renderer` | PDF (Gotenberg) e DOCX |
@@ -77,7 +76,7 @@ src/
 | Método | Endpoint | Autenticação | Descrição |
 |--------|----------|-------------|-----------|
 | POST | `/resumes/public/generate` | Throttle (3/h/IP) | Gera currículo com IA (FormData: file ou rawText + jobDescription + email) |
-| POST | `/kits/public/candidates` | Throttle (3/h/IP) | Cria snapshot ATS de candidato para o novo fluxo de Kit |
+| POST | `/kits/public/resumes` | Throttle (3/h/IP) | Cria snapshot ATS para o novo fluxo de Kit |
 | GET | `/resumes/public/:id` | `x-resume-edit-token` | Recupera sessão |
 | PATCH | `/resumes/public/:id` | `x-resume-edit-token` | Edita dados do currículo |
 | POST | `/resumes/public/:id/preview-html` | `x-resume-edit-token` | Gera HTML de preview |

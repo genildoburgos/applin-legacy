@@ -37,7 +37,7 @@ describe('OptimizationAgentService', () => {
     });
 
     const result = await service.optimize({
-      candidateId: '1',
+      resumeId: '1',
       jobDescription: 'jd',
       resumeData: { name: 'Test' },
       targetLanguage: 'pt',
@@ -59,7 +59,7 @@ describe('OptimizationAgentService', () => {
       });
 
       await service.optimize({
-        candidateId: '1',
+        resumeId: '1',
         jobDescription: 'jd',
         resumeData: { name: 'Test' },
         targetLanguage: 'pt',
@@ -151,7 +151,7 @@ describe('OptimizationAgentService', () => {
       });
 
       await service.optimize({
-        candidateId: '1',
+        resumeId: '1',
         jobDescription: 'jd',
         resumeData: { name: 'Test' },
         targetLanguage: lang,
@@ -169,7 +169,7 @@ describe('OptimizationAgentService', () => {
     });
 
     await service.optimize({
-      candidateId: '1',
+      resumeId: '1',
       jobDescription: 'jd',
       resumeData: { name: 'Test', skills: ['TypeScript'] },
       targetLanguage: 'pt',
@@ -187,7 +187,7 @@ describe('OptimizationAgentService', () => {
     });
 
     await service.optimize({
-      candidateId: '1',
+      resumeId: '1',
       jobDescription: 'Engenheiro de Software Senior',
       resumeData: { name: 'Ana', title: 'Dev' },
       targetLanguage: 'pt',

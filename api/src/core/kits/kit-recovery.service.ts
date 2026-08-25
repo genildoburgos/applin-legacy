@@ -7,7 +7,7 @@ import { DeliveryService } from './delivery.service';
 import type { PlanId } from './catalog/plan.catalog';
 import { KitPreparationService } from './kit-preparation.service';
 
-interface StuckTransaction { paymentId: string; userId?: string; email?: string; resumeId?: string; planId?: PlanId; kitId?: string; publicEditToken?: string; offerId?: string; status?: string; updatedAt?: number; }
+interface StuckTransaction { paymentId: string; userId?: string; email?: string; resumeId?: string; planId?: PlanId; kitId?: string; offerId?: string; status?: string; updatedAt?: number; }
 
 @Injectable()
 export class KitRecoveryService {

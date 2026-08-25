@@ -22,11 +22,10 @@ describe('BillingController', () => {
   });
 
   it('usa Mercado Pago independentemente do idioma da interface', async () => {
-    await controller.publicCheckout({ email: 'foo@bar.com', resumeId: 'resume-1', publicEditToken: 'token-1', uiLanguage: 'en' });
+    await controller.publicCheckout({ email: 'foo@bar.com', resumeId: 'resume-1', uiLanguage: 'en' });
     expect(billingServiceMock.createMicroSaasPreference).toHaveBeenCalledWith({
       email: 'foo@bar.com',
       resumeId: 'resume-1',
-      publicEditToken: 'token-1',
       returnUrl: undefined,
       utmSource: undefined,
       utmMedium: undefined,

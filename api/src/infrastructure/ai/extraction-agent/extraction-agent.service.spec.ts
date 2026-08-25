@@ -7,7 +7,7 @@ const MOCK_RESUME_TEXT = "João Silva\nEngenheiro de Software\njoao@example.com"
 const makeInput = (
   overrides: Partial<{ documentText: string; languageHint: string }> = {},
 ) => ({
-  candidateId: "cand-1",
+  resumeId: "resume-1",
   sourcePdfKey: "uploads/test.pdf",
   documentText: MOCK_RESUME_TEXT,
   ...overrides,

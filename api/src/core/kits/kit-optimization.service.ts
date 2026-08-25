@@ -33,7 +33,7 @@ export class KitOptimizationService {
   async optimize(resumeId: string, jobDescription?: string | null): Promise<KitOptimizationResult> {
     const context = await this.candidates.getContext(resumeId, jobDescription);
     const optimized = await this.optimizer.optimize({
-      candidateId: context.candidateId,
+      resumeId: context.resumeId,
       jobDescription: context.jobDescription ?? 'Objetivo profissional geral para otimização ATS.',
       resumeData: context.candidateData,
       targetLanguage: context.targetLanguage,
@@ -59,7 +59,6 @@ export class KitOptimizationService {
       Item: {
         id: uuidv4(),
         resumeId,
-        candidateId: context.candidateId,
         ...optimized.analysis,
         language: context.targetLanguage,
         template: typeof data.template_key === 'string' ? data.template_key : 'harvard',

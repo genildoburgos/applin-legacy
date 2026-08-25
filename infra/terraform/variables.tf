@@ -51,12 +51,6 @@ variable "table_resume_extractions" {
   default     = "applin-resume-extractions-dev"
 }
 
-variable "table_candidate_profiles" {
-  description = "Nome da tabela de perfis de candidatos"
-  type        = string
-  default     = "applin-candidate-profiles-dev"
-}
-
 variable "enable_dynamodb_pitr" {
   description = "Habilita Point-in-Time Recovery nas tabelas DynamoDB (aumenta custo)"
   type        = bool

@@ -35,7 +35,6 @@ export class BillingController {
     this.trace('BILLING_PUBLIC_CHECKOUT_REQUEST', {
       email: dto.email,
       resumeId: dto.resumeId,
-      hasPublicEditToken: Boolean(dto.publicEditToken),
       returnUrl: dto.returnUrl ?? null,
       hasCoupon: Boolean(dto.couponCode),
     });
@@ -44,7 +43,6 @@ export class BillingController {
     return this.billingService.createMicroSaasPreference({
       email: dto.email,
       resumeId: dto.resumeId,
-      publicEditToken: dto.publicEditToken,
       returnUrl: dto.returnUrl,
       utmSource: dto.utmSource,
       utmMedium: dto.utmMedium,
@@ -87,12 +85,11 @@ export class BillingController {
   @ApiResponse({ status: 200, description: 'Progresso do pedido retornado com sucesso' })
   async publicOrderProgress(
     @Param('orderId') orderId: string,
-    @Headers('x-resume-edit-token') editToken?: string,
   ) {
     if (!orderId) {
       throw new BadRequestException('orderId is required');
     }
-    return this.billingService.getTransactionProgressWithTokenValidation(orderId, editToken);
+    return this.billingService.getTransactionProgress(orderId);
   }
 
   @Post('public-order/:orderId/regenerate-files')

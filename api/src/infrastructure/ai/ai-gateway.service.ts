@@ -13,7 +13,7 @@ const DEFAULT_GENERATION_TEMPERATURE = 0.1;
 
 export interface GenerateJsonOptions {
   operation: 'extract' | 'optimize' | 'optimize_and_analyze' | 'analysis';
-  candidateId?: string;
+  resumeId?: string;
 }
 
 export interface GenerateJsonResult {
@@ -70,10 +70,10 @@ export interface AiAccessDiagnosticsReport {
 @Injectable()
 export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AiGatewayService.name);
-  private readonly modelUsedByCandidate = new Map<string, string>();
+  private readonly modelUsedByResume = new Map<string, string>();
 
-  clearModelUsed(candidateId: string): void { this.modelUsedByCandidate.delete(candidateId); }
-  getModelUsed(candidateId: string): string | undefined { return this.modelUsedByCandidate.get(candidateId); }
+  clearModelUsed(resumeId: string): void { this.modelUsedByResume.delete(resumeId); }
+  getModelUsed(resumeId: string): string | undefined { return this.modelUsedByResume.get(resumeId); }
 
   constructor(
     @Optional()
@@ -310,9 +310,10 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
           // Advance round-robin pointer on SUCCESS — ensures next request starts from the next key
           this.lastUsedKeyIndex = (selectedKey.keyIndex + 1) % apiKeys.length;
 
+          const targetId = options.resumeId;
           this.logger.log(
             JSON.stringify({
-              candidateId: options.candidateId,
+              resumeId: targetId,
               operation: options.operation,
               durationMs,
               model: modelName,
@@ -324,7 +325,7 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
           );
           this.monitoringService?.trackAiGeneration(durationMs);
           this.monitoringService?.trackAiGenerationByModel(modelName, durationMs);
-          if (options.candidateId) this.modelUsedByCandidate.set(options.candidateId, modelName);
+          if (targetId) this.modelUsedByResume.set(targetId, modelName);
           return { parsed, rawText, modelUsed: modelName };
         } catch (err) {
           lastError = err;
@@ -342,9 +343,10 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
             this.markKeyModelAsRateLimited(selectedKey.keyIndex, modelName, retryDelayMs, is503);
           }
 
+          const targetId = options.resumeId;
           this.logger.warn(
             JSON.stringify({
-              candidateId: options.candidateId,
+              resumeId: targetId,
               operation: options.operation,
               model: modelName,
               status: 'retry',
@@ -372,9 +374,10 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     }
 
     const durationMs = Date.now() - started;
+    const targetId = options.resumeId;
     this.logger.error(
       JSON.stringify({
-        candidateId: options.candidateId,
+        resumeId: targetId,
         operation: options.operation,
         durationMs,
         status: 'error',

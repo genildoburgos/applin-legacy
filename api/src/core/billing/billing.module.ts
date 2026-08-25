@@ -2,13 +2,12 @@ import { Module } from '@nestjs/common';
 import { DynamoDBModule } from '../../infrastructure/database/dynamodb.module';
 import { MailModule } from '../../infrastructure/mail/mail.module';
 import { RendererModule } from '../../infrastructure/renderer/renderer.module';
-import { ResumesModule } from '../resumes/resumes.module';
 import { KitsModule } from '../kits/kits.module';
 import { BillingController } from './billing.controller';
 import { BillingService } from './billing.service';
 
 @Module({
-  imports: [DynamoDBModule, MailModule, RendererModule, ResumesModule, KitsModule],
+  imports: [DynamoDBModule, MailModule, RendererModule, KitsModule],
   controllers: [BillingController],
   providers: [BillingService],
   exports: [BillingService],

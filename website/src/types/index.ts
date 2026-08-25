@@ -149,7 +149,6 @@ export type PdfStatus = 'not_generated' | 'ready' | 'stale' | 'failed';
 
 export interface Resume {
   id: string;
-  candidateId: string;
   targetLanguage: string;
   jobTitle?: string;
   jobDescription?: string;
@@ -180,7 +179,6 @@ export interface UpdateResumeDto {
 }
 
 export interface GenerateResumeDto {
-  candidateId: string;
   jobDescription: string;
   targetLanguage: 'pt' | 'en' | 'es';
   resumeData?: ResumeData;
@@ -195,14 +193,12 @@ export interface GenerateResumeFromFileDto {
 }
 
 export interface GenerateResumeFromFileResponse {
-  candidateId: string;
   resumeId: string;
   warnings?: string[];
   analysis?: ResumeAnalysis | null;
 }
 
 export interface GenerateResumeResponse {
-  candidateId: string;
   resumeId?: string;
   id?: string;
   warnings?: string[];
@@ -213,7 +209,6 @@ export interface GenerateResumeResponse {
 export interface ResumeAnalysis {
   id: string;
   resumeId: string;
-  candidateId: string;
   alignmentScore: number;
   improvements: { title: string; description: string }[];
   strengths: string[];
