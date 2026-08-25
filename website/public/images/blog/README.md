@@ -5,7 +5,7 @@ This directory contains the image assets for the Applin blog.
 ## Directory Structure
 
 ```text
-apps/front/public/images/blog/
+services/public/images/blog/
 ├── README.md
 ├── articles/
 ├── banners/

@@ -28,11 +28,8 @@ export const knownRedirectPaths = [
 export const nonIndexableOperationalRoutePrefixes = [
   "/admin",
   "/admin/login",
-  "/canvas",
-  "/canvas/resultado",
+  "/servicos",
   "/pedido",
-  "/feedback",
-  "/unsubscribe",
 ] as const;
 
 export const nonIndexableCampaignRoutes = [

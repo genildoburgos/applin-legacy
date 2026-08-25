@@ -1,9 +1,7 @@
 const operationalPathPrefixes = [
-  "/canvas",
+  "/servicos",
   "/pedido",
   "/admin",
-  "/feedback",
-  "/unsubscribe",
   "/login",
   "/sign-in",
   "/sign-up",

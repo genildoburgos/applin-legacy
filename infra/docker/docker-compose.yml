@@ -35,9 +35,9 @@ services:
     networks:
       - internal-net
 
-  applin-app:
-    image: genildodocker/applin-app:${APP_TAG:-latest}
-    container_name: applin-app
+  services:
+    image: genildodocker/applin-services:${SERVICES_TAG:-latest}
+    container_name: applin-services
     init: true
     restart: always
     environment:
@@ -136,7 +136,7 @@ services:
       - internal-net
 
   tunnel:
-    # Cloudflare já está configurado externamente: app.applin.com.br → applin-app:3002.
+    # Cloudflare: services.applin.com.br → applin-services:3002.
     image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
     container_name: applin-cloudflared
     init: true

@@ -8,14 +8,14 @@ jest.mock('posthog-js', () => ({
   },
 }), { virtual: true });
 
-jest.mock('../../../../../front/src/lib/logger', () => ({
+jest.mock('../../../../../../services/src/lib/logger', () => ({
   __esModule: true,
   default: {
     log: loggerLogMock,
   },
 }));
 
-import { trackEvent } from '../../../../../front/src/lib/analytics';
+import { trackEvent } from '../../../../../../services/src/lib/analytics';
 
 describe('front analytics trackEvent', () => {
   beforeEach(() => {

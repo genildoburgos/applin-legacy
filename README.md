@@ -99,7 +99,7 @@ API disponível em `http://localhost:3000` | Swagger em `http://localhost:3000/a
 ### 2. Frontend
 
 ```bash
-cd apps/front
+cd services
 cp .env.example .env   # configure NEXT_PUBLIC_API_URL=http://localhost:3000
 npm install
 npm run dev

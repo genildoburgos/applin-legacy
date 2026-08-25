@@ -76,7 +76,7 @@ export default function TransparencySection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href="/canvas">Adaptar com controle antes de baixar</Link>
+            <Link href="https://services.applin.com.br/servicos">Adaptar com controle antes de baixar</Link>
           </Button>
         </div>
       </div>

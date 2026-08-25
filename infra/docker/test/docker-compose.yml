@@ -5,17 +5,17 @@ x-frontend-runtime: &frontend-runtime
 
 services:
   # ---------------------------------------------------------------------------
-  # applin-app  →  apps/front/  (Next.js operacional: /canvas, /pedido, /app)
+  # services  →  services/  (Next.js operacional: /servicos, /pedido)
   #   Porta local: http://localhost:3002
   #   Build arg: NEXT_PUBLIC_API_URL aponta para a api local
   # ---------------------------------------------------------------------------
-  applin-app:
+  services:
     build:
-      context: ../../../apps/front
+      context: ../../../services
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
-    container_name: applin-app-local
+    container_name: applin-services-local
     init: true
     restart: unless-stopped
     environment:

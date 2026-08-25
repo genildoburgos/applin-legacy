@@ -26,7 +26,7 @@ interface BlogComparisonTableProps {
 }
 
 export function BlogInlineLink({ href, children }: BlogInlineLinkProps) {
-  const target = href === "/canvas" ? "https://app.applin.com.br/canvas" : href;
+  const target = href === "/canvas" ? "https://services.applin.com.br/servicos" : href;
   return (
     <Link href={target} className="font-semibold text-primary underline underline-offset-4 hover:text-primary/80">
       {children}
