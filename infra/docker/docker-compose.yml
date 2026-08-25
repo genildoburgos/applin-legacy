@@ -35,42 +35,6 @@ services:
     networks:
       - internal-net
 
-  services:
-    image: genildodocker/applin-services:${SERVICES_TAG:-latest}
-    container_name: applin-services
-    init: true
-    restart: always
-    environment:
-      <<: *frontend-runtime
-    expose:
-      - "3002"
-    # ports:
-    #   - "127.0.0.1:3002:3002"
-    env_file:
-      - .env
-    depends_on:
-      api:
-        condition: service_healthy
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - >
-          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3002,path:'/',timeout:2000},res=>{if(res.statusCode===200||res.statusCode===308){process.exit(0);}process.exit(1);});req.on('error',()=>process.exit(1));req.end();"
-      interval: 30s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    mem_limit: 512m
-    cpus: "0.5"
-    stop_grace_period: 20s
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-    networks:
-      - internal-net
-
   api:
     image: genildodocker/applin-api:${API_TAG:-latest}
     container_name: applin-api
