@@ -3,14 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
-  FileText,
   Upload,
   CheckCircle2,
   ShieldCheck,
   Eye,
   Lock,
-  Clock,
-  Mail,
   Sparkles,
   Check,
 } from 'lucide-react';

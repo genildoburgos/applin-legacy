@@ -1,7 +1,7 @@
 'use client';
 
 import { Target, Mail, Phone, Briefcase, FileText, CheckCircle2 } from 'lucide-react';
-import { useMemo, useState, useCallback, useEffect } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import PdfPagePreview from './PdfPagePreview';
 
@@ -58,16 +58,13 @@ export default function SkeletonPreview({
   className,
 }: SkeletonPreviewProps) {
   const { t } = useSafeTranslation();
-  const [renderError, setRenderError] = useState(false);
-
-  useEffect(() => {
-    setRenderError(false);
-  }, [file]);
+  const [renderErrorFile, setRenderErrorFile] = useState<File | null>(null);
 
   const handleRenderError = useCallback(() => {
-    setRenderError(true);
-  }, []);
+    setRenderErrorFile(file);
+  }, [file]);
 
+  const renderError = renderErrorFile === file;
   const isPdf = !!(hasResume && !renderError && file && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')));
 
   const extractedKeywords = useMemo(() => {
