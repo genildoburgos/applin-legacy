@@ -1,5 +1,4 @@
 export const FORM_DRAFT_KEY = 'applin_services_form_draft';
-export const LEGACY_CANVAS_DRAFT_KEY = 'applin-canvas3-draft';
 
 export const DRAFT_DB_NAME = 'applin-draft-db';
 export const DRAFT_DB_VERSION = 1;
@@ -27,7 +26,6 @@ export function saveServicesFormDraft(draft: Omit<ServicesFormDraft, 'savedAt'>)
     };
     const json = JSON.stringify(data);
     localStorage.setItem(FORM_DRAFT_KEY, json);
-    localStorage.setItem(LEGACY_CANVAS_DRAFT_KEY, json);
   } catch {
     // Silent fail for storage restrictions
   }
@@ -36,13 +34,12 @@ export function saveServicesFormDraft(draft: Omit<ServicesFormDraft, 'savedAt'>)
 export function loadServicesFormDraft(): ServicesFormDraft | null {
   try {
     if (typeof window === 'undefined') return null;
-    const raw = localStorage.getItem(FORM_DRAFT_KEY) || localStorage.getItem(LEGACY_CANVAS_DRAFT_KEY);
+    const raw = localStorage.getItem(FORM_DRAFT_KEY);
     if (!raw) return null;
 
     const parsed = JSON.parse(raw) as ServicesFormDraft;
     if (typeof parsed !== 'object' || parsed === null) {
       localStorage.removeItem(FORM_DRAFT_KEY);
-      localStorage.removeItem(LEGACY_CANVAS_DRAFT_KEY);
       return null;
     }
 
@@ -56,7 +53,6 @@ export function clearServicesFormDraft(): void {
   try {
     if (typeof window === 'undefined') return;
     localStorage.removeItem(FORM_DRAFT_KEY);
-    localStorage.removeItem(LEGACY_CANVAS_DRAFT_KEY);
     void clearDraftFile();
   } catch {
     // Silent fail

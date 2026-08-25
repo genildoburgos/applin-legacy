@@ -2,11 +2,6 @@ import { NextRequest } from 'next/server';
 
 const FALLBACK_NEXT_PUBLIC_API_URL = 'https://api.applin.com.br';
 const FALLBACK_API_BASE_URL = 'https://api.applin.com.br';
-const FALLBACK_AUTH_COOKIE_NAME = 'access_token';
-
-export const BFF_AUTH_COOKIE = 'applin_bff_token';
-export const BACKEND_AUTH_COOKIE = process.env.AUTH_COOKIE_NAME ?? FALLBACK_AUTH_COOKIE_NAME;
-
 const HOP_BY_HOP_HEADERS = new Set([
   'connection',
   'keep-alive',
@@ -33,8 +28,6 @@ export function getBackendBaseUrl(): string {
 export function pickForwardHeaders(request: NextRequest): Headers {
   const headers = new Headers();
   const contentType = request.headers.get('content-type') || '';
-  const incomingAuthorization = request.headers.get('authorization');
-  
   // Headers que queremos copiar da requisição original
   const incoming = [
     'accept',
@@ -52,22 +45,6 @@ export function pickForwardHeaders(request: NextRequest): Headers {
   for (const name of incoming) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
-  }
-
-  if (incomingAuthorization) {
-    headers.set('authorization', incomingAuthorization);
-  } else {
-    const backendCookie = request.cookies.get(BACKEND_AUTH_COOKIE)?.value;
-    const bffCookie = request.cookies.get(BFF_AUTH_COOKIE)?.value;
-    const bearer = bffCookie || backendCookie;
-    if (bearer) {
-      headers.set('authorization', `Bearer ${bearer}`);
-    }
-  }
-
-  const rawCookie = request.headers.get('cookie');
-  if (rawCookie) {
-    headers.set('cookie', rawCookie);
   }
 
   return headers;

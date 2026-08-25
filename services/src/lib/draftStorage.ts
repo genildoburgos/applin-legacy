@@ -31,11 +31,6 @@ export interface PersistedDraft {
   sourceFileMeta: DraftFileMeta | null;
   previewData: Record<string, unknown> | null;
   inlineEdits: Record<string, unknown>;
-  recovery: {
-    shouldResumeAfterAuth: boolean;
-    returnTo: '/';
-    authSource: 'google' | 'email' | null;
-  };
 }
 
 function isBrowser(): boolean {

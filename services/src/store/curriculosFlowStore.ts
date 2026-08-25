@@ -20,7 +20,6 @@ export type CurriculosFlowState =
   | 'RESUME_LIST'
   | 'RESUME_PREVIEW'
   | 'PAYWALL'
-  | 'AUTH_PENDING'
   | 'RECOVERY_SYNC'
   | 'FINAL_GEN'
   | 'SETTINGS'
@@ -41,8 +40,6 @@ interface CurriculosFlowStore {
   selectedTemplate: string;
   previewData: Record<string, unknown> | null;
   inlineEdits: Record<string, unknown>;
-  shouldResumeAfterAuth: boolean;
-  authSource: 'google' | 'email' | null;
   warnings: string[];
   error: string | null;
   isHydrated: boolean;
@@ -59,7 +56,6 @@ interface CurriculosFlowStore {
     previewData: Record<string, unknown>;
     warnings?: string[];
   }) => void;
-  setShouldResumeAfterAuth: (value: boolean, source: 'google' | 'email' | null) => void;
   setError: (message: string | null) => void;
   hydrateFromStorage: () => Promise<void>;
   persistDraft: () => void;
@@ -94,8 +90,6 @@ const initialState = {
       | 'modern',
   previewData: null as Record<string, unknown> | null,
   inlineEdits: {} as Record<string, unknown>,
-  shouldResumeAfterAuth: false,
-  authSource: null as 'google' | 'email' | null,
   warnings: [] as string[],
   error: null as string | null,
   isHydrated: false,
@@ -125,12 +119,6 @@ export const useCurriculosFlowStore = create<CurriculosFlowStore>((set, get) => 
       error: null,
     }),
 
-  setShouldResumeAfterAuth: (value, source) =>
-    set({
-      shouldResumeAfterAuth: value,
-      authSource: source,
-    }),
-
   setError: (message) => set({ error: message, fsmState: message ? 'ERROR' : get().fsmState }),
 
   hydrateFromStorage: async () => {
@@ -155,8 +143,6 @@ export const useCurriculosFlowStore = create<CurriculosFlowStore>((set, get) => 
       file,
       previewData: persisted.previewData,
       inlineEdits: persisted.inlineEdits,
-      shouldResumeAfterAuth: persisted.recovery.shouldResumeAfterAuth,
-      authSource: persisted.recovery.authSource,
       isHydrated: true,
     });
   },
@@ -176,11 +162,6 @@ export const useCurriculosFlowStore = create<CurriculosFlowStore>((set, get) => 
       sourceFileMeta: state.sourceFileMeta,
       previewData: state.previewData,
       inlineEdits: state.inlineEdits,
-      recovery: {
-        shouldResumeAfterAuth: state.shouldResumeAfterAuth,
-        returnTo: '/',
-        authSource: state.authSource,
-      },
     };
     savePersistedDraft(payload);
   },
