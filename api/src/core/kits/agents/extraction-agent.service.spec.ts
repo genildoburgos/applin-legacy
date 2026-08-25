@@ -1,6 +1,6 @@
 import { Test, TestingModule } from "@nestjs/testing";
 import { ExtractionAgentService } from "./extraction-agent.service";
-import { AiGatewayService } from "../ai-gateway.service";
+import { AiGatewayService } from "../../../infrastructure/ai/ai-gateway.service";
 
 const MOCK_RESUME_TEXT = "João Silva\nEngenheiro de Software\njoao@example.com";
 

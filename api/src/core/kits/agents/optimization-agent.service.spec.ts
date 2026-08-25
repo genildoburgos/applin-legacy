@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { OptimizationAgentService } from './optimization-agent.service';
-import { AiGatewayService } from '../ai-gateway.service';
+import { AiGatewayService } from '../../../infrastructure/ai/ai-gateway.service';
 
 describe('OptimizationAgentService', () => {
   let service: OptimizationAgentService;

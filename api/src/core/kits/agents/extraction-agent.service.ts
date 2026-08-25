@@ -1,12 +1,12 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { AiGatewayService } from "../ai-gateway.service";
+import { AiGatewayService } from "../../../infrastructure/ai/ai-gateway.service";
 import type {
   AtsResumeData,
   ExtractCvInput,
   ExtractCvOutput,
   ExtractedCvData,
   ExtractionAlert,
-} from "./extract-cv.types";
+} from "../interfaces/extract-cv.types";
 import {
   collectMissingAtsFieldHints,
   normalizeAtsResumeData,

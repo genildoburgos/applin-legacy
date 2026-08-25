@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { AtsResumeData } from '../extraction-agent/extract-cv.types';
-import { AiGatewayService } from '../ai-gateway.service';
+import type { AtsResumeData } from '../interfaces/extract-cv.types';
+import { AiGatewayService } from '../../../infrastructure/ai/ai-gateway.service';
 import {
   collectMissingAtsFieldHints,
   normalizeAtsResumeData,

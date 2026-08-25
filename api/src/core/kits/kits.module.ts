@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 import { DynamoDBModule } from "../../infrastructure/database/dynamodb.module";
 import { AwsModule } from "../../infrastructure/aws/s3/aws.module";
 import { AiModule } from "../../infrastructure/ai/ai.module";
@@ -20,9 +20,11 @@ import { KitCandidatePipelineService } from './kit-candidate-pipeline.service';
 import { KitOptimizationService } from './kit-optimization.service';
 import { KitPreparationService } from './kit-preparation.service';
 import { KitsPublicController } from './kits-public.controller';
+import { ExtractionAgentService } from './agents/extraction-agent.service';
+import { OptimizationAgentService } from './agents/optimization-agent.service';
 
 @Module({
-  imports: [DynamoDBModule, AwsModule, AiModule, MailModule, RendererModule],
+  imports: [DynamoDBModule, AwsModule, AiModule, MailModule, forwardRef(() => RendererModule)],
   // Material delivery is email-only. The former authenticated /kits
   // controller is intentionally not registered as an HTTP endpoint.
   controllers: [KitsPublicController],
@@ -42,6 +44,8 @@ import { KitsPublicController } from './kits-public.controller';
     KitCandidatePipelineService,
     KitOptimizationService,
     KitPreparationService,
+    ExtractionAgentService,
+    OptimizationAgentService,
   ],
   exports: [
     KitRepository,

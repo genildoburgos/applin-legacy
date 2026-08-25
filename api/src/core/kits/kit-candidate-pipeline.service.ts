@@ -4,7 +4,7 @@ import {
   PutCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
-import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent/extraction-agent.service';
+import { ExtractionAgentService } from './agents/extraction-agent.service';
 import { ResumeParserService } from '../../infrastructure/renderer/services/resume-parser.service';
 import {
   finalizeResumeDataForPersistence,
