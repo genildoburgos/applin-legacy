@@ -19,7 +19,7 @@ export default function CtaBannerSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href="/canvas">
+            <Link href="https://services.applin.com.br/servicos">
               Testar com minha vaga grátis
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>

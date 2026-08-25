@@ -1,3 +1,8 @@
+x-frontend-runtime: &frontend-runtime
+  # O BFF do Next.js usa esta variável em runtime para encaminhar /api/*.
+  # O fallback aponta para a API interna do compose, nunca para produção.
+  API_BASE_URL: ${API_BASE_URL:-http://api:3000}
+
 services:
   front:
     image: genildodocker/applin-front-seo:${FRONT_TAG:-latest}
@@ -9,7 +14,7 @@ services:
     # ports:
     #   - "127.0.0.1:3001:3000"
     environment:
-      - API_BASE_URL=http://api:3000
+      <<: *frontend-runtime
     healthcheck:
       test:
         - CMD-SHELL
@@ -30,11 +35,13 @@ services:
     networks:
       - internal-net
 
-  applin-app:
-    image: genildodocker/applin-app:${APP_TAG:-latest}
-    container_name: applin-app
+  services:
+    image: genildodocker/applin-services:${SERVICES_TAG:-latest}
+    container_name: applin-services
     init: true
     restart: always
+    environment:
+      <<: *frontend-runtime
     expose:
       - "3002"
     # ports:
@@ -129,7 +136,7 @@ services:
       - internal-net
 
   tunnel:
-    # Cloudflare já está configurado externamente: app.applin.com.br → applin-app:3002.
+    # Cloudflare: services.applin.com.br → applin-services:3002.
     image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
     container_name: applin-cloudflared
     init: true

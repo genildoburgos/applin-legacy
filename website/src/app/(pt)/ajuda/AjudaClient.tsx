@@ -56,7 +56,7 @@ export default function AjudaClient() {
         </a>
         {t("ajuda.replyTime")}{" "}
         <Link
-          href="/canvas"
+          href="https://services.applin.com.br/servicos"
           className="font-medium text-foreground underline transition-colors hover:text-brand"
         >
           {t("ajuda.canvasLink")}

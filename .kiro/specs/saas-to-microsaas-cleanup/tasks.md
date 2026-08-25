@@ -9,8 +9,8 @@ Systematic removal of user-facing SaaS code and refactoring to a pure micro-SaaS
 - [ ] 1. Preserve SaaS code and remove DashboardModule
   - [x] 1.1 Create archive branch and remove DashboardModule
     - Create git branch `archive/saas-full` from current HEAD to preserve the full SaaS codebase
-    - Remove the `apps/api/src/core/dashboard/` directory (controller, service, tests)
-    - Remove `DashboardModule` import and registration from `apps/api/src/app.module.ts`
+    - Remove the `api/src/core/dashboard/` directory (controller, service, tests)
+    - Remove `DashboardModule` import and registration from `api/src/app.module.ts`
     - Verify backend compiles with `npx tsc --noEmit`
     - _Requirements: 1.1, 1.2, 5.1, 5.2_
 
@@ -18,34 +18,34 @@ Systematic removal of user-facing SaaS code and refactoring to a pure micro-SaaS
   - [x] 2.1 Remove CandidateProfilesModule and its dependencies
     - Remove `CandidateProfilesService` injection from `ResumesController` (remove ownership checks that relied on candidate profiles)
     - Remove `CandidateProfilesModule` import from `ResumesModule` if present
-    - Remove the `apps/api/src/core/candidate-profiles/` directory (controller, service, entities, DTOs, tests)
-    - Remove `CandidateProfilesModule` import and registration from `apps/api/src/app.module.ts`
+    - Remove the `api/src/core/candidate-profiles/` directory (controller, service, entities, DTOs, tests)
+    - Remove `CandidateProfilesModule` import and registration from `api/src/app.module.ts`
     - Verify backend compiles with `npx tsc --noEmit`
     - _Requirements: 4.1, 4.2, 4.3_
 
 - [x] 3. Remove UsersModule
   - [x] 3.1 Remove UsersModule and all cross-module references
-    - Remove `UsersModule` import/dependency from `AuthModule` (`apps/api/src/core/auth/auth.module.ts`)
+    - Remove `UsersModule` import/dependency from `AuthModule` (`api/src/core/auth/auth.module.ts`)
     - Remove `UsersService` injection from `AuthService` if present
-    - Remove the `apps/api/src/core/users/` directory (controller, service, entities, DTOs, cron jobs, tests)
-    - Remove `UsersModule` import and registration from `apps/api/src/app.module.ts`
+    - Remove the `api/src/core/users/` directory (controller, service, entities, DTOs, cron jobs, tests)
+    - Remove `UsersModule` import and registration from `api/src/app.module.ts`
     - Remove any remaining cross-module references to `UsersModule` or `UsersService` in retained modules
     - Verify backend compiles with `npx tsc --noEmit`
     - _Requirements: 3.1, 3.2, 3.3_
 
 - [x] 4. Refactor AuthModule to admin-only JWT
   - [x] 4.1 Create AdminAuthGuard and AdminAuthController
-    - Create `apps/api/src/core/auth/guard/admin-auth.guard.ts` implementing `CanActivate` with JWT verification and `type: 'admin'` claim check
-    - Create `apps/api/src/core/auth/dto/admin-login.dto.ts` with `username` and `password` fields validated with class-validator
-    - Create `apps/api/src/core/auth/admin-auth.controller.ts` with `POST /admin/auth/login` endpoint using bcryptjs for password hash comparison, rate-limited to 5 attempts/minute
+    - Create `api/src/core/auth/guard/admin-auth.guard.ts` implementing `CanActivate` with JWT verification and `type: 'admin'` claim check
+    - Create `api/src/core/auth/dto/admin-login.dto.ts` with `username` and `password` fields validated with class-validator
+    - Create `api/src/core/auth/admin-auth.controller.ts` with `POST /admin/auth/login` endpoint using bcryptjs for password hash comparison, rate-limited to 5 attempts/minute
     - _Requirements: 2.5, 2.6, 2.9_
 
   - [x] 4.2 Refactor AuthModule to remove OAuth and user dependencies
     - Remove `PassportModule` registration from `AuthModule`
-    - Remove `google.strategy.ts` and `GoogleAuthGuard` (`apps/api/src/core/auth/google.strategy.ts`, `apps/api/src/core/auth/guard/google-auth.guard.ts`)
-    - Remove the existing `AuthController` (`apps/api/src/core/auth/auth.controller.ts`) with all public-facing endpoints
-    - Remove `AuthService` (`apps/api/src/core/auth/auth.service.ts`) since admin login logic lives in the new controller
-    - Remove `apps/api/src/core/auth/guard/auth.guard.ts` and `apps/api/src/core/auth/guard/jwt-auth.guard.ts`
+    - Remove `google.strategy.ts` and `GoogleAuthGuard` (`api/src/core/auth/google.strategy.ts`, `api/src/core/auth/guard/google-auth.guard.ts`)
+    - Remove the existing `AuthController` (`api/src/core/auth/auth.controller.ts`) with all public-facing endpoints
+    - Remove `AuthService` (`api/src/core/auth/auth.service.ts`) since admin login logic lives in the new controller
+    - Remove `api/src/core/auth/guard/auth.guard.ts` and `api/src/core/auth/guard/jwt-auth.guard.ts`
     - Update `AuthModule` to only import `ConfigModule` and `JwtModule`, register `AdminAuthController`, provide and export `AdminAuthGuard` and `JwtModule`
     - Retain `JwtModule.registerAsync` with `JWT_SECRET` and `JWT_EXPIRES_IN` configuration
     - Verify backend compiles with `npx tsc --noEmit`
@@ -89,9 +89,9 @@ Systematic removal of user-facing SaaS code and refactoring to a pure micro-SaaS
 
 - [x] 7. Update admin controllers to AdminAuthGuard
   - [x] 7.1 Replace auth guards on admin controllers
-    - Update `MonitoringController` (`apps/api/src/core/monitoring/monitoring.controller.ts`): replace `AuthGuard`/`RolesGuard`/`@Roles(UserRole.ADMIN)` with `@UseGuards(AdminAuthGuard)`, import `AdminAuthGuard` from auth module
-    - Update `AdminNotificationsController` (`apps/api/src/core/admin-notifications/admin-notifications.controller.ts`): replace with `@UseGuards(AdminAuthGuard)`
-    - Update `AdminOperationalEventsController` (`apps/api/src/core/admin-notifications/admin-operational-events.controller.ts`): replace with `@UseGuards(AdminAuthGuard)`
+    - Update `MonitoringController` (`api/src/core/monitoring/monitoring.controller.ts`): replace `AuthGuard`/`RolesGuard`/`@Roles(UserRole.ADMIN)` with `@UseGuards(AdminAuthGuard)`, import `AdminAuthGuard` from auth module
+    - Update `AdminNotificationsController` (`api/src/core/admin-notifications/admin-notifications.controller.ts`): replace with `@UseGuards(AdminAuthGuard)`
+    - Update `AdminOperationalEventsController` (`api/src/core/admin-notifications/admin-operational-events.controller.ts`): replace with `@UseGuards(AdminAuthGuard)`
     - Remove `UserRole` enum imports from admin controllers
     - Ensure `AuthModule` is imported in `MonitoringModule` and `AdminNotificationsModule` (for `AdminAuthGuard` availability)
     - Verify backend compiles with `npx tsc --noEmit`
@@ -99,10 +99,10 @@ Systematic removal of user-facing SaaS code and refactoring to a pure micro-SaaS
 
 - [x] 8. Remove @Public decorator, RolesGuard, and Roles decorator
   - [x] 8.1 Remove auth decorators and guards no longer needed
-    - Remove `apps/api/src/core/auth/public.decorator.ts` (`@Public()` decorator)
-    - Remove `apps/api/src/core/auth/roles.decorator.ts` (`@Roles()` decorator)
-    - Remove `apps/api/src/core/auth/guard/roles.guard.ts` (`RolesGuard`)
-    - Remove `apps/api/src/core/auth/guard/auth-payload.interface.ts` if it only defined user-related payload types
+    - Remove `api/src/core/auth/public.decorator.ts` (`@Public()` decorator)
+    - Remove `api/src/core/auth/roles.decorator.ts` (`@Roles()` decorator)
+    - Remove `api/src/core/auth/guard/roles.guard.ts` (`RolesGuard`)
+    - Remove `api/src/core/auth/guard/auth-payload.interface.ts` if it only defined user-related payload types
     - Remove any remaining `@Public()` or `@Roles()` usage in retained controllers
     - Remove `UserRole` enum definition if it exists in the auth module or users entities
     - Remove the `APP_GUARD` for `AuthGuard` from `AppModule` if it was globally registered (check if ThrottlerGuard is the only remaining APP_GUARD)
@@ -167,18 +167,18 @@ Systematic removal of user-facing SaaS code and refactoring to a pure micro-SaaS
     - Remove the `candidate_profiles` DynamoDB table definition from `infra/terraform/dynamodb.tf`
     - Remove the `UserIdCreatedAtIndex` GSI from the `transactions` table if present (no longer queried by application code)
     - Remove `TABLE_USERS` and `TABLE_CANDIDATE_PROFILES` environment variable references from Terraform variables/outputs if present
-    - Update `apps/api/.env.example`: remove `ALLOW_PUBLIC_REGISTRATION`, `ADMIN_REGISTRATION_SECRET`, `AUTH_COOKIE_NAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `GOOGLE_AUTH_SUCCESS_REDIRECT_URL`, `EMAIL_CONFIRMATION_TTL_SECONDS`, `TABLE_USERS`, `TABLE_CANDIDATE_PROFILES`
-    - Add `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` to `apps/api/.env.example`
+    - Update `api/.env.example`: remove `ALLOW_PUBLIC_REGISTRATION`, `ADMIN_REGISTRATION_SECRET`, `AUTH_COOKIE_NAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `GOOGLE_AUTH_SUCCESS_REDIRECT_URL`, `EMAIL_CONFIRMATION_TTL_SECONDS`, `TABLE_USERS`, `TABLE_CANDIDATE_PROFILES`
+    - Add `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` to `api/.env.example`
     - Retain `JWT_SECRET`, `JWT_EXPIRES_IN`, and all micro-SaaS environment variables
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9, 2.7, 2.8, 2.9_
 
 - [x] 14. Remove unused NPM dependencies
   - [x] 14.1 Clean up backend package.json
-    - Remove `@nestjs/passport`, `passport`, `passport-google-oauth20` from `apps/api/package.json`
+    - Remove `@nestjs/passport`, `passport`, `passport-google-oauth20` from `api/package.json`
     - Remove corresponding `@types/passport-google-oauth20` from devDependencies if present
     - Retain `@nestjs/jwt` and `bcryptjs` (used by admin auth)
     - Verify no retained module imports a removed package by running `npx tsc --noEmit`
-    - Run `npm install` in `apps/api/` to update lock file
+    - Run `npm install` in `api/` to update lock file
     - _Requirements: 15.1, 15.2, 15.4, 15.6, 15.7_
 
   - [x] 14.2 Clean up frontend package.json
@@ -192,9 +192,9 @@ Systematic removal of user-facing SaaS code and refactoring to a pure micro-SaaS
 
 - [x] 16. Validation and final testing
   - [x]* 16.1 Write integration/smoke tests for the cleanup
-    - Verify backend compiles without errors (`npx tsc --noEmit` in `apps/api/`)
+    - Verify backend compiles without errors (`npx tsc --noEmit` in `api/`)
     - Verify frontend builds without errors (`npx next build` in `apps/front/`)
-    - Verify removed directories do not exist (`apps/api/src/core/users/`, `apps/api/src/core/candidate-profiles/`, `apps/api/src/core/dashboard/`)
+    - Verify removed directories do not exist (`api/src/core/users/`, `api/src/core/candidate-profiles/`, `api/src/core/dashboard/`)
     - Verify `POST /admin/auth/login` returns JWT with valid credentials
     - Verify admin endpoints return 401 without token
     - Verify public endpoints (`/resumes/public/generate`, `/billing/public-checkout`, `/health`) respond without auth

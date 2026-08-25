@@ -90,7 +90,6 @@ A detecção de idioma é automática pelo navegador. O usuário também pode se
 - **Frontend:** Next.js (App Router) com TypeScript e Tailwind CSS.
 - **Backend:** NestJS, TypeScript.
 - **Pagamento Brasil:** Mercado Pago (Pix + Cartão).
-- **Pagamento Internacional:** Stripe (Cartão).
 
 ---
 

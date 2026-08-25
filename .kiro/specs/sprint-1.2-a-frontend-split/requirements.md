@@ -93,7 +93,7 @@ A separação elimina o acoplamento entre fluxo de negócio crítico e conteúdo
 
 #### Acceptance Criteria
 
-1. THE Front_App SHALL ter um `Dockerfile` com build multi-stage (builder + runner) seguindo o padrão do `apps/api/Dockerfile`.
+1. THE Front_App SHALL ter um `Dockerfile` com build multi-stage (builder + runner) seguindo o padrão do `api/Dockerfile`.
 2. THE Front_App SHALL expor a porta `3002` no container de produção.
 3. THE Front_App SHALL executar como usuário não-root (`nextjs` UID 1001, grupo `nodejs` GID 1001) no estágio de produção.
 4. THE Front_App SHALL usar `output: "standalone"` no `next.config.ts` para produzir imagem Docker enxuta.
@@ -126,7 +126,7 @@ A separação elimina o acoplamento entre fluxo de negócio crítico e conteúdo
 
 1. THE repositório SHALL ter um arquivo `docker-compose.yml` na raiz com serviços para desenvolvimento local do Front_App e da API.
 2. WHEN o comando `docker compose up` for executado na raiz com sucesso, THE sistema SHALL iniciar o serviço `api` acessível na porta `3000` e o serviço `front-app` acessível na porta `3002`; IF um serviço falhar ao iniciar, THE sistema SHALL manter os demais serviços em execução.
-3. THE compose de desenvolvimento SHALL montar o código-fonte de `apps/front` e `apps/api` como volumes para hot-reload.
+3. THE compose de desenvolvimento SHALL montar o código-fonte de `apps/front` e `api` como volumes para hot-reload.
 4. THE compose de desenvolvimento SHALL carregar variáveis de ambiente a partir de `apps/.env` para os serviços correspondentes.
 5. THE compose de desenvolvimento SHALL usar um estágio de desenvolvimento ou runtime Node equivalente e SHALL NOT exigir um build de produção antes de iniciar o hot reload do Next.js.
 
@@ -138,7 +138,7 @@ A separação elimina o acoplamento entre fluxo de negócio crítico e conteúdo
 
 #### Acceptance Criteria
 
-1. THE `.github/workflows/app-ci.yml` SHALL disparar em pushes e pull requests para `apps/front/**` e `apps/api/**`.
+1. THE `.github/workflows/app-ci.yml` SHALL disparar em pushes e pull requests para `apps/front/**` e `api/**`.
 2. THE pipeline `app-ci.yml` SHALL executar os jobs de lint, build Next.js e push da imagem Docker para o Docker Hub, onde o push da imagem SHALL ser bloqueado se o job de lint ou build falhar.
 3. WHEN o evento for push para o branch `main`, THE pipeline `app-ci.yml` SHALL publicar a imagem `genildodocker/applin-app` com a tag `latest` no Docker Hub.
 4. WHEN o evento for push para o branch `developer`, THE pipeline `app-ci.yml` SHALL publicar a imagem `genildodocker/applin-app` com a tag `dev` no Docker Hub.

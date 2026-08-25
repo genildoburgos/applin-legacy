@@ -1,0 +1,46 @@
+import type { MaterialType, PlanId } from "../catalog/plan.catalog";
+import type { MaterialTelemetry } from "./telemetry.interfaces";
+
+export type KitStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+export type MaterialStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+
+export interface MaterialRecord {
+  status: MaterialStatus;
+  s3Key: string | null;
+  generatedAt: number | null;
+  error: string | null;
+  telemetry?: MaterialTelemetry;
+}
+export interface KitRecord {
+  kitId: string;
+  resumeId: string;
+  userId: string;
+  planId: PlanId;
+  status: KitStatus;
+  materials: Record<string, MaterialRecord>;
+  createdAt: number;
+  updatedAt: number;
+  orderId?: string;
+  sourceKitId?: string;
+  jobDescription?: string;
+  anonymizedAt?: number;
+}
+export type DeliveryFailureStatus =
+  | "PENDING"
+  | "RETRYING"
+  | "RESOLVED"
+  | "ABANDONED";
+export interface DeliveryFailureRecord {
+  failureId: string;
+  kitId: string;
+  orderId: string;
+  userId: string;
+  planId: PlanId;
+  failedMaterials: MaterialType[];
+  error: string;
+  retryCount: number;
+  lastRetryAt: number | null;
+  createdAt: number;
+  resolvedAt: number | null;
+  status: DeliveryFailureStatus;
+}

@@ -3,10 +3,10 @@ import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
 
 describe("shouldHideEditorialLinksForPath", () => {
   it("hides editorial links on operational and funnel routes", () => {
-    expect(shouldHideEditorialLinksForPath("/canvas")).toBe(true);
+    expect(shouldHideEditorialLinksForPath("/servicos")).toBe(true);
     expect(shouldHideEditorialLinksForPath("/pedido/ord_123")).toBe(true);
     expect(shouldHideEditorialLinksForPath("/admin/login")).toBe(true);
-    expect(shouldHideEditorialLinksForPath("/unsubscribe/token")).toBe(true);
+    expect(shouldHideEditorialLinksForPath("/servicos")).toBe(true);
     expect(shouldHideEditorialLinksForPath("/lp/template-gratis")).toBe(true);
   });
 

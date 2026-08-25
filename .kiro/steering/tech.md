@@ -27,7 +27,7 @@ npm run test         # vitest run (single pass, no watch)
 npm run blog:sync    # sync blog content via scripts/blog-sync.mjs
 ```
 
-### Backend (`apps/api`)
+### Backend (`api`)
 ```bash
 npm run build        # nest build
 npm run lint         # ESLint

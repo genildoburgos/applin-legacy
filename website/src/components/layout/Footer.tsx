@@ -80,7 +80,7 @@ export default function Footer({ hideEditorialLinks = false }: FooterProps) {
     {
       title: "Applin",
       links: [
-        { label: "Criar Currículo", href: "/canvas" },
+        { label: "Criar Currículo", href: "https://services.applin.com.br/servicos" },
         ...(!shouldHideEditorialLinks ? [{ label: "Blog", href: blogHref }] : []),
         { label: "Preços", href: "#precos" },
         { label: "Como funciona", href: "#como-funciona" },

@@ -91,9 +91,9 @@ graph TD
 
 | Componente | Localização | Dependentes que precisam de refactor |
 |-----------|-------------|--------------------------------------|
-| `TelegramModule` | `apps/api/src/infrastructure/telegram/` | `OperationalEventsModule`, `AdminNotificationsModule`, `FeedbackModule` |
-| `AdminNotificationsModule` | `apps/api/src/core/admin-notifications/` | `app.module.ts`, frontend `admin-notifications.service.ts` |
-| `MarketingImagesModule` | `apps/api/src/core/marketing-images/` | `app.module.ts` |
+| `TelegramModule` | `api/src/infrastructure/telegram/` | `OperationalEventsModule`, `AdminNotificationsModule`, `FeedbackModule` |
+| `AdminNotificationsModule` | `api/src/core/admin-notifications/` | `app.module.ts`, frontend `admin-notifications.service.ts` |
+| `MarketingImagesModule` | `api/src/core/marketing-images/` | `app.module.ts` |
 | `LanguageSwitcher` | Frontend components | Footer, headers |
 | `I18nProvider` | `apps/front/src/i18n/` | `app/layout.tsx`, todos os componentes que usam `t()` |
 | `LeadCaptureModal` | Frontend landing pages | `LpHeroSection`, `LpSectionsRenderer`, `LpPageClient` |
@@ -155,7 +155,7 @@ O `OperationalEventsService` mantém o buffer em memória e registra via `Logger
 #### AI Configuration Constants
 
 ```typescript
-// apps/api/src/infrastructure/ai/ai.constants.ts
+// api/src/infrastructure/ai/ai.constants.ts
 export const AI_CONFIG = {
   MAX_LATENCY_MS: 20_000,
   KEY_FORBIDDEN_COOLDOWN_MS: 300_000,
@@ -170,7 +170,7 @@ export const AI_CONFIG = {
 #### Email Campaign Delay Constants
 
 ```typescript
-// apps/api/src/core/email-campaigns/email-campaigns.constants.ts
+// api/src/core/email-campaigns/email-campaigns.constants.ts
 export const RECOVERY_DELAYS = {
   recovery_1: 7_200_000,    // 2h
   recovery_2: 86_400_000,   // 24h
@@ -314,7 +314,7 @@ Este sprint é predominantemente **subtrativo** (remoção de código). A nature
 cd apps/front && npm run build  # next build (TypeScript strict)
 
 # API
-cd apps/api && npm run build    # nest build (TypeScript strict)
+cd api && npm run build    # nest build (TypeScript strict)
 ```
 
 Se compilar sem erros, importações órfãs e referências quebradas foram eliminadas.
@@ -326,7 +326,7 @@ Se compilar sem erros, importações órfãs e referências quebradas foram elim
 cd apps/front && npm test
 
 # API
-cd apps/api && npm test
+cd api && npm test
 ```
 
 Testes existentes devem continuar passando. Testes que referenciam módulos removidos devem ser deletados ou atualizados.

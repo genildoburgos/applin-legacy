@@ -15,13 +15,9 @@ export function isBlogRoute(pathname: string): boolean {
 
 export function allowsStoredUiLanguage(pathname: string): boolean {
   return (
-    pathname === "/canvas" ||
-    pathname.startsWith("/canvas/") ||
+    pathname === "/servicos" ||
+    pathname.startsWith("/servicos/") ||
     pathname === "/pedido" ||
-    pathname.startsWith("/pedido/") ||
-    pathname === "/feedback" ||
-    pathname.startsWith("/feedback/") ||
-    pathname === "/unsubscribe" ||
-    pathname.startsWith("/unsubscribe/")
+    pathname.startsWith("/pedido/")
   );
 }

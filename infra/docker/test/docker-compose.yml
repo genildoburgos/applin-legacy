@@ -1,18 +1,25 @@
+x-frontend-runtime: &frontend-runtime
+  # O BFF do Next.js usa esta variável em runtime para encaminhar /api/*.
+  # O fallback aponta para a API interna do compose, nunca para produção.
+  API_BASE_URL: ${API_BASE_URL:-http://api:3000}
+
 services:
   # ---------------------------------------------------------------------------
-  # applin-app  →  apps/front/  (Next.js operacional: /canvas, /pedido, /app)
+  # services  →  services/  (Next.js operacional: /servicos, /pedido)
   #   Porta local: http://localhost:3002
   #   Build arg: NEXT_PUBLIC_API_URL aponta para a api local
   # ---------------------------------------------------------------------------
-  applin-app:
+  services:
     build:
-      context: ../../../apps/front
+      context: ../../../services
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
-    container_name: applin-app-local
+    container_name: applin-services-local
     init: true
     restart: unless-stopped
+    environment:
+      <<: *frontend-runtime
     expose:
       - "3002"
     # ports:
@@ -53,14 +60,9 @@ services:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
         NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
         NEXT_PUBLIC_MICRO_SAAS_PRICE: ${NEXT_PUBLIC_MICRO_SAAS_PRICE:-}
-        NEXT_PUBLIC_MICRO_SAAS_PRICE_USD: ${NEXT_PUBLIC_MICRO_SAAS_PRICE_USD:-}
         NEXT_PUBLIC_DEBUG_MODE: ${NEXT_PUBLIC_DEBUG_MODE:-false}
         NEXT_PUBLIC_OFFER_COMPLETE_PRICE_BRL: ${NEXT_PUBLIC_OFFER_COMPLETE_PRICE_BRL:-}
-        NEXT_PUBLIC_OFFER_COMPLETE_PRICE_USD: ${NEXT_PUBLIC_OFFER_COMPLETE_PRICE_USD:-}
         NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_BRL: ${NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_BRL:-}
-        NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_USD: ${NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_USD:-}
-        NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_BRL: ${NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_BRL:-}
-        NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_USD: ${NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_USD:-}
     container_name: applin-front-seo-local
     init: true
     restart: unless-stopped
@@ -69,7 +71,7 @@ services:
     # ports:
     #   - "127.0.0.1:4001:3000"
     environment:
-      - API_BASE_URL=http://api:3000
+      <<: *frontend-runtime
     healthcheck:
       test:
         - CMD-SHELL
@@ -92,7 +94,7 @@ services:
 
   api:
     build:
-      context: ../../../apps/api
+      context: ../../../api
       dockerfile: Dockerfile
     container_name: applin-api-local
     init: true

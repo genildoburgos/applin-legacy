@@ -8,7 +8,7 @@ Implementação incremental dos 12 requisitos da Sprint 3.0-B, organizados por d
 
 - [ ] 1. Desativação de Email Marketing e Categorização de Emails
   - [ ] 1.1 Adicionar sistema de categorização de emails no MailService
-    - Criar tipo `EmailCategory = 'TRANSACTIONAL' | 'MARKETING'` em `apps/api/src/infrastructure/mail/mail.service.ts`
+    - Criar tipo `EmailCategory = 'TRANSACTIONAL' | 'MARKETING'` em `api/src/infrastructure/mail/mail.service.ts`
     - Adicionar método wrapper `sendCategorizedEmail` que verifica a categoria antes de enviar
     - Se categoria `MARKETING`: log warn com evento `EMAIL_MARKETING_BLOCKED` e return sem lançar exceção
     - Se categoria `TRANSACTIONAL`: prosseguir com envio normal via SES
@@ -27,7 +27,7 @@ Implementação incremental dos 12 requisitos da Sprint 3.0-B, organizados por d
 
 - [ ] 2. Métricas Operacionais — Logs Estruturados
   - [ ] 2.1 Adicionar trackers de Kit no MonitoringService
-    - Estender `MonitoringService` em `apps/api/src/core/monitoring/monitoring.service.ts` com:
+    - Estender `MonitoringService` em `api/src/core/monitoring/monitoring.service.ts` com:
       - `trackKitGenerationStarted(kitId, userId, planId)`
       - `trackKitGenerationCompleted(kitId, durationMs, status, materialsGenerated[])`
       - `trackKitDeliveryFailed(kitId, orderId, retryCount, error)`
@@ -57,7 +57,7 @@ Implementação incremental dos 12 requisitos da Sprint 3.0-B, organizados por d
 
 - [ ] 3. Documentação Swagger da API
   - [ ] 3.1 Habilitar Swagger em produção e adicionar decorators
-    - Em `apps/api/src/main.ts`: remover condição `if (!isProduction)` para Swagger (manter proteção se necessário via env var `SWAGGER_ENABLED`)
+    - Em `api/src/main.ts`: remover condição `if (!isProduction)` para Swagger (manter proteção se necessário via env var `SWAGGER_ENABLED`)
     - Adicionar `@ApiTags`, `@ApiOperation`, `@ApiResponse` em todos os controllers: `AppAuthController`, `KitsController`, `BillingController`
     - Adicionar `@ApiProperty` com exemplos em todos os DTOs de request/response desta sprint
     - Documentar enum `KitStatus` e `MaterialStatus` com `@ApiProperty({ enum: [...] })`
@@ -68,7 +68,7 @@ Implementação incremental dos 12 requisitos da Sprint 3.0-B, organizados por d
 
 - [ ] 5. Consolidar Autenticação OTP com Cookie httpOnly
   - [ ] 5.1 Instalar cookie-parser e configurar no NestJS
-    - `npm install cookie-parser @types/cookie-parser` em `apps/api`
+    - `npm install cookie-parser @types/cookie-parser` em `api`
     - Adicionar `app.use(cookieParser())` em `main.ts` após `app.use(helmet())`
     - _Requirements: 8.7_
 
@@ -79,7 +79,7 @@ Implementação incremental dos 12 requisitos da Sprint 3.0-B, organizados por d
     - _Requirements: 8.2, 8.7_
 
   - [ ] 5.3 Atualizar AppAuthGuard para ler cookie ou header
-    - Em `apps/api/src/core/app-auth/guard/app-auth.guard.ts`: extrair token de `request.cookies?.applin_session` primeiro, fallback para `Authorization: Bearer` header
+    - Em `api/src/core/app-auth/guard/app-auth.guard.ts`: extrair token de `request.cookies?.applin_session` primeiro, fallback para `Authorization: Bearer` header
     - Manter backward-compatibility com clientes que ainda enviam header
     - _Requirements: 8.7_
 
@@ -103,7 +103,7 @@ Implementação incremental dos 12 requisitos da Sprint 3.0-B, organizados por d
 
 - [ ] 6. Vinculação Guest → Conta Autenticada
   - [ ] 6.1 Criar AccountLinkingService
-    - Novo arquivo `apps/api/src/core/app-auth/account-linking.service.ts`
+    - Novo arquivo `api/src/core/app-auth/account-linking.service.ts`
     - Método `linkShadowProfile(account: AppAccountEntity): Promise<{ migratedKits: number; migratedTransactions: number }>`
     - Busca shadow profile ID: `anon_${email.replace(/[^a-z0-9]/g, '_')}`
     - Busca kits do shadow via `KitRepository.findByUserId(shadowId)`
@@ -141,7 +141,7 @@ Implementação incremental dos 12 requisitos da Sprint 3.0-B, organizados por d
 
 - [ ] 7. Exclusão de Conta — LGPD
   - [ ] 7.1 Criar AccountDeletionService
-    - Novo arquivo `apps/api/src/core/app-auth/account-deletion.service.ts`
+    - Novo arquivo `api/src/core/app-auth/account-deletion.service.ts`
     - Método `deleteAccount(account: AppAccountEntity): Promise<void>`
     - Passos: revogar sessões → listar kits → deletar S3 objects → anonimizar kits → anonimizar transações → marcar conta DELETED → enviar email confirmação
     - _Requirements: 10.2, 10.3, 10.4, 10.5, 10.6_
@@ -283,13 +283,13 @@ Implementação incremental dos 12 requisitos da Sprint 3.0-B, organizados por d
 
 - [ ] 13. Testes E2E e Cobertura Final
   - [ ]* 13.1 Write E2E test para fluxo checkout → webhook → kit gerado
-    - Arquivo `apps/api/test/checkout-delivery.e2e-spec.ts`
+    - Arquivo `api/test/checkout-delivery.e2e-spec.ts`
     - Mocks: S3, SES, Mercado Pago API, Gemini AI
     - Fluxo: criar checkout → simular webhook approved → verificar kit COMPLETED → verificar email enviado
     - _Requirements: 4.4, 4.5_
 
   - [ ]* 13.2 Write E2E test para fluxo OTP completo
-    - Arquivo `apps/api/test/auth-otp.e2e-spec.ts`
+    - Arquivo `api/test/auth-otp.e2e-spec.ts`
     - Mocks: SES, DynamoDB
     - Fluxo: request challenge → verify → GET /me → logout → verify /me fails
     - _Requirements: 4.4, 4.5_
@@ -309,7 +309,7 @@ Implementação incremental dos 12 requisitos da Sprint 3.0-B, organizados por d
 
 - [ ] 14. Checkpoint Final — Validar sprint completa
   - Ensure all tests pass, ask the user if questions arise.
-  - Executar `npm run test` e `npm run test:e2e` em `apps/api` — ambos devem passar
+  - Executar `npm run test` e `npm run test:e2e` em `api` — ambos devem passar
   - Verificar cobertura mínima de 80% nos services-chave com `npm run test:cov`
   - Verificar Swagger acessível em `/api`
 

@@ -61,13 +61,13 @@ function getPersonaFromPathname(pathname: string | null): string | undefined {
 
 /**
  * Reads UTM parameters from the current URL and returns a helper
- * to build canvas/canvas links with those parameters propagated.
+ * to build operational service links with those parameters propagated.
  *
  * @example
  * const { buildCanvasUrl } = useUtmParams();
  * // Current URL: /lp/instagram?utm_source=instagram&utm_medium=bio&utm_campaign=test
- * buildCanvasUrl() // => '/canvas?utm_source=instagram&utm_medium=bio&utm_campaign=test'
- * buildCanvasUrl({ overrides: { utm_campaign: 'other' } }) // => '/canvas?utm_source=instagram&utm_medium=bio&utm_campaign=other'
+ * buildCanvasUrl() // => 'https://services.applin.com.br/servicos?utm_source=instagram&utm_medium=bio&utm_campaign=test'
+ * buildCanvasUrl({ overrides: { utm_campaign: 'other' } }) // => 'https://services.applin.com.br/servicos?utm_source=instagram&utm_medium=bio&utm_campaign=other'
  */
 export function useUtmParams() {
   const [utmParams, setUtmParams] = useState<UtmParams>({});
@@ -119,8 +119,8 @@ export function useUtmParams() {
     }
 
     const query = params.toString();
-    const canvasBase = process.env.NODE_ENV === 'test' ? '' : 'https://app.applin.com.br';
-    return query ? `${canvasBase}/canvas?${query}` : `${canvasBase}/canvas`;
+    const servicesBase = process.env.NODE_ENV === 'test' ? '' : 'https://services.applin.com.br';
+    return query ? `${servicesBase}/servicos?${query}` : `${servicesBase}/servicos`;
   }
 
   return { utmParams, hasUtms, buildCanvasUrl, isReady };

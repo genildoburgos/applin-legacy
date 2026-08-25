@@ -37,7 +37,7 @@ describe('useUtmParams', () => {
     });
     expect(result.current.hasUtms).toBe(true);
     expect(result.current.buildCanvasUrl()).toBe(
-      '/canvas?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test&utm_content=texto&utm_term=cv',
+      '/servicos?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test&utm_content=texto&utm_term=cv',
     );
   });
 
@@ -50,7 +50,7 @@ describe('useUtmParams', () => {
 
     expect(result.current.utmParams).toEqual({});
     expect(result.current.hasUtms).toBe(false);
-    expect(result.current.buildCanvasUrl()).toBe('/canvas');
+    expect(result.current.buildCanvasUrl()).toBe('/servicos');
   });
 
   it('preserves only present UTM params', async () => {
@@ -63,7 +63,7 @@ describe('useUtmParams', () => {
     });
 
     expect(result.current.utmParams).toEqual({ utm_source: 'google' });
-    expect(result.current.buildCanvasUrl()).toBe('/canvas?utm_source=google');
+    expect(result.current.buildCanvasUrl()).toBe('/servicos?utm_source=google');
   });
 
   it('does not reuse UTMs from an expired attribution snapshot', async () => {
@@ -94,7 +94,7 @@ describe('useUtmParams', () => {
     });
 
     expect(result.current.utmParams).toEqual({});
-    expect(result.current.buildCanvasUrl()).toBe('/canvas');
+    expect(result.current.buildCanvasUrl()).toBe('/servicos');
   });
 
   it('includes lang parameter in canvas URL when on localized landing page', async () => {
@@ -107,7 +107,7 @@ describe('useUtmParams', () => {
     });
 
     expect(result.current.utmParams).toEqual({ utm_source: 'google' });
-    expect(result.current.buildCanvasUrl()).toBe('/canvas?utm_source=google&lang=en');
+    expect(result.current.buildCanvasUrl()).toBe('/servicos?utm_source=google&lang=en');
   });
 
   it('includes lang parameter in canvas URL for Spanish locale as well', async () => {
@@ -119,7 +119,7 @@ describe('useUtmParams', () => {
       expect(result.current.isReady).toBe(true);
     });
 
-    expect(result.current.buildCanvasUrl()).toBe('/canvas?lang=es');
+    expect(result.current.buildCanvasUrl()).toBe('/servicos?lang=es');
   });
 
   it('detects persona automatically from the current pathname', async () => {
@@ -131,7 +131,7 @@ describe('useUtmParams', () => {
       expect(result.current.isReady).toBe(true);
     });
 
-    expect(result.current.buildCanvasUrl()).toBe('/canvas?para=estagio');
+    expect(result.current.buildCanvasUrl()).toBe('/servicos?para=estagio');
   });
 
   it('allows overriding or suppressing auto-detected persona', async () => {
@@ -144,8 +144,8 @@ describe('useUtmParams', () => {
     });
 
     // Explicit override
-    expect(result.current.buildCanvasUrl({ para: 'programador' })).toBe('/canvas?para=programador');
+    expect(result.current.buildCanvasUrl({ para: 'programador' })).toBe('/servicos?para=programador');
     // Suppress auto-detection by passing null
-    expect(result.current.buildCanvasUrl({ para: null })).toBe('/canvas');
+    expect(result.current.buildCanvasUrl({ para: null })).toBe('/servicos');
   });
 });

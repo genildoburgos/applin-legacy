@@ -8,11 +8,11 @@ Sprint de limpeza e simplificação do monolito Applin. Pré-requisito para toda
 
 - **Canvas**: Fluxo principal do produto onde o usuário gera seu currículo otimizado por IA.
 - **Front_End**: Aplicação Next.js (App Router) localizada em `apps/front/`.
-- **API**: Aplicação NestJS localizada em `apps/api/`.
-- **AdminNotifications_Module**: Módulo NestJS responsável por notificações Telegram e logs operacionais em `apps/api/src/core/admin-notifications/`.
-- **MarketingImages_Module**: Módulo NestJS para geração de imagens de marketing em `apps/api/src/core/marketing-images/`.
+- **API**: Aplicação NestJS localizada em `api/`.
+- **AdminNotifications_Module**: Módulo NestJS responsável por notificações Telegram e logs operacionais em `api/src/core/admin-notifications/`.
+- **MarketingImages_Module**: Módulo NestJS para geração de imagens de marketing em `api/src/core/marketing-images/`.
 - **TABLE_GLOBAL_METRICS**: Tabela DynamoDB `applin-global-metrics` usada para telemetria persistente.
-- **Telegram_Module**: Módulo de infraestrutura responsável pelo envio de notificações via bots Telegram em `apps/api/src/infrastructure/telegram/`.
+- **Telegram_Module**: Módulo de infraestrutura responsável pelo envio de notificações via bots Telegram em `api/src/infrastructure/telegram/`.
 - **i18n_Runtime**: Sistema de internacionalização (i18next) com arquivos de tradução `en.json`, `es.json`, `pt.json`, seletor de idioma e suporte multi-idioma no Canvas.
 - **Rotas_Internacionais**: Grupos de rotas `(en)` e `(es)` no Next.js App Router com layouts, páginas institucionais, hubs de blog e conteúdos traduzidos.
 - **Páginas_Ativas**: Páginas atualmente em uso no produto — Canvas, Landing Pages e Blog.
@@ -129,7 +129,7 @@ Sprint de limpeza e simplificação do monolito Applin. Pré-requisito para toda
 
 #### Acceptance Criteria
 
-1. THE API SHALL remover o diretório `apps/api/src/core/admin-notifications/` por completo, incluindo controllers, services, DTOs e testes.
+1. THE API SHALL remover o diretório `api/src/core/admin-notifications/` por completo, incluindo controllers, services, DTOs e testes.
 2. THE API SHALL remover a importação e a referência ao `AdminNotificationsModule` do array `imports` em `app.module.ts`.
 3. THE API SHALL remover referências ao módulo AdminNotifications no frontend, incluindo o arquivo de serviço `admin-notifications.service.ts`, seu teste, e quaisquer importações desse serviço em hooks ou componentes.
 4. WHEN o build da API é executado com `npm run build`, THE API SHALL compilar sem erros de TypeScript e sem referências não resolvidas ao módulo removido.
@@ -145,9 +145,9 @@ Sprint de limpeza e simplificação do monolito Applin. Pré-requisito para toda
 
 #### Acceptance Criteria
 
-1. THE API SHALL remover o diretório `apps/api/src/core/marketing-images/` por completo, incluindo os arquivos `marketing-images.controller.ts`, `marketing-images.service.ts`, `marketing-images.module.ts` e `dto/generate-marketing-image.dto.ts`.
-2. THE API SHALL remover a declaração de import e a referência ao `MarketingImagesModule` do array `imports` em `apps/api/src/app.module.ts`.
-3. THE API SHALL remover as referências ao `MarketingImagesModule` na documentação do projeto, incluindo `apps/api/README.md` e `docs/arquitetura-e-produto.md`.
+1. THE API SHALL remover o diretório `api/src/core/marketing-images/` por completo, incluindo os arquivos `marketing-images.controller.ts`, `marketing-images.service.ts`, `marketing-images.module.ts` e `dto/generate-marketing-image.dto.ts`.
+2. THE API SHALL remover a declaração de import e a referência ao `MarketingImagesModule` do array `imports` em `api/src/app.module.ts`.
+3. THE API SHALL remover as referências ao `MarketingImagesModule` na documentação do projeto, incluindo `api/README.md` e `docs/arquitetura-e-produto.md`.
 4. WHEN o build da API é executado via `npm run build`, THE API SHALL compilar com 0 erros de TypeScript relacionados a importações ou referências ao módulo removido.
 5. WHEN uma requisição HTTP é enviada para qualquer rota sob o path `/marketing-images`, THE API SHALL responder com status 404.
 

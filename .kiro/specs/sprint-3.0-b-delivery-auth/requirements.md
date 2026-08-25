@@ -69,7 +69,7 @@ Este documento define os requisitos da Fase 5 do backlog do Applin. A Sprint 3.0
 
 1. THE Sistema SHALL possuir testes unitários (Jest, `*.spec.ts`) para os serviços `KitEngineService`, `DeliveryService`, `KitRecoveryService` e `BillingService` com cobertura mínima de 80% por arquivo
 2. THE Sistema SHALL possuir testes unitários para `AppAuthService` cobrindo os cenários de solicitação de challenge, verificação correta, código expirado, código inválido e tentativas excedidas
-3. WHEN o comando `npm run test` for executado na pasta `apps/api`, THE Sistema SHALL executar todos os testes unitários sem falha
+3. WHEN o comando `npm run test` for executado na pasta `api`, THE Sistema SHALL executar todos os testes unitários sem falha
 4. THE Sistema SHALL possuir testes E2E (Jest, `*.e2e-spec.ts`) para os fluxos de criação de checkout, webhook de pagamento e geração do Kit
 5. WHEN o comando `npm run test:e2e` for executado, THE Sistema SHALL validar o fluxo completo de pagamento → geração → entrega usando mocks dos serviços externos (SES, S3, Mercado Pago, Gemini)
 

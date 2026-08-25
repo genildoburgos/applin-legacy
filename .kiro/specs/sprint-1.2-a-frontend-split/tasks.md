@@ -66,7 +66,7 @@ Separar `apps/front` (Next.js monolito) em dois projetos independentes: `apps/fr
   - _Requirements: 2.4, 2.5, 10.1, 10.2_
 
 - [ ] 6. Atualizar Dockerfile do `apps/front` para produção
-  - Atualizar `apps/front/Dockerfile` para build multi-stage seguindo o padrão de `apps/api/Dockerfile`:
+  - Atualizar `apps/front/Dockerfile` para build multi-stage seguindo o padrão de `api/Dockerfile`:
     - Stage `builder`: `FROM node:20-alpine`, `npm ci`, `npm run build` (com `output: standalone` já configurado no `next.config.ts`)
     - Stage `runner`: `FROM node:20-alpine`, criar usuário `nextjs` (UID 1001) / grupo `nodejs` (GID 1001), copiar `.next/standalone`, `.next/static` e `public`, definir `ENV PORT=3002 HOSTNAME=0.0.0.0 NODE_ENV=production`
     - `ARG NEXT_PUBLIC_API_URL=https://api.applin.com.br` no stage builder com `ENV` correspondente
@@ -117,7 +117,7 @@ Separar `apps/front` (Next.js monolito) em dois projetos independentes: `apps/fr
 
 - [ ] 8. Criar Docker Compose de desenvolvimento local (`docker-compose.yml` na raiz)
   - Criar `docker-compose.yml` na raiz do repositório com serviços:
-    - `api`: build de `./apps/api`, porta `3000:3000`, volume `./apps/api/src:/app/src` para hot-reload, `env_file: apps/.env`
+    - `api`: build de `./api`, porta `3000:3000`, volume `./api/src:/app/src` para hot-reload, `env_file: apps/.env`
     - `front-app`: estágio dedicado de desenvolvimento (ou runtime Node equivalente), `command: npm run dev -- --port 3002`, porta `3002:3002`, volume `./apps/front/src:/app/src`, `env_file: apps/.env`; não executar `npm run build` antes do hot reload
   - Incluir comentário no arquivo indicando que este compose é apenas para desenvolvimento local (não usar em produção)
   - Validar o compose com `docker compose config` e confirmar que a falha de um serviço não impede os demais de permanecerem ativos
@@ -125,7 +125,7 @@ Separar `apps/front` (Next.js monolito) em dois projetos independentes: `apps/fr
 
 - [ ] 9. Criar pipeline `app-ci.yml` para o `apps/front`
   - Criar `.github/workflows/app-ci.yml` com:
-    - Trigger em `push` e `pull_request` para branches `main` e `developer`, filtrando paths `apps/front/**` e `apps/api/**`
+    - Trigger em `push` e `pull_request` para branches `main` e `developer`, filtrando paths `apps/front/**` e `api/**`
     - Job `lint-and-build`: checkout, Node.js 20, `npm ci`, `npm run lint`, `npm run build` em `working-directory: ./apps/front`
     - Job `push_to_registry`: `needs: lint-and-build`, executa apenas em `push` para `main` ou `developer`
       - Login no Docker Hub com os mesmos secrets usados por `api-ci.yml`: `DOCKER_USERNAME` / `DOCKER_PASSWORD`
@@ -149,8 +149,8 @@ Separar `apps/front` (Next.js monolito) em dois projetos independentes: `apps/fr
   - _Requirements: 9.1, 9.2, 9.3_
 
 - [ ] 10A. Atualizar CORS e documentação de origens
-  - Atualizar `apps/api/.env.example` e a documentação operacional para incluir `https://applin.com.br` e `https://app.applin.com.br`, além de `http://localhost:3002` e demais origens locais necessárias
-  - Não hardcodar origens de produção no código da API; usar `CORS_ORIGINS` como já ocorre em `apps/api/src/main.ts`
+  - Atualizar `api/.env.example` e a documentação operacional para incluir `https://applin.com.br` e `https://app.applin.com.br`, além de `http://localhost:3002` e demais origens locais necessárias
+  - Não hardcodar origens de produção no código da API; usar `CORS_ORIGINS` como já ocorre em `api/src/main.ts`
   - Validar preflight e requisições do Front_SEO e Front_App contra a API
   - Registrar que a configuração de hostname/tunnel do Cloudflare já foi concluída externamente e que o compose apenas deve apontar para `applin-app:3002`
   - _Requirements: 4.3, 12.1, 12.2, 12.3_

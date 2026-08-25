@@ -57,24 +57,6 @@ variable "table_candidate_profiles" {
   default     = "applin-candidate-profiles-dev"
 }
 
-variable "table_app_accounts" {
-  description = "Nome da tabela de contas da aplicacao"
-  type        = string
-  default     = "applin-app-accounts-dev"
-}
-
-variable "table_app_auth_challenges" {
-  description = "Nome da tabela de desafios temporarios da autenticacao da aplicacao"
-  type        = string
-  default     = "applin-app-auth-challenges-dev"
-}
-
-variable "table_app_auth_sessions" {
-  description = "Nome da tabela de sessoes da autenticacao da aplicacao"
-  type        = string
-  default     = "applin-app-auth-sessions-dev"
-}
-
 variable "enable_dynamodb_pitr" {
   description = "Habilita Point-in-Time Recovery nas tabelas DynamoDB (aumenta custo)"
   type        = bool
@@ -87,16 +69,16 @@ variable "enable_s3_versioning" {
   default     = false
 }
 
+variable "enable_public_s3_delivery" {
+  description = "Permite links S3 permanentes para materiais comprados no prefixo kits/"
+  type        = bool
+  default     = true
+}
+
 variable "s3_noncurrent_version_expiration_days" {
   description = "Dias para expirar versÃµes antigas de objetos quando versionamento estiver habilitado"
   type        = number
   default     = 90
-}
-
-variable "table_email_campaigns" {
-  description = "Nome da tabela de campanhas de e-mail de recuperacao"
-  type        = string
-  default     = "applin-email-campaigns-dev"
 }
 
 variable "table_leads" {

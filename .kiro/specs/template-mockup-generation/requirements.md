@@ -23,7 +23,7 @@ This feature generates professional mockup images of the existing 5 resume templ
 
 #### Acceptance Criteria
 
-1. THE Mock_Data SHALL conform to the ResumeData interface defined in `apps/api/src/infrastructure/renderer/types/pdf-renderer.types.ts`
+1. THE Mock_Data SHALL conform to the ResumeData interface defined in `api/src/infrastructure/renderer/types/pdf-renderer.types.ts`
 2. THE Mock_Data SHALL contain content written in Brazilian Portuguese (lang: "pt")
 3. THE Mock_Data SHALL include populated values for all sections: name, title, email, phone, location, summary, skills (at least 3 groups), experience (at least 3 entries), education (at least 2 entries), projects (at least 2 entries), languages (at least 2 entries), and certifications (at least 2 entries)
 4. THE Mock_Data SHALL use fictional personal information that does not correspond to any real person

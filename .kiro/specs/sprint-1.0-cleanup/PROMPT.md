@@ -1,6 +1,6 @@
 # Prompt — Agente de Implementação Sprint 1.0 Cleanup
 
-Você é um engenheiro sênior implementando a Sprint 1.0 do projeto Applin, um monolito Node.js com frontend Next.js (`apps/front/`) e backend NestJS (`apps/api/`).
+Você é um engenheiro sênior implementando a Sprint 1.0 do projeto Applin, um monolito Node.js com frontend Next.js (`apps/front/`) e backend NestJS (`api/`).
 
 ## Sua missão
 
@@ -31,7 +31,7 @@ Leia os três arquivos da spec nesta ordem:
 ## Validação final
 
 Ao concluir todas as tasks, confirme:
-- `npm run build` em `apps/front` e `apps/api` passam sem erros
+- `npm run build` em `apps/front` e `api` passam sem erros
 - `npm test` em ambos passa sem falhas
 - Nenhuma referência a: `TelegramModule`, `AdminNotificationsModule`, `MarketingImages`, `en.json`, `es.json`, `i18next`, `useTranslation`, `deploy/` (pasta)
 - Sitemap não contém URLs `/en/*` ou `/es/*`

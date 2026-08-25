@@ -105,7 +105,6 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
       "resumeId": "resume_uuid",
       "publicEditToken": "token_secreto_de_edicao",
       "returnUrl": "/canvas",
-      "billingRegion": "BR",
       "utmSource": "google",
       "utmMedium": "cpc",
       "utmCampaign": "vaga_engenheiro",
@@ -585,7 +584,7 @@ Este documento descreve como o Applin interage com o Google Gemini. O foco do pr
 
 ### 1. Módulo de IA (`AiModule`)
 
-O módulo de IA (`apps/api/src/infrastructure/ai/ai.module.ts`) exporta três serviços (com a unificação e otimização do motor de análise):
+O módulo de IA (`api/src/infrastructure/ai/ai.module.ts`) exporta três serviços (com a unificação e otimização do motor de análise):
 
 | Serviço | Responsabilidade | Modelo Padrão |
 |---------|-----------------|---------------|
@@ -765,7 +764,7 @@ O valor central do Applin é transformar um JSON bruto e otimizado em um documen
 
 ### 1. O Serviço de Renderização (`GotenbergPdfService`)
 
-Localizado em `apps/api/src/infrastructure/renderer/services/gotenberg-pdf.service.ts`, este serviço é responsável por converter HTML em PDF e screenshots.
+Localizado em `api/src/infrastructure/renderer/services/gotenberg-pdf.service.ts`, este serviço é responsável por converter HTML em PDF e screenshots.
 
 #### Fluxo de Geração do PDF
 1.  A API recebe os dados otimizados do candidato (JSON ATS).
@@ -833,7 +832,7 @@ Na rota `/canvas`, quando o cliente faz o teste gratuito, ele recebe um preview 
 ### 4. Nuvem Privada (AWS S3) e Segurança de Entrega
 
 #### Upload
-O `S3Service` (`apps/api/src/infrastructure/aws/s3/s3.service.ts`) recebe os Buffers gerados pelo Gotenberg e faz upload direto para o bucket privado:
+O `S3Service` (`api/src/infrastructure/aws/s3/s3.service.ts`) recebe os Buffers gerados pelo Gotenberg e faz upload direto para o bucket privado:
 *   **Método:** `uploadBufferWithKey(buffer, key, contentType)` — envia o Buffer direto em memória para o S3 (sem persistir em disco na VPS).
 *   **Bucket:** Configurado via `PROVIDER_BUCKET` (ACL Private, sem acesso público).
 *   **Chaves de acesso:** `PROVIDER_ACCESS_KEY_ID`, `PROVIDER_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`.
@@ -916,7 +915,7 @@ Gerador de Documentos DOCX (Word)
 
 ## Gerador de Documentos DOCX (Word)
 
-O `DocxGeneratorService` (`apps/api/src/infrastructure/renderer/services/docx-generator.service.ts`) é responsável por converter o JSON ATS otimizado em um documento Word (.docx) profissional, compatível com parsers de ATS e visualmente coerente com o PDF gerado pelo Gotenberg.
+O `DocxGeneratorService` (`api/src/infrastructure/renderer/services/docx-generator.service.ts`) é responsável por converter o JSON ATS otimizado em um documento Word (.docx) profissional, compatível com parsers de ATS e visualmente coerente com o PDF gerado pelo Gotenberg.
 
 ---
 
@@ -1126,7 +1125,7 @@ Geração de Imagens de Marketing (Instagram/Social)
 
 ## Geração de Imagens de Marketing (Instagram/Social)
 
-O módulo de Marketing Images (`apps/api/src/core/marketing-images/`) permite gerar criativos visuais programaticamente para uso em redes sociais (Instagram, Stories, etc.) sem depender de ferramentas externas como Canva ou Figma.
+O módulo de Marketing Images (`api/src/core/marketing-images/`) permite gerar criativos visuais programaticamente para uso em redes sociais (Instagram, Stories, etc.) sem depender de ferramentas externas como Canva ou Figma.
 
 ---
 
@@ -1142,7 +1141,7 @@ O pipeline reutiliza a infraestrutura do Gotenberg (já disponível para PDFs) p
 
 ### 2. Serviço (`MarketingImagesService`)
 
-Localizado em `apps/api/src/core/marketing-images/marketing-images.service.ts`:
+Localizado em `api/src/core/marketing-images/marketing-images.service.ts`:
 
 ```typescript
 @Injectable()
@@ -1179,7 +1178,7 @@ O serviço usa **Handlebars** para compilar templates HTML com dados dinâmicos:
 
 #### Template Ativo
 ```
-apps/api/src/infrastructure/renderer/template-engine/templates/marketing-instagram.template.html
+api/src/infrastructure/renderer/template-engine/templates/marketing-instagram.template.html
 ```
 
 #### Compilação
