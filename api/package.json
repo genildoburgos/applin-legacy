@@ -84,10 +84,16 @@
       "json",
       "ts"
     ],
-    "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
+    "rootDir": "..",
+    "roots": ["<rootDir>/api/src"],
+    "testRegex": "api/src/.*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
+      "^.+\\.(t|j)s$": [
+        "<rootDir>/api/node_modules/ts-jest",
+        {
+          "tsconfig": "<rootDir>/api/tsconfig.json"
+        }
+      ]
     },
     "collectCoverageFrom": [
       "**/*.(t|j)s"
