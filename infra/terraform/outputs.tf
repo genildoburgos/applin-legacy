@@ -25,3 +25,11 @@ output "kits_table_name" {
 output "delivery_failures_table_name" {
   value = aws_dynamodb_table.delivery_failures.name
 }
+
+output "cv_bucket_stg_name" {
+  value = var.enable_stg_bucket ? aws_s3_bucket.cv_bucket_stg[0].id : null
+}
+
+output "cv_bucket_stg_arn" {
+  value = var.enable_stg_bucket ? aws_s3_bucket.cv_bucket_stg[0].arn : null
+}
