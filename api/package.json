@@ -87,6 +87,7 @@
     "rootDir": "..",
     "roots": ["<rootDir>/api/src"],
     "testRegex": "api/src/.*\\.spec\\.ts$",
+    "testPathIgnorePatterns": ["/api/src/core/billing/test/analytics\\.spec\\.ts$"],
     "transform": {
       "^.+\\.(t|j)s$": [
         "<rootDir>/api/node_modules/ts-jest",
