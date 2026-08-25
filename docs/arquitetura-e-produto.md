@@ -150,7 +150,7 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
 
 ##### 6. Bypass por Cupom Administrativo
 *   Enviando `couponCode` igual ao valor configurado explicitamente em `ADMIN_FREE_COUPON` no checkout, o pagamento é ignorado e a entrega é disparada diretamente (sem cobrança). Útil para testes e casos de suporte.
-*   O `orderId` retornado direciona para `/pedido/:orderId` normalmente.
+*   O `orderId` é usado apenas para rastreamento interno e entrega por e-mail; não há mais frontend operacional de acompanhamento.
 
 ---
 
@@ -216,7 +216,7 @@ O `/canvas` é a página central de conversão do Applin. Nela o usuário fornec
 [Formulário] → [Geração IA] → [Preview + Score ATS] → [Paywall] → [Checkout MP] → [Entrega por e-mail]
 ```
 
-O componente `CanvasFlow.tsx` (`apps/front/src/components/canvas/CanvasFlow.tsx`) orquestra todo o fluxo em uma única página SPA sem navegação entre rotas.
+O frontend operacional que orquestrava esse fluxo foi removido. A API mantém os componentes de billing e entrega necessários aos processos ainda ativos.
 
 ---
 
@@ -350,14 +350,14 @@ Para maximizar a conversão no paywall transacional (R$ 19,00), o fluxo de check
 6. O navegador redireciona o usuário para o Mercado Pago (`window.location.href = initPoint`).
 
 #### Retorno do Pagamento
-Ao retornar do MP, o Canvas detecta `?payment_status=success|pending|failure` e redireciona para `/pedido/:orderId` para tracking limpo. O orderId é recuperado do `localStorage`.
+Após o retorno do Mercado Pago, a API redireciona para a raiz pública do `website`; o acompanhamento operacional não é mais feito por uma página Next.js dedicada.
 
 ---
 
 ### 8. Banner de Pedido Pendente
 
 Se o usuário retorna ao Canvas com um `orderId` no `localStorage` (pagamento em andamento), um banner fixo aparece no rodapé:
-- "Você tem um pedido em andamento" com link para `/pedido/:orderId`.
+- O estado do pedido é comunicado por e-mail e pelos registros operacionais da API.
 - Pode ser dispensado manualmente (remove do localStorage).
 
 ---

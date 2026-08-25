@@ -56,7 +56,7 @@ Todos os serviços se comunicam exclusivamente pela rede bridge interna `interna
 
 ### 2. Fluxo de CI/CD (Integração e Entrega Contínuas)
 
-O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker. O `apps/front` operacional é validado e publicado pelo `.github/workflows/app-ci.yml`, enquanto o `website` é validado e publicado pelo `.github/workflows/front-ci.yml` na Vercel.
+O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker. O `website` é validado e publicado pelo `.github/workflows/front-seo-ci.yml` como imagem Docker.
 
 #### Etapas do Pipeline
 
@@ -569,6 +569,6 @@ O sistema opera com **dois bots** separados no Telegram:
 ---
 # Frontends e CI/CD
 
-O `apps/front` é o frontend operacional, publicado como `genildodocker/applin-app` pela pipeline `.github/workflows/app-ci.yml` e implantado na VPS na porta 3002. O `website` é o site público, validado e publicado pela `.github/workflows/front-ci.yml` na Vercel.
+O `website` é o único frontend Next.js mantido, publicado como `genildodocker/applin-front-seo` pela pipeline `.github/workflows/front-seo-ci.yml` e implantado na VPS como `applin-front-seo`.
 
-As duas pipelines executam lint, testes e build antes de publicar. A configuração de domínio e tunnel Cloudflare já foi concluída externamente; o compose apenas mantém o destino interno `app.applin.com.br → applin-app:3002` na rede `internal-net`.
+As pipelines da API e do website executam lint, testes e build antes de publicar. O Compose mantém apenas o website, a API e os componentes de infraestrutura necessários na rede `internal-net`.

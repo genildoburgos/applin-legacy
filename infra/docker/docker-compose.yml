@@ -100,7 +100,7 @@ services:
       - internal-net
 
   tunnel:
-    # Cloudflare: services.applin.com.br → applin-services:3002.
+    # Cloudflare tunnel for the remaining public API/site topology.
     image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
     container_name: applin-cloudflared
     init: true

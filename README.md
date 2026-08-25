@@ -6,7 +6,7 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 
 ## Visão Geral do Produto
 
-- **Zero fricção:** o usuário acessa `/canvas`, informa o e-mail, envia o currículo (PDF/DOCX ou texto) e a descrição da vaga. Sem conta, sem senha.
+- **Conteúdo público:** o usuário acessa o `website` para consultar guias de currículo, carreira e empregabilidade.
 - **IA em tempo real:** o Gemini extrai, otimiza e injeta palavras-chave. O usuário vê o preview do currículo e o Score ATS antes de pagar.
 - **Paywall transacional:** o desbloqueio (PDF + DOCX + relatório completo) é pago por uso. Gateway: **Mercado Pago** (Pix/Cartão).
 - **Entrega automática:** webhook valida o pagamento → gera PDF via Gotenberg → gera DOCX → faz upload no S3 privado → envia links assinados (7 dias) por e-mail via SES.
@@ -16,9 +16,9 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 ## Arquitetura
 
 ```
-  Navegador (/canvas, /lp/*, /pedido/[orderId])
+  Navegador (website: /, /blog/*, /lp/*)
             |
-    Next.js (App Router)
+    Next.js (website)
             |
         NestJS API
        /    |    \    \
@@ -99,7 +99,7 @@ API disponível em `http://localhost:3000` | Swagger em `http://localhost:3000/a
 ### 2. Frontend
 
 ```bash
-cd services
+cd website
 cp .env.example .env   # configure NEXT_PUBLIC_API_URL=http://localhost:3000
 npm install
 npm run dev
@@ -120,7 +120,7 @@ docker compose -f infra/docker/docker-compose.yml up -d
 Validação e deploy:
 - **API:** GitHub Actions em `.github/workflows/api-ci.yml`.
 - **Backend Docker:** branch `main` → tag `latest` (produção); branch `developer` → tag `dev` (staging).
-- **Frontend:** Vercel valida cada PR/push relevante e gera preview deployment. Não criar `.github/workflows/front-ci.yml`.
+- **Website:** `.github/workflows/front-seo-ci.yml` valida e publica a imagem do site.
 
 ---
 
@@ -145,7 +145,7 @@ Validação e deploy:
 - Não usar `https://app.applin.com.br` em metadata pública, canonical, Open Graph, Twitter, JSON-LD, sitemap ou robots.
 - Home `/` e `/curriculo-com-ia` são páginas distintas, sem redirect entre elas, com titles/descriptions/canonicals próprios.
 - Sitemap inclui somente páginas públicas, canônicas e indexáveis; rotas operacionais e LPs de campanha ficam fora.
-- Rotas operacionais (`/canvas`, `/pedido/*` e fluxos com ID/token/login/pagamento/obrigado) usam `noindex, follow`.
+- Rotas com IDs, tokens, login, pagamento ou confirmação usam `noindex, follow` quando existirem.
 - LPs de campanha em `/lp/*` usam `noindex, follow`; `/lp/template-gratis` é exceção orgânica quando mantiver conteúdo único.
 - Dados estruturados ficam sem avaliações fictícias, e ofertas usam preço real das constantes de billing.
 

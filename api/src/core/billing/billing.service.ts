@@ -387,7 +387,7 @@ export class BillingService {
       });
 
       return {
-        initPoint: new URL(`/pedido/${orderId}`, frontendBaseUrl).toString(),
+        initPoint: new URL('/', frontendBaseUrl).toString(),
         preferenceId: 'coupon_bypass',
         orderId,
       };
@@ -513,7 +513,7 @@ export class BillingService {
       process.env.FRONTEND_URL ??
       process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
       'http://localhost:3001';
-    const orderPageUrl = new URL(`/pedido/${orderId}`, frontendBaseUrl).toString();
+    const orderPageUrl = new URL('/', frontendBaseUrl).toString();
 
     this.mailService
       .sendOrderCreatedEmail({
@@ -602,21 +602,13 @@ export class BillingService {
       process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
       'http://localhost:3001';
     
-    // The new services flow returns to a neutral confirmation page. Legacy
-    // callers that still send /canvas keep the historical order page until
-    // their frontend is migrated.
-    const requestedPath = this.sanitizeReturnPath(returnUrl);
-    const path = requestedPath === '/pagamento/retorno'
-      ? requestedPath
-      : `/pedido/${orderId}`;
+    // The operational frontend was removed. All payment outcomes return to
+    // the remaining public website until a dedicated confirmation page exists.
+    this.sanitizeReturnPath(returnUrl);
+    const path = '/';
     const successUrl = new URL(path, frontendBaseUrl);
     const pendingUrl = new URL(path, frontendBaseUrl);
     const failureUrl = new URL(path, frontendBaseUrl);
-    if (path === '/pagamento/retorno') {
-      successUrl.searchParams.set('orderId', orderId);
-      pendingUrl.searchParams.set('orderId', orderId);
-      failureUrl.searchParams.set('orderId', orderId);
-    }
     failureUrl.searchParams.set('status', 'failure');
 
     return {
@@ -1723,7 +1715,7 @@ export class BillingService {
     currency?: string;
     lang?: string;
   }): Promise<void> {
-    const orderPageUrl = `${(process.env.FRONTEND_URL ?? 'https://applin.com.br').replace(/\/+$/, '')}/pedido/${encodeURIComponent(input.orderId)}`;
+    const orderPageUrl = `${(process.env.FRONTEND_URL ?? 'https://applin.com.br').replace(/\/+$/, '')}/`;
     let lastError: unknown;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {

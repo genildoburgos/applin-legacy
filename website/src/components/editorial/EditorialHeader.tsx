@@ -46,7 +46,7 @@ export default function EditorialHeader() {
                 <div className="flex flex-col gap-5 p-4">
                   <EditorialNav items={EDITORIAL_NAV_ITEMS} activeSection={activeSection} orientation="vertical" onItemClick={() => setMobileMenuOpen(false)} />
                   <button type="button" onClick={openSearch} className="flex items-center gap-2 rounded-sm px-2 py-2 font-semibold hover:bg-[var(--editorial-hover-bg)]"><Search size={20} /> Buscar artigos</button>
-                  <a href="https://services.applin.com.br/servicos" target="_blank" rel="noopener noreferrer" className="rounded-[var(--editorial-radius)] bg-[var(--editorial-cta-bg)] px-4 py-2.5 text-center text-sm font-bold text-[var(--editorial-cta-text)]">Acessar o Applin</a>
+                  <Link href="/" className="rounded-[var(--editorial-radius)] bg-[var(--editorial-cta-bg)] px-4 py-2.5 text-center text-sm font-bold text-[var(--editorial-cta-text)]">Acessar o Applin</Link>
                 </div>
               </SheetContent>
             </Sheet>
@@ -59,7 +59,7 @@ export default function EditorialHeader() {
             <Logo variant="applin" locale="pt" className="h-8 w-auto text-[var(--editorial-text-on-header)] sm:h-9" />
           </Link>
 
-          <a href="https://services.applin.com.br/servicos" target="_blank" rel="noopener noreferrer" className="max-w-full justify-self-end whitespace-nowrap rounded-[var(--editorial-radius)] bg-[var(--editorial-cta-bg)] px-2.5 py-2 text-xs font-bold text-[var(--editorial-cta-text)] focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-4 sm:py-2.5 sm:text-sm">Acessar o Applin</a>
+          <Link href="/" className="max-w-full justify-self-end whitespace-nowrap rounded-[var(--editorial-radius)] bg-[var(--editorial-cta-bg)] px-2.5 py-2 text-xs font-bold text-[var(--editorial-cta-text)] focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-4 sm:py-2.5 sm:text-sm">Acessar o Applin</Link>
         </div>
       </div>
 

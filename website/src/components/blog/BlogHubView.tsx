@@ -239,7 +239,7 @@ export default function BlogHubView({ posts, locale }: BlogHubViewProps) {
               </div>
 
               <Link
-                href="https://services.applin.com.br/servicos"
+                href="/"
                 className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span>{labels.hubToolLabel}</span>
