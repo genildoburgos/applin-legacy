@@ -92,3 +92,15 @@ variable "table_delivery_failures" {
   type        = string
   default     = "applin-delivery-failures-dev"
 }
+
+variable "enable_stg_bucket" {
+  description = "Cria o bucket S3 de homologação (stg) espelhando a configuração do prod"
+  type        = bool
+  default     = false
+}
+
+variable "cv_bucket_stg_name" {
+  description = "Nome globalmente único do bucket privado de homologação (stg)"
+  type        = string
+  default     = "applin-cvs-private-stg-genildoburgos"
+}
