@@ -16,12 +16,16 @@ import { DeliveryService } from "./delivery.service";
 import { KitRecoveryService } from "./kit-recovery.service";
 import { RendererModule } from '../../infrastructure/renderer/renderer.module';
 import { KitCandidateService } from './kit-candidate.service';
+import { KitCandidatePipelineService } from './kit-candidate-pipeline.service';
+import { KitOptimizationService } from './kit-optimization.service';
+import { KitPreparationService } from './kit-preparation.service';
+import { KitsPublicController } from './kits-public.controller';
 
 @Module({
   imports: [DynamoDBModule, AwsModule, AiModule, MailModule, RendererModule],
   // Material delivery is email-only. The former authenticated /kits
   // controller is intentionally not registered as an HTTP endpoint.
-  controllers: [],
+  controllers: [KitsPublicController],
   providers: [
     KitRepository,
     DeliveryFailureRepository,
@@ -35,12 +39,19 @@ import { KitCandidateService } from './kit-candidate.service';
     DeliveryService,
     KitRecoveryService,
     KitCandidateService,
+    KitCandidatePipelineService,
+    KitOptimizationService,
+    KitPreparationService,
   ],
   exports: [
     KitRepository,
     DeliveryFailureRepository,
     KitEngineService,
     DeliveryService,
+    KitCandidateService,
+    KitCandidatePipelineService,
+    KitOptimizationService,
+    KitPreparationService,
   ],
 })
 export class KitsModule {}

@@ -77,6 +77,7 @@ src/
 | Método | Endpoint | Autenticação | Descrição |
 |--------|----------|-------------|-----------|
 | POST | `/resumes/public/generate` | Throttle (3/h/IP) | Gera currículo com IA (FormData: file ou rawText + jobDescription + email) |
+| POST | `/kits/public/candidates` | Throttle (3/h/IP) | Cria snapshot ATS de candidato para o novo fluxo de Kit |
 | GET | `/resumes/public/:id` | `x-resume-edit-token` | Recupera sessão |
 | PATCH | `/resumes/public/:id` | `x-resume-edit-token` | Edita dados do currículo |
 | POST | `/resumes/public/:id/preview-html` | `x-resume-edit-token` | Gera HTML de preview |
@@ -84,7 +85,7 @@ src/
 ### Billing
 | Método | Endpoint | Autenticação | Descrição |
 |--------|----------|-------------|-----------|
-| POST | `/billing/public-checkout` | — | Checkout MP |
+| POST | `/billing/public-checkout` | — | Checkout MP; `publicEditToken` legado é opcional no fluxo de Kit |
 | GET | `/billing/public-order/:orderId` | — | Status operacional do pedido; materiais são enviados por e-mail |
 | POST | `/billing/webhook` | HMAC-SHA256 | Webhook Mercado Pago |
 

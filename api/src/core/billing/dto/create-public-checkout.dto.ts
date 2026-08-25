@@ -97,11 +97,13 @@ export class CreatePublicCheckoutDto {
 
   @ApiProperty({
     example: 'token-publico-de-edicao',
-    description: 'Token de posse do curriculo publico.',
+    description: 'Token legado de posse do curriculo publico.',
+    required: false,
   })
+  @IsOptional()
   @IsString()
   @MinLength(1)
-  publicEditToken: string;
+  publicEditToken?: string;
 
   @ApiProperty({
     example: '/canvas?status=success',

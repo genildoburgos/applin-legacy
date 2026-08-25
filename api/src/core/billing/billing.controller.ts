@@ -44,7 +44,7 @@ export class BillingController {
     return this.billingService.createMicroSaasPreference({
       email: dto.email,
       resumeId: dto.resumeId,
-      publicEditToken: dto.publicEditToken ?? '',
+      publicEditToken: dto.publicEditToken,
       returnUrl: dto.returnUrl,
       utmSource: dto.utmSource,
       utmMedium: dto.utmMedium,

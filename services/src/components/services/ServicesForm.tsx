@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { getAttributionSnapshot } from '@/lib/attribution';
 import { billingService } from '@/services/billing.service';
-import { publicDraftService } from '@/services/public-draft.service';
+import { kitCandidateService } from '@/services/kit-candidate.service';
 import { trackEvent } from '@/lib/analytics';
 import type { PlanId } from '@/lib/billing';
 import { Button } from '@/components/ui/button';
@@ -269,7 +269,7 @@ export default function ServicesForm() {
 
     try {
       const attribution = getAttributionSnapshot();
-      const draft = await publicDraftService.create({
+      const candidate = await kitCandidateService.create({
         email,
         file: source === 'file' ? file : null,
         rawText: source === 'text' ? rawText : undefined,
@@ -285,8 +285,7 @@ export default function ServicesForm() {
 
       const checkout = await billingService.createPublicCheckout({
         email,
-        resumeId: draft.draftId,
-        publicEditToken: draft.publicEditToken,
+        resumeId: candidate.resumeId,
         returnUrl: '/pagamento/retorno',
         uiLanguage: targetLanguage,
         attribution,

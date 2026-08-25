@@ -46,6 +46,7 @@ import {
 } from '../../common/shared/attribution';
 import { resolvePlanById, type PlanId } from '../kits/catalog/plan.catalog';
 import { DeliveryService } from '../kits/delivery.service';
+import { KitPreparationService } from '../kits/kit-preparation.service';
 import { KitRepository } from '../kits/kit.repository';
 import {
   LegacyPaymentService,
@@ -72,7 +73,7 @@ interface CheckoutReturnUrls {
 export interface CreateMicroSaasPreferenceInput {
   email: string;
   resumeId: string;
-  publicEditToken: string;
+  publicEditToken?: string;
   returnUrl?: string;
   utmSource?: string;
   utmMedium?: string;
@@ -147,6 +148,7 @@ export class BillingService {
     private readonly monitoringService?: MonitoringService,
     @Optional() private readonly deliveryService?: DeliveryService,
     @Optional() private readonly kitRepository?: KitRepository,
+    @Optional() private readonly kitPreparationService?: KitPreparationService,
   ) {
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
@@ -292,15 +294,34 @@ export class BillingService {
     const requestedEmail = this.normalizeEmail(email);
     const attribution = sanitizeAttributionSnapshot(attributionInput);
     const utmContent = attribution?.lastTouch?.utm_content ?? attribution?.firstTouch?.utm_content;
-    const checkoutContext = await this.resumesService.getPublicResumeCheckoutContext(
-      resumeId,
-      publicEditToken,
-    );
-    const ownerEmail = this.normalizeEmail(checkoutContext.email);
+    let ownerEmail: string | undefined;
+    let templateId: ResumeTemplateId;
+    let publicUserId: string;
+    if (publicEditToken) {
+      const checkoutContext = await this.resumesService.getPublicResumeCheckoutContext(
+        resumeId,
+        publicEditToken,
+      );
+      ownerEmail = this.normalizeEmail(checkoutContext.email);
+      templateId = checkoutContext.templateId;
+      publicUserId = checkoutContext.publicUserId;
+    } else {
+      if (!this.kitPreparationService) {
+        throw new InternalServerErrorException('Kit preparation service unavailable');
+      }
+      const context = await this.kitPreparationService.ensureCandidateReady(resumeId);
+      ownerEmail = requestedEmail;
+      publicUserId = context.candidateId;
+      templateId = resolveResumeTemplateId(
+        typeof context.candidateData.template_key === 'string'
+          ? context.candidateData.template_key
+          : undefined,
+        'harvard',
+      );
+    }
     if (!requestedEmail || requestedEmail !== ownerEmail) {
       throw new BadRequestException('Email does not match resume owner');
     }
-    const templateId = checkoutContext.templateId;
     const plan = planId ? resolvePlanById(planId) : undefined;
     let upgradeFromPlanId: PlanId | undefined;
     let offer = plan ? { amount: plan.priceInCents / 100, currency: 'BRL' as const, offerTitle: plan.name, offerId: DEFAULT_OFFER_ID as OfferId, deliverables: legacyDeliverables(undefined), catalogVersion: plan.catalogVersion } : resolveOfferSnapshot(offerId, 'BRL');
@@ -323,7 +344,7 @@ export class BillingService {
 
       await this.tryCreateTransactionRecord({
         paymentId: orderId,
-        userId: checkoutContext.publicUserId,
+        userId: publicUserId,
         credits: 0,
         packageId: 'micro_saas',
         packageTitle: offer.offerTitle,
@@ -369,7 +390,7 @@ export class BillingService {
       this.dispatchOfferDelivery({
         orderId,
         mpPaymentId: `coupon_${orderId}`,
-        userId: checkoutContext.publicUserId,
+        userId: publicUserId,
         email: ownerEmail!,
         resumeId,
         amount: 0,
@@ -442,7 +463,7 @@ export class BillingService {
     // Pre-create the transaction record as PENDING
     await this.tryCreateTransactionRecord({
       paymentId: orderId,
-      userId: checkoutContext.publicUserId,
+      userId: publicUserId,
       credits: 0,
       packageId: 'micro_saas',
       packageTitle: offer.offerTitle,
@@ -481,7 +502,7 @@ export class BillingService {
       this.logger.error(
         JSON.stringify({
           event: 'MERCADO_PAGO_PREFERENCE_ERROR',
-          userId: checkoutContext.publicUserId,
+          userId: publicUserId,
           resumeId,
           error: this.serializeUnknownError(error),
         }),
@@ -965,14 +986,7 @@ export class BillingService {
       if (order.isMicroSaas) {
         if (order.planId && this.deliveryService) {
           try {
-            if (order.publicEditToken) {
-              await this.resumesService.ensurePaidPublicDraftCompleted(
-                order.resumeId!,
-                order.publicEditToken,
-                externalRef,
-                order.offerId === 'PDF_ONLY' || order.offerId === 'resume_pdf' ? 'PDF_ONLY' : 'COMPLETE',
-              );
-            }
+            await this.kitPreparationService?.ensureCandidateReady(order.resumeId!);
             const kit = await this.deliveryService.dispatchKitDelivery({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, planId: order.planId });
             return { received: true, credited: kit.status === 'COMPLETED' };
           } catch (error: unknown) {
@@ -1075,12 +1089,7 @@ export class BillingService {
           resumeId,
           offerCode: isPdfOnly ? 'PDF_ONLY' : 'COMPLETE',
         });
-        await this.resumesService.ensurePaidPublicDraftCompleted(
-          resumeId,
-          publicEditToken,
-          orderId,
-          isPdfOnly ? 'PDF_ONLY' : 'COMPLETE',
-        );
+        await this.kitPreparationService?.ensureCandidateReady(resumeId);
       }
 
       // Gera o PDF

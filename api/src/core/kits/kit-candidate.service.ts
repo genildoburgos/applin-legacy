@@ -2,11 +2,13 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
 
 export interface KitCandidateContext {
+  candidateId: string;
   candidateData: Record<string, unknown>;
   jobDescription: string | null;
   targetLanguage: 'pt' | 'en' | 'es';
   pdfKey?: string;
   docxKey?: string;
+  contentVersion: number;
 }
 
 /**
@@ -34,11 +36,13 @@ export class KitCandidateService {
     );
     const resume = result.Item as
       | {
+          candidateId: string;
           data?: Record<string, unknown>;
           jobDescription?: string;
           targetLanguage?: 'pt' | 'en' | 'es';
           pdfKey?: string;
           docxKey?: string;
+          contentVersion?: number;
         }
       | undefined;
 
@@ -47,11 +51,13 @@ export class KitCandidateService {
     }
 
     return {
+      candidateId: resume.candidateId,
       candidateData: resume.data ?? {},
       jobDescription: resume.jobDescription ?? fallbackJobDescription ?? null,
       targetLanguage: resume.targetLanguage ?? 'pt',
       pdfKey: resume.pdfKey,
       docxKey: resume.docxKey,
+      contentVersion: resume.contentVersion ?? 1,
     };
   }
 }
