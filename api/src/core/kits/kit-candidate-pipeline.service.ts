@@ -14,18 +14,18 @@ import {
 export type KitCandidatePlan = 'FREE' | 'PREMIUM';
 
 export interface CreateKitCandidateInput {
-  candidateId: string;
+  email: string;
   rawText?: string;
   fileBuffer?: Buffer;
   mimeType?: string;
   jobDescription?: string;
   targetLanguage: 'pt' | 'en' | 'es';
   plan?: KitCandidatePlan;
+  resumeId?: string;
 }
 
 export interface KitCandidatePipelineResult {
   resumeId: string;
-  candidateId: string;
   data: Record<string, unknown>;
   jobDescription?: string;
   targetLanguage: 'pt' | 'en' | 'es';
@@ -50,8 +50,8 @@ export class KitCandidatePipelineService {
   async create(
     input: CreateKitCandidateInput,
   ): Promise<KitCandidatePipelineResult> {
-    if (!input.candidateId?.trim()) {
-      throw new BadRequestException('candidateId is required');
+    if (!input.email?.trim()) {
+      throw new BadRequestException('email is required');
     }
     if (!input.rawText && !input.fileBuffer) {
       throw new BadRequestException('rawText or fileBuffer is required');
@@ -60,12 +60,14 @@ export class KitCandidatePipelineService {
       throw new BadRequestException('mimeType is required with fileBuffer');
     }
 
+    const email = input.email.trim().toLowerCase();
+    const resumeId = input.resumeId ?? uuidv4();
     const documentText = input.fileBuffer
       ? await this.parser.parseFromBuffer(input.fileBuffer, input.mimeType!)
       : this.parser.parseFromText(input.rawText!);
     const extracted = await this.extractor.extractFromDocumentText({
-      candidateId: input.candidateId,
-      sourcePdfKey: '',
+      resumeId,
+      sourcePdfKey: resumeId,
       documentText,
       languageHint: input.targetLanguage,
     });
@@ -76,14 +78,13 @@ export class KitCandidatePipelineService {
       input.targetLanguage,
     );
     const now = Date.now();
-    const resumeId = uuidv4();
 
     await this.client.send(
       new PutCommand({
         TableName: this.tableName,
         Item: {
           id: resumeId,
-          candidateId: input.candidateId,
+          email,
           plan: input.plan ?? 'PREMIUM',
           data,
           jobDescription: input.jobDescription,
@@ -100,7 +101,6 @@ export class KitCandidatePipelineService {
 
     return {
       resumeId,
-      candidateId: input.candidateId,
       data,
       jobDescription: input.jobDescription,
       targetLanguage: input.targetLanguage,

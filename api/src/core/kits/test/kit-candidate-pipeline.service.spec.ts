@@ -25,7 +25,7 @@ describe('KitCandidatePipelineService', () => {
     );
 
     const result = await service.create({
-      candidateId: 'candidate-1',
+      email: 'ada@example.com',
       rawText: 'Ada Lovelace',
       targetLanguage: 'pt',
       jobDescription: 'Backend engineer',
@@ -33,14 +33,13 @@ describe('KitCandidatePipelineService', () => {
 
     expect(parser.parseFromText).toHaveBeenCalledWith('Ada Lovelace');
     expect(extractor.extractFromDocumentText).toHaveBeenCalledWith({
-      candidateId: 'candidate-1',
-      sourcePdfKey: '',
+      resumeId: expect.any(String),
+      sourcePdfKey: expect.any(String),
       documentText: 'parsed resume',
       languageHint: 'pt',
     });
     expect(client.send).toHaveBeenCalledTimes(1);
     expect(result).toMatchObject({
-      candidateId: 'candidate-1',
       jobDescription: 'Backend engineer',
       extractionModel: 'extract-model',
     });
@@ -55,7 +54,7 @@ describe('KitCandidatePipelineService', () => {
     );
 
     await expect(
-      service.create({ candidateId: 'candidate-1', targetLanguage: 'pt' }),
+      service.create({ email: 'ada@example.com', targetLanguage: 'pt' }),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(client.send).not.toHaveBeenCalled();
   });

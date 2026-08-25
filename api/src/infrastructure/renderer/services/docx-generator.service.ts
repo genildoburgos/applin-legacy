@@ -17,8 +17,7 @@ import {
   type ISectionOptions,
 } from 'docx';
 import { normalizeAtsResumeData } from '../../../common/shared/resume-data-normalize';
-import { ResumesService } from '../../../core/resumes/resumes.service';
-import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
+import { KitCandidateService, type ResumeSnapshotRecord } from '../../../core/kits/kit-candidate.service';
 import { S3Service } from '../../aws/s3/s3.service';
 import type { ResumeTemplateId } from '../types/pdf-renderer.types';
 
@@ -152,7 +151,7 @@ export class DocxGeneratorService {
   private readonly logger = new Logger(DocxGeneratorService.name);
 
   constructor(
-    private readonly resumesService: ResumesService,
+    private readonly candidateService: KitCandidateService,
     private readonly s3Service: S3Service,
   ) {}
 
@@ -161,7 +160,7 @@ export class DocxGeneratorService {
     userId: string,
     templateId?: ResumeTemplateId,
   ): Promise<string> {
-    const resume = await this.resumesService.findOne(resumeId);
+    const resume = await this.candidateService.getResume(resumeId);
     const snapshot = normalizeAtsResumeData(
       resume.data as Record<string, unknown>,
     );
@@ -178,7 +177,6 @@ export class DocxGeneratorService {
       const doc = this.buildDocument(snapshot, templateToRender, resume);
       const buffer = await Packer.toBuffer(doc);
       const key = this.buildVersionedDocxKey(
-        resume.candidateId,
         resume.id,
         templateToRender,
         version,
@@ -194,7 +192,7 @@ export class DocxGeneratorService {
       throw error;
     }
 
-    await this.resumesService.attachGeneratedDocx(resume.id, {
+    await this.candidateService.attachGeneratedDocx(resume.id, {
       docxKey: uploadKey,
       templateId: templateToRender,
       version,
@@ -208,7 +206,7 @@ export class DocxGeneratorService {
   private buildDocument(
     snapshot: ResumeSnapshot,
     templateId: ResumeTemplateId,
-    resume: ResumeEntity,
+    resume: ResumeSnapshotRecord,
   ): Document {
     const lang = this.resolveLanguage(snapshot, resume.targetLanguage);
     const labels = DOCX_LABELS[lang];
@@ -926,7 +924,7 @@ export class DocxGeneratorService {
   private buildDocxHash(
     snapshot: ResumeSnapshot,
     templateId: ResumeTemplateId,
-    resume: ResumeEntity,
+    resume: ResumeSnapshotRecord,
   ): string {
     return createHash('sha256')
       .update(
@@ -948,7 +946,7 @@ export class DocxGeneratorService {
     return 'harvard';
   }
 
-  private resolveDocxVersion(resume: ResumeEntity): string {
+  private resolveDocxVersion(resume: ResumeSnapshotRecord): string {
     if (
       typeof resume.contentVersion === 'number' &&
       Number.isFinite(resume.contentVersion) &&
@@ -961,7 +959,7 @@ export class DocxGeneratorService {
   }
 
   private isDocxUpToDate(
-    resume: ResumeEntity,
+    resume: ResumeSnapshotRecord,
     templateId: ResumeTemplateId,
     version: string,
     currentHash: string,
@@ -989,12 +987,11 @@ export class DocxGeneratorService {
   }
 
   private buildVersionedDocxKey(
-    candidateId: string,
     resumeId: string,
     templateId: ResumeTemplateId,
     version: string,
   ): string {
-    return `resumes/generated/${candidateId}/${resumeId}/${templateId}/v${version}.docx`;
+    return `resumes/generated/${resumeId}/${templateId}/v${version}.docx`;
   }
 
   private async safeDeletePreviousDocx(
@@ -1016,7 +1013,7 @@ export class DocxGeneratorService {
 
   private async safeMarkDocxAsFailed(resumeId: string): Promise<void> {
     try {
-      await this.resumesService.markDocxGenerationFailed(resumeId);
+      await this.candidateService.markDocxGenerationFailed(resumeId);
     } catch (error) {
       this.logger.error(
         `Falha ao atualizar status do DOCX para failed (resumeId=${resumeId})`,
@@ -1027,7 +1024,7 @@ export class DocxGeneratorService {
 
   private resolveLanguage(
     snapshot: ResumeSnapshot,
-    targetLanguage: ResumeEntity['targetLanguage'],
+    targetLanguage: ResumeSnapshotRecord['targetLanguage'],
   ): 'pt' | 'en' | 'es' {
     const lang = this.readString(snapshot, 'lang');
     if (lang === 'pt' || lang === 'en' || lang === 'es') {

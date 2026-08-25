@@ -5,7 +5,7 @@ describe('KitOptimizationService', () => {
     const client = { send: jest.fn().mockResolvedValue({}) };
     const candidates = {
       getContext: jest.fn().mockResolvedValue({
-        candidateId: 'candidate-1',
+        resumeId: 'resume-1',
         candidateData: { name: 'Ada' },
         jobDescription: 'Backend engineer',
         targetLanguage: 'pt',
@@ -35,7 +35,7 @@ describe('KitOptimizationService', () => {
     });
     expect(client.send).toHaveBeenCalledTimes(2);
     expect(optimizer.optimize).toHaveBeenCalledWith(expect.objectContaining({
-      candidateId: 'candidate-1',
+      resumeId: 'resume-1',
       jobDescription: 'Backend engineer',
     }));
   });

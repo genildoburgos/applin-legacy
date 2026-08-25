@@ -22,7 +22,7 @@ export class GotenbergPdfService {
     );
   }
 
-  async generatePdfFromHtml(html: string, candidateId: string): Promise<Buffer> {
+  async generatePdfFromHtml(html: string, resumeId: string): Promise<Buffer> {
     const maxAttempts = 3;
     let lastError: any = null;
 
@@ -42,14 +42,14 @@ export class GotenbergPdfService {
         form.append('marginRight', '0');
         /* Usa @page { size: A4; margin: ... } do HTML; evita desalinhamento/clipping vs. papel padrão Letter. */
         form.append('preferCssPageSize', 'true');
-        form.append('metadata', this.createMetadata(candidateId));
+        form.append('metadata', this.createMetadata(resumeId));
 
         const response = await fetch(
           `${this.gotenbergUrl}/forms/chromium/convert/html`,
           {
             method: 'POST',
             headers: {
-              'Gotenberg-Output-Filename': `resume-${candidateId}`,
+              'Gotenberg-Output-Filename': `resume-${resumeId}`,
               ...this.getCorrelationHeaders(),
             },
             body: form,
@@ -161,13 +161,13 @@ export class GotenbergPdfService {
     }
   }
 
-  private createMetadata(candidateId: string): string {
+  private createMetadata(resumeId: string): string {
     const pdfDate = this.toPdfDate(new Date());
     return JSON.stringify({
-      Author: candidateId || 'Candidate',
+      Author: resumeId || 'Candidate',
       Creator: 'applin',
       Producer: 'applin',
-      Title: `resume-${candidateId}`,
+      Title: `resume-${resumeId}`,
       Subject: 'Professional Resume',
       Keywords: 'resume, ats, applin',
       CreateDate: pdfDate,

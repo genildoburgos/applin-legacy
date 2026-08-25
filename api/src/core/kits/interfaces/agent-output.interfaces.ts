@@ -4,5 +4,5 @@ export interface ApplicationTextsOutput { whatsappMessage: string; emailSubject:
 export interface InterviewQuestion { question: string; suggestedAnswer: string; }
 export interface InterviewObjection { objection: string; counterArgument: string; }
 export interface InterviewScriptOutput { questions: InterviewQuestion[]; objections: InterviewObjection[]; pitch30s: string; pitch60s: string; }
-export interface AgentInput { candidateData: Record<string, unknown>; jobDescription: string | null; companyName: string | null; candidateId: string; }
+export interface AgentInput { candidateData: Record<string, unknown>; jobDescription: string | null; companyName: string | null; resumeId: string; }
 export interface ValidationResult { valid: boolean; violations: string[]; }

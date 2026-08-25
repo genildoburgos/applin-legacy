@@ -60,7 +60,7 @@ ${input.documentText}`;
     const { parsed, modelUsed } = await this.aiGateway.generateJsonFromPrompt(
       EXTRACTOR_SYSTEM_PROMPT,
       userPrompt,
-      { operation: "extract", candidateId: input.candidateId },
+      { operation: "extract", resumeId: input.resumeId },
     );
 
     const {
@@ -76,7 +76,7 @@ ${input.documentText}`;
     if (missingHints.length > 0) {
       this.logger.warn(
         JSON.stringify({
-          candidateId: input.candidateId,
+          resumeId: input.resumeId,
           operation: "extract",
           missingFields: missingHints,
         }),

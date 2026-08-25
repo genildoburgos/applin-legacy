@@ -7,8 +7,10 @@ import {
   normalizeAtsResumeData,
 } from '../../../common/shared/resume-data-normalize';
 import { S3Service } from '../../aws/s3/s3.service';
-import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
-import { ResumesService } from '../../../core/resumes/resumes.service';
+import {
+  KitCandidateService,
+  type ResumeSnapshotRecord,
+} from '../../../core/kits/kit-candidate.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
 import {
@@ -34,7 +36,7 @@ export class PdfRendererService {
   private readonly logger = new Logger(PdfRendererService.name);
 
   constructor(
-    private readonly resumesService: ResumesService,
+    private readonly candidateService: KitCandidateService,
     private readonly rendererService: TemplateRendererService,
     private readonly gotenbergPdfService: GotenbergPdfService,
     private readonly s3Service: S3Service,
@@ -42,10 +44,10 @@ export class PdfRendererService {
 
   async generateFromResume(
     resumeId: string,
-    userId: string,
+    userId?: string,
     templateId?: ResumeTemplateId,
   ): Promise<GeneratedResumePdfRenderResult> {
-    const resume = await this.resumesService.findOne(resumeId);
+    const resume = await this.candidateService.getResume(resumeId);
 
     const templateToRender = this.resolveTemplate(resume, templateId);
     const pdfVersion = this.resolvePdfVersion(resume);
@@ -68,11 +70,10 @@ export class PdfRendererService {
     try {
       const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(
         html,
-        resume.candidateId,
+        resume.id,
       );
 
       const key = this.buildVersionedPdfKey(
-        resume.candidateId,
         resume.id,
         templateToRender,
         pdfVersion,
@@ -88,7 +89,7 @@ export class PdfRendererService {
       throw error;
     }
 
-    await this.resumesService.attachGeneratedPdf(resume.id, {
+    await this.candidateService.attachGeneratedPdf(resume.id, {
       pdfKey: uploadKey,
       templateId: templateToRender,
       version: pdfVersion,
@@ -110,9 +111,8 @@ export class PdfRendererService {
     templateId?: ResumeTemplateId,
     resumeDataOverride?: Record<string, unknown>,
   ): Promise<{ resumeId: string; templateId: ResumeTemplateId; html: string }> {
-    const resume = await this.resumesService.findOne(resumeId);
+    const resume = await this.candidateService.getResume(resumeId);
     
-    // Bypass candidate profile ownership check for public preview.
     const templateToRender = this.resolveTemplate(resume, templateId);
 
     const snapshot = resumeDataOverride
@@ -133,11 +133,11 @@ export class PdfRendererService {
 
   async previewHtmlFromResume(
     resumeId: string,
-    userId: string,
+    userId?: string,
     templateId?: ResumeTemplateId,
     resumeDataOverride?: Record<string, unknown>,
   ): Promise<{ resumeId: string; templateId: ResumeTemplateId; html: string }> {
-    const resume = await this.resumesService.findOne(resumeId);
+    const resume = await this.candidateService.getResume(resumeId);
 
     const templateToRender = this.resolveTemplate(resume, templateId);
 
@@ -156,14 +156,14 @@ export class PdfRendererService {
     };
   }
 
-  private mapResumeData(resume: ResumeEntity): ResumeData {
+  private mapResumeData(resume: ResumeSnapshotRecord): ResumeData {
     const data = normalizeAtsResumeData(resume.data as Record<string, unknown>);
     return this.mapResumeDataFromSnapshot(data, resume.targetLanguage);
   }
 
   private mapResumeDataFromSnapshot(
     data: Record<string, unknown>,
-    targetLanguage: ResumeEntity['targetLanguage'],
+    targetLanguage: ResumeSnapshotRecord['targetLanguage'],
   ): ResumeData {
     const linkedinUrl =
       this.readString(data, 'linkedin_url') || this.readString(data, 'linkedin');
@@ -199,7 +199,7 @@ export class PdfRendererService {
   }
 
   private resolveTemplate(
-    resume: ResumeEntity,
+    resume: ResumeSnapshotRecord,
     requestedTemplate?: ResumeTemplateId,
   ): ResumeTemplateId {
     if (requestedTemplate) {
@@ -215,7 +215,7 @@ export class PdfRendererService {
     return resolveResumeTemplateId(undefined, 'harvard');
   }
 
-  private resolvePdfVersion(resume: ResumeEntity): string {
+  private resolvePdfVersion(resume: ResumeSnapshotRecord): string {
     if (
       typeof resume.contentVersion === 'number' &&
       Number.isFinite(resume.contentVersion) &&
@@ -227,7 +227,7 @@ export class PdfRendererService {
   }
 
   private isPdfUpToDate(
-    resume: ResumeEntity,
+    resume: ResumeSnapshotRecord,
     templateId: ResumeTemplateId,
     version: string,
     currentHash?: string,
@@ -256,17 +256,16 @@ export class PdfRendererService {
   }
 
   private buildVersionedPdfKey(
-    candidateId: string,
     resumeId: string,
     templateId: ResumeTemplateId,
     version: string,
   ): string {
-    return `resumes/generated/${candidateId}/${resumeId}/${templateId}/v${version}.pdf`;
+    return `resumes/generated/${resumeId}/${templateId}/v${version}.pdf`;
   }
 
   private async safeMarkPdfAsFailed(resumeId: string): Promise<void> {
     try {
-      await this.resumesService.markPdfGenerationFailed(resumeId);
+      await this.candidateService.markPdfGenerationFailed(resumeId);
     } catch (error) {
       this.logger.error(
         `Falha ao atualizar status do PDF para failed (resumeId=${resumeId})`,
@@ -294,7 +293,7 @@ export class PdfRendererService {
 
   private resolveLabelLanguage(
     data: Record<string, unknown>,
-    targetLanguage: ResumeEntity['targetLanguage'],
+    targetLanguage: ResumeSnapshotRecord['targetLanguage'],
   ): ResumeTargetLanguage {
     const fromDoc = this.readString(data, 'lang');
     if (fromDoc === 'pt' || fromDoc === 'en' || fromDoc === 'es') {

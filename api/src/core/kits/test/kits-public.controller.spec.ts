@@ -5,7 +5,6 @@ describe('KitsPublicController', () => {
     const pipeline = {
       create: jest.fn().mockResolvedValue({
         resumeId: 'resume-1',
-        candidateId: 'anon-hash',
         data: { name: 'Ada' },
         warnings: [],
       }),
@@ -17,7 +16,6 @@ describe('KitsPublicController', () => {
       { email: ' Ada@Example.com ', targetLanguage: 'en', rawText: 'Ada' } as never,
     )).resolves.toEqual({
       resumeId: 'resume-1',
-      candidateId: 'anon-hash',
       kitId: null,
       status: 'READY',
       data: { name: 'Ada' },
@@ -25,7 +23,7 @@ describe('KitsPublicController', () => {
       warnings: [],
     });
     expect(pipeline.create).toHaveBeenCalledWith(expect.objectContaining({
-      candidateId: expect.stringMatching(/^anon_/),
+      email: ' Ada@Example.com ',
       rawText: 'Ada',
       targetLanguage: 'en',
     }));

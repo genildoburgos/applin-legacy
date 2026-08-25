@@ -96,16 +96,6 @@ export class CreatePublicCheckoutDto {
   resumeId: string;
 
   @ApiProperty({
-    example: 'token-publico-de-edicao',
-    description: 'Token legado de posse do curriculo publico.',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  @MinLength(1)
-  publicEditToken?: string;
-
-  @ApiProperty({
     example: '/canvas?status=success',
     description: 'Caminho interno opcional para retorno',
     required: false,

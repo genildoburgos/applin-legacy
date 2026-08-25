@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import * as crypto from 'crypto';
 import { KitCandidatePipelineService } from './kit-candidate-pipeline.service';
 import { CreateKitPublicCandidateDto } from './dto/create-kit-public-candidate.dto';
 
@@ -18,7 +17,7 @@ import { CreateKitPublicCandidateDto } from './dto/create-kit-public-candidate.d
 export class KitsPublicController {
   constructor(private readonly pipeline: KitCandidatePipelineService) {}
 
-  @Post('candidates')
+  @Post('resumes')
   @Throttle({ default: { limit: 3, ttl: 3600000 } })
   @UseInterceptors(FileInterceptor('file'))
   async createCandidate(
@@ -32,10 +31,8 @@ export class KitsPublicController {
     @Body(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
     body: CreateKitPublicCandidateDto,
   ) {
-    const email = body.email.trim().toLowerCase();
-    const candidateId = `anon_${crypto.createHash('sha256').update(email).digest('hex').slice(0, 32)}`;
     const result = await this.pipeline.create({
-      candidateId,
+      email: body.email,
       rawText: body.rawText,
       fileBuffer: file?.buffer,
       mimeType: file?.mimetype,
@@ -45,7 +42,6 @@ export class KitsPublicController {
 
     return {
       resumeId: result.resumeId,
-      candidateId: result.candidateId,
       kitId: null,
       status: 'READY',
       data: result.data,

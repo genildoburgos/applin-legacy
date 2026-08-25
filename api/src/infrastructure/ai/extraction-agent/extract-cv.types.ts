@@ -97,7 +97,7 @@ export interface AtsResumeData {
 }
 
 export interface ExtractCvInput {
-  candidateId: string;
+  resumeId: string;
   sourcePdfKey: string;
   /** Plain text extracted from the PDF (local extraction). */
   documentText: string;

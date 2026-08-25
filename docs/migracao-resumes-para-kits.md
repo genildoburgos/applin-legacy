@@ -98,14 +98,14 @@ Antes da remoção dos drafts, o frontend precisa migrar para um contrato de
 kit. O contrato mínimo sugerido é:
 
 ```http
-POST /kits/public/candidates
+POST /kits/public/resumes
 Content-Type: multipart/form-data
 ```
 
 Esse endpoint já foi criado em `KitsPublicController`. Ele é um adaptador
 novo e não remove as rotas antigas: cria o snapshot pelo pipeline do kit,
-deriva um `candidateId` anônimo a partir do e-mail e não cria um kit pago antes
-da confirmação do pagamento.
+gera o `resumeId` antes da extração, usa o e-mail apenas para entrega e não
+cria um kit pago antes da confirmação do pagamento.
 
 O formulário de serviços agora usa `services/src/services/kit-candidate.service.ts`.
 `public-draft.service.ts` permanece somente como alias temporário para reduzir a
@@ -118,7 +118,6 @@ Resposta mínima:
 ```json
 {
   "resumeId": "...",
-  "candidateId": "...",
   "kitId": "...",
   "status": "READY",
   "data": {},
@@ -154,3 +153,22 @@ Somente depois das etapas anteriores:
 - PDF/DOCX só podem ser marcados como concluídos após persistência da chave.
 - O token público não deve ser copiado para entidades ou materiais do kit.
 - Cada etapa deve passar build, lint e testes antes da próxima migração.
+## Escopo confirmado
+
+O produto será reduzido ao fluxo:
+
+```text
+Serviços → candidato/kit → checkout → pagamento → geração → e-mail
+```
+
+Não fazem parte do alvo:
+
+- páginas de pedido;
+- recuperação de sessão pública;
+- edição pública de currículo;
+- preview público;
+- tokens públicos de edição;
+- endpoints públicos legados de currículo.
+
+Com esse escopo, `core/resumes` pode ser eliminado por completo depois que o
+renderer e o billing deixarem de depender dele.

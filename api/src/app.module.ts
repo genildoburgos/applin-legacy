@@ -6,7 +6,6 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { DynamoDBModule } from './infrastructure/database/dynamodb.module';
 import { AwsModule } from './infrastructure/aws/s3/aws.module';
 import { RendererModule } from './infrastructure/renderer/renderer.module';
-import { ResumesModule } from './core/resumes/resumes.module';
 import { BillingModule } from './core/billing/billing.module';
 import { AppConfigModule } from './core/app-config/app-config.module';
 import { HealthModule } from './core/health/health.module';
@@ -36,7 +35,6 @@ import { KitsModule } from './core/kits/kits.module';
     KitsModule,
     AwsModule,
     RendererModule,
-    ResumesModule,
     BillingModule,
     AppConfigModule,
     HealthModule,

@@ -18,7 +18,6 @@ export interface CreateKitCandidateInput {
 
 export interface CreateKitCandidateResponse {
   resumeId: string;
-  candidateId: string;
   status: 'READY';
   warnings?: string[];
 }
@@ -32,7 +31,7 @@ export const kitCandidateService = {
     formData.append('jobDescription', input.jobDescription?.trim() || '');
     formData.append('targetLanguage', input.targetLanguage);
 
-    const { data } = await api.post<CreateKitCandidateResponse>('/kits/public/candidates', formData);
+    const { data } = await api.post<CreateKitCandidateResponse>('/kits/public/resumes', formData);
     return data;
   },
 };
