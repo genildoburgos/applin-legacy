@@ -15,7 +15,7 @@ import type {
   TelemetryErrorCategory,
 } from "./interfaces/telemetry.interfaces";
 import { MonitoringService } from '../monitoring/monitoring.service';
-import { ResumesService } from '../resumes/resumes.service';
+import { KitCandidateService } from './kit-candidate.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
 
@@ -45,7 +45,7 @@ export class KitEngineService {
     private readonly interviewAgent: InterviewScriptAgentService,
     private readonly pdfRenderer: PdfRendererService,
     private readonly docxGenerator: DocxGeneratorService,
-    @Optional() private readonly resumes?: ResumesService,
+    private readonly candidateService: KitCandidateService,
     @Optional() private readonly monitoring?: MonitoringService,
   ) {}
 
@@ -65,19 +65,20 @@ export class KitEngineService {
     );
     let candidateData: Record<string, unknown> = {};
     let jobDescription: string | null = current.jobDescription ?? null;
-    if (this.resumes) {
-      try {
-        const resume = await this.resumes.findOne(current.resumeId);
-        candidateData = resume.data ?? {};
-        jobDescription = resume.jobDescription ?? jobDescription;
-      } catch (error: unknown) {
-        this.logger.warn(JSON.stringify({
-          event: 'KIT_RESUME_CONTEXT_UNAVAILABLE',
-          kitId,
-          resumeId: current.resumeId,
-          error: error instanceof Error ? error.message : String(error),
-        }));
-      }
+    try {
+      const context = await this.candidateService.getContext(
+        current.resumeId,
+        jobDescription,
+      );
+      candidateData = context.candidateData;
+      jobDescription = context.jobDescription;
+    } catch (error: unknown) {
+      this.logger.warn(JSON.stringify({
+        event: 'KIT_RESUME_CONTEXT_UNAVAILABLE',
+        kitId,
+        resumeId: current.resumeId,
+        error: error instanceof Error ? error.message : String(error),
+      }));
     }
     const input: AgentInput = {
       candidateData,
@@ -121,9 +122,13 @@ export class KitEngineService {
       { error: null },
     );
     const current = await this.repository.requireKit(kitId);
+    const context = await this.candidateService.getContext(
+      current.resumeId,
+      current.jobDescription,
+    );
     await this.generateMaterial(current, materialType, {
-      candidateData: {},
-      jobDescription: null,
+      candidateData: context.candidateData,
+      jobDescription: context.jobDescription,
       companyName: null,
       candidateId: current.resumeId,
     });
@@ -155,8 +160,8 @@ export class KitEngineService {
         } else {
           await this.docxGenerator.generateFromResume(kit.resumeId, kit.userId);
         }
-        const generatedResume = await this.resumes?.findOne(kit.resumeId);
-        const s3Key = material === MaterialType.PDF ? generatedResume?.pdfKey : generatedResume?.docxKey;
+        const generatedResume = await this.candidateService.getContext(kit.resumeId);
+        const s3Key = material === MaterialType.PDF ? generatedResume.pdfKey : generatedResume.docxKey;
         if (!s3Key) throw new Error(`${material} renderer did not persist an S3 key`);
         await this.stateMachine.transitionMaterialStatus(kit.kitId, material, "PROCESSING", "COMPLETED", {
           s3Key, generatedAt: Date.now(), error: null,

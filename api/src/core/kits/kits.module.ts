@@ -14,11 +14,11 @@ import { InterviewScriptAgentService } from "./agents/interview-script-agent.ser
 import { KitEngineService } from "./kit-engine.service";
 import { DeliveryService } from "./delivery.service";
 import { KitRecoveryService } from "./kit-recovery.service";
-import { ResumesModule } from '../resumes/resumes.module';
 import { RendererModule } from '../../infrastructure/renderer/renderer.module';
+import { KitCandidateService } from './kit-candidate.service';
 
 @Module({
-  imports: [DynamoDBModule, AwsModule, AiModule, MailModule, ResumesModule, RendererModule],
+  imports: [DynamoDBModule, AwsModule, AiModule, MailModule, RendererModule],
   // Material delivery is email-only. The former authenticated /kits
   // controller is intentionally not registered as an HTTP endpoint.
   controllers: [],
@@ -34,6 +34,7 @@ import { RendererModule } from '../../infrastructure/renderer/renderer.module';
     KitEngineService,
     DeliveryService,
     KitRecoveryService,
+    KitCandidateService,
   ],
   exports: [
     KitRepository,
