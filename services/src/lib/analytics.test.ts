@@ -57,7 +57,7 @@ describe('front analytics trackEvent', () => {
     trackEvent('paywall_viewed', { customProp: 'custom' });
 
     expect(loggerLogMock).toHaveBeenCalledTimes(1);
-    const payload = loggerLogMock.mock.calls[0][1] as Record<string, any>;
+    const payload = loggerLogMock.mock.calls[0][1] as Record<string, unknown>;
     expect(payload).toMatchObject({
       event: 'paywall_viewed',
       pagePath: '/canvas/resultado',
