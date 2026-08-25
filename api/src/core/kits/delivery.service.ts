@@ -63,6 +63,16 @@ export class DeliveryService {
     if (kit.status === 'COMPLETED') await this.sendDeliveryEmail(order, kit);
   }
 
+  /** URLs dos materiais concluídos, útil para o endpoint manual de teste. */
+  getMaterialLinks(planId: PlanId, kit: KitRecord): Array<{ materialType: MaterialType; url: string }> {
+    return getMaterialsForPlan(planId).flatMap((materialType) => {
+      const material = kit.materials[materialType];
+      return material?.status === 'COMPLETED' && material.s3Key
+        ? [{ materialType, url: this.s3.getPermanentDownloadUrl(material.s3Key) }]
+        : [];
+    });
+  }
+
   private async sendDeliveryEmail(order: KitDeliveryOrder, kit: KitRecord): Promise<void> {
     const links = getMaterialsForPlan(order.planId).map((materialType) => {
       const material = kit.materials[materialType];
