@@ -1,7 +1,7 @@
 # ============================================
 # Stage 1: Instalação de dependências
 # ============================================
-FROM node:20-alpine AS deps
+FROM node:20.18.1-alpine AS deps
 
 WORKDIR /app
 
@@ -11,7 +11,7 @@ RUN npm ci
 # ============================================
 # Stage 2: Build da aplicação
 # ============================================
-FROM node:20-alpine AS builder
+FROM node:20.18.1-alpine AS builder
 
 WORKDIR /app
 
@@ -37,7 +37,7 @@ RUN npm run build
 # ============================================
 # Stage 3: Imagem de produção
 # ============================================
-FROM node:20-alpine AS runner
+FROM node:20.18.1-alpine AS runner
 
 WORKDIR /app
 
