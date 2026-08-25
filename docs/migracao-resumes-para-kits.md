@@ -48,7 +48,7 @@ o frontend deixar de utilizá-los e o billing deixar de depender deles.
 3. `PdfRendererService` e `DocxGeneratorService` recebem `ResumesService`
    para ler o currículo e persistir chaves de artefatos.
 4. `BillingService` ainda injeta `AnalysisService` diretamente.
-5. O frontend em `services/` ainda chama diretamente `/resumes/public/drafts`,
+5. O antigo frontend operacional foi removido; os consumidores atuais devem usar os endpoints de kits da API,
    `/resumes/public/:id/finalize`, `/resumes/public/:id/recovery` e as rotas
    públicas de edição/preview usando `x-resume-edit-token`.
 
@@ -107,7 +107,7 @@ novo e não remove as rotas antigas: cria o snapshot pelo pipeline do kit,
 gera o `resumeId` antes da extração, usa o e-mail apenas para entrega e não
 cria um kit pago antes da confirmação do pagamento.
 
-O formulário de serviços agora usa `services/src/services/kit-candidate.service.ts`.
+O antigo formulário operacional foi removido junto com o frontend `services/`; a lógica de kits permanece na API.
 `public-draft.service.ts` permanece somente como alias temporário para reduzir a
 superfície de alteração de imports antigos.
 `BillingService` também aceita checkout sem `publicEditToken`; quando o token

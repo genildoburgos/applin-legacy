@@ -20,7 +20,7 @@ Nao use `https://app.applin.com.br` em metadata publica:
 - sitemap
 - robots
 
-O `metadataBase` fica centralizado em [`apps/front/src/app/layout.tsx`](../apps/front/src/app/layout.tsx) como `new URL("https://applin.com.br")`. Paginas individuais devem usar URLs relativas em `alternates.canonical`, `openGraph.url` e imagens quando possivel, deixando o Next resolver contra o `metadataBase`.
+O `metadataBase` fica centralizado no `website` como `new URL("https://applin.com.br")`. Paginas individuais devem usar URLs relativas em `alternates.canonical`, `openGraph.url` e imagens quando possivel, deixando o Next resolver contra o `metadataBase`.
 
 ## Paginas Organicas Indexaveis
 
@@ -42,7 +42,7 @@ Nao crie redirect entre `/` e `/curriculo-com-ia`; as duas paginas possuem inten
 
 ## Sitemap e Robots
 
-[`apps/front/src/app/sitemap.ts`](../apps/front/src/app/sitemap.ts) deve incluir somente paginas publicas, canonicas e indexaveis:
+[`website/src/app/sitemap.ts`](../website/src/app/sitemap.ts) deve incluir somente paginas publicas, canonicas e indexaveis:
 
 - `/`
 - `/curriculo-com-ia`
@@ -60,7 +60,7 @@ Nao crie redirect entre `/` e `/curriculo-com-ia`; as duas paginas possuem inten
 
 Nao use `new Date()` como `lastModified` para todas as URLs a cada request. Omita `lastModified` quando nao houver fonte real de alteracao.
 
-[`apps/front/src/app/robots.ts`](../apps/front/src/app/robots.ts) deve permitir rastreamento publico e declarar `https://applin.com.br/sitemap.xml`. Nao bloqueie no `robots.txt` paginas que precisam ser rastreadas para que buscadores leiam `noindex`.
+[`website/src/app/robots.ts`](../website/src/app/robots.ts) deve permitir rastreamento publico e declarar `https://applin.com.br/sitemap.xml`. Nao bloqueie no `robots.txt` paginas que precisam ser rastreadas para que buscadores leiam `noindex`.
 
 ## Rotas Nao Indexaveis
 
@@ -73,7 +73,7 @@ robots: {
 }
 ```
 
-Inclui `/canvas`, `/canvas/resultado`, `/pedido/*`, `/admin/*`, feedback, unsubscribe, logins, cadastro, recuperacao/redefinicao de senha, retorno de pagamento, paginas com IDs ou tokens, edicao e paginas de obrigado.
+Inclui `/admin/*`, feedback, unsubscribe, logins, cadastro, recuperacao/redefinicao de senha, retorno de pagamento, paginas com IDs ou tokens, edicao e paginas de obrigado.
 
 Landing pages de campanha devem permanecer `noindex, follow`:
 
@@ -96,7 +96,7 @@ A excecao e `/lp/template-gratis`, que pode continuar indexavel enquanto tiver c
 
 ## Links Internos
 
-O componente reutilizavel de guias relacionados fica em [`apps/front/src/components/seo/RelatedResumeGuides.tsx`](../apps/front/src/components/seo/RelatedResumeGuides.tsx) e usa `next/link`.
+O componente reutilizavel de guias relacionados fica em `website/src/components/` e usa `next/link`.
 
 Regras:
 
@@ -110,7 +110,7 @@ Regras:
 
 ## Dados Estruturados
 
-Dados estruturados ficam em [`apps/front/src/components/seo/StructuredData.tsx`](../apps/front/src/components/seo/StructuredData.tsx).
+Dados estruturados ficam em [`website/src/components/seo/StructuredData.tsx`](../website/src/components/seo/StructuredData.tsx).
 
 Home `/`:
 
@@ -133,7 +133,7 @@ Nao use `aggregateRating`, `reviewCount` ou `ratingValue` sem avaliacoes reais, 
 
 ## Open Graph
 
-A imagem padrao de compartilhamento e gerada por [`apps/front/src/app/opengraph-image.tsx`](../apps/front/src/app/opengraph-image.tsx) com `ImageResponse`, aproximadamente `1200x630`, sem dependencia pesada.
+A imagem padrao de compartilhamento e gerada por [`website/src/app/opengraph-image.tsx`](../website/src/app/opengraph-image.tsx) com `ImageResponse`, aproximadamente `1200x630`, sem dependencia pesada.
 
 Metadata global, Open Graph e Twitter devem apontar para `/opengraph-image`, resolvido pelo `metadataBase`, com:
 
@@ -150,7 +150,7 @@ A estrutura inicial de blog organico fica em `/blog` e deve continuar enxuta ate
 
 Regras iniciais:
 
-- o registro tipado dos posts fica em [`apps/front/src/lib/seo/blog.ts`](../apps/front/src/lib/seo/blog.ts);
+- o registro tipado dos posts fica em `website/src/content/blog/`;
 - cada artigo deve ter metadata unica, canonical proprio, Open Graph, resposta rapida visivel no topo e conteudo em HTML inicial;
 - artigos indexaveis entram no sitemap somente quando estiverem publicados e com conteudo revisado;
 - JSON-LD de blog usa `BlogPosting`, `BreadcrumbList` e `FAQPage` apenas quando as perguntas frequentes tambem aparecem no HTML da pagina;

@@ -94,11 +94,11 @@ describe('LpPageClient UTM tracking & validation', () => {
     expect(trackEventMock).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('hero-cta')).toHaveAttribute(
       'href',
-      '/servicos?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test',
+      '/?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test',
     );
     expect(screen.getByText('ctaFinal.cta').closest('a')).toHaveAttribute(
       'href',
-      '/servicos?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test',
+      '/?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test',
     );
 
     rerender(<LpPageClient variant="instagram" />);
@@ -116,8 +116,8 @@ describe('LpPageClient UTM tracking & validation', () => {
     });
 
     expect(trackEventMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('hero-cta')).toHaveAttribute('href', '/servicos');
-    expect(screen.getByText('ctaFinal.cta').closest('a')).toHaveAttribute('href', '/servicos');
+    expect(screen.getByTestId('hero-cta')).toHaveAttribute('href', '/');
+    expect(screen.getByText('ctaFinal.cta').closest('a')).toHaveAttribute('href', '/');
   });
 
   it('tracks and propagates only the UTM params present in the URL', async () => {
@@ -133,10 +133,10 @@ describe('LpPageClient UTM tracking & validation', () => {
     });
 
     expect(trackEventMock).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('hero-cta')).toHaveAttribute('href', '/servicos?utm_source=google');
+    expect(screen.getByTestId('hero-cta')).toHaveAttribute('href', '/?utm_source=google');
     expect(screen.getByText('ctaFinal.cta').closest('a')).toHaveAttribute(
       'href',
-      '/servicos?utm_source=google',
+      '/?utm_source=google',
     );
   });
 });

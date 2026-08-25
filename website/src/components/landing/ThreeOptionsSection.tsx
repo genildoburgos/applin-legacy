@@ -145,7 +145,7 @@ export default function ThreeOptionsSection() {
             </ul>
 
             <Button asChild variant="brand" className="w-full font-bold shadow-md shadow-brand/20">
-              <Link href="https://services.applin.com.br/servicos">Adaptar Currículo Grátis</Link>
+              <Link href="/">Adaptar Currículo Grátis</Link>
             </Button>
           </motion.div>
         </div>

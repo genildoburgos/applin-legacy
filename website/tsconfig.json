@@ -50,7 +50,6 @@
     "src/lib/jobDescription.ts",
     "src/lib/resume*.ts",
     "src/lib/server/**",
-    "src/services/**",
     "src/store/**"
   ]
 }

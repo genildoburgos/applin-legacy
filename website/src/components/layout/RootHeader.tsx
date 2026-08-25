@@ -57,12 +57,10 @@ export default function RootHeader(_props?: RootHeaderProps) {
   const blogHref = getBlogHubPathForUiLocale(routeLocale);
   const homeHref = getInstitutionalRoutePath("home", routeLocale);
 
-  const isCanvasPage = pathname === "/canvas" || pathname.startsWith("/canvas/");
-  const isPedidoPage = pathname === "/pedido" || pathname.startsWith("/pedido/");
   const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
   const isFeedbackPage = pathname === "/feedback" || pathname.startsWith("/feedback/");
   const isUnsubscribePage = pathname === "/unsubscribe" || pathname.startsWith("/unsubscribe/");
-  const hideCTA = isCanvasPage || isPedidoPage || isAdminPage || isFeedbackPage || isUnsubscribePage;
+  const hideCTA = isAdminPage || isFeedbackPage || isUnsubscribePage;
 
   /* Main horizontal nav (desktop) */
   const navLinks: NavLink[] = [
@@ -154,7 +152,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
               <Suspense
                 fallback={
                   <Link
-                    href="https://services.applin.com.br/servicos"
+                    href="/"
                     className="inline-flex items-center rounded-md px-4 py-2 text-sm font-bold"
                     style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
                   >
@@ -241,7 +239,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
             <Suspense
               fallback={
                 <Link
-                    href="https://services.applin.com.br/servicos"
+                    href="/"
                   className="flex w-full items-center justify-center rounded-md py-3 text-sm font-bold"
                   style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
                 >
