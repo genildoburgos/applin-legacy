@@ -25,9 +25,8 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 | `BillingModule` | `core/billing` | MP checkout, webhook, entrega, cupom admin |
 | `AuthModule` | `core/auth` | JWT admin, guards |
 | `LeadsModule` | `core/leads` | PLG lead capture + listagem admin |
-| `FeedbackModule` | `core/feedback` | Coleta de feedback pós-venda |
 | `MonitoringModule` | `core/monitoring` | Métricas sistema + HTTP + AI + Docker |
-| `AppConfigModule` | `core/app-config` | Configurações dinâmicas para o frontend |
+| `ConfigModule` | `core/config` | Configurações públicas para o frontend |
 | `HealthModule` | `core/health` | Health check (`GET /health`) |
 | `AiModule` | `infrastructure/ai` | Gateway Gemini (rotação de chaves, fallback) |
 | `RendererModule` | `infrastructure/renderer` | PDF (Gotenberg) e DOCX |
