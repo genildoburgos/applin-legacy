@@ -336,7 +336,7 @@ export class MailService {
       subject: input.candidateName?.trim()
         ? `Seu material está pronto, ${input.candidateName.trim().split(/\s+/)[0]} | Applin`
         : 'Seu material está pronto | Applin',
-      type: 'kit_delivery',
+      type: 'service_delivery',
       html: buildKitDeliveryHtml({
         attachments: attachmentMetadata,
         candidateName: input.candidateName,

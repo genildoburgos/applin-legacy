@@ -36,8 +36,8 @@ interface GenerationFailure {
 type GenerationResult = GenerationSuccess | GenerationFailure;
 
 @Injectable()
-export class KitEngineService {
-  private readonly logger = new Logger(KitEngineService.name);
+export class ServiceEngineService {
+  private readonly logger = new Logger(ServiceEngineService.name);
   constructor(
     private readonly repository: KitRepository,
     private readonly stateMachine: KitStateMachineService,
@@ -57,7 +57,7 @@ export class KitEngineService {
     const kit = await this.repository.requireKit(kitId);
     const service = resolveServiceProductSnapshot(kit.serviceId);
     const startedAt = Date.now();
-    this.monitoring?.trackKitGenerationStarted(kit.kitId, kit.userId, kit.serviceId);
+    this.monitoring?.trackServiceGenerationStarted(kit.kitId, kit.userId, kit.serviceId);
     if (kit.status === "PENDING")
       await this.stateMachine.transitionKitStatus(
         kitId,
@@ -73,7 +73,7 @@ export class KitEngineService {
       serviceId: service.productId,
       serviceTitle: service.title,
       serviceKind: service.kind,
-      kitId,
+      serviceInstanceId: kitId,
       materials,
       materialCount: materials.length,
     }));
@@ -88,8 +88,8 @@ export class KitEngineService {
       jobDescription = context.jobDescription;
     } catch (error: unknown) {
       this.logger.warn(JSON.stringify({
-        event: 'KIT_RESUME_CONTEXT_UNAVAILABLE',
-        kitId,
+        event: 'SERVICE_RESUME_CONTEXT_UNAVAILABLE',
+        serviceInstanceId: kitId,
         resumeId: current.resumeId,
         error: error instanceof Error ? error.message : String(error),
       }));
@@ -160,8 +160,8 @@ export class KitEngineService {
       );
     for (const failure of unexpectedFailures) {
       this.logger.error(JSON.stringify({
-        event: 'KIT_MATERIAL_UNEXPECTED_FAILURE',
-        kitId,
+        event: 'SERVICE_MATERIAL_UNEXPECTED_FAILURE',
+        serviceInstanceId: kitId,
         material: failure.material,
         error: this.errorDetails(failure.result.reason),
       }));
@@ -214,13 +214,13 @@ export class KitEngineService {
       event: 'SERVICE_MATERIALS_RESULT',
       serviceId: service.productId,
       serviceTitle: service.title,
-      kitId,
+      serviceInstanceId: kitId,
       completedMaterials: materialTypes,
       failedMaterials,
     }));
     const status = completed.status === 'COMPLETED' ? 'COMPLETED' : 'FAILED';
-    this.monitoring?.trackKitGenerationCompleted(kitId, Date.now() - startedAt, status, materialTypes);
-    this.logger.log(JSON.stringify({ event: `SERVICE_GENERATION_${status}`, serviceId: service.productId, serviceTitle: service.title, kitId, durationMs: Date.now() - startedAt, materialsGenerated: materialTypes }));
+    this.monitoring?.trackServiceGenerationCompleted(kitId, Date.now() - startedAt, status, materialTypes);
+    this.logger.log(JSON.stringify({ event: `SERVICE_GENERATION_${status}`, serviceId: service.productId, serviceTitle: service.title, serviceInstanceId: kitId, durationMs: Date.now() - startedAt, materialsGenerated: materialTypes }));
   }
 
   async retryMaterial(
@@ -309,8 +309,8 @@ export class KitEngineService {
     ];
     if (!existing || existing.status === "COMPLETED") {
       this.logger.warn(JSON.stringify({
-        event: 'KIT_MATERIAL_SKIPPED',
-        kitId: kit.kitId,
+        event: 'SERVICE_MATERIAL_SKIPPED',
+        serviceInstanceId: kit.kitId,
         material,
         reason: !existing ? 'MATERIAL_NOT_REGISTERED' : 'ALREADY_COMPLETED',
       }));
@@ -318,8 +318,8 @@ export class KitEngineService {
     }
     const materialStartedAt = Date.now();
     this.logger.log(JSON.stringify({
-      event: 'KIT_MATERIAL_STARTED',
-      kitId: kit.kitId,
+      event: 'SERVICE_MATERIAL_STARTED',
+      serviceInstanceId: kit.kitId,
       material,
       previousStatus: existing.status,
     }));
@@ -348,16 +348,16 @@ export class KitEngineService {
           s3Key: deliveryKey, artifactType: material === MaterialType.PDF ? 'PDF' : 'DOCX', contentType: material === MaterialType.PDF ? KIT_ARTIFACT_CONTENT_TYPES.PDF : KIT_ARTIFACT_CONTENT_TYPES.DOCX, schemaVersion: 1, generatedAt: Date.now(), error: null,
         });
         this.logger.log(JSON.stringify({
-          event: 'KIT_MATERIAL_COMPLETED',
-          kitId: kit.kitId,
+          event: 'SERVICE_MATERIAL_COMPLETED',
+          serviceInstanceId: kit.kitId,
           material,
           durationMs: Date.now() - materialStartedAt,
           s3Key,
         }));
       } catch (error: unknown) {
         this.logger.error(JSON.stringify({
-          event: 'KIT_MATERIAL_FAILED',
-          kitId: kit.kitId,
+          event: 'SERVICE_MATERIAL_FAILED',
+          serviceInstanceId: kit.kitId,
           material,
           stage: 'ARTIFACT_GENERATION',
           durationMs: Date.now() - materialStartedAt,
@@ -381,8 +381,8 @@ export class KitEngineService {
     );
     if (!result.ok) {
       this.logger.error(JSON.stringify({
-        event: 'KIT_MATERIAL_FAILED',
-        kitId: kit.kitId,
+        event: 'SERVICE_MATERIAL_FAILED',
+        serviceInstanceId: kit.kitId,
         material,
         stage: 'AGENT_GENERATION',
         durationMs: Date.now() - materialStartedAt,
@@ -428,8 +428,8 @@ export class KitEngineService {
         },
       );
       this.logger.log(JSON.stringify({
-        event: 'KIT_MATERIAL_COMPLETED',
-        kitId: kit.kitId,
+        event: 'SERVICE_MATERIAL_COMPLETED',
+        serviceInstanceId: kit.kitId,
         material,
         durationMs: Date.now() - materialStartedAt,
         s3Key: key,
@@ -437,8 +437,8 @@ export class KitEngineService {
       return result.value;
     } catch (error: unknown) {
       this.logger.error(JSON.stringify({
-        event: 'KIT_MATERIAL_FAILED',
-        kitId: kit.kitId,
+        event: 'SERVICE_MATERIAL_FAILED',
+        serviceInstanceId: kit.kitId,
         material,
         stage: 'MATERIAL_PERSISTENCE',
         durationMs: Date.now() - materialStartedAt,

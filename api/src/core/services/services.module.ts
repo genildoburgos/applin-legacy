@@ -8,7 +8,7 @@ import { DeliveryFailureRepository } from './dlq.repository';
 import { KitStateMachineService } from './service-state-machine.service';
 import { ApplicationTextsAgentService } from './agents/application-texts-agent.service';
 import { InterviewScriptAgentService } from './agents/interview-script-agent.service';
-import { KitEngineService } from './service-engine.service';
+import { ServiceEngineService } from './service-engine.service';
 import { DeliveryService } from './delivery.service';
 import { KitRecoveryService } from './service-recovery.service';
 import { RendererModule } from '../../infrastructure/renderer/renderer.module';
@@ -32,7 +32,7 @@ import { KitDeliveryArtifactService } from './service-delivery-artifact.service'
     KitStateMachineService,
     ApplicationTextsAgentService,
     InterviewScriptAgentService,
-    KitEngineService,
+    ServiceEngineService,
     DeliveryService,
     KitRecoveryService,
     KitCandidateService,
@@ -46,7 +46,7 @@ import { KitDeliveryArtifactService } from './service-delivery-artifact.service'
   exports: [
     KitRepository,
     DeliveryFailureRepository,
-    KitEngineService,
+    ServiceEngineService,
     DeliveryService,
     KitCandidateService,
     KitCandidatePipelineService,

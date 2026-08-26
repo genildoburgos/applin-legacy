@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { KitRepository } from './service.repository';
 import { DeliveryFailureRepository } from './dlq.repository';
-import { KitEngineService } from './service-engine.service';
+import { ServiceEngineService } from './service-engine.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import { getDeliveryDocumentsForPlan } from './catalog/delivery.catalog';
@@ -23,7 +23,7 @@ export class DeliveryService {
     @Inject('DYNAMO_CLIENT') private readonly client: DynamoDBDocumentClient,
     private readonly kits: KitRepository,
     private readonly failures: DeliveryFailureRepository,
-    private readonly engine: KitEngineService,
+    private readonly engine: ServiceEngineService,
     private readonly mail: MailService,
     private readonly s3: S3Service,
     private readonly candidateService: KitCandidateService,
@@ -114,8 +114,8 @@ export class DeliveryService {
       };
     }));
     const totalBytes = attachments.reduce((total, item) => total + item.content.byteLength, 0);
-    const maxBytes = Number(process.env.KIT_EMAIL_ATTACHMENTS_MAX_BYTES ?? 7 * 1024 * 1024);
-    if (totalBytes > maxBytes) throw new Error(`Kit attachments exceed configured email budget (${maxBytes} bytes)`);
+    const maxBytes = Number(process.env.SERVICE_EMAIL_ATTACHMENTS_MAX_BYTES ?? 7 * 1024 * 1024);
+    if (totalBytes > maxBytes) throw new Error(`Service attachments exceed configured email budget (${maxBytes} bytes)`);
     const personalization = await this.getDeliveryPersonalization(order);
     await this.mail.sendKitDeliveryEmail({
       to: order.email,
@@ -136,7 +136,7 @@ export class DeliveryService {
       return { candidateName: name || undefined, targetRole };
     } catch (error: unknown) {
       this.logger.warn(JSON.stringify({
-        event: 'KIT_DELIVERY_PERSONALIZATION_UNAVAILABLE',
+        event: 'SERVICE_DELIVERY_PERSONALIZATION_UNAVAILABLE',
         resumeId: order.resumeId,
         error: error instanceof Error ? error.message : String(error),
       }));
@@ -159,7 +159,7 @@ export class DeliveryService {
 
   private logServiceEvent(event: string, order: ServiceDeliveryOrder, serviceInstanceId: string, extra: Record<string, unknown> = {}, error = false): void {
     const product = resolveServiceProductSnapshot(order.serviceId);
-    const payload = { event, serviceId: product.productId, serviceTitle: product.title, serviceKind: product.kind, kitId: serviceInstanceId, orderId: order.orderId, ...extra };
+    const payload = { event, serviceId: product.productId, serviceTitle: product.title, serviceKind: product.kind, serviceInstanceId, orderId: order.orderId, ...extra };
     (error ? this.logger.error : this.logger.log).call(this.logger, JSON.stringify(payload));
   }
 }

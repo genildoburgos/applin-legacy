@@ -340,20 +340,20 @@ export class MonitoringService {
     this.logMetric('billing_paymentsFailed', 1);
   }
 
-  trackKitGenerationStarted(kitId: string, userId: string, planId: string): void {
+  trackServiceGenerationStarted(serviceInstanceId: string, userId: string, serviceId: string): void {
     this.kitMetrics.generationsStarted += 1;
-    this.logger.log(JSON.stringify({ event: 'KIT_GENERATION_STARTED', kitId, userId, planId, timestamp: Date.now(), status: 'STARTED' }));
+    this.logger.log(JSON.stringify({ event: 'SERVICE_GENERATION_STARTED', serviceInstanceId, userId, serviceId, timestamp: Date.now(), status: 'STARTED' }));
   }
 
-  trackKitGenerationCompleted(kitId: string, durationMs: number, status: 'COMPLETED' | 'FAILED', materialsGenerated: string[]): void {
+  trackServiceGenerationCompleted(serviceInstanceId: string, durationMs: number, status: 'COMPLETED' | 'FAILED', materialsGenerated: string[]): void {
     if (status === 'COMPLETED') this.kitMetrics.generationsCompleted += 1;
     else this.kitMetrics.generationsFailed += 1;
-    this.logger.log(JSON.stringify({ event: `KIT_GENERATION_${status}`, kitId, durationMs, status, materialsGenerated, timestamp: Date.now() }));
+    this.logger.log(JSON.stringify({ event: `SERVICE_GENERATION_${status}`, serviceInstanceId, durationMs, status, materialsGenerated, timestamp: Date.now() }));
   }
 
-  trackKitDeliveryCompleted(kitId: string, userId: string): void {
+  trackServiceDeliveryCompletedLegacy(serviceInstanceId: string, userId: string): void {
     this.kitMetrics.deliveriesCompleted += 1;
-    this.logger.log(JSON.stringify({ event: 'KIT_DELIVERY_COMPLETED', kitId, userId, timestamp: Date.now() }));
+    this.logger.log(JSON.stringify({ event: 'SERVICE_DELIVERY_COMPLETED', serviceInstanceId, userId, timestamp: Date.now() }));
   }
 
   trackServiceDeliveryCompleted(serviceInstanceId: string, userId: string, serviceId: string): void {
@@ -361,9 +361,9 @@ export class MonitoringService {
     this.logger.log(JSON.stringify({ event: 'SERVICE_DELIVERY_COMPLETED', serviceInstanceId, serviceId, userId, timestamp: Date.now() }));
   }
 
-  trackKitDeliveryFailed(kitId: string, orderId: string, retryCount: number, error: string): void {
+  trackServiceDeliveryFailedLegacy(serviceInstanceId: string, orderId: string, retryCount: number, error: string): void {
     this.kitMetrics.deliveriesFailed += 1;
-    this.logger.error(JSON.stringify({ event: 'KIT_DELIVERY_FAILED', kitId, orderId, retryCount, error, timestamp: Date.now() }));
+    this.logger.error(JSON.stringify({ event: 'SERVICE_DELIVERY_FAILED', serviceInstanceId, orderId, retryCount, error, timestamp: Date.now() }));
   }
 
   trackServiceDeliveryFailed(serviceInstanceId: string, orderId: string, retryCount: number, error: string, serviceId: string): void {
@@ -371,18 +371,18 @@ export class MonitoringService {
     this.logger.error(JSON.stringify({ event: 'SERVICE_DELIVERY_FAILED', serviceInstanceId, serviceId, orderId, retryCount, error, timestamp: Date.now() }));
   }
 
-  trackDlqEntry(kitId: string, orderId: string, retryCount: number, reason: string): void {
+  trackDlqEntry(serviceInstanceId: string, orderId: string, retryCount: number, reason: string): void {
     this.kitMetrics.dlqEntries += 1;
-    this.logger.error(JSON.stringify({ event: 'DLQ_ENTRY_CREATED', kitId, orderId, retryCount, reason, timestamp: Date.now() }));
+    this.logger.error(JSON.stringify({ event: 'DLQ_ENTRY_CREATED', serviceInstanceId, orderId, retryCount, reason, timestamp: Date.now() }));
   }
 
-  trackMaterialDownloaded(kitId: string, materialType: string, userId: string): void {
+  trackMaterialDownloaded(serviceInstanceId: string, materialType: string, userId: string): void {
     this.kitMetrics.downloadsServed += 1;
-    this.logger.log(JSON.stringify({ event: 'MATERIAL_DOWNLOADED', kitId, materialType, userId, timestamp: Date.now() }));
+    this.logger.log(JSON.stringify({ event: 'SERVICE_MATERIAL_DOWNLOADED', serviceInstanceId, materialType, userId, timestamp: Date.now() }));
   }
 
-  trackPaymentConfirmed(orderId: string, userId: string, planId: string | undefined, amount: number | undefined): void {
-    this.logger.log(JSON.stringify({ event: 'PAYMENT_CONFIRMED', orderId, userId, planId: planId ?? null, amount: amount ?? null, provider: 'MERCADO_PAGO', timestamp: Date.now() }));
+  trackPaymentConfirmed(orderId: string, userId: string, serviceId: string | undefined, amount: number | undefined): void {
+    this.logger.log(JSON.stringify({ event: 'PAYMENT_CONFIRMED', orderId, userId, serviceId: serviceId ?? null, amount: amount ?? null, provider: 'MERCADO_PAGO', timestamp: Date.now() }));
   }
 
   /**
