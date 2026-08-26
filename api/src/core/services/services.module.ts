@@ -16,7 +16,7 @@ import { KitCandidateService } from './kit-candidate.service';
 import { KitCandidatePipelineService } from './kit-candidate-pipeline.service';
 import { KitOptimizationService } from './kit-optimization.service';
 import { KitPreparationService } from './kit-preparation.service';
-import { KitsPublicController } from './kits-public.controller';
+import { KitsPublicController } from './services-public.controller';
 import { ExtractionAgentService } from './agents/extraction-agent.service';
 import { OptimizationAgentService } from './agents/optimization-agent.service';
 import { KitDeliveryArtifactService } from './kit-delivery-artifact.service';
@@ -54,4 +54,4 @@ import { KitDeliveryArtifactService } from './kit-delivery-artifact.service';
     KitPreparationService,
   ],
 })
-export class KitsModule {}
+export class ServicesModule {}

@@ -25,7 +25,7 @@ import { MonitoringService } from '../monitoring/monitoring.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
-import { KitCandidateService } from '../kits/kit-candidate.service';
+import { KitCandidateService } from '../services/kit-candidate.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import {
   SUPPORTED_RESUME_TEMPLATE_IDS,
@@ -45,10 +45,10 @@ import {
   type AttributionSnapshot,
   type AttributionTouch,
 } from '../../common/shared/attribution';
-import { resolvePlanById, type PlanId } from '../kits/catalog/plan.catalog';
-import { DeliveryService } from '../kits/delivery.service';
-import { KitPreparationService } from '../kits/kit-preparation.service';
-import { KitRepository } from '../kits/kit.repository';
+import { resolvePlanById, type PlanId } from '../services/catalog/plan.catalog';
+import { DeliveryService } from '../services/delivery.service';
+import { KitPreparationService } from '../services/kit-preparation.service';
+import { KitRepository } from '../services/kit.repository';
 interface AtsReport {
   alignmentScore: number;
   strengths: string[];
@@ -303,12 +303,12 @@ export class BillingService {
     let offer = plan ? { amount: plan.priceInCents / 100, currency: 'BRL' as const, offerTitle: plan.name, offerId: DEFAULT_OFFER_ID as OfferId, deliverables: legacyDeliverables(undefined), catalogVersion: plan.catalogVersion } : resolveOfferSnapshot(offerId, 'BRL');
     if (plan && this.kitRepository) {
       const completed = (await this.kitRepository.getKitsByResume(resumeId)).filter((kit) => kit.status === 'COMPLETED');
-      if (completed.some((kit) => kit.planId === plan.id)) throw new BadRequestException('Plano já adquirido para este currículo');
+      if (completed.some((kit) => kit.serviceId === plan.id)) throw new BadRequestException('Serviço já adquirido para este currículo');
       const rank: Partial<Record<PlanId, number>> = { CURRICULUM_PRO: 1, APPLICATION_KIT: 2, INTERVIEW_KIT: 3 };
       const lower = completed
-        .filter((kit) => rank[kit.planId] !== undefined && rank[plan.id] !== undefined && rank[kit.planId]! < rank[plan.id]!)
-        .sort((a, b) => rank[b.planId]! - rank[a.planId]!)[0];
-      if (lower) { upgradeFromPlanId = lower.planId; offer = { ...offer, amount: this.calculateUpgradePrice(lower.planId, plan.id) / 100 }; }
+        .filter((kit) => rank[kit.serviceId] !== undefined && rank[plan.id] !== undefined && rank[kit.serviceId]! < rank[plan.id]!)
+        .sort((a, b) => rank[b.serviceId]! - rank[a.serviceId]!)[0];
+      if (lower) { upgradeFromPlanId = lower.serviceId; offer = { ...offer, amount: this.calculateUpgradePrice(lower.serviceId, plan.id) / 100 }; }
     }
 
     // ── BYPASS GRATUITO POR CUPOM ADMINISTRATIVO ──────────────────────────────
@@ -938,7 +938,7 @@ export class BillingService {
         if (order.planId && this.deliveryService) {
           try {
             await this.kitPreparationService?.ensureCandidateReady(order.resumeId!);
-            const kit = await this.deliveryService.dispatchKitDelivery({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, planId: order.planId });
+            const kit = await this.deliveryService.dispatchService({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, serviceId: order.planId });
             return { received: true, credited: kit.status === 'COMPLETED' };
           } catch (error: unknown) {
             await this.markTransactionStatus(externalRef, 'CREDIT_FAILED', {

@@ -32,9 +32,9 @@ export interface KitArtifactRecord {
 }
 export interface KitRecord {
   kitId: string;
+  serviceId: PlanId;
   resumeId: string;
   userId: string;
-  planId: PlanId;
   targetLanguage?: 'pt' | 'en' | 'es';
   status: KitStatus;
   materials: Record<string, MaterialRecord>;
@@ -58,7 +58,7 @@ export interface DeliveryFailureRecord {
   kitId: string;
   orderId: string;
   userId: string;
-  planId: PlanId;
+  serviceId: PlanId;
   failedMaterials: MaterialType[];
   error: string;
   retryCount: number;

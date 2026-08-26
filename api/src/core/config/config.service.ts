@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService as NestConfigService } from '@nestjs/config';
 import { ConfigResponseDto } from './dto/config-response.dto';
-import { PLAN_CATALOG } from '../kits/catalog/plan.catalog';
+import { PLAN_CATALOG } from '../services/catalog/plan.catalog';
 import { resolveServiceProductSnapshot } from '../billing/catalog/product.catalog';
 
 const SUPPORT_WHATSAPP_URL_FALLBACK = 'https://wa.me/558796561296';

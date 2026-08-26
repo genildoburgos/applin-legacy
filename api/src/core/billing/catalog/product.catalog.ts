@@ -1,5 +1,5 @@
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
-import { MaterialType } from '../../kits/catalog/material-type';
+import { MaterialType } from '../../services/catalog/material-type';
 
 export type ServiceProductId =
   | 'RESUME_OPTIMIZATION'

@@ -29,7 +29,7 @@ export class KitRepository {
   async createKit(input: {
     resumeId: string;
     userId: string;
-    planId: PlanId;
+    serviceId: PlanId;
     targetLanguage?: 'pt' | 'en' | 'es';
     orderId?: string;
     sourceKitId?: string;
@@ -38,9 +38,9 @@ export class KitRepository {
     const now = Date.now();
     const kit: KitRecord = {
       kitId: `kit_${randomBytes(8).toString("hex")}`,
+      serviceId: input.serviceId,
       resumeId: input.resumeId,
       userId: input.userId,
-      planId: input.planId,
       targetLanguage: input.targetLanguage,
       status: "PENDING",
       materials: {},
@@ -51,7 +51,7 @@ export class KitRepository {
       sourceKitId: input.sourceKitId,
       jobDescription: input.jobDescription,
     };
-    for (const material of getMaterialsForPlan(input.planId))
+    for (const material of getMaterialsForPlan(input.serviceId))
       kit.materials[material] = {
         status: "PENDING",
         s3Key: null,

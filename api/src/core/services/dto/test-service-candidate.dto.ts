@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
-import type { PlanId } from '../catalog/plan.catalog';
+import type { ServiceProductId } from '../../billing/catalog/product.catalog';
 
 /**
  * Payload completo do endpoint manual de teste do Kit de Candidatura.
@@ -40,15 +40,6 @@ export class TestKitCandidateDto {
   })
   @IsOptional()
   @IsIn(['RESUME_OPTIMIZATION', 'RESUME_PDF', 'RESUME_ADAPTATION', 'COVER_LETTER', 'APPLICATION_MATERIALS', 'INTERVIEW_PREPARATION', 'APPLICATION_KIT', 'INTERVIEW_KIT'])
-  productId?: PlanId;
+  productId?: ServiceProductId;
 
-  @ApiPropertyOptional({
-    enum: ['CURRICULUM_PRO', 'APPLICATION_KIT', 'INTERVIEW_KIT'],
-    default: 'APPLICATION_KIT',
-    example: 'APPLICATION_KIT',
-    description: 'Plano que define os materiais gerados e enviados no e-mail.',
-  })
-  @IsOptional()
-  @IsIn(['CURRICULUM_PRO', 'APPLICATION_KIT', 'INTERVIEW_KIT'])
-  planId?: PlanId;
 }
