@@ -4,7 +4,6 @@ import { S3Service } from '../s3.service';
 import { ConfigService } from '@nestjs/config';
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { InternalServerErrorException } from '@nestjs/common';
-import { Readable } from 'stream';
 
 const mockSend = jest.fn();
 jest.mock('@aws-sdk/client-s3', () => {
@@ -41,6 +40,7 @@ describe('S3Service', () => {
           provide: ConfigService,
           useValue: {
             getOrThrow: jest.fn((key: string) => mockConfig[key]),
+            get: jest.fn(() => undefined),
           },
         },
       ],
@@ -54,63 +54,24 @@ describe('S3Service', () => {
     expect(service).toBeDefined();
   });
 
-  it('builds a stable S3 delivery URL without a presigned expiry', () => {
-    expect(service.getPermanentDownloadUrl('kits/kit_abc/PDF.pdf')).toBe(
-      'https://mock-bucket.s3.us-east-1.amazonaws.com/kits/kit_abc/PDF.pdf',
-    );
-  });
-
-  it('encodes object key segments in a stable delivery URL', () => {
-    expect(service.getPermanentDownloadUrl('kits/kit abc/material final.json')).toBe(
-      'https://mock-bucket.s3.us-east-1.amazonaws.com/kits/kit%20abc/material%20final.json',
-    );
-  });
-
-  describe('uploadFile', () => {
-    const mockFile: Express.Multer.File = {
-      fieldname: 'file',
-      originalname: 'test-image.jpg',
-      encoding: '7bit',
-      mimetype: 'image/jpeg',
-      size: 12345,
-      buffer: Buffer.from('mock file content'),
-      stream: Readable.from([]),
-      destination: '',
-      filename: '',
-      path: '',
-    };
-    const pathPrefix = 'images/user-123';
-
-    it('should upload a file successfully and return its URL and key', async () => {
+  describe('uploadBufferWithKey', () => {
+    it('should upload a buffer and return only its private object key', async () => {
       mockSend.mockResolvedValue({});
-      const result = await service.uploadFile(mockFile, pathPrefix);
+
+      await expect(
+        service.uploadBufferWithKey(
+          Buffer.from('content'),
+          'kits/kit-1/file.pdf',
+          'application/pdf',
+        ),
+      ).resolves.toEqual({ key: 'kits/kit-1/file.pdf' });
+
       expect(PutObjectCommand).toHaveBeenCalledWith(
         expect.objectContaining({
-          Bucket: mockConfig.PROVIDER_BUCKET,
-          Body: mockFile.buffer,
-          ContentType: mockFile.mimetype,
+          Key: 'kits/kit-1/file.pdf',
+          ContentType: 'application/pdf',
         }),
       );
-      expect(result.url).toContain(`https://${mockConfig.PROVIDER_BUCKET}.s3.${mockConfig.AWS_REGION}.amazonaws.com`);
-      expect(result.key).toContain(`${pathPrefix}/`);
-      expect(result.key).toContain('.jpg');
-      expect(mockSend).toHaveBeenCalledTimes(1);
-    });
-
-    it('should throw an InternalServerErrorException if the S3 upload fails', async () => {
-      // =================================================================
-      // CORREÇÃO AQUI: Silenciar o console.error para este teste
-      // =================================================================
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
-      mockSend.mockRejectedValue(new Error('S3 Error'));
-
-      await expect(service.uploadFile(mockFile, pathPrefix)).rejects.toThrow(
-        new InternalServerErrorException('Error uploading file'),
-      );
-        
-      // Restaura a função original do console.error
-      consoleErrorSpy.mockRestore();
     });
   });
 
@@ -128,18 +89,14 @@ describe('S3Service', () => {
     });
 
     it('should throw an InternalServerErrorException if the S3 delete fails', async () => {
-      // =================================================================
-      // CORREÇÃO AQUI: Silenciar o console.error para este teste
-      // =================================================================
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
+
       mockSend.mockRejectedValue(new Error('S3 Error'));
-      
+
       await expect(service.deleteFile(fileKey)).rejects.toThrow(
         new InternalServerErrorException('Error deleting file'),
       );
-      
-      // Restaura a função original do console.error
+
       consoleErrorSpy.mockRestore();
     });
   });

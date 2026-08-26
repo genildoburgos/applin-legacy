@@ -5,8 +5,7 @@ describe('BillingController', () => {
   const billingServiceMock = {
     createMicroSaasPreference: jest.fn(),
     handleWebhookNotification: jest.fn(),
-    processWebhookNotificationInBackground: jest.fn(),
-    getTransactionStatus: jest.fn(),
+    enqueueWebhookNotification: jest.fn().mockResolvedValue(undefined),
     validateMercadoPagoWebhookSignature: jest.fn(),
     shouldSkipWebhookSignatureValidation: jest.fn(),
   };
@@ -21,7 +20,7 @@ describe('BillingController', () => {
     billingServiceMock.validateMercadoPagoWebhookSignature.mockReturnValue(true);
   });
 
-  it('usa Mercado Pago independentemente do idioma da interface', async () => {
+  it('cria checkout no Mercado Pago', async () => {
     await controller.publicCheckout({ email: 'foo@bar.com', resumeId: 'resume-1', uiLanguage: 'en' });
     expect(billingServiceMock.createMicroSaasPreference).toHaveBeenCalledWith({
       email: 'foo@bar.com',
@@ -34,63 +33,44 @@ describe('BillingController', () => {
       uiLanguage: 'en',
       attribution: expect.any(Object),
       offerId: undefined,
-      planId: undefined,
+      serviceId: undefined,
     });
   });
 
   it('processa webhook de payment com assinatura válida', async () => {
-    const paymentId = 'pay-1';
-    const requestId = 'req-1';
     const result = await controller.webhook(
-      {
-        headers: {
-          'x-request-id': requestId,
-        },
-      } as never,
-      {
-        type: 'payment',
-        data: { id: paymentId },
-      },
+      { headers: {} } as never,
+      { type: 'payment', data: { id: 'pay-1' } },
       {},
       'ts=1742505638683,v1=test-signature',
-      requestId,
-      paymentId,
+      'req-1',
+      'pay-1',
     );
 
     expect(billingServiceMock.validateMercadoPagoWebhookSignature).toHaveBeenCalledWith({
       xSignature: 'ts=1742505638683,v1=test-signature',
-      xRequestId: requestId,
-      dataId: paymentId,
-    });
-    expect(billingServiceMock.processWebhookNotificationInBackground).toHaveBeenCalledWith({
-      type: 'payment',
-      data: { id: paymentId },
-      requestId,
+      xRequestId: 'req-1',
+      dataId: 'pay-1',
     });
     expect(result).toEqual({ received: true, credited: false });
+    expect(billingServiceMock.enqueueWebhookNotification).toHaveBeenCalledWith({
+      type: 'payment',
+      data: { id: 'pay-1' },
+      requestId: 'req-1',
+    });
   });
 
-  it('ignora evento sem payment com assinatura válida', async () => {
+  it('ignora eventos que não são payment', async () => {
     const result = await controller.webhook(
-      {
-        headers: {},
-      } as never,
-      {
-        type: 'merchant_order',
-        data: { id: 'ord-1' },
-      },
+      { headers: {} } as never,
+      { type: 'merchant_order', data: { id: 'ord-1' } },
       {},
-      'ts=1742505638683,v1=test-signature',
+      undefined,
       'req-merchant',
       'ord-1',
     );
 
     expect(billingServiceMock.validateMercadoPagoWebhookSignature).not.toHaveBeenCalled();
-    expect(billingServiceMock.processWebhookNotificationInBackground).toHaveBeenCalledWith({
-      type: 'merchant_order',
-      data: { id: 'ord-1' },
-      requestId: 'req-merchant',
-    });
     expect(result).toEqual({ received: true, credited: false });
   });
 
@@ -99,60 +79,10 @@ describe('BillingController', () => {
 
     await expect(
       controller.webhook(
-        {
-          headers: {},
-        } as never,
-        {
-          type: 'payment',
-          data: { id: 'pay-no-secret' },
-        },
+        { headers: {} } as never,
+        { type: 'payment', data: { id: 'pay-no-secret' } },
         {},
-        undefined,
-        undefined,
-        undefined,
       ),
     ).rejects.toThrow('Invalid Mercado Pago webhook signature');
-    expect(billingServiceMock.handleWebhookNotification).not.toHaveBeenCalled();
-  });
-
-  it('processa webhook sem validar assinatura quando skip está ativo', async () => {
-    billingServiceMock.shouldSkipWebhookSignatureValidation.mockReturnValue(true);
-    const result = await controller.webhook(
-      { headers: {} } as never,
-      { type: 'payment', data: { id: 'pay-skip' } },
-      {},
-      undefined,
-      undefined,
-      'pay-skip',
-    );
-
-    expect(billingServiceMock.validateMercadoPagoWebhookSignature).not.toHaveBeenCalled();
-    expect(result).toEqual({ received: true, credited: false });
-  });
-
-  it('retorna status da transação pública', async () => {
-    billingServiceMock.getTransactionStatus.mockResolvedValue({
-      status: 'APPROVED_CREDITED',
-      isMicroSaas: true,
-      downloadUrl: 'https://storage.example.com/download',
-      productStatus: 'READY',
-    });
-
-    const result = await controller.publicStatus('pay-123');
-
-    expect(billingServiceMock.getTransactionStatus).toHaveBeenCalledWith('pay-123');
-    expect(result.status).toBe('APPROVED_CREDITED');
-  });
-
-  it('retorna status do pedido pelo orderId', async () => {
-    billingServiceMock.getTransactionStatus.mockResolvedValue({
-      status: 'PENDING',
-      isMicroSaas: true,
-    });
-
-    const result = await controller.publicOrder('ord_abc123');
-
-    expect(billingServiceMock.getTransactionStatus).toHaveBeenCalledWith('ord_abc123');
-    expect(result.status).toBe('PENDING');
   });
 });

@@ -15,7 +15,7 @@ import { AppThrottlerGuard } from './common/guards/app-throttler.guard';
 import { OperationalEventsModule } from './common/operational-events/operational-events.module';
 import { HttpLoggingInterceptor } from './core/monitoring/http-logging.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
-import { KitsModule } from './core/kits/kits.module';
+import { ServicesModule } from './core/services/services.module';
 
 @Module({
   imports: [
@@ -31,7 +31,7 @@ import { KitsModule } from './core/kits/kits.module';
     ]),
     AiModule,
     DynamoDBModule,
-    KitsModule,
+    ServicesModule,
     AwsModule,
     RendererModule,
     BillingModule,

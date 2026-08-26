@@ -8,6 +8,8 @@ import {
 } from '@aws-sdk/client-sesv2';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
 import { LOGO_FULL_BASE64 } from './logo-base64';
+import type { KitDeliveryEmailInput, MailAttachment } from './mail.types';
+import { EmailCategory } from './mail.types';
 
 export interface SendMailInput {
   to: string | string[];
@@ -22,9 +24,8 @@ export interface SendMailInput {
   /** FROM customizado para separar reputação transacional vs marketing */
   from?: string;
   category?: EmailCategory;
+  attachments?: MailAttachment[];
 }
-
-export type EmailCategory = 'TRANSACTIONAL' | 'MARKETING';
 
 export function getEmailCategory(type: string): EmailCategory {
   const normalized = type.trim().toLowerCase();
@@ -43,7 +44,6 @@ import {
   buildKitDeliveryText,
   buildPaymentConfirmationHtml,
   buildPaymentConfirmationText,
-  KitDeliveryLink,
   MicroSaasDeliveryInput,
   OrderCreatedEmailInput,
   PaymentConfirmationEmailInput,
@@ -109,6 +109,7 @@ export class MailService {
   }
 
   private buildRawEmail(input: SendMailInput): string {
+    if (input.attachments?.length) return this.buildRawEmailWithAttachments(input);
     const mixedBoundary = `----=_Part_Mixed_${Date.now()}_${Math.random().toString(36).substring(2)}`;
     const altBoundary = `----=_Part_Alt_${Date.now()}_${Math.random().toString(36).substring(2)}`;
     const toHeader = Array.isArray(input.to) ? input.to.join(', ') : input.to;
@@ -192,6 +193,47 @@ export class MailService {
     }
   }
 
+  private buildRawEmailWithAttachments(input: SendMailInput): string {
+    const mixedBoundary = `----=_Part_Mixed_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+    const altBoundary = `----=_Part_Alt_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+    const relatedBoundary = `----=_Part_Related_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+    const toHeader = Array.isArray(input.to) ? input.to.join(', ') : input.to;
+    const fromAddress = this.resolveFrom(input);
+    const headers = [
+      `From: ${fromAddress}`, `To: ${toHeader}`,
+      `Subject: =?UTF-8?B?${Buffer.from(input.subject).toString('base64')}?=`,
+      `Reply-To: ${input.replyTo || 'suporte@applin.com.br'}`, 'MIME-Version: 1.0',
+      `Content-Type: multipart/mixed; boundary="${mixedBoundary}"`, '',
+    ];
+    if (input.headers) {
+      headers.splice(headers.length - 1, 0, ...Object.entries(input.headers).map(([key, value]) => `${key}: ${value}`));
+    }
+    const bodyBoundary = input.html.includes('cid:logo-full') ? relatedBoundary : altBoundary;
+    const bodyParts = [
+      `--${mixedBoundary}`,
+      `Content-Type: ${input.html.includes('cid:logo-full') ? `multipart/related; boundary="${relatedBoundary}"` : `multipart/alternative; boundary="${altBoundary}"`}`,
+      '',
+      `--${bodyBoundary}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
+      Buffer.from(input.text ?? '').toString('base64'),
+      `--${bodyBoundary}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
+      Buffer.from(input.html).toString('base64'),
+    ];
+    if (input.html.includes('cid:logo-full')) {
+      bodyParts.push(`--${bodyBoundary}`, 'Content-Type: image/png; name="logo-full.png"', 'Content-Transfer-Encoding: base64', 'Content-ID: <logo-full>', 'Content-Disposition: inline; filename="logo-full.png"', '', ...this.wrapBase64(Buffer.from(LOGO_FULL_BASE64, 'base64')));
+    }
+    bodyParts.push(`--${bodyBoundary}--`);
+    for (const attachment of input.attachments ?? []) {
+      const filename = attachment.filename.replace(/[\r\n"\\]/g, '_');
+      bodyParts.push(`--${mixedBoundary}`, `Content-Type: ${attachment.contentType}; name="${filename}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename="${filename}"`, '', ...this.wrapBase64(attachment.content));
+    }
+    bodyParts.push(`--${mixedBoundary}--`);
+    return [...headers, ...bodyParts].join('\r\n');
+  }
+
+  private wrapBase64(content: Buffer): string[] {
+    return (content.toString('base64').match(/.{1,76}/g) ?? ['']);
+  }
+
   async sendEmail(input: SendMailInput): Promise<void> {
     const emailType = input.type || 'unknown';
     const category = input.category ?? getEmailCategory(emailType);
@@ -207,8 +249,9 @@ export class MailService {
     try {
       const hasHeaders = input.headers && Object.keys(input.headers).length > 0;
       const hasLogo = input.html && input.html.includes('cid:logo-full');
+      const hasAttachments = Boolean(input.attachments?.length);
 
-      if (hasHeaders || hasLogo) {
+      if (hasHeaders || hasLogo || hasAttachments) {
         const rawMessage = this.buildRawEmail(input);
         const command = new SendRawEmailCommand({
           RawMessage: {
@@ -266,70 +309,68 @@ export class MailService {
 
   async sendCategorizedEmail(input: SendMailInput & { category: EmailCategory }): Promise<void> {
     return this.sendEmail(input);
-  }
-
-  async sendMicroSaasDeliveryEmail(input: MicroSaasDeliveryInput): Promise<void> {
-    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+  }  async sendMicroSaasDeliveryEmail(input: MicroSaasDeliveryInput): Promise<void> {
     const isPdfOnly = input.offerId === 'PDF_ONLY' || input.offerId === 'resume_pdf';
-    const subjects = isPdfOnly ? {
-      pt: 'Seu currículo em PDF está pronto! - Applin',
-      en: 'Your PDF resume is ready! - Applin',
-      es: '¡Tu currículum en PDF está listo! - Applin'
-    } : {
-      pt: 'Seu currículo completo está pronto! - Applin',
-      en: 'Your complete resume is ready! - Applin',
-      es: '¡Tu currículum completo está listo! - Applin'
-    };
+    const subject = isPdfOnly
+      ? 'Seu currículo em PDF está pronto | Applin'
+      : 'Seu currículo otimizado está pronto | Applin';
+
     await this.sendEmail({
       to: input.to,
-      subject: subjects[lang],
+      subject,
       type: 'micro_saas_delivery',
       html: buildMicroSaasDeliveryHtml(input),
       text: buildMicroSaasDeliveryText(input),
     });
   }
 
-  async sendKitDeliveryEmail(input: { to: string; links: KitDeliveryLink[]; idempotencyKey?: string }): Promise<void> {
+  async sendKitDeliveryEmail(input: KitDeliveryEmailInput): Promise<void> {
+    const attachmentMetadata = input.attachments.map(({ filename, label, sizeBytes }) => ({
+      filename,
+      label: label ?? filename,
+      sizeBytes,
+    }));
+
     await this.sendEmail({
       to: input.to,
-      subject: 'Seu Kit de Carreira está pronto',
+      subject: input.candidateName?.trim()
+        ? `Seu material está pronto, ${input.candidateName.trim().split(/\s+/)[0]} | Applin`
+        : 'Seu material está pronto | Applin',
       type: 'kit_delivery',
-      html: buildKitDeliveryHtml(input.links),
-      text: buildKitDeliveryText(input.links),
+      html: buildKitDeliveryHtml({
+        attachments: attachmentMetadata,
+        candidateName: input.candidateName,
+        targetRole: input.targetRole,
+        supportWhatsAppUrl: input.supportWhatsAppUrl ?? process.env.SUPPORT_WHATSAPP_URL,
+      }),
+      text: buildKitDeliveryText({
+        attachments: attachmentMetadata,
+        candidateName: input.candidateName,
+        targetRole: input.targetRole,
+        supportWhatsAppUrl: input.supportWhatsAppUrl ?? process.env.SUPPORT_WHATSAPP_URL,
+      }),
+      attachments: input.attachments,
       idempotencyKey: input.idempotencyKey,
     });
   }
 
   async sendOrderCreatedEmail(input: OrderCreatedEmailInput): Promise<void> {
-    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
-    const subjects = {
-      pt: 'Seu pedido foi criado — acesse aqui para baixar',
-      en: 'Your order was created — access here to download',
-      es: 'Tu pedido ha sido creado — accede aquí para descargar'
-    };
     await this.sendEmail({
       to: input.to,
       type: 'order_created',
-      subject: subjects[lang],
+      subject: 'Acesse seu pedido | Applin',
       html: buildOrderCreatedHtml(input),
       text: buildOrderCreatedText(input),
     });
   }
 
   async sendPaymentConfirmationEmail(input: PaymentConfirmationEmailInput): Promise<void> {
-    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
-    const subjects = {
-      pt: 'Pagamento confirmado — sua geração já começou - Applin',
-      en: 'Payment confirmed — generation has started - Applin',
-      es: 'Pago confirmado — la generación ya comenzó - Applin',
-    };
     await this.sendEmail({
       to: input.to,
       type: 'payment_confirmation',
-      subject: subjects[lang],
+      subject: 'Pagamento confirmado — gerando seu currículo | Applin',
       html: buildPaymentConfirmationHtml(input),
       text: buildPaymentConfirmationText(input),
     });
   }
-
 }

@@ -158,8 +158,19 @@ export class CreatePublicCheckoutDto {
   @IsIn(['pt', 'en', 'es'])
   uiLanguage?: string;
 
-  @IsOptional()
   @IsString()
-  @IsIn(['CURRICULUM_PRO', 'APPLICATION_KIT', 'INTERVIEW_KIT'])
-  planId?: 'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERVIEW_KIT';
+  @IsIn([
+    'RESUME_OPTIMIZATION', 'RESUME_PDF', 'RESUME_ADAPTATION', 'COVER_LETTER',
+    'APPLICATION_MATERIALS', 'INTERVIEW_PREPARATION', 'APPLICATION_KIT', 'INTERVIEW_KIT',
+  ])
+  serviceId!:
+    | 'RESUME_OPTIMIZATION'
+    | 'RESUME_PDF'
+    | 'RESUME_ADAPTATION'
+    | 'COVER_LETTER'
+    | 'APPLICATION_MATERIALS'
+    | 'INTERVIEW_PREPARATION'
+    | 'APPLICATION_KIT'
+    | 'INTERVIEW_KIT';
+
 }
