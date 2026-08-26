@@ -6,8 +6,6 @@ import { MailModule } from '../../infrastructure/mail/mail.module';
 import { KitRepository } from './kit.repository';
 import { DeliveryFailureRepository } from './dlq.repository';
 import { KitStateMachineService } from './kit-state-machine.service';
-import { AtsReportAgentService } from './agents/ats-report-agent.service';
-import { CoverLetterAgentService } from './agents/cover-letter-agent.service';
 import { ApplicationTextsAgentService } from './agents/application-texts-agent.service';
 import { InterviewScriptAgentService } from './agents/interview-script-agent.service';
 import { KitEngineService } from './kit-engine.service';
@@ -32,8 +30,6 @@ import { KitDeliveryArtifactService } from './kit-delivery-artifact.service';
     KitRepository,
     DeliveryFailureRepository,
     KitStateMachineService,
-    AtsReportAgentService,
-    CoverLetterAgentService,
     ApplicationTextsAgentService,
     InterviewScriptAgentService,
     KitEngineService,

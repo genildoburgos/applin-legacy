@@ -529,10 +529,11 @@ export class KitEngineService {
         if (!applicationMaterialsPromise) throw new BadRequestException('Application materials context is unavailable');
         return (await applicationMaterialsPromise).coverLetter;
       case MaterialType.WHATSAPP_MESSAGE:
-      case MaterialType.EMAIL_TEXT:
+      case MaterialType.EMAIL_TEXT: {
         if (!applicationMaterialsPromise) throw new BadRequestException('Application materials context is unavailable');
         const application = await applicationMaterialsPromise;
         return { whatsappMessage: application.whatsappMessage, emailSubject: application.emailSubject, emailBody: application.emailBody };
+      }
       case MaterialType.INTERVIEW_QUESTIONS:
       case MaterialType.SUGGESTED_ANSWERS:
       case MaterialType.OBJECTIONS:
