@@ -38,6 +38,13 @@ Formato obrigatório:
     "attentionPoints": ["string"],
     "recommendations": ["string"],
     "resultSummary": "string"
+  },
+  "compatibilityReport": {
+    "alignmentScore": 0,
+    "keywords": [],
+    "strengths": [],
+    "attentionPoints": [],
+    "recommendations": []
   }
 }
 
@@ -99,6 +106,13 @@ export interface OptimizeAndAnalyzeOutput {
     recommendations: string[];
     resultSummary?: string;
   };
+  compatibilityReport: {
+    alignmentScore: number;
+    keywords: string[];
+    strengths: string[];
+    attentionPoints: string[];
+    recommendations: string[];
+  };
   warnings: string[];
   model: string;
 }
@@ -145,7 +159,7 @@ ${buildLanguageDirective(input.targetLanguage)}`;
       { operation: 'optimize_and_analyze', resumeId: input.resumeId },
     );
 
-    const { resumeData: rawResumeData, analysis, warnings } = this.parseAndValidateOutput(parsed);
+    const { resumeData: rawResumeData, analysis, compatibilityReport, warnings } = this.parseAndValidateOutput(parsed);
     const normalized = normalizeAtsResumeData(rawResumeData, {
       preferredLang: input.targetLanguage,
     });
@@ -163,6 +177,7 @@ ${buildLanguageDirective(input.targetLanguage)}`;
     return {
       resumeData: normalized as unknown as AtsResumeData,
       analysis,
+      compatibilityReport,
       warnings,
       model,
     };
@@ -171,6 +186,7 @@ ${buildLanguageDirective(input.targetLanguage)}`;
   private parseAndValidateOutput(parsed: unknown): {
     resumeData: Record<string, unknown>;
     analysis: OptimizeAndAnalyzeOutput['analysis'];
+    compatibilityReport: OptimizeAndAnalyzeOutput['compatibilityReport'];
     warnings: string[];
   } {
     const warnings: string[] = [];
@@ -180,6 +196,7 @@ ${buildLanguageDirective(input.targetLanguage)}`;
       return {
         resumeData: {},
         analysis: this.getFallbackAnalysis(),
+        compatibilityReport: this.getFallbackCompatibilityReport(),
         warnings,
       };
     }
@@ -187,6 +204,7 @@ ${buildLanguageDirective(input.targetLanguage)}`;
     const root = parsed as Record<string, any>;
     const resumeData = root.optimizedResume || root.resume_data || root;
     const rawAnalysis = root.analysis || {};
+    const rawCompatibility = root.compatibilityReport || {};
 
     const analysis: OptimizeAndAnalyzeOutput['analysis'] = {
       alignmentScore: typeof rawAnalysis.alignmentScore === 'number' ? rawAnalysis.alignmentScore : 50,
@@ -220,9 +238,18 @@ ${buildLanguageDirective(input.targetLanguage)}`;
       );
     }
 
-    return { 
+    const compatibilityReport: OptimizeAndAnalyzeOutput['compatibilityReport'] = {
+      alignmentScore: this.clampScore(rawCompatibility.alignmentScore ?? analysis.alignmentScore),
+      keywords: this.strings(rawCompatibility.keywords),
+      strengths: this.strings(rawCompatibility.strengths, 3),
+      attentionPoints: this.strings(rawCompatibility.attentionPoints, 2),
+      recommendations: this.strings(rawCompatibility.recommendations, 2),
+    };
+
+    return {
       resumeData: typeof resumeData === 'object' && resumeData !== null ? resumeData : {}, 
-      analysis, 
+      analysis,
+      compatibilityReport,
       warnings 
     };
   }
@@ -235,6 +262,19 @@ ${buildLanguageDirective(input.targetLanguage)}`;
       attentionPoints: [],
       recommendations: [],
     };
+  }
+
+  private getFallbackCompatibilityReport(): OptimizeAndAnalyzeOutput['compatibilityReport'] {
+    return { alignmentScore: 50, keywords: [], strengths: [], attentionPoints: [], recommendations: [] };
+  }
+
+  private clampScore(value: unknown): number {
+    return Math.max(0, Math.min(100, Number(value) || 0));
+  }
+
+  private strings(value: unknown, limit?: number): string[] {
+    const values = Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+    return limit ? values.slice(0, limit) : values;
   }
 
   private sanitizeResultSummary(value: unknown): string | undefined {

@@ -3,12 +3,10 @@ import { S3Service } from "../../infrastructure/aws/s3/s3.service";
 import { AiGatewayService } from "../../infrastructure/ai/ai-gateway.service";
 import { KitRepository } from "./kit.repository";
 import { KitStateMachineService } from "./kit-state-machine.service";
-import { AtsReportAgentService } from "./agents/ats-report-agent.service";
-import { CoverLetterAgentService } from "./agents/cover-letter-agent.service";
 import { ApplicationTextsAgentService } from "./agents/application-texts-agent.service";
 import { InterviewScriptAgentService } from "./agents/interview-script-agent.service";
 import { getMaterialsForPlan, MaterialType } from "./catalog/plan.catalog";
-import type { AgentInput } from "./interfaces/agent-output.interfaces";
+import type { AgentInput, ApplicationMaterialsOutput } from "./interfaces/agent-output.interfaces";
 import type { KitRecord } from "./interfaces/kit.interfaces";
 import type {
   MaterialTelemetry,
@@ -21,6 +19,7 @@ import { DocxGeneratorService } from '../../infrastructure/renderer/services/doc
 import { KitDeliveryArtifactService } from './kit-delivery-artifact.service';
 import { KIT_ARTIFACT_CONTENT_TYPES } from './interfaces/kit.interfaces';
 import { OptimizationAgentService } from './agents/optimization-agent.service';
+import type { OptimizeAndAnalyzeOutput } from './agents/optimization-agent.service';
 
 interface GenerationSuccess {
   ok: true;
@@ -42,8 +41,6 @@ export class KitEngineService {
     private readonly stateMachine: KitStateMachineService,
     private readonly s3: S3Service,
     private readonly aiGateway: AiGatewayService,
-    private readonly atsAgent: AtsReportAgentService,
-    private readonly coverAgent: CoverLetterAgentService,
     private readonly textsAgent: ApplicationTextsAgentService,
     private readonly interviewAgent: InterviewScriptAgentService,
     private readonly pdfRenderer: PdfRendererService,
@@ -112,10 +109,10 @@ export class KitEngineService {
     // These material types are different projections of the same agent output.
     // Keep one in-flight request per kit instead of sending the same prompt once
     // for every material (especially important for the public test endpoint).
-    const applicationTextsPromise = materials.some((material) =>
-      material === MaterialType.WHATSAPP_MESSAGE || material === MaterialType.EMAIL_TEXT,
+    const applicationMaterialsPromise = materials.some((material) =>
+      [MaterialType.WHATSAPP_MESSAGE, MaterialType.EMAIL_TEXT, MaterialType.COVER_LETTER].includes(material),
     )
-      ? this.textsAgent.generate(input)
+      ? this.textsAgent.generateBundle(input)
       : undefined;
     const interviewPromise = materials.some((material) =>
       [
@@ -135,7 +132,7 @@ export class KitEngineService {
           material,
           input,
           optimizedResumePromise,
-          applicationTextsPromise,
+          applicationMaterialsPromise,
           interviewPromise,
         ),
       ),
@@ -222,13 +219,49 @@ export class KitEngineService {
       current.resumeId,
       current.jobDescription,
     );
-    await this.generateMaterial(current, materialType, {
+    const input: AgentInput = {
       candidateData: context.candidateData,
       jobDescription: context.jobDescription,
       companyName: null,
       resumeId: current.resumeId,
       targetLanguage: current.targetLanguage ?? 'pt',
-    });
+    };
+    const optimizedResumePromise = [
+      MaterialType.OPTIMIZED_RESUME,
+      MaterialType.ADAPTED_RESUME,
+      MaterialType.COMPATIBILITY_REPORT,
+    ].includes(materialType)
+      ? this.optimizationAgent.optimize({
+          resumeId: input.resumeId,
+          jobDescription: input.jobDescription ?? 'Objetivo profissional geral para otimização ATS.',
+          resumeData: input.candidateData,
+          targetLanguage: input.targetLanguage ?? 'pt',
+        })
+      : undefined;
+    const applicationMaterialsPromise = [
+      MaterialType.WHATSAPP_MESSAGE,
+      MaterialType.EMAIL_TEXT,
+      MaterialType.COVER_LETTER,
+    ].includes(materialType)
+      ? this.textsAgent.generateBundle(input)
+      : undefined;
+    const interviewPromise = [
+      MaterialType.INTERVIEW_QUESTIONS,
+      MaterialType.SUGGESTED_ANSWERS,
+      MaterialType.OBJECTIONS,
+      MaterialType.PERSONAL_PITCH_30S,
+      MaterialType.PERSONAL_PITCH_60S,
+    ].includes(materialType)
+      ? this.interviewAgent.generate(input)
+      : undefined;
+    await this.generateMaterial(
+      current,
+      materialType,
+      input,
+      optimizedResumePromise,
+      applicationMaterialsPromise,
+      interviewPromise,
+    );
     await this.stateMachine.reevaluateKitStatus(kitId);
   }
 
@@ -236,8 +269,8 @@ export class KitEngineService {
     kit: KitRecord,
     material: MaterialType,
     input: AgentInput,
-    optimizedResumePromise?: Promise<{ resumeData: unknown }>,
-    applicationTextsPromise?: Promise<unknown>,
+    optimizedResumePromise?: Promise<OptimizeAndAnalyzeOutput>,
+    applicationMaterialsPromise?: Promise<ApplicationMaterialsOutput>,
     interviewPromise?: Promise<unknown>,
   ): Promise<unknown | undefined> {
     const existing = (await this.repository.requireKit(kit.kitId)).materials[
@@ -311,7 +344,7 @@ export class KitEngineService {
         material,
         input,
         optimizedResumePromise,
-        applicationTextsPromise,
+        applicationMaterialsPromise,
         interviewPromise,
       ),
     );
@@ -471,8 +504,8 @@ export class KitEngineService {
   private async generateValue(
     material: MaterialType,
     input: AgentInput,
-    optimizedResumePromise?: Promise<{ resumeData: unknown }>,
-    applicationTextsPromise?: Promise<unknown>,
+    optimizedResumePromise?: Promise<OptimizeAndAnalyzeOutput>,
+    applicationMaterialsPromise?: Promise<ApplicationMaterialsOutput>,
     interviewPromise?: Promise<unknown>,
   ): Promise<unknown> {
     switch (material) {
@@ -490,13 +523,16 @@ export class KitEngineService {
           ],
         };
       case MaterialType.COMPATIBILITY_REPORT:
-        return this.atsAgent.generate(input);
+        if (!optimizedResumePromise) throw new BadRequestException('Resume optimization context is unavailable');
+        return (await optimizedResumePromise).compatibilityReport;
       case MaterialType.COVER_LETTER:
-        return this.coverAgent.generate(input);
+        if (!applicationMaterialsPromise) throw new BadRequestException('Application materials context is unavailable');
+        return (await applicationMaterialsPromise).coverLetter;
       case MaterialType.WHATSAPP_MESSAGE:
       case MaterialType.EMAIL_TEXT:
-        if (!applicationTextsPromise) throw new BadRequestException('Application texts context is unavailable');
-        return applicationTextsPromise;
+        if (!applicationMaterialsPromise) throw new BadRequestException('Application materials context is unavailable');
+        const application = await applicationMaterialsPromise;
+        return { whatsappMessage: application.whatsappMessage, emailSubject: application.emailSubject, emailBody: application.emailBody };
       case MaterialType.INTERVIEW_QUESTIONS:
       case MaterialType.SUGGESTED_ANSWERS:
       case MaterialType.OBJECTIONS:
