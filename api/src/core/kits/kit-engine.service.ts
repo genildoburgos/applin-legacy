@@ -99,9 +99,19 @@ export class KitEngineService {
       resumeId: current.resumeId,
       targetLanguage: current.targetLanguage ?? 'pt',
     };
+    const optimizedResumePromise = materials.some((material) =>
+      material === MaterialType.OPTIMIZED_RESUME || material === MaterialType.ADAPTED_RESUME,
+    )
+      ? this.optimizationAgent.optimize({
+          resumeId: input.resumeId,
+          jobDescription: input.jobDescription ?? 'Objetivo profissional geral para otimização ATS.',
+          resumeData: input.candidateData,
+          targetLanguage: input.targetLanguage ?? 'pt',
+        })
+      : undefined;
     const materialResults = await Promise.allSettled(
       materials.map((material) =>
-        this.generateMaterial(current, material, input),
+        this.generateMaterial(current, material, input, optimizedResumePromise),
       ),
     );
     const generatedValues = new Map<MaterialType, unknown>();
@@ -200,6 +210,7 @@ export class KitEngineService {
     kit: KitRecord,
     material: MaterialType,
     input: AgentInput,
+    optimizedResumePromise?: Promise<{ resumeData: unknown }>,
   ): Promise<unknown | undefined> {
     const existing = (await this.repository.requireKit(kit.kitId)).materials[
       material
@@ -268,7 +279,7 @@ export class KitEngineService {
     }
 
     const result = await this.executeWithTelemetry(input.resumeId, () =>
-      this.generateValue(material, input),
+      this.generateValue(material, input, optimizedResumePromise),
     );
     if (!result.ok) {
       this.logger.error(JSON.stringify({
@@ -426,17 +437,13 @@ export class KitEngineService {
   private async generateValue(
     material: MaterialType,
     input: AgentInput,
+    optimizedResumePromise?: Promise<{ resumeData: unknown }>,
   ): Promise<unknown> {
     switch (material) {
       case MaterialType.OPTIMIZED_RESUME:
       case MaterialType.ADAPTED_RESUME: {
-        const optimized = await this.optimizationAgent.optimize({
-          resumeId: input.resumeId,
-          jobDescription: input.jobDescription ?? 'Objetivo profissional geral para otimização ATS.',
-          resumeData: input.candidateData,
-          targetLanguage: input.targetLanguage ?? 'pt',
-        });
-        return optimized.resumeData;
+        if (!optimizedResumePromise) throw new BadRequestException('Resume optimization context is unavailable');
+        return (await optimizedResumePromise).resumeData;
       }
       case MaterialType.ATS_TEMPLATES:
         return {

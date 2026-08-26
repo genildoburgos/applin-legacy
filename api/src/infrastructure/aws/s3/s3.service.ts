@@ -47,7 +47,7 @@ export class S3Service{
         });
 
         try {
-            await this.s3Client.send(command);
+            await this.sendWithRetry(command, key);
             return { key };
         } catch (error) {
             this.logger.error(JSON.stringify({
@@ -86,6 +86,33 @@ export class S3Service{
         } catch (error) {
             this.logger.error('Error generating presigned url');
             throw new InternalServerErrorException('Error generating file access URL');
+        }
+    }
+
+    private async sendWithRetry(command: PutObjectCommand, key: string): Promise<void> {
+        const maxAttempts = Math.max(1, Number(this.configService.get<string>('S3_UPLOAD_MAX_ATTEMPTS') ?? 3));
+        const baseDelayMs = Math.max(100, Number(this.configService.get<string>('S3_RETRY_BASE_DELAY_MS') ?? 500));
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+            try {
+                await this.s3Client.send(command);
+                return;
+            } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                const code = (error as { code?: string; name?: string }).code ?? (error as { name?: string }).name;
+                const transient = ['EAI_AGAIN', 'ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'ServiceUnavailable', 'SlowDown'].some((value) => message.includes(value) || code === value);
+                if (!transient || attempt === maxAttempts) throw error;
+
+                this.logger.warn(JSON.stringify({
+                    event: 'S3_UPLOAD_RETRY',
+                    key,
+                    attempt,
+                    nextAttempt: attempt + 1,
+                    delayMs: baseDelayMs * 2 ** (attempt - 1),
+                    reason: message,
+                }));
+                await new Promise((resolve) => setTimeout(resolve, baseDelayMs * 2 ** (attempt - 1)));
+            }
         }
     }
 

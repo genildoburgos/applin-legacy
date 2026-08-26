@@ -40,6 +40,7 @@ describe('S3Service', () => {
           provide: ConfigService,
           useValue: {
             getOrThrow: jest.fn((key: string) => mockConfig[key]),
+            get: jest.fn(() => undefined),
           },
         },
       ],
