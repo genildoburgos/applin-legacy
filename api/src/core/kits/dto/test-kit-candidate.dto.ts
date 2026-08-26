@@ -33,12 +33,22 @@ export class TestKitCandidateDto {
   @IsIn(['pt', 'en', 'es'])
   targetLanguage: 'pt' | 'en' | 'es' = 'pt';
 
-  @ApiProperty({
+  @ApiPropertyOptional({
+    enum: ['RESUME_OPTIMIZATION', 'RESUME_PDF', 'RESUME_ADAPTATION', 'COVER_LETTER', 'APPLICATION_MATERIALS', 'INTERVIEW_PREPARATION', 'APPLICATION_KIT', 'INTERVIEW_KIT'],
+    default: 'APPLICATION_KIT',
+    description: 'Produto do catálogo a ser gerado e enviado por e-mail. Use para testar serviços individuais ou kits.',
+  })
+  @IsOptional()
+  @IsIn(['RESUME_OPTIMIZATION', 'RESUME_PDF', 'RESUME_ADAPTATION', 'COVER_LETTER', 'APPLICATION_MATERIALS', 'INTERVIEW_PREPARATION', 'APPLICATION_KIT', 'INTERVIEW_KIT'])
+  productId?: PlanId;
+
+  @ApiPropertyOptional({
     enum: ['CURRICULUM_PRO', 'APPLICATION_KIT', 'INTERVIEW_KIT'],
     default: 'APPLICATION_KIT',
     example: 'APPLICATION_KIT',
     description: 'Plano que define os materiais gerados e enviados no e-mail.',
   })
+  @IsOptional()
   @IsIn(['CURRICULUM_PRO', 'APPLICATION_KIT', 'INTERVIEW_KIT'])
-  planId: PlanId = 'APPLICATION_KIT';
+  planId?: PlanId;
 }

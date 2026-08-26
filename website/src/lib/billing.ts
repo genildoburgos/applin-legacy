@@ -4,7 +4,7 @@ const currencyFormatter = new Intl.NumberFormat('pt-BR', {
   minimumFractionDigits: 2,
 });
 
-const MICRO_SAAS_PRICE_ENV = parseFloat(process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE ?? '');
+const MICRO_SAAS_PRICE_ENV = parseFloat(process.env.NEXT_PUBLIC_SERVICE_RESUME_OPTIMIZATION_PRICE_BRL ?? '');
 const MICRO_SAAS_PRICE = Number.isFinite(MICRO_SAAS_PRICE_ENV) && MICRO_SAAS_PRICE_ENV > 0
   ? MICRO_SAAS_PRICE_ENV
   : 19;
@@ -42,8 +42,8 @@ export function formatCreditsExpiry(creditsExpiry: string | null): string {
   return `Expira em ${daysLeft} dias (${formattedDate})`;
 }
 
-const COMPLETE_PRICE = parseFloat(process.env.NEXT_PUBLIC_OFFER_COMPLETE_PRICE_BRL ?? '') || MICRO_SAAS_PRICE;
-const PDF_ONLY_PRICE = parseFloat(process.env.NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_BRL ?? '') || 9.90;
+const COMPLETE_PRICE = parseFloat(process.env.NEXT_PUBLIC_SERVICE_RESUME_OPTIMIZATION_PRICE_BRL ?? '') || MICRO_SAAS_PRICE;
+const PDF_ONLY_PRICE = parseFloat(process.env.NEXT_PUBLIC_SERVICE_RESUME_PDF_PRICE_BRL ?? '') || 9.90;
 
 export const OFFERS_PRICING = {
   COMPLETE: COMPLETE_PRICE,

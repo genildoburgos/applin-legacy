@@ -1,5 +1,6 @@
 import {
   Body,
+  BadRequestException,
   Controller,
   Get,
   HttpCode,
@@ -18,8 +19,9 @@ import { KitCandidatePipelineService } from './kit-candidate-pipeline.service';
 import { CreateKitPublicCandidateDto } from './dto/create-kit-public-candidate.dto';
 import { TestKitCandidateDto } from './dto/test-kit-candidate.dto';
 import { DeliveryService } from './delivery.service';
+import { resolveServiceProductSnapshot } from '../billing/catalog/product.catalog';
 
-@ApiTags('kits')
+@ApiTags('kits', 'services')
 @Controller('kits/public')
 export class KitsPublicController {
   constructor(
@@ -63,25 +65,27 @@ export class KitsPublicController {
   @Post('test-candidature')
   @Throttle({ default: { limit: 3, ttl: 3600000 } })
   @ApiOperation({
-    summary: 'Executar o fluxo completo de teste do Kit de Candidatura',
+    summary: 'Testar geração e envio de qualquer serviço ou kit',
     description:
       'Endpoint manual para testar o fluxo final sem checkout ou pagamento. ' +
       'Cria o snapshot do currículo, executa os agentes conforme o plano, gera os arquivos, ' +
-      'envia um e-mail com links S3 e retorna o resultado da entrega. Envie rawText ou file.',
+      'anexa os arquivos PDF/DOCX e envia o e-mail para o endereço informado. Não há link S3 na entrega. ' +
+      'Envie rawText ou file. Para produtos de candidatura e entrevista, informe também jobDescription.',
   })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     description: 'Dados do candidato e currículo base. O campo file é opcional quando rawText for informado.',
     schema: {
       type: 'object',
-      required: ['email', 'targetLanguage', 'planId'],
+      required: ['email', 'targetLanguage', 'productId'],
       properties: {
         email: { type: 'string', format: 'email', example: 'candidato@exemplo.com' },
         file: { type: 'string', format: 'binary', description: 'Arquivo PDF, DOCX ou TXT do currículo base.' },
         rawText: { type: 'string', example: 'Nome do candidato\nExperiência profissional...' },
         jobDescription: { type: 'string', example: 'Vaga de desenvolvedor backend com Node.js e AWS.' },
         targetLanguage: { type: 'string', enum: ['pt', 'en', 'es'], default: 'pt' },
-        planId: { type: 'string', enum: ['CURRICULUM_PRO', 'APPLICATION_KIT', 'INTERVIEW_KIT'], default: 'APPLICATION_KIT' },
+        productId: { type: 'string', enum: ['RESUME_OPTIMIZATION', 'RESUME_PDF', 'RESUME_ADAPTATION', 'COVER_LETTER', 'APPLICATION_MATERIALS', 'INTERVIEW_PREPARATION', 'APPLICATION_KIT', 'INTERVIEW_KIT'], default: 'APPLICATION_KIT', description: 'Produto individual ou kit que será executado.' },
+        planId: { type: 'string', enum: ['CURRICULUM_PRO', 'APPLICATION_KIT', 'INTERVIEW_KIT'], description: 'Campo legado. Use productId em novos testes.' },
       },
     },
   })
@@ -93,14 +97,20 @@ export class KitsPublicController {
     @Body(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
     body: TestKitCandidateDto,
   ) {
+    const productId = body.productId ?? body.planId ?? 'APPLICATION_KIT';
+    const product = resolveServiceProductSnapshot(productId);
+    const jobDescription = body.jobDescription?.trim() || undefined;
+    if (product.requiresJobDescription && !jobDescription) {
+      throw new BadRequestException(`jobDescription é obrigatório para o produto ${product.productId}`);
+    }
     const snapshot = await this.pipeline.create({
       email: body.email,
       rawText: body.rawText,
       fileBuffer: file?.buffer,
       mimeType: file?.mimetype,
-      jobDescription: body.jobDescription?.trim() || undefined,
+      jobDescription,
       targetLanguage: body.targetLanguage,
-      plan: body.planId === 'CURRICULUM_PRO' ? 'FREE' : 'PREMIUM',
+      plan: productId === 'CURRICULUM_PRO' ? 'FREE' : 'PREMIUM',
     });
     const orderId = `test_${snapshot.resumeId}`;
     const kit = await this.delivery.enqueueKitDelivery({
@@ -108,9 +118,9 @@ export class KitsPublicController {
       userId: snapshot.resumeId,
       email: body.email.trim().toLowerCase(),
       resumeId: snapshot.resumeId,
-      planId: body.planId,
+      planId: productId,
       targetLanguage: body.targetLanguage,
-      jobDescription: body.jobDescription?.trim() || undefined,
+      jobDescription,
     });
 
     return {
@@ -119,7 +129,8 @@ export class KitsPublicController {
       orderId,
       resumeId: snapshot.resumeId,
       kitId: kit.kitId,
-      planId: body.planId,
+      planId: productId,
+      productId,
       status: kit.status,
       emailSent: false,
       progressUrl: `/kits/public/${kit.kitId}`,
@@ -128,6 +139,11 @@ export class KitsPublicController {
   }
 
   @Get(':kitId')
+  @ApiOperation({
+    summary: 'Consultar geração e entrega do serviço',
+    description: 'Use o kitId retornado pelo endpoint de teste. Quando status for COMPLETED, os materiais foram gerados e o e-mail de entrega foi processado; FAILED indica que a entrega não foi concluída.',
+  })
+  @ApiResponse({ status: 200, description: 'Progresso, materiais gerados e artefatos de entrega.' })
   async getProgress(@Param('kitId') kitId: string) {
     const kit = await this.delivery.getKitProgress(kitId);
     const entries = Object.entries(kit.materials);

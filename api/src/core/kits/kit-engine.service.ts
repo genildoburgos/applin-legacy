@@ -98,7 +98,9 @@ export class KitEngineService {
       targetLanguage: current.targetLanguage ?? 'pt',
     };
     const optimizedResumePromise = materials.some((material) =>
-      material === MaterialType.OPTIMIZED_RESUME || material === MaterialType.ADAPTED_RESUME,
+      material === MaterialType.OPTIMIZED_RESUME ||
+      material === MaterialType.ADAPTED_RESUME ||
+      material === MaterialType.COMPATIBILITY_REPORT,
     )
       ? this.optimizationAgent.optimize({
           resumeId: input.resumeId,

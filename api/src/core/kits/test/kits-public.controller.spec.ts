@@ -29,7 +29,7 @@ describe('KitsPublicController', () => {
     }));
   });
 
-  it('runs the no-payment candidature test flow and returns generated S3 links', async () => {
+  it('runs the no-payment candidature test flow for a legacy plan alias', async () => {
     const pipeline = {
       create: jest.fn().mockResolvedValue({ resumeId: 'resume-test-1' }),
     };
@@ -74,5 +74,32 @@ describe('KitsPublicController', () => {
       targetLanguage: 'pt',
       jobDescription: 'Backend engineer',
     });
+  });
+
+  it('accepts an atomic catalog product and queues its email delivery', async () => {
+    const pipeline = { create: jest.fn().mockResolvedValue({ resumeId: 'resume-letter' }) };
+    const delivery = { enqueueKitDelivery: jest.fn().mockResolvedValue({ kitId: 'kit-letter', status: 'PENDING', materials: {} }) };
+    const controller = new KitsPublicController(pipeline as never, delivery as never);
+
+    await expect(controller.testCandidature(undefined, {
+      email: 'candidate@example.com',
+      rawText: 'Candidate resume',
+      jobDescription: 'Vaga de analista financeiro',
+      targetLanguage: 'pt',
+      productId: 'COVER_LETTER',
+    } as never)).resolves.toMatchObject({ productId: 'COVER_LETTER', kitId: 'kit-letter' });
+
+    expect(delivery.enqueueKitDelivery).toHaveBeenCalledWith(expect.objectContaining({
+      planId: 'COVER_LETTER',
+      jobDescription: 'Vaga de analista financeiro',
+    }));
+  });
+
+  it('rejects products that need a job description when it is missing', async () => {
+    const controller = new KitsPublicController({ create: jest.fn() } as never, {} as never);
+
+    await expect(controller.testCandidature(undefined, {
+      email: 'candidate@example.com', rawText: 'Candidate resume', targetLanguage: 'pt', productId: 'COVER_LETTER',
+    } as never)).rejects.toThrow('jobDescription');
   });
 });

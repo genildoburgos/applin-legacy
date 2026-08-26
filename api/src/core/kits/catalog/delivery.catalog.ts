@@ -152,6 +152,12 @@ export const KIT_DELIVERY_DOCUMENTS: Record<KitDeliveryDocumentId, KitDeliveryDo
 /** Matriz oficial dos arquivos que cada plano deve entregar ao cliente. */
 export const KIT_DELIVERY_PLAN_MATRIX: Record<PlanId, readonly KitDeliveryDocumentId[]> = {
   CURRICULUM_PRO: ['RESUME_PDF', 'RESUME_DOCX'],
+  RESUME_OPTIMIZATION: ['RESUME_PDF', 'RESUME_DOCX'],
+  RESUME_PDF: ['RESUME_PDF'],
+  RESUME_ADAPTATION: ['ADAPTED_RESUME_PDF', 'ADAPTED_RESUME_DOCX'],
+  COVER_LETTER: ['COVER_LETTER_PDF'],
+  APPLICATION_MATERIALS: ['APPLICATION_MATERIALS_PDF'],
+  INTERVIEW_PREPARATION: ['INTERVIEW_PREPARATION_PDF'],
   APPLICATION_KIT: [
     'RESUME_PDF',
     'RESUME_DOCX',
@@ -174,5 +180,7 @@ export const KIT_DELIVERY_PLAN_MATRIX: Record<PlanId, readonly KitDeliveryDocume
 export function getDeliveryDocumentsForPlan(
   planId: PlanId,
 ): readonly KitDeliveryDocumentDefinition[] {
-  return KIT_DELIVERY_PLAN_MATRIX[planId].map((documentId) => KIT_DELIVERY_DOCUMENTS[documentId]);
+  const documentIds = KIT_DELIVERY_PLAN_MATRIX[planId];
+  if (!documentIds) throw new Error(`No delivery manifest for product: ${planId}`);
+  return documentIds.map((documentId) => KIT_DELIVERY_DOCUMENTS[documentId]);
 }

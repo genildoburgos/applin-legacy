@@ -41,7 +41,7 @@ export const OFFERS_CATALOG: readonly OfferCatalogEntry[] = [
     id: 'COMPLETE',
     title: 'Currículo Otimizado (PDF + DOCX + Relatório ATS)',
     enabled: true,
-    prices: { BRL: 'BILLING_OFFER_COMPLETE_PRICE_BRL' },
+    prices: { BRL: 'BILLING_SERVICE_RESUME_OPTIMIZATION_PRICE_BRL' },
     deliverables: ['PDF', 'DOCX', 'ATS_REPORT'],
     catalogVersion: 1,
   },
@@ -49,7 +49,7 @@ export const OFFERS_CATALOG: readonly OfferCatalogEntry[] = [
     id: 'PDF_ONLY',
     title: 'Currículo Otimizado (PDF)',
     enabled: true,
-    prices: { BRL: 'BILLING_OFFER_PDF_ONLY_PRICE_BRL' },
+    prices: { BRL: 'BILLING_SERVICE_RESUME_PDF_PRICE_BRL' },
     deliverables: ['PDF'],
     catalogVersion: 1,
   },
@@ -59,7 +59,7 @@ export const OFFERS_CATALOG: readonly OfferCatalogEntry[] = [
     // The current delivery pipeline does not produce the cover letter and
     // interview script promised by this legacy offer.
     enabled: false,
-    prices: { BRL: 'BILLING_OFFER_PRO_INTERVIEW_PRICE_BRL' },
+    prices: { BRL: 'BILLING_SERVICE_INTERVIEW_KIT_PRICE_BRL' },
     deliverables: ['PDF', 'DOCX', 'ATS_REPORT', 'COVER_LETTER', 'INTERVIEW_SCRIPT'],
     catalogVersion: 1,
   },
@@ -84,15 +84,6 @@ export function resolveOfferSnapshot(
 
   const envName = offer.prices.BRL;
   let amountStr = process.env[envName];
-
-  // Fallbacks for environment pricing
-  if (!amountStr) {
-    if (offerId === 'COMPLETE') {
-      amountStr = process.env.BILLING_MICRO_SAAS_PRICE;
-    } else if (offerId === 'PDF_ONLY') {
-      amountStr = process.env.BILLING_RESUME_PDF_PRICE;
-    }
-  }
 
   const amount = Number(amountStr);
   if (!Number.isFinite(amount) || amount <= 0) {

@@ -82,6 +82,7 @@ export interface CreateMicroSaasPreferenceInput {
   uiLanguage?: string;
   attribution?: AttributionSnapshot;
   offerId?: string;
+  productId?: PlanId;
   planId?: PlanId;
 }
 
@@ -273,8 +274,10 @@ export class BillingService {
       uiLanguage,
       attribution: attributionInput,
       offerId,
-      planId,
+      productId,
+      planId: requestedPlanId,
     } = input;
+    const planId = productId ?? requestedPlanId;
 
     this.trace('CHECKOUT_PREFERENCE_START_MICRO_SAAS', {
       email,
@@ -301,8 +304,10 @@ export class BillingService {
     if (plan && this.kitRepository) {
       const completed = (await this.kitRepository.getKitsByResume(resumeId)).filter((kit) => kit.status === 'COMPLETED');
       if (completed.some((kit) => kit.planId === plan.id)) throw new BadRequestException('Plano já adquirido para este currículo');
-      const rank: Record<PlanId, number> = { CURRICULUM_PRO: 1, APPLICATION_KIT: 2, INTERVIEW_KIT: 3 };
-      const lower = completed.filter((kit) => rank[kit.planId] < rank[plan.id]).sort((a, b) => rank[b.planId] - rank[a.planId])[0];
+      const rank: Partial<Record<PlanId, number>> = { CURRICULUM_PRO: 1, APPLICATION_KIT: 2, INTERVIEW_KIT: 3 };
+      const lower = completed
+        .filter((kit) => rank[kit.planId] !== undefined && rank[plan.id] !== undefined && rank[kit.planId]! < rank[plan.id]!)
+        .sort((a, b) => rank[b.planId]! - rank[a.planId]!)[0];
       if (lower) { upgradeFromPlanId = lower.planId; offer = { ...offer, amount: this.calculateUpgradePrice(lower.planId, plan.id) / 100 }; }
     }
 

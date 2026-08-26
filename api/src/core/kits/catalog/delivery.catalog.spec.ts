@@ -68,4 +68,12 @@ describe('Kit delivery catalog', () => {
     expect(visibleText).not.toContain('compatibilidade');
     expect(visibleText).not.toContain('template');
   });
+
+  it('has a delivery manifest for every catalog product', () => {
+    const products = ['RESUME_OPTIMIZATION', 'RESUME_PDF', 'RESUME_ADAPTATION', 'COVER_LETTER', 'APPLICATION_MATERIALS', 'INTERVIEW_PREPARATION', 'APPLICATION_KIT', 'INTERVIEW_KIT'] as const;
+
+    for (const product of products) {
+      expect(getDeliveryDocumentsForPlan(product).length).toBeGreaterThan(0);
+    }
+  });
 });

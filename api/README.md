@@ -139,7 +139,6 @@ CI/CD automático via GitHub Actions (`.github/workflows/api-ci.yml`):
 | `GEMINI_API_KEY` / `GEMINI_API_KEY_2` | Chaves Google Gemini (rotação automática) |
 | `MERCADO_PAGO_ACCESS_TOKEN` | Token do Mercado Pago |
 | `BILLING_WEBHOOK_SECRET` | Secret HMAC-SHA256 para validação do webhook MP |
-| `BILLING_MICRO_SAAS_PRICE` | Preço em BRL (ex: `19.00`) |
 | `ADMIN_FREE_COUPON` | Cupom opcional e secreto para bypass administrativo gratuito |
 | `GOTENBERG_URL` | URL interna do Gotenberg (ex: `http://gotenberg:3000`) |
 | `AWS_REGION` | Região AWS |
