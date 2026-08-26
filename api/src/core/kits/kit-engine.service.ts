@@ -63,6 +63,13 @@ export class KitEngineService {
     const materials = getMaterialsForPlan(current.planId).filter(
       (type) => current.materials[type]?.status !== "COMPLETED",
     );
+    this.logger.log(JSON.stringify({
+      event: 'KIT_MATERIALS_SCHEDULED',
+      kitId,
+      planId: current.planId,
+      materials,
+      materialCount: materials.length,
+    }));
     let candidateData: Record<string, unknown> = {};
     let jobDescription: string | null = current.jobDescription ?? null;
     try {
@@ -86,14 +93,39 @@ export class KitEngineService {
       companyName: null,
       resumeId: current.resumeId,
     };
-    await Promise.allSettled(
+    const materialResults = await Promise.allSettled(
       materials.map((material) =>
         this.generateMaterial(current, material, input),
       ),
     );
+    const unexpectedFailures = materialResults
+      .map((result, index) => ({ result, material: materials[index] }))
+      .filter(
+        (entry): entry is {
+          result: PromiseRejectedResult;
+          material: MaterialType;
+        } => entry.result.status === 'rejected',
+      );
+    for (const failure of unexpectedFailures) {
+      this.logger.error(JSON.stringify({
+        event: 'KIT_MATERIAL_UNEXPECTED_FAILURE',
+        kitId,
+        material: failure.material,
+        error: this.errorDetails(failure.result.reason),
+      }));
+    }
     await this.stateMachine.reevaluateKitStatus(kitId);
     const completed = await this.repository.requireKit(kitId);
     const materialTypes = Object.entries(completed.materials).filter(([, material]) => material.status === 'COMPLETED').map(([type]) => type);
+    const failedMaterials = Object.entries(completed.materials)
+      .filter(([, material]) => material.status === 'FAILED')
+      .map(([type, material]) => ({ type, error: material.error ?? null }));
+    this.logger.log(JSON.stringify({
+      event: 'KIT_MATERIALS_RESULT',
+      kitId,
+      completedMaterials: materialTypes,
+      failedMaterials,
+    }));
     const status = completed.status === 'COMPLETED' ? 'COMPLETED' : 'FAILED';
     this.monitoring?.trackKitGenerationCompleted(kitId, Date.now() - startedAt, status, materialTypes);
     this.logger.log(JSON.stringify({ event: `KIT_GENERATION_${status}`, kitId, durationMs: Date.now() - startedAt, materialsGenerated: materialTypes }));
@@ -143,7 +175,22 @@ export class KitEngineService {
     const existing = (await this.repository.requireKit(kit.kitId)).materials[
       material
     ];
-    if (!existing || existing.status === "COMPLETED") return;
+    if (!existing || existing.status === "COMPLETED") {
+      this.logger.warn(JSON.stringify({
+        event: 'KIT_MATERIAL_SKIPPED',
+        kitId: kit.kitId,
+        material,
+        reason: !existing ? 'MATERIAL_NOT_REGISTERED' : 'ALREADY_COMPLETED',
+      }));
+      return;
+    }
+    const materialStartedAt = Date.now();
+    this.logger.log(JSON.stringify({
+      event: 'KIT_MATERIAL_STARTED',
+      kitId: kit.kitId,
+      material,
+      previousStatus: existing.status,
+    }));
     await this.stateMachine.transitionMaterialStatus(
       kit.kitId,
       material,
@@ -166,7 +213,22 @@ export class KitEngineService {
         await this.stateMachine.transitionMaterialStatus(kit.kitId, material, "PROCESSING", "COMPLETED", {
           s3Key, generatedAt: Date.now(), error: null,
         });
+        this.logger.log(JSON.stringify({
+          event: 'KIT_MATERIAL_COMPLETED',
+          kitId: kit.kitId,
+          material,
+          durationMs: Date.now() - materialStartedAt,
+          s3Key,
+        }));
       } catch (error: unknown) {
+        this.logger.error(JSON.stringify({
+          event: 'KIT_MATERIAL_FAILED',
+          kitId: kit.kitId,
+          material,
+          stage: 'ARTIFACT_GENERATION',
+          durationMs: Date.now() - materialStartedAt,
+          error: this.errorDetails(error),
+        }));
         await this.stateMachine.transitionMaterialStatus(kit.kitId, material, "PROCESSING", "FAILED", {
           error: error instanceof Error ? error.message : "Resume artifact generation failed",
         });
@@ -178,6 +240,15 @@ export class KitEngineService {
       this.generateValue(material, input),
     );
     if (!result.ok) {
+      this.logger.error(JSON.stringify({
+        event: 'KIT_MATERIAL_FAILED',
+        kitId: kit.kitId,
+        material,
+        stage: 'AGENT_GENERATION',
+        durationMs: Date.now() - materialStartedAt,
+        error: this.errorDetails(result.error),
+        telemetry: result.telemetry,
+      }));
       await this.stateMachine.transitionMaterialStatus(
         kit.kitId,
         material,
@@ -213,7 +284,23 @@ export class KitEngineService {
           telemetry: result.telemetry,
         },
       );
+      this.logger.log(JSON.stringify({
+        event: 'KIT_MATERIAL_COMPLETED',
+        kitId: kit.kitId,
+        material,
+        durationMs: Date.now() - materialStartedAt,
+        s3Key: key,
+      }));
     } catch (error: unknown) {
+      this.logger.error(JSON.stringify({
+        event: 'KIT_MATERIAL_FAILED',
+        kitId: kit.kitId,
+        material,
+        stage: 'MATERIAL_PERSISTENCE',
+        durationMs: Date.now() - materialStartedAt,
+        s3Key: `kits/${kit.kitId}/${material}.json`,
+        error: this.errorDetails(error),
+      }));
       await this.stateMachine.transitionMaterialStatus(
         kit.kitId,
         material,
@@ -232,6 +319,13 @@ export class KitEngineService {
         },
       );
     }
+  }
+
+  private errorDetails(error: unknown): { message: string; name?: string; stack?: string } {
+    if (error instanceof Error) {
+      return { message: error.message, name: error.name, stack: error.stack };
+    }
+    return { message: String(error) };
   }
 
   private async executeWithTelemetry(

@@ -178,12 +178,19 @@ export class KitRepository {
       ":updatedAt": Date.now(),
     };
     const sets = [
-      "#materials.#material.status = :status",
+      "#materials.#material.#materialStatus = :status",
       "updatedAt = :updatedAt",
     ];
-    for (const [field, value] of Object.entries(fields)) {
-      const token = `:${field}`;
-      sets.push(`#materials.#material.${field} = ${token}`);
+    const expressionAttributeNames: Record<string, string> = {
+      "#materials": "materials",
+      "#material": materialType,
+      "#materialStatus": "status",
+    };
+    for (const [index, [field, value]] of Object.entries(fields).entries()) {
+      const fieldAlias = `#materialField${index}`;
+      const token = `:materialField${index}`;
+      expressionAttributeNames[fieldAlias] = field;
+      sets.push(`#materials.#material.${fieldAlias} = ${token}`);
       values[token] = value;
     }
     await this.client.send(
@@ -192,12 +199,9 @@ export class KitRepository {
         Key: { kitId },
         UpdateExpression: `SET ${sets.join(", ")}`,
         ConditionExpression: expectedStatus
-          ? "#materials.#material.status = :expectedStatus"
+          ? "#materials.#material.#materialStatus = :expectedStatus"
           : "attribute_exists(kitId)",
-        ExpressionAttributeNames: {
-          "#materials": "materials",
-          "#material": materialType,
-        },
+        ExpressionAttributeNames: expressionAttributeNames,
         ExpressionAttributeValues: {
           ...values,
           ...(expectedStatus ? { ":expectedStatus": expectedStatus } : {}),

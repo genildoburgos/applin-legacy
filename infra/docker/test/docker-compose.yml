@@ -56,6 +56,9 @@ services:
     container_name: applin-api-local
     init: true
     restart: always
+    depends_on:
+      gotenberg:
+        condition: service_started
     user: root
     expose:
       - "3000"
@@ -93,8 +96,8 @@ services:
     restart: always
     expose:
       - "3000"
-    # ports:
-    #   - "127.0.0.1:4333:3000"
+    ports:
+      - "127.0.0.1:4333:3000"
     shm_size: "256m"
     command:
       - "gotenberg"

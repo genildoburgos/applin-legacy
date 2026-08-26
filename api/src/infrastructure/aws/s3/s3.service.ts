@@ -69,7 +69,15 @@ export class S3Service{
             const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
             return { url: fileUrl, key };
         } catch (error) {
-            this.logger.error('Error uploading file to S3');
+            this.logger.error(JSON.stringify({
+                event: 'S3_UPLOAD_FAILED',
+                bucket: this.bucketName,
+                region: this.region,
+                key,
+                error: error instanceof Error
+                    ? { name: error.name, message: error.message, stack: error.stack }
+                    : { message: String(error) },
+            }));
             throw new InternalServerErrorException('Error uploading file');
         }
     }
@@ -91,7 +99,17 @@ export class S3Service{
             const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
             return { url: fileUrl, key };
         } catch (error) {
-            this.logger.error('Error uploading file to S3');
+            this.logger.error(JSON.stringify({
+                event: 'S3_UPLOAD_FAILED',
+                bucket: this.bucketName,
+                region: this.region,
+                key,
+                contentType,
+                bytes: buffer.byteLength,
+                error: error instanceof Error
+                    ? { name: error.name, message: error.message, stack: error.stack }
+                    : { message: String(error) },
+            }));
             throw new InternalServerErrorException('Error uploading file');
         }
     }

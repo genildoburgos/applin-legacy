@@ -31,6 +31,8 @@ export type DeliveryFailureStatus =
   | "RESOLVED"
   | "ABANDONED";
 export interface DeliveryFailureRecord {
+  /** DynamoDB partition key. The table schema uses `id`. */
+  id: string;
   failureId: string;
   kitId: string;
   orderId: string;
