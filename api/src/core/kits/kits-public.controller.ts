@@ -109,6 +109,7 @@ export class KitsPublicController {
       resumeId: snapshot.resumeId,
       planId: body.planId,
       targetLanguage: body.targetLanguage,
+      jobDescription: body.jobDescription?.trim() || undefined,
     });
 
     return {

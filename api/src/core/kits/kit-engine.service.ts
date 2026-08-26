@@ -20,6 +20,7 @@ import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-r
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
 import { KitDeliveryArtifactService } from './kit-delivery-artifact.service';
 import { KIT_ARTIFACT_CONTENT_TYPES } from './interfaces/kit.interfaces';
+import { OptimizationAgentService } from './agents/optimization-agent.service';
 
 interface GenerationSuccess {
   ok: true;
@@ -49,6 +50,7 @@ export class KitEngineService {
     private readonly docxGenerator: DocxGeneratorService,
     private readonly candidateService: KitCandidateService,
     private readonly deliveryArtifacts: KitDeliveryArtifactService,
+    private readonly optimizationAgent: OptimizationAgentService,
     @Optional() private readonly monitoring?: MonitoringService,
   ) {}
 
@@ -95,6 +97,7 @@ export class KitEngineService {
       jobDescription,
       companyName: null,
       resumeId: current.resumeId,
+      targetLanguage: current.targetLanguage ?? 'pt',
     };
     const materialResults = await Promise.allSettled(
       materials.map((material) =>
@@ -188,6 +191,7 @@ export class KitEngineService {
       jobDescription: context.jobDescription,
       companyName: null,
       resumeId: current.resumeId,
+      targetLanguage: current.targetLanguage ?? 'pt',
     });
     await this.stateMachine.reevaluateKitStatus(kitId);
   }
@@ -424,6 +428,24 @@ export class KitEngineService {
     input: AgentInput,
   ): Promise<unknown> {
     switch (material) {
+      case MaterialType.OPTIMIZED_RESUME:
+      case MaterialType.ADAPTED_RESUME: {
+        const optimized = await this.optimizationAgent.optimize({
+          resumeId: input.resumeId,
+          jobDescription: input.jobDescription ?? 'Objetivo profissional geral para otimização ATS.',
+          resumeData: input.candidateData,
+          targetLanguage: input.targetLanguage ?? 'pt',
+        });
+        return optimized.resumeData;
+      }
+      case MaterialType.ATS_TEMPLATES:
+        return {
+          version: 1,
+          templates: [
+            { id: 'ats-clean', name: 'ATS Clean', format: 'DOCX', recommended: true },
+            { id: 'ats-classic', name: 'ATS Classic', format: 'DOCX', recommended: false },
+          ],
+        };
       case MaterialType.COMPATIBILITY_REPORT:
         return this.atsAgent.generate(input);
       case MaterialType.COVER_LETTER:

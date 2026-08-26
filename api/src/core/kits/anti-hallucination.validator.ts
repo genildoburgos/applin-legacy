@@ -53,6 +53,6 @@ export class AntiHallucinationValidator {
 
   private isGeneric(value: string): boolean {
     return /^(Output|Recomendo|Considere|Experiência|Currículo|Candidato|Empresa|Projeto|Entrevista|Sugestão|Olá|Sou|Minha|Meu|Seu Nome|Com|Prezados|Agradeço|The|While|Some|Ensure|Clearly|Showcase|Experience|Knowledge|Familiar|Proven|Strong|Demonstrated|Skilled|Recognized|Proficient)\b/i.test(value)
-      || /\b(Desenvolvedor|Developer|Engineer|Engenheiro|Backend|Frontend|Full Stack|Analista|Software)\b/i.test(value);
+      || /\b(Desenvolvedor|Developer|Engineer|Engenheiro|Backend|Frontend|Full Stack|Analista|Software|Unit Testing|Agile Methodologies|Cloud Computing|Data Structures|Problem Solving|Security Best Practices|Code Refactoring|Legacy System Modernization)\b/i.test(value);
   }
 }

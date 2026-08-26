@@ -10,7 +10,7 @@ import type { KitRecord } from './interfaces/kit.interfaces';
 import { KIT_ARTIFACT_CONTENT_TYPES } from './interfaces/kit.interfaces';
 import { MonitoringService } from '../monitoring/monitoring.service';
 
-export interface KitDeliveryOrder { orderId: string; userId: string; email: string; resumeId: string; planId: PlanId; targetLanguage?: 'pt' | 'en' | 'es'; }
+export interface KitDeliveryOrder { orderId: string; userId: string; email: string; resumeId: string; planId: PlanId; targetLanguage?: 'pt' | 'en' | 'es'; jobDescription?: string; }
 
 const MATERIAL_LABELS: Partial<Record<MaterialType, string>> = {
   OPTIMIZED_RESUME: 'Currículo otimizado', ATS_TEMPLATES: 'Modelos ATS', PDF: 'Currículo em PDF', DOCX: 'Currículo em DOCX',
@@ -40,7 +40,7 @@ export class DeliveryService {
       if (existing.status === 'COMPLETED') await this.sendDeliveryEmail(order, existing);
       return existing;
     }
-    const kit = await this.kits.createKit({ resumeId: order.resumeId, userId: order.userId, planId: order.planId, orderId: order.orderId, targetLanguage: order.targetLanguage });
+    const kit = await this.kits.createKit({ resumeId: order.resumeId, userId: order.userId, planId: order.planId, orderId: order.orderId, targetLanguage: order.targetLanguage, jobDescription: order.jobDescription });
     this.logger.log(JSON.stringify({ event: 'KIT_DELIVERY_DISPATCHED', kitId: kit.kitId, orderId: order.orderId, userId: order.userId }));
     await this.updateTransaction(order.orderId, 'PROCESSING', kit.kitId);
     await this.processKitDelivery(order, kit);
@@ -50,7 +50,7 @@ export class DeliveryService {
   async enqueueKitDelivery(order: KitDeliveryOrder): Promise<KitRecord> {
     const existing = await this.kits.findByOrderId(order.orderId);
     if (existing) return existing;
-    const kit = await this.kits.createKit({ resumeId: order.resumeId, userId: order.userId, planId: order.planId, orderId: order.orderId, targetLanguage: order.targetLanguage });
+    const kit = await this.kits.createKit({ resumeId: order.resumeId, userId: order.userId, planId: order.planId, orderId: order.orderId, targetLanguage: order.targetLanguage, jobDescription: order.jobDescription });
     this.logger.log(JSON.stringify({ event: 'KIT_DELIVERY_ENQUEUED', kitId: kit.kitId, orderId: order.orderId }));
     await this.updateTransaction(order.orderId, 'PROCESSING', kit.kitId);
     setImmediate(() => this.processKitDelivery(order, kit).catch((error: unknown) => {

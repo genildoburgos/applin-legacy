@@ -246,7 +246,10 @@ export class KitRepository {
       }));
     } catch (error: unknown) {
       // Compatibility fallback while the OrderIdIndex is being deployed.
-      if (!(error as { name?: string }).name?.includes('ResourceNotFound')) throw error;
+      const errorInfo = error as { name?: string; message?: string };
+      const missingIndex = errorInfo.name?.includes('ResourceNotFound')
+        || (errorInfo.name === 'ValidationException' && errorInfo.message?.includes('specified index: OrderIdIndex'));
+      if (!missingIndex) throw error;
       result = await this.client.send(new ScanCommand({
         TableName: this.table, FilterExpression: 'orderId = :orderId',
         ExpressionAttributeValues: { ':orderId': orderId }, Limit: 1,

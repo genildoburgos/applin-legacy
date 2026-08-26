@@ -72,6 +72,7 @@ describe('KitsPublicController', () => {
       resumeId: 'resume-test-1',
       planId: 'APPLICATION_KIT',
       targetLanguage: 'pt',
+      jobDescription: 'Backend engineer',
     });
   });
 });
