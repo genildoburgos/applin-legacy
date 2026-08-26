@@ -99,6 +99,9 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   private readonly maxAttemptsTotal = this.resolveMaxAttemptsTotal();
   private readonly maxKeysPerRequest = this.resolveMaxKeysPerRequest();
   private readonly maxLatencyMs = this.resolveMaxLatencyMs();
+  private readonly maxConcurrentRequests = this.resolveMaxConcurrentRequests();
+  private activeRequests = 0;
+  private readonly waitingRequests: Array<() => void> = [];
   private readonly keyCooldownUntil = new Map<number, number>();
   private readonly keyModelCooldownUntil = new Map<string, number>();
   private cleanupTimer: ReturnType<typeof setInterval> | null = null;
@@ -236,6 +239,19 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     userPrompt: string,
     options: GenerateJsonOptions,
   ): Promise<GenerateJsonResult> {
+    const release = await this.acquireRequestSlot();
+    try {
+      return await this.generateJsonFromPromptInternal(systemPrompt, userPrompt, options);
+    } finally {
+      release();
+    }
+  }
+
+  private async generateJsonFromPromptInternal(
+    systemPrompt: string,
+    userPrompt: string,
+    options: GenerateJsonOptions,
+  ): Promise<GenerateJsonResult> {
     const inputChars = systemPrompt.length + userPrompt.length;
     const maxPromptChars = this.resolveMaxPromptChars();
     if (inputChars > maxPromptChars) throw new ServiceUnavailableException(`AI prompt exceeds configured budget (${maxPromptChars} characters).`);
@@ -255,7 +271,6 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     let attemptsTotal = 0;
     const keysTried = new Set<number>();
     const keyOrder = this.getAvailableKeyOrder(apiKeys);
-    const maxKeysToTry = Math.min(this.maxKeysPerRequest, keyOrder.length);
 
     if (keyOrder.length === 0) {
       lastClassification = {
@@ -274,8 +289,11 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     for (const modelName of models) {
       if (shouldAbort) break;
 
-      for (let keyOrderIndex = 0; keyOrderIndex < maxKeysToTry; keyOrderIndex++) {
-        const selectedKey = keyOrder[keyOrderIndex];
+      const reservedForModel = new Set<number>();
+      for (let keyOrderIndex = 0; keyOrderIndex < this.maxKeysPerRequest; keyOrderIndex++) {
+        const selectedKey = this.reserveNextAvailableKey(apiKeys, modelName, reservedForModel);
+        if (!selectedKey) break;
+        reservedForModel.add(selectedKey.keyIndex);
         keysTried.add(selectedKey.keyIndex);
 
         const durationMsNow = Date.now() - started;
@@ -314,11 +332,13 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
 
         attemptsTotal++;
         try {
+          const remainingLatencyMs = this.maxLatencyMs - (Date.now() - started);
           const rawText = await this.generateContentWithTimeout(
             selectedKey.apiKey,
             modelName,
             systemPrompt,
             userPrompt,
+            remainingLatencyMs,
           );
           const parsed = this.parseJsonObject(rawText);
           const durationMs = Date.now() - started;
@@ -421,6 +441,7 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     modelName: string,
     systemPrompt: string,
     userPrompt: string,
+    timeoutMs = this.maxLatencyMs,
   ): Promise<string> {
     const client = this.getClient(apiKey);
     const model = client.getGenerativeModel({
@@ -433,10 +454,11 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     });
 
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const effectiveTimeoutMs = Math.min(JSON_GENERATION_TIMEOUT_MS, Math.max(1_000, timeoutMs));
     const timeoutPromise = new Promise<never>((_, reject) => {
       timeoutId = setTimeout(() => {
-        reject(new Error(`Gemini request timed out after ${JSON_GENERATION_TIMEOUT_MS}ms`));
-      }, JSON_GENERATION_TIMEOUT_MS);
+        reject(new Error(`Gemini request timed out after ${effectiveTimeoutMs}ms`));
+      }, effectiveTimeoutMs);
     });
 
     const generatePromise = Promise.resolve().then(() =>
@@ -506,6 +528,10 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     return this.resolveNumber('AI_MAX_KEYS_PER_REQUEST', AI_CONFIG.AI_MAX_KEYS_PER_REQUEST);
   }
 
+  private resolveMaxConcurrentRequests(): number {
+    return this.resolveNumber('AI_MAX_CONCURRENT_REQUESTS', 2);
+  }
+
   private resolveMaxLatencyMs(): number {
     return this.resolveNumber('AI_MAX_LATENCY_MS', AI_CONFIG.AI_MAX_LATENCY_MS);
   }
@@ -543,6 +569,47 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     }
     // Do NOT advance lastUsedKeyIndex here — advance it on success only
     return result;
+  }
+
+  private reserveNextAvailableKey(
+    apiKeys: string[],
+    modelName: string,
+    reservedForModel: Set<number>,
+  ): { apiKey: string; keyIndex: number } | undefined {
+    const now = Date.now();
+    for (let offset = 0; offset < apiKeys.length; offset++) {
+      const keyIndex = (this.lastUsedKeyIndex + offset) % apiKeys.length;
+      if (reservedForModel.has(keyIndex)) continue;
+
+      const keyCooldownUntil = this.keyCooldownUntil.get(keyIndex) ?? 0;
+      if (keyCooldownUntil > now) continue;
+      if (this.isKeyModelOnCooldown(keyIndex, modelName)) continue;
+
+      this.lastUsedKeyIndex = (keyIndex + 1) % apiKeys.length;
+      return { apiKey: apiKeys[keyIndex], keyIndex };
+    }
+    return undefined;
+  }
+
+  private async acquireRequestSlot(): Promise<() => void> {
+    if (this.activeRequests < this.maxConcurrentRequests) {
+      this.activeRequests += 1;
+      return () => this.releaseRequestSlot();
+    }
+
+    await new Promise<void>((resolve) => this.waitingRequests.push(resolve));
+    this.activeRequests += 1;
+    return () => this.releaseRequestSlot();
+  }
+
+  private releaseRequestSlot(): void {
+    const next = this.waitingRequests.shift();
+    if (next) {
+      this.activeRequests = Math.max(0, this.activeRequests - 1);
+      next();
+      return;
+    }
+    this.activeRequests = Math.max(0, this.activeRequests - 1);
   }
 
   private isKeyOnCooldown(keyIndex: number): boolean {
