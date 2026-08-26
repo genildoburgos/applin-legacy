@@ -171,7 +171,7 @@ export function getScoreColor(score: number): string {
 }
 
 /** Bloco de info de provedor de pagamento com selo oficial */
-export function buildPaymentProviderNote(paymentUrl?: string): string {
+export function buildPaymentProviderNote(_paymentUrl?: string): string {
   return `
     <div style="margin: 20px 0; padding: 12px 16px; background-color: ${COLOR_SURFACE_CARD}; border: 1px solid ${COLOR_BORDER}; border-radius: 6px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%;">

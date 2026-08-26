@@ -1,4 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
 import { MaterialType } from './material-type';
 import { resolveServiceProductSnapshot } from '../../billing/catalog/product.catalog';
 import type { ServiceProductId } from '../../billing/catalog/product.catalog';
