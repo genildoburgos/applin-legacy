@@ -22,7 +22,7 @@ import type {
 
 @Injectable()
 export class KitRepository {
-  private readonly table = process.env.TABLE_KITS ?? "kits";
+  private readonly table = process.env.TABLE_SERVICES ?? "Services";
   constructor(
     @Inject("DYNAMO_CLIENT") private readonly client: DynamoDBDocumentClient,
   ) {}
@@ -61,15 +61,15 @@ export class KitRepository {
     await this.client.send(
       new PutCommand({
         TableName: this.table,
-        Item: kit,
-        ConditionExpression: "attribute_not_exists(kitId)",
+        Item: { ...kit, serviceInstanceId: kit.kitId },
+        ConditionExpression: "attribute_not_exists(serviceInstanceId)",
       }),
     );
     return kit;
   }
   async getKit(kitId: string): Promise<KitRecord | null> {
     const result = await this.client.send(
-      new GetCommand({ TableName: this.table, Key: { kitId } }),
+      new GetCommand({ TableName: this.table, Key: { serviceInstanceId: kitId } }),
     );
     return (result.Item as KitRecord | undefined) ?? null;
   }
@@ -89,9 +89,9 @@ export class KitRepository {
   async updateKitUserId(kitId: string, userId: string): Promise<void> {
     await this.client.send(new UpdateCommand({
       TableName: this.table,
-      Key: { kitId },
+      Key: { serviceInstanceId: kitId },
       UpdateExpression: 'SET userId = :userId, updatedAt = :updatedAt',
-      ConditionExpression: 'attribute_exists(kitId)',
+      ConditionExpression: 'attribute_exists(serviceInstanceId)',
       ExpressionAttributeValues: { ':userId': userId, ':updatedAt': Date.now() },
     }));
   }
@@ -106,9 +106,9 @@ export class KitRepository {
     const now = Date.now();
     await this.client.send(new UpdateCommand({
       TableName: this.table,
-      Key: { kitId },
+      Key: { serviceInstanceId: kitId },
       UpdateExpression: 'SET userId = :userId, resumeId = :resumeId, materials = :materials, artifacts = :artifacts, anonymizedAt = :anonymizedAt, updatedAt = :updatedAt REMOVE jobDescription, sourceKitId',
-      ConditionExpression: 'attribute_exists(kitId)',
+      ConditionExpression: 'attribute_exists(serviceInstanceId)',
       ExpressionAttributeValues: {
         ':userId': 'DELETED_USER',
         ':resumeId': 'ANONYMIZED',
@@ -201,11 +201,11 @@ export class KitRepository {
     await this.client.send(
       new UpdateCommand({
         TableName: this.table,
-        Key: { kitId },
+        Key: { serviceInstanceId: kitId },
         UpdateExpression: `SET ${sets.join(", ")}`,
         ConditionExpression: expectedStatus
           ? "#materials.#material.#materialStatus = :expectedStatus"
-          : "attribute_exists(kitId)",
+          : "attribute_exists(serviceInstanceId)",
         ExpressionAttributeNames: expressionAttributeNames,
         ExpressionAttributeValues: {
           ...values,
@@ -222,11 +222,11 @@ export class KitRepository {
     await this.client.send(
       new UpdateCommand({
         TableName: this.table,
-        Key: { kitId },
+        Key: { serviceInstanceId: kitId },
         UpdateExpression: "SET #status = :status, updatedAt = :updatedAt",
         ConditionExpression: expectedStatus
           ? "#status = :expected"
-          : "attribute_exists(kitId)",
+          : "attribute_exists(serviceInstanceId)",
         ExpressionAttributeNames: { "#status": "status" },
         ExpressionAttributeValues: {
           ":status": status,
@@ -271,9 +271,9 @@ export class KitRepository {
   async updateArtifact(kitId: string, name: string, artifact: KitArtifactRecord): Promise<void> {
     await this.client.send(new UpdateCommand({
       TableName: this.table,
-      Key: { kitId },
+      Key: { serviceInstanceId: kitId },
       UpdateExpression: 'SET #artifacts.#name = :artifact, updatedAt = :updatedAt',
-      ConditionExpression: 'attribute_exists(kitId)',
+      ConditionExpression: 'attribute_exists(serviceInstanceId)',
       ExpressionAttributeNames: { '#artifacts': 'artifacts', '#name': name },
       ExpressionAttributeValues: { ':artifact': artifact, ':updatedAt': Date.now() },
     }));

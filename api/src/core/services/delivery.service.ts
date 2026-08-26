@@ -72,7 +72,7 @@ export class DeliveryService {
       this.monitoring?.trackServiceDeliveryCompleted(kit.kitId, order.userId, order.serviceId);
     } else if (completed.status === 'FAILED') {
       const failedMaterials = Object.entries(completed.materials).filter(([, value]) => value.status === 'FAILED').map(([key]) => key as never);
-      await this.failures.createFailure({ kitId: kit.kitId, orderId: order.orderId, userId: order.userId, serviceId: order.serviceId, failedMaterials, error: 'Service generation failed' });
+      await this.failures.createFailure({ serviceInstanceId: kit.kitId, orderId: order.orderId, userId: order.userId, serviceId: order.serviceId, failedMaterials, error: 'Service generation failed' });
       this.monitoring?.trackServiceDeliveryFailed(kit.kitId, order.orderId, 0, 'Service generation failed', order.serviceId);
       await this.updateTransaction(order.orderId, 'DELIVERY_FAILED', kit.kitId, order.serviceId);
     }
@@ -151,9 +151,9 @@ export class DeliveryService {
   private async updateTransaction(orderId: string, status: string, kitId: string, serviceId: PlanId): Promise<void> {
     await this.client.send(new UpdateCommand({
       TableName: this.transactionsTable, Key: { paymentId: orderId },
-      UpdateExpression: 'SET #status = :status, kitId = :kitId, serviceId = :serviceId, updatedAt = :updatedAt',
+      UpdateExpression: 'SET #status = :status, serviceInstanceId = :serviceInstanceId, serviceId = :serviceId, updatedAt = :updatedAt',
       ExpressionAttributeNames: { '#status': 'status' },
-      ExpressionAttributeValues: { ':status': status, ':kitId': kitId, ':serviceId': resolveServiceProductSnapshot(serviceId).productId, ':updatedAt': Date.now() },
+      ExpressionAttributeValues: { ':status': status, ':serviceInstanceId': kitId, ':serviceId': resolveServiceProductSnapshot(serviceId).productId, ':updatedAt': Date.now() },
     }));
   }
 

@@ -55,7 +55,7 @@ export interface DeliveryFailureRecord {
   /** DynamoDB partition key. The table schema uses `id`. */
   id: string;
   failureId: string;
-  kitId: string;
+  serviceInstanceId: string;
   orderId: string;
   userId: string;
   serviceId: PlanId;
