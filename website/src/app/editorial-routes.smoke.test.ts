@@ -6,7 +6,7 @@ const read = (relativePath: string) => fs.readFileSync(path.resolve(__dirname, r
 
 describe("editorial route integrity", () => {
   it("uses editorial chrome and lazy-loads search", () => {
-    const layout = read("(pt)/layout.tsx");
+    const layout = read("(pt)/(editorial)/layout.tsx");
     const header = read("../components/editorial/EditorialHeader.tsx");
     expect(layout).toContain("EditorialHeader");
     expect(layout).toContain("EditorialFooter");
@@ -18,7 +18,7 @@ describe("editorial route integrity", () => {
   });
 
   it("does not duplicate global chrome in the blog layout", () => {
-    const blogLayout = read("(pt)/blog/layout.tsx");
+    const blogLayout = read("(pt)/(editorial)/blog/layout.tsx");
     expect(blogLayout).not.toMatch(/BlogHeader|components\/layout\/Footer/);
     expect(blogLayout).not.toMatch(/<main[\s>]/);
     expect(blogLayout).not.toMatch(/<header[\s>]|<footer[\s>]/);
@@ -30,6 +30,6 @@ describe("editorial route integrity", () => {
     expect([...redirectSources]).toEqual(
       expect.arrayContaining(["/precos", "/modelos", "/curriculo-com-ia"]),
     );
-    expect(fs.existsSync(path.resolve(__dirname, "(pt)/blog/page.tsx"))).toBe(true);
+    expect(fs.existsSync(path.resolve(__dirname, "(pt)/(editorial)/blog/page.tsx"))).toBe(true);
   });
 });

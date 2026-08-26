@@ -1,7 +1,7 @@
 import { metadata } from "./page";
 
-describe("editorial home metadata", () => {
-  // Feature: seo-media-portal-foundation, Property 8: Canonical Domain Invariant
+describe("home metadata", () => {
+  // Canonical Domain Invariant — home institucional
   it("uses the canonical public domain", () => {
     const canonical = metadata.alternates?.canonical;
     expect(String(canonical)).toMatch(/^https:\/\/applin\.com\.br(?:\/|$)/);

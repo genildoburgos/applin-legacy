@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BlogArticleRoute, buildBlogArticleRouteMetadata, getBlogArticleStaticParams } from "@/app/(pt)/blog/BlogRouteViews";
+import { BlogArticleRoute, buildBlogArticleRouteMetadata, getBlogArticleStaticParams } from "@/app/(pt)/(editorial)/blog/BlogRouteViews";
 import type { BlogPostSlug } from "@/lib/seo/blog";
 
 type BlogArticleParams = {

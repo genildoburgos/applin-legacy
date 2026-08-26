@@ -9,7 +9,7 @@ describe("editorial article integration", () => {
     expect(source).toContain("RelatedBlogPosts");
     expect(source).toContain("BlogAuthorCard");
     expect(source).not.toMatch(/BlogArticleCta|BlogArticleBlocks|BlogProductBanner|BlogProductGuide/);
-    const layout = fs.readFileSync(path.resolve(__dirname, "../../app/(pt)/layout.tsx"), "utf8");
+    const layout = fs.readFileSync(path.resolve(__dirname, "../../app/(pt)/(editorial)/layout.tsx"), "utf8");
     expect(layout).toContain("EditorialHeader");
     expect(layout).toContain("EditorialFooter");
   });

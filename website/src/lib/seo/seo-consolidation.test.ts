@@ -24,7 +24,6 @@ describe("consolidação SEO PT-BR", () => {
       expect(url).toMatch(/^https:\/\/applin\.com\.br(?:\/|$)/);
       expect(url).not.toMatch(/[?]|\/(?:en|es)(?:\/|$)/);
       expect(new URL(url).pathname).not.toMatch(/^\/(?:precos|modelos|curriculo-com-ia|lp)(?:\/|$)/);
-      expect(url).not.toBe("https://applin.com.br/blog");
     }), propertyOptions);
   });
 

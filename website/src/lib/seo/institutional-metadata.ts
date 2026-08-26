@@ -21,10 +21,10 @@ interface InstitutionalContent {
 const INSTITUTIONAL_METADATA_MAP: Record<string, Record<string, InstitutionalContent>> = {
   home: {
     pt: {
-      title: "Applin — Portal de Carreira e Empregabilidade",
+      title: "Applin — Currículo com IA para a Vaga que Você Quer",
       description:
-        "Conteúdo editorial sobre currículo, carreira, emprego e empregabilidade. Artigos, guias e dicas para profissionais em todas as fases da vida profissional.",
-      keywords: ["currículo profissional", "carreira", "emprego", "empregabilidade", "applin"],
+        "Adapte seu currículo para cada vaga com inteligência artificial. Gere uma versão otimizada, veja seu score ATS e baixe em PDF ou DOCX.",
+      keywords: ["currículo com ia", "currículo profissional", "score ats", "applin"],
     },
   },
   ajuda: {

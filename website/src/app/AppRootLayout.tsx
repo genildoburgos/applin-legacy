@@ -10,14 +10,14 @@ import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_
 
 const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const defaultOgImage = { url: "/opengraph-image", width: 1200, height: 630, alt: "Applin - Currículo com IA e Score ATS" };
+const defaultOgImage = { url: "/opengraph-image", width: 1200, height: 630, alt: "Applin — Currículo com IA para a Vaga que Você Quer" };
 
 export const defaultMetadata: Metadata = {
   metadataBase: new URL("https://applin.com.br"),
-  title: "Applin | Currículo com IA e Score ATS Grátis",
-  description: "Adapte seu currículo para cada vaga com inteligência artificial e aumente sua compatibilidade com ATS.",
-  openGraph: { title: "Applin | Currículo com IA e Score ATS Grátis", description: "Adapte seu currículo para cada vaga com inteligência artificial.", url: "/", type: "website", siteName: "Applin", locale: "pt_BR", images: [defaultOgImage] },
-  twitter: { card: "summary_large_image", title: "Applin | Currículo com IA e Score ATS Grátis", description: "Adapte seu currículo para cada vaga com inteligência artificial.", images: [defaultOgImage] },
+  title: "Applin — Currículo com IA para a Vaga que Você Quer",
+  description: "Adapte seu currículo para cada vaga com inteligência artificial. Gere uma versão otimizada, veja seu score ATS e baixe em PDF ou DOCX.",
+  openGraph: { title: "Applin — Currículo com IA para a Vaga que Você Quer", description: "Adapte seu currículo para cada vaga com inteligência artificial.", url: "/", type: "website", siteName: "Applin", locale: "pt_BR", images: [defaultOgImage] },
+  twitter: { card: "summary_large_image", title: "Applin — Currículo com IA para a Vaga que Você Quer", description: "Adapte seu currículo para cada vaga com inteligência artificial.", images: [defaultOgImage] },
 };
 
 const themeInitializationScript = `(() => { const root = document.documentElement; try { const saved = localStorage.getItem('${THEME_STORAGE_KEY}'); const explicit = localStorage.getItem('${THEME_EXPLICIT_STORAGE_KEY}') === '1'; const dark = '${THEME_PRESET.OBSIDIAN}'; const light = '${THEME_PRESET.LIGHT}'; const theme = explicit && (saved === dark || saved === light) ? saved : '${DEFAULT_THEME}'; root.setAttribute('data-theme', theme); root.classList.toggle('dark', theme === dark); root.style.colorScheme = theme === dark ? 'dark' : 'light'; } catch { root.setAttribute('data-theme', '${DEFAULT_THEME}'); } })();`;
