@@ -46,6 +46,7 @@ import {
   type AttributionTouch,
 } from '../../common/shared/attribution';
 import { resolvePlanById, type PlanId } from '../services/catalog/plan.catalog';
+import type { ServiceProductId } from './catalog/product.catalog';
 import { DeliveryService } from '../services/delivery.service';
 import { KitPreparationService } from '../services/kit-preparation.service';
 import { KitRepository } from '../services/kit.repository';
@@ -82,8 +83,7 @@ export interface CreateMicroSaasPreferenceInput {
   uiLanguage?: string;
   attribution?: AttributionSnapshot;
   offerId?: string;
-  productId?: PlanId;
-  planId?: PlanId;
+  serviceId?: ServiceProductId;
 }
 
 export interface TransactionRecord {
@@ -121,6 +121,7 @@ export interface TransactionRecord {
   checkoutExpiresAt?: number;
   preferenceId?: string;
   planId?: PlanId;
+  serviceId?: ServiceProductId;
   kitId?: string;
   paymentConfirmationSentAt?: number;
   upgradeFromPlanId?: PlanId;
@@ -274,10 +275,9 @@ export class BillingService {
       uiLanguage,
       attribution: attributionInput,
       offerId,
-      productId,
-      planId: requestedPlanId,
+      serviceId,
     } = input;
-    const planId = productId ?? requestedPlanId;
+    const planId = serviceId;
 
     this.trace('CHECKOUT_PREFERENCE_START_MICRO_SAAS', {
       email,
@@ -347,7 +347,7 @@ export class BillingService {
         referrer: attribution?.referrer,
         templateId,
         uiLanguage,
-        planId,
+        serviceId,
         upgradeFromPlanId,
       });
 
@@ -363,19 +363,13 @@ export class BillingService {
         'http://localhost:3001';
 
       // Inicia a entrega de forma assíncrona (não bloqueia a resposta)
-      const resolvedTemplateId = await this.resolveDeliveryTemplateId(resumeId, templateId);
-      this.dispatchOfferDelivery({
+      this.kitPreparationService?.ensureCandidateReady(resumeId).then(() => this.deliveryService?.dispatchService({
         orderId,
-        mpPaymentId: `coupon_${orderId}`,
         userId: publicUserId,
         email: ownerEmail!,
         resumeId,
-        amount: 0,
-        requestId: `coupon_bypass_${orderId}`,
-        templateId: resolvedTemplateId,
-        offerId: offer.offerId,
-        deliverables: offer.deliverables,
-      }).catch((err: unknown) => {
+        serviceId: serviceId!,
+      })).catch((err: unknown) => {
         this.logger.error(
           JSON.stringify({
             event: 'ADMIN_COUPON_DELIVERY_ERROR',
@@ -424,7 +418,7 @@ export class BillingService {
         templateId,
         offerId: offer.offerId,
         catalogVersion: offer.catalogVersion,
-        ...(planId ? { planId } : {}),
+        ...(serviceId ? { serviceId } : {}),
       },
       items: [
         {
@@ -467,7 +461,7 @@ export class BillingService {
       referrer: attribution?.referrer,
       templateId,
       uiLanguage,
-      planId,
+      serviceId,
       upgradeFromPlanId,
     });
 
@@ -935,11 +929,11 @@ export class BillingService {
       }
 
       if (order.isMicroSaas) {
-        if (order.planId && this.deliveryService) {
+        if (order.serviceId && this.deliveryService) {
           try {
             await this.kitPreparationService?.ensureCandidateReady(order.resumeId!);
-            const kit = await this.deliveryService.dispatchService({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, serviceId: order.planId });
-            return { received: true, credited: kit.status === 'COMPLETED' };
+            const service = await this.deliveryService.dispatchService({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, serviceId: order.serviceId });
+            return { received: true, credited: service.status === 'COMPLETED' };
           } catch (error: unknown) {
             await this.markTransactionStatus(externalRef, 'CREDIT_FAILED', {
               requestId: payload.requestId,
@@ -1257,7 +1251,7 @@ export class BillingService {
       } else {
         this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
       }
-      this.monitoringService?.trackPaymentConfirmed(orderId, userId, order?.planId, amount ?? undefined);
+      this.monitoringService?.trackPaymentConfirmed(orderId, userId, order?.serviceId ?? order?.planId, amount ?? undefined);
 
 
 
@@ -1323,7 +1317,7 @@ export class BillingService {
     currency?: OfferCurrency;
     checkoutExpiresAt?: number;
     preferenceId?: string;
-    planId?: PlanId;
+    serviceId?: ServiceProductId;
     upgradeFromPlanId?: PlanId;
   }): Promise<boolean> {
     try {
@@ -1361,7 +1355,7 @@ export class BillingService {
             currency: input.currency ?? null,
             checkoutExpiresAt: input.checkoutExpiresAt ?? null,
             preferenceId: input.preferenceId ?? null,
-            ...(input.planId ? { planId: input.planId } : {}),
+            ...(input.serviceId ? { serviceId: input.serviceId } : {}),
             ...(input.upgradeFromPlanId ? { upgradeFromPlanId: input.upgradeFromPlanId } : {}),
             createdAt: Date.now(),
             updatedAt: Date.now(),
@@ -1544,7 +1538,7 @@ export class BillingService {
     status: string,
     fallbackToFailed: boolean,
   ): string | undefined {
-    if (!order.isMicroSaas || !order.planId) {
+    if (!order.isMicroSaas || !(order.serviceId ?? order.planId)) {
       return undefined;
     }
 

@@ -39,8 +39,7 @@ export class BillingController {
         referrer: dto.referrer,
       },
       offerId: dto.offerCode ?? dto.offerId,
-      productId: dto.productId,
-      planId: dto.planId,
+      serviceId: dto.serviceId,
     });
   }
 

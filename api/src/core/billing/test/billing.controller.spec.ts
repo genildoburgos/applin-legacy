@@ -33,7 +33,7 @@ describe('BillingController', () => {
       uiLanguage: 'en',
       attribution: expect.any(Object),
       offerId: undefined,
-      planId: undefined,
+      serviceId: undefined,
     });
   });
 
