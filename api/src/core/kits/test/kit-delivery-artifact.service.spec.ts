@@ -60,7 +60,7 @@ describe('KitDeliveryArtifactService', () => {
     expect(html).not.toContain('WHATSAPP_MESSAGE');
   });
 
-  it('keeps the pitch in the application PDF and separates interview preparation', async () => {
+  it('keeps the pitch in the application PDF and in interview preparation', async () => {
     const { service, gotenberg } = createService();
     const interview = {
       questions: [{ question: 'Fale sobre você.', suggestedAnswer: 'Tenho experiência na área.' }],
@@ -88,7 +88,7 @@ describe('KitDeliveryArtifactService', () => {
     expect(applicationHtml).toContain('Apresentação completa.');
     expect(interviewHtml).toContain('Fale sobre você.');
     expect(interviewHtml).toContain('Tenho experiência na área.');
-    expect(interviewHtml).not.toContain('Apresentação curta.');
+    expect(interviewHtml).toContain('Apresentação curta.');
     expect(interviewHtml).not.toContain('PERSONAL_PITCH_30S');
   });
 

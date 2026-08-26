@@ -172,7 +172,7 @@ describe('DeliveryService customer attachments', () => {
       'preparacao-para-entrevista.pdf',
     ]);
     expect(input.attachments.map((attachment: { label: string }) => attachment.label)).toEqual([
-      'Currículo em PDF',
+      'Currículo otimizado em PDF',
       'Currículo em Word',
       'Currículo adaptado para a vaga em PDF',
       'Currículo adaptado para a vaga em Word',
