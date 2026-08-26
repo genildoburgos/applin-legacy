@@ -7,6 +7,7 @@ import { MailService } from '../../infrastructure/mail/mail.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import { getMaterialsForPlan, MaterialType, type PlanId } from './catalog/plan.catalog';
 import type { KitRecord } from './interfaces/kit.interfaces';
+import { KIT_ARTIFACT_CONTENT_TYPES } from './interfaces/kit.interfaces';
 import { MonitoringService } from '../monitoring/monitoring.service';
 
 export interface KitDeliveryOrder { orderId: string; userId: string; email: string; resumeId: string; planId: PlanId; targetLanguage?: 'pt' | 'en' | 'es'; }
@@ -89,25 +90,6 @@ export class DeliveryService {
     return this.kits.requireKit(kitId);
   }
 
-  /** URLs dos materiais concluídos, útil para o endpoint manual de teste. */
-  async getMaterialLinks(planId: PlanId, kit: KitRecord): Promise<Array<{ materialType: MaterialType; url: string }>> {
-    const expiresIn = Number(process.env.KIT_DOWNLOAD_URL_EXPIRES_SECONDS ?? 900);
-    const completed = getMaterialsForPlan(planId).filter((materialType) => {
-      const material = kit.materials[materialType];
-      return material?.status === 'COMPLETED' && material.s3Key &&
-        ![MaterialType.COMPATIBILITY_REPORT, MaterialType.WHATSAPP_MESSAGE, MaterialType.EMAIL_TEXT, MaterialType.COVER_LETTER,
-          MaterialType.INTERVIEW_QUESTIONS, MaterialType.SUGGESTED_ANSWERS, MaterialType.OBJECTIONS,
-          MaterialType.PERSONAL_PITCH_30S, MaterialType.PERSONAL_PITCH_60S].includes(materialType);
-    }).map((materialType) => ({ materialType, key: kit.materials[materialType].s3Key as string }));
-    const aggregateKeys = planId === 'CURRICULUM_PRO' ? [] : [
-      { materialType: planId === 'INTERVIEW_KIT' ? MaterialType.INTERVIEW_QUESTIONS : MaterialType.COMPATIBILITY_REPORT,
-        key: `kits/${kit.kitId}/${planId === 'INTERVIEW_KIT' ? 'interview-materials' : 'application-materials'}.pdf` },
-    ];
-    const all = [...completed, ...aggregateKeys];
-    const urls = await Promise.all(all.map(({ key }) => this.s3.getPresignedDownloadUrl(key, expiresIn)));
-    return all.map(({ materialType }, index) => ({ materialType, url: urls[index] }));
-  }
-
   private async sendDeliveryEmail(order: KitDeliveryOrder, kit: KitRecord): Promise<void> {
     const deliverables = getMaterialsForPlan(order.planId).filter((materialType) => ![
       MaterialType.COMPATIBILITY_REPORT, MaterialType.WHATSAPP_MESSAGE, MaterialType.EMAIL_TEXT, MaterialType.COVER_LETTER,
@@ -118,17 +100,21 @@ export class DeliveryService {
       if (!material || material.status !== 'COMPLETED' || !material.s3Key) {
         throw new Error(`Material ${materialType} is missing from completed kit ${kit.kitId}`);
       }
-      return { label: MATERIAL_LABELS[materialType] ?? materialType, key: material.s3Key };
+      return {
+        label: MATERIAL_LABELS[materialType] ?? materialType,
+        key: material.s3Key,
+        contentType: material.contentType ?? KIT_ARTIFACT_CONTENT_TYPES[material.artifactType ?? (material.s3Key.endsWith('.docx') ? 'DOCX' : 'PDF')],
+      };
     });
     if (order.planId !== 'CURRICULUM_PRO') {
       const key = `kits/${kit.kitId}/${order.planId === 'INTERVIEW_KIT' ? 'interview-materials' : 'application-materials'}.pdf`;
-      deliverables.push({ label: order.planId === 'INTERVIEW_KIT' ? 'Materiais de entrevista (PDF)' : 'Materiais de candidatura (PDF)', key });
+      deliverables.push({ label: order.planId === 'INTERVIEW_KIT' ? 'Materiais de entrevista (PDF)' : 'Materiais de candidatura (PDF)', key, contentType: KIT_ARTIFACT_CONTENT_TYPES.PDF });
     }
-    const attachments = await Promise.all(deliverables.map(async ({ label, key }) => {
+    const attachments = await Promise.all(deliverables.map(async ({ label, key, contentType }) => {
       const content = await this.s3.getObjectBuffer(key);
       return {
         filename: key.split('/').pop() ?? 'material.pdf',
-        contentType: key.endsWith('.docx') ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf',
+        contentType,
         content, label, sizeBytes: content.byteLength,
       };
     }));

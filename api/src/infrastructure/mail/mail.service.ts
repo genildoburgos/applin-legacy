@@ -8,6 +8,8 @@ import {
 } from '@aws-sdk/client-sesv2';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
 import { LOGO_FULL_BASE64 } from './logo-base64';
+import type { KitDeliveryEmailInput, MailAttachment } from './mail.types';
+import { EmailCategory } from './mail.types';
 
 export interface SendMailInput {
   to: string | string[];
@@ -24,16 +26,6 @@ export interface SendMailInput {
   category?: EmailCategory;
   attachments?: MailAttachment[];
 }
-
-export interface MailAttachment {
-  filename: string;
-  content: Buffer;
-  contentType: string;
-  label?: string;
-  sizeBytes?: number;
-}
-
-export type EmailCategory = 'TRANSACTIONAL' | 'MARKETING';
 
 export function getEmailCategory(type: string): EmailCategory {
   const normalized = type.trim().toLowerCase();
@@ -332,13 +324,19 @@ export class MailService {
     });
   }
 
-  async sendKitDeliveryEmail(input: { to: string; attachments: MailAttachment[]; accessUrl?: string; idempotencyKey?: string }): Promise<void> {
+  async sendKitDeliveryEmail(input: KitDeliveryEmailInput): Promise<void> {
+    const attachmentMetadata = input.attachments.map(({ filename, label, sizeBytes }) => ({
+      filename,
+      label: label ?? filename,
+      sizeBytes,
+    }));
+
     await this.sendEmail({
       to: input.to,
       subject: 'Seu Kit de Carreira está pronto | Applin',
       type: 'kit_delivery',
-      html: buildKitDeliveryHtml({ attachments: input.attachments.map(({ filename, label, sizeBytes }) => ({ filename, label: label ?? filename, sizeBytes })), accessUrl: input.accessUrl }),
-      text: buildKitDeliveryText({ attachments: input.attachments.map(({ filename, label, sizeBytes }) => ({ filename, label: label ?? filename, sizeBytes })), accessUrl: input.accessUrl }),
+      html: buildKitDeliveryHtml({ attachments: attachmentMetadata, accessUrl: input.accessUrl }),
+      text: buildKitDeliveryText({ attachments: attachmentMetadata, accessUrl: input.accessUrl }),
       attachments: input.attachments,
       idempotencyKey: input.idempotencyKey,
     });

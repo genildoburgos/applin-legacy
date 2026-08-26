@@ -9,7 +9,6 @@ import {
     S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { v4 as uuidv4 } from "uuid";
 
 @Injectable()
 export class S3Service{
@@ -35,59 +34,11 @@ export class S3Service{
         });
     }
 
-    async uploadFile(file: Express.Multer.File, pathPrefix: string): Promise<{ url: string, key: string }> {
-        const fileExtension = file.originalname.split('.').pop();
-        const key = `${pathPrefix}/${uuidv4()}.${fileExtension}`;
-
-        const command = new PutObjectCommand({
-            Bucket: this.bucketName,
-            Key: key,
-            Body: file.buffer,
-            ContentType: file.mimetype,
-        })
-
-        try{
-            await this.s3Client.send(command);
-            //contruir a URL do arquivo
-            const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
-            return { url: fileUrl, key };
-        } catch (error){
-            this.logger.error('Error uploading file to S3');
-            throw new InternalServerErrorException('Error uploading file');
-        }
-    }
-
-    async uploadFileWithKey(file: Express.Multer.File, key: string): Promise<{ url: string, key: string }> {
-        const command = new PutObjectCommand({
-            Bucket: this.bucketName,
-            Key: key,
-            Body: file.buffer,
-            ContentType: file.mimetype,
-        });
-
-        try {
-            await this.s3Client.send(command);
-            const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
-            return { url: fileUrl, key };
-        } catch (error) {
-            this.logger.error(JSON.stringify({
-                event: 'S3_UPLOAD_FAILED',
-                bucket: this.bucketName,
-                region: this.region,
-                key,
-                error: error instanceof Error
-                    ? { name: error.name, message: error.message, stack: error.stack }
-                    : { message: String(error) },
-            }));
-            throw new InternalServerErrorException('Error uploading file');
-        }
-    }
-
     async uploadBufferWithKey(
         buffer: Buffer,
         key: string,
         contentType: string,
-    ): Promise<{ url: string, key: string }> {
+    ): Promise<{ key: string }> {
         const command = new PutObjectCommand({
             Bucket: this.bucketName,
             Key: key,
@@ -97,8 +48,7 @@ export class S3Service{
 
         try {
             await this.s3Client.send(command);
-            const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
-            return { url: fileUrl, key };
+            return { key };
         } catch (error) {
             this.logger.error(JSON.stringify({
                 event: 'S3_UPLOAD_FAILED',
@@ -170,12 +120,6 @@ export class S3Service{
             }));
             throw new InternalServerErrorException('Error copying file');
         }
-    }
-
-    /** Stable URL for purchased materials delivered by email. */
-    getPermanentDownloadUrl(key: string): string {
-        const encodedKey = key.split('/').map((segment) => encodeURIComponent(segment)).join('/');
-        return `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${encodedKey}`;
     }
 
     async deleteFile(key: string): Promise<void> {

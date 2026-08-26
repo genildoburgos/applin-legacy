@@ -19,6 +19,7 @@ import { KitCandidateService } from './kit-candidate.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
 import { KitDeliveryArtifactService } from './kit-delivery-artifact.service';
+import { KIT_ARTIFACT_CONTENT_TYPES } from './interfaces/kit.interfaces';
 
 interface GenerationSuccess {
   ok: true;
@@ -237,7 +238,7 @@ export class KitEngineService {
         const deliveryKey = `kits/${kit.kitId}/${material === MaterialType.PDF ? 'resume.pdf' : 'resume.docx'}`;
         await this.s3.copyObject(s3Key, deliveryKey);
         await this.stateMachine.transitionMaterialStatus(kit.kitId, material, "PROCESSING", "COMPLETED", {
-          s3Key: deliveryKey, artifactType: material === MaterialType.PDF ? 'PDF' : 'DOCX', contentType: material === MaterialType.PDF ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', schemaVersion: 1, generatedAt: Date.now(), error: null,
+          s3Key: deliveryKey, artifactType: material === MaterialType.PDF ? 'PDF' : 'DOCX', contentType: material === MaterialType.PDF ? KIT_ARTIFACT_CONTENT_TYPES.PDF : KIT_ARTIFACT_CONTENT_TYPES.DOCX, schemaVersion: 1, generatedAt: Date.now(), error: null,
         });
         this.logger.log(JSON.stringify({
           event: 'KIT_MATERIAL_COMPLETED',
@@ -296,7 +297,7 @@ export class KitEngineService {
       await this.s3.uploadBufferWithKey(
         Buffer.from(JSON.stringify(result.value), "utf8"),
         key,
-        extension === "json" ? "application/json" : "application/octet-stream",
+        KIT_ARTIFACT_CONTENT_TYPES.JSON,
       );
       await this.stateMachine.transitionMaterialStatus(
         kit.kitId,
@@ -306,7 +307,7 @@ export class KitEngineService {
         {
           s3Key: key,
           artifactType: 'JSON',
-          contentType: 'application/json',
+          contentType: KIT_ARTIFACT_CONTENT_TYPES.JSON,
           schemaVersion: 1,
           generatedAt: Date.now(),
           error: null,

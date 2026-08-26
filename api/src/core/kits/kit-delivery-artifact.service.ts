@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { GotenbergPdfService } from '../../infrastructure/renderer/services/gotenberg-pdf.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import type { MaterialType } from './catalog/plan.catalog';
-import type { KitArtifactRecord } from './interfaces/kit.interfaces';
+import { KIT_ARTIFACT_CONTENT_TYPES, type KitArtifactRecord } from './interfaces/kit.interfaces';
 
 export type KitDeliveryGroup = 'APPLICATION' | 'INTERVIEW';
 
@@ -34,8 +34,8 @@ export class KitDeliveryArtifactService {
     </style></head><body><h1>${labels[language]}</h1>${sections}</body></html>`;
     const buffer = await this.gotenberg.generatePdfFromHtml(html, kitId);
     const key = `kits/${kitId}/${group === 'APPLICATION' ? 'application-materials' : 'interview-materials'}.pdf`;
-    await this.s3.uploadBufferWithKey(buffer, key, 'application/pdf');
-    return { artifactType: 'PDF', contentType: 'application/pdf', schemaVersion: 1, s3Key: key, generatedAt: Date.now() };
+    await this.s3.uploadBufferWithKey(buffer, key, KIT_ARTIFACT_CONTENT_TYPES.PDF);
+    return { artifactType: 'PDF', contentType: KIT_ARTIFACT_CONTENT_TYPES.PDF, schemaVersion: 1, s3Key: key, generatedAt: Date.now() };
   }
 
   private format(value: unknown): string {

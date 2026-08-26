@@ -7,6 +7,7 @@ import {
   escapeHtml,
   getScoreColor,
 } from './master-layout';
+import type { KitDeliveryAttachmentMetadata } from '../mail.types';
 
 // ---------------------------------------------------------------------------
 // Interfaces
@@ -45,16 +46,7 @@ export interface PaymentConfirmationEmailInput {
   lang?: string;
 }
 
-export interface KitDeliveryLink {
-  label: string;
-  url: string;
-}
-
-export interface KitDeliveryAttachment {
-  filename: string;
-  label: string;
-  sizeBytes?: number;
-}
+export type KitDeliveryAttachment = KitDeliveryAttachmentMetadata;
 
 export interface KitDeliveryEmailContent {
   attachments: KitDeliveryAttachment[];
