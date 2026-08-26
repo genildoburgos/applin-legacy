@@ -104,6 +104,7 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   private readonly waitingRequests: Array<() => void> = [];
   private readonly keyCooldownUntil = new Map<number, number>();
   private readonly keyModelCooldownUntil = new Map<string, number>();
+  private readonly keyModelFailureCounts = new Map<string, number>();
   private cleanupTimer: ReturnType<typeof setInterval> | null = null;
   private static readonly MODEL_NOT_FOUND_PATTERNS = [
     '404',
@@ -345,6 +346,7 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
 
           // Advance round-robin pointer on SUCCESS — ensures next request starts from the next key
           this.lastUsedKeyIndex = (selectedKey.keyIndex + 1) % apiKeys.length;
+          this.keyModelFailureCounts.delete(this.getKeyModelCooldownKey(selectedKey.keyIndex, modelName));
 
           const targetId = options.resumeId;
           this.logger.log(
@@ -663,9 +665,36 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     is503?: boolean,
   ): void {
     const defaultCooldown = is503 ? this.serviceCooldownMs : this.rateLimitCooldownMs;
-    const cooldownMs = retryDelayMs && retryDelayMs > 0 ? retryDelayMs : defaultCooldown;
     const key = this.getKeyModelCooldownKey(keyIndex, modelName);
+    const failures = (this.keyModelFailureCounts.get(key) ?? 0) + 1;
+    this.keyModelFailureCounts.set(key, failures);
+
+    const threshold = AI_CONFIG.AI_CIRCUIT_BREAKER_FAILURE_THRESHOLD;
+    const circuitCooldown = failures >= threshold
+      ? Math.min(
+          AI_CONFIG.AI_CIRCUIT_BREAKER_MAX_COOLDOWN_MS,
+          defaultCooldown * 2 ** (failures - threshold + 1),
+        )
+      : defaultCooldown;
+    const requestedCooldown = retryDelayMs && retryDelayMs > 0 ? retryDelayMs : 0;
+    const cooldownMs = this.withJitter(Math.max(requestedCooldown, circuitCooldown));
     this.keyModelCooldownUntil.set(key, Date.now() + cooldownMs);
+
+    this.logger.warn(JSON.stringify({
+      event: 'AI_CIRCUIT_BREAKER_COOLDOWN',
+      keyIndex,
+      model: modelName,
+      consecutiveFailures: failures,
+      threshold,
+      state: failures >= threshold ? 'OPEN' : 'COOLDOWN',
+      cooldownMs,
+    }));
+  }
+
+  private withJitter(delayMs: number): number {
+    const ratio = AI_CONFIG.AI_RETRY_JITTER_RATIO;
+    const jitter = (Math.random() * 2 - 1) * ratio;
+    return Math.max(1_000, Math.round(delayMs * (1 + jitter)));
   }
 
   private classifyError(err: unknown): AiErrorClassification {
