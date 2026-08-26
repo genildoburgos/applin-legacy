@@ -109,9 +109,35 @@ export class KitEngineService {
           targetLanguage: input.targetLanguage ?? 'pt',
         })
       : undefined;
+    // These material types are different projections of the same agent output.
+    // Keep one in-flight request per kit instead of sending the same prompt once
+    // for every material (especially important for the public test endpoint).
+    const applicationTextsPromise = materials.some((material) =>
+      material === MaterialType.WHATSAPP_MESSAGE || material === MaterialType.EMAIL_TEXT,
+    )
+      ? this.textsAgent.generate(input)
+      : undefined;
+    const interviewPromise = materials.some((material) =>
+      [
+        MaterialType.INTERVIEW_QUESTIONS,
+        MaterialType.SUGGESTED_ANSWERS,
+        MaterialType.OBJECTIONS,
+        MaterialType.PERSONAL_PITCH_30S,
+        MaterialType.PERSONAL_PITCH_60S,
+      ].includes(material),
+    )
+      ? this.interviewAgent.generate(input)
+      : undefined;
     const materialResults = await Promise.allSettled(
       materials.map((material) =>
-        this.generateMaterial(current, material, input, optimizedResumePromise),
+        this.generateMaterial(
+          current,
+          material,
+          input,
+          optimizedResumePromise,
+          applicationTextsPromise,
+          interviewPromise,
+        ),
       ),
     );
     const generatedValues = new Map<MaterialType, unknown>();
@@ -211,6 +237,8 @@ export class KitEngineService {
     material: MaterialType,
     input: AgentInput,
     optimizedResumePromise?: Promise<{ resumeData: unknown }>,
+    applicationTextsPromise?: Promise<unknown>,
+    interviewPromise?: Promise<unknown>,
   ): Promise<unknown | undefined> {
     const existing = (await this.repository.requireKit(kit.kitId)).materials[
       material
@@ -279,7 +307,13 @@ export class KitEngineService {
     }
 
     const result = await this.executeWithTelemetry(input.resumeId, () =>
-      this.generateValue(material, input, optimizedResumePromise),
+      this.generateValue(
+        material,
+        input,
+        optimizedResumePromise,
+        applicationTextsPromise,
+        interviewPromise,
+      ),
     );
     if (!result.ok) {
       this.logger.error(JSON.stringify({
@@ -438,6 +472,8 @@ export class KitEngineService {
     material: MaterialType,
     input: AgentInput,
     optimizedResumePromise?: Promise<{ resumeData: unknown }>,
+    applicationTextsPromise?: Promise<unknown>,
+    interviewPromise?: Promise<unknown>,
   ): Promise<unknown> {
     switch (material) {
       case MaterialType.OPTIMIZED_RESUME:
@@ -459,13 +495,15 @@ export class KitEngineService {
         return this.coverAgent.generate(input);
       case MaterialType.WHATSAPP_MESSAGE:
       case MaterialType.EMAIL_TEXT:
-        return this.textsAgent.generate(input);
+        if (!applicationTextsPromise) throw new BadRequestException('Application texts context is unavailable');
+        return applicationTextsPromise;
       case MaterialType.INTERVIEW_QUESTIONS:
       case MaterialType.SUGGESTED_ANSWERS:
       case MaterialType.OBJECTIONS:
       case MaterialType.PERSONAL_PITCH_30S:
       case MaterialType.PERSONAL_PITCH_60S:
-        return this.interviewAgent.generate(input);
+        if (!interviewPromise) throw new BadRequestException('Interview context is unavailable');
+        return interviewPromise;
       default:
         throw new BadRequestException(`Material ${material} is not implemented yet`);
     }

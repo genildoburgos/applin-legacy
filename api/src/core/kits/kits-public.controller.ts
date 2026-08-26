@@ -61,6 +61,7 @@ export class KitsPublicController {
   }
 
   @Post('test-candidature')
+  @Throttle({ default: { limit: 3, ttl: 3600000 } })
   @ApiOperation({
     summary: 'Executar o fluxo completo de teste do Kit de Candidatura',
     description:
