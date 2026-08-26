@@ -69,6 +69,12 @@ variable "enable_public_s3_delivery" {
   default     = false
 }
 
+variable "table_billing_webhook_inbox" {
+  description = "Tabela durável de eventos recebidos do webhook de billing"
+  type        = string
+  default     = "applin-billing-webhook-inbox-dev"
+}
+
 variable "s3_kit_retention_days" {
   description = "Dias de retenção dos artefatos de kits"
   type        = number

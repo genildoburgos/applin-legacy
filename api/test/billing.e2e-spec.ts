@@ -11,7 +11,7 @@ describe('BillingController (e2e)', () => {
   const billingServiceMock = {
     createMicroSaasPreference: jest.fn(),
     handleWebhookNotification: jest.fn(),
-    processWebhookNotificationInBackground: jest.fn(),
+    enqueueWebhookNotification: jest.fn().mockResolvedValue(undefined),
     validateMercadoPagoWebhookSignature: jest.fn(),
     shouldSkipWebhookSignatureValidation: jest.fn(),
   };
@@ -61,14 +61,18 @@ describe('BillingController (e2e)', () => {
     expect(billingServiceMock.createMicroSaasPreference).toHaveBeenCalledWith({
       email: 'user-e2e-billing@example.com',
       resumeId: 'resume-e2e-1',
-      publicEditToken: '',
       returnUrl: undefined,
       utmSource: undefined,
       utmMedium: undefined,
       utmCampaign: undefined,
       couponCode: undefined,
       uiLanguage: undefined,
-      attribution: expect.any(Object),
+      attribution: {
+        firstTouch: undefined,
+        lastTouch: undefined,
+        landingPage: undefined,
+        referrer: undefined,
+      },
       offerId: undefined,
       planId: undefined,
     });
@@ -91,7 +95,7 @@ describe('BillingController (e2e)', () => {
       received: true,
       credited: false,
     });
-    expect(billingServiceMock.processWebhookNotificationInBackground).toHaveBeenCalledWith(
+    expect(billingServiceMock.enqueueWebhookNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'payment',
         data: { id: '12345' },
@@ -116,7 +120,7 @@ describe('BillingController (e2e)', () => {
       received: true,
       credited: false,
     });
-    expect(billingServiceMock.processWebhookNotificationInBackground).toHaveBeenCalledWith(
+    expect(billingServiceMock.enqueueWebhookNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'payment',
         data: { id: '98765' },
@@ -140,7 +144,7 @@ describe('BillingController (e2e)', () => {
       received: true,
       credited: false,
     });
-    expect(billingServiceMock.processWebhookNotificationInBackground).toHaveBeenCalledWith(
+    expect(billingServiceMock.enqueueWebhookNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'payment',
         data: { id: '123' },
@@ -164,7 +168,7 @@ describe('BillingController (e2e)', () => {
       received: true,
       credited: false,
     });
-    expect(billingServiceMock.processWebhookNotificationInBackground).toHaveBeenCalledWith(
+    expect(billingServiceMock.enqueueWebhookNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'payment',
         data: { id: '456' },

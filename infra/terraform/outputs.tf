@@ -6,6 +6,10 @@ output "transactions_table_name" {
   value = aws_dynamodb_table.transactions.name
 }
 
+output "billing_webhook_inbox_table_name" {
+  value = aws_dynamodb_table.billing_webhook_inbox.name
+}
+
 output "resume_extractions_table_name" {
   value = aws_dynamodb_table.resume_extractions.name
 }

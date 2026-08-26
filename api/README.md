@@ -82,6 +82,8 @@ src/
 | POST | `/resumes/public/:id/preview-html` | `x-resume-edit-token` | Gera HTML de preview |
 
 ### Billing
+
+O fluxo público atual é orientado a checkout e entrega por e-mail. As rotas públicas de status, progresso e regeneração foram removidas do contrato HTTP.
 | Método | Endpoint | Autenticação | Descrição |
 |--------|----------|-------------|-----------|
 | POST | `/billing/public-checkout` | — | Checkout MP; `publicEditToken` legado é opcional no fluxo de Kit |

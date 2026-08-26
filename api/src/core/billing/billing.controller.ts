@@ -1,21 +1,14 @@
 import {
   Body,
   Controller,
-  Get,
   Headers,
   HttpCode,
   Post,
   Query,
   Req,
   UnauthorizedException,
-  Param,
-  BadRequestException,
 } from '@nestjs/common';
-import {
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { BillingService } from './billing.service';
@@ -24,22 +17,12 @@ import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
 @ApiTags('billing')
 @Controller('billing')
 export class BillingController {
-  constructor(
-    private readonly billingService: BillingService,
-  ) {}
+  constructor(private readonly billingService: BillingService) {}
 
   @Post('public-checkout')
-  @ApiOperation({ summary: 'Criar preferência de pagamento no Mercado Pago para o micro-saas' })
-  @ApiResponse({ status: 201, description: 'Checkout preference criada' })
+  @ApiOperation({ summary: 'Criar preferência de pagamento no Mercado Pago' })
+  @ApiResponse({ status: 201, description: 'Checkout criado' })
   async publicCheckout(@Body() dto: CreatePublicCheckoutDto) {
-    this.trace('BILLING_PUBLIC_CHECKOUT_REQUEST', {
-      email: dto.email,
-      resumeId: dto.resumeId,
-      returnUrl: dto.returnUrl ?? null,
-      hasCoupon: Boolean(dto.couponCode),
-    });
-
-
     return this.billingService.createMicroSaasPreference({
       email: dto.email,
       resumeId: dto.resumeId,
@@ -60,61 +43,11 @@ export class BillingController {
     });
   }
 
-  @Get('public-status/:paymentId')
-  @ApiOperation({ summary: 'Obter status da transação de pagamento pública (legado)' })
-  @ApiResponse({ status: 200, description: 'Status retornado com sucesso' })
-  async publicStatus(@Param('paymentId') paymentId: string) {
-    if (!paymentId) {
-      throw new BadRequestException('paymentId is required');
-    }
-    return this.billingService.getTransactionStatus(paymentId);
-  }
-
-  @Get('public-order/:orderId')
-  @ApiOperation({ summary: 'Obter status do pedido pelo orderId interno (ord_xxx)' })
-  @ApiResponse({ status: 200, description: 'Status do pedido retornado com sucesso' })
-  async publicOrder(@Param('orderId') orderId: string) {
-    if (!orderId) {
-      throw new BadRequestException('orderId is required');
-    }
-    return this.billingService.getTransactionStatus(orderId);
-  }
-
-  @Get('public-order/:orderId/progress')
-  @ApiOperation({ summary: 'Obter progresso mínimo do pedido com validação de token' })
-  @ApiResponse({ status: 200, description: 'Progresso do pedido retornado com sucesso' })
-  async publicOrderProgress(
-    @Param('orderId') orderId: string,
-  ) {
-    if (!orderId) {
-      throw new BadRequestException('orderId is required');
-    }
-    return this.billingService.getTransactionProgress(orderId);
-  }
-
-  @Post('public-order/:orderId/regenerate-files')
-  @ApiOperation({ summary: 'Regenerar arquivos de um pedido completo aprovado' })
-  @ApiResponse({ status: 200, description: 'Arquivos regenerados e status retornado' })
-  async regeneratePublicOrderFiles(@Param('orderId') orderId: string) {
-    if (!orderId) {
-      throw new BadRequestException('orderId is required');
-    }
-    return this.billingService.regenerateApprovedOrderFiles(orderId);
-  }
-
-  @Get('webhook')
-  @HttpCode(200)
-  @ApiOperation({ summary: 'Verificar disponibilidade do webhook do Mercado Pago' })
-  @ApiResponse({ status: 200, description: 'Webhook disponível' })
-  webhookHealth(): { received: true } {
-    return { received: true };
-  }
-
   @Post('webhook')
   @SkipThrottle()
   @HttpCode(200)
-  @ApiOperation({ summary: 'Webhook público do Mercado Pago (payment)' })
-  @ApiResponse({ status: 200, description: 'Webhook processado' })
+  @ApiOperation({ summary: 'Webhook público do Mercado Pago' })
+  @ApiResponse({ status: 200, description: 'Webhook recebido' })
   async webhook(
     @Req() req: Request,
     @Body() body: Record<string, unknown>,
@@ -125,118 +58,60 @@ export class BillingController {
   ) {
     const normalizedBody = body ?? {};
     const normalizedQuery = query ?? {};
-
-    const typeFromBody = this.pickString(normalizedBody.type);
-    const typeFromQuery =
+    const type =
+      this.pickString(normalizedBody.type) ??
       this.pickString(normalizedQuery.type) ??
-      this.pickString(normalizedQuery.topic);
-    const dataIdFromQueryValue =
-      dataIdFromQuery ?? this.pickString(normalizedQuery['data.id']);
-    const idFromBodyData = this.pickNestedString(normalizedBody.data, 'id');
-    const idFromBody = this.pickString(normalizedBody.id);
-    const idFromQuery = this.pickString(normalizedQuery.id);
-
-    const type = typeFromBody ?? typeFromQuery ?? '';
-    const paymentId = dataIdFromQueryValue ?? idFromBodyData ?? idFromBody ?? idFromQuery ?? '';
-    const requestId = xRequestId;
+      this.pickString(normalizedQuery.topic) ??
+      '';
+    const paymentId =
+      dataIdFromQuery ??
+      this.pickString(normalizedQuery['data.id']) ??
+      this.pickNestedString(normalizedBody.data, 'id') ??
+      this.pickString(normalizedBody.id) ??
+      this.pickString(normalizedQuery.id) ??
+      '';
 
     if (type !== 'payment') {
-      this.trace('BILLING_WEBHOOK_PAYMENT_IGNORED', {
-        requestId,
-        type,
-        paymentId: paymentId || null,
-        reason: 'non_payment_event',
-      });
-      this.billingService.processWebhookNotificationInBackground({
-        type,
-        data: { id: paymentId },
-        requestId,
-      });
       return { received: true, credited: false };
     }
 
     const skipSignatureValidation =
       this.billingService.shouldSkipWebhookSignatureValidation();
-
     const isValidSignature = skipSignatureValidation
       ? true
       : this.billingService.validateMercadoPagoWebhookSignature({
           xSignature,
-          xRequestId: requestId,
-          dataId: dataIdFromQueryValue || undefined,
+          xRequestId,
+          dataId: dataIdFromQuery ?? paymentId,
         });
+
     if (!isValidSignature) {
-      this.trace('BILLING_WEBHOOK_SIGNATURE_INVALID', {
-        requestId: requestId ?? null,
-        type,
-        paymentId: paymentId || null,
-        hasSignature: Boolean(xSignature),
-      });
       throw new UnauthorizedException('Invalid Mercado Pago webhook signature');
     }
 
-    this.trace('BILLING_WEBHOOK_REQUEST', {
-      requestId,
-      type,
-      paymentId,
-      route: req.originalUrl ?? req.url,
-      signatureValidationSkipped: skipSignatureValidation,
-    });
-
-    if (!paymentId) {
-      this.trace('BILLING_WEBHOOK_PAYMENT_IGNORED', {
-        requestId,
-        type,
-        paymentId: paymentId || null,
-        reason: 'missing_payment_id',
-      });
-      return this.billingService.handleWebhookNotification({
-        type,
-        data: { id: paymentId },
-        requestId,
-      });
-    }
-
-    this.billingService.processWebhookNotificationInBackground({
+    void req;
+    await this.billingService.enqueueWebhookNotification({
       type,
       data: { id: paymentId },
-      requestId,
+      requestId: xRequestId,
     });
     return { received: true, credited: false };
   }
 
-  private pickString(
-    value: string | string[] | Record<string, unknown> | unknown,
-  ): string | undefined {
-    if (typeof value === 'string') {
-      return value;
-    }
-    if (typeof value === 'number') {
+  private pickString(value: unknown): string | undefined {
+    if (typeof value === 'string' || typeof value === 'number') {
       return String(value);
     }
     if (Array.isArray(value) && value.length > 0) {
-      const firstValue = value[0];
-      if (typeof firstValue === 'string') {
-        return firstValue;
-      }
-      if (typeof firstValue === 'number') {
-        return String(firstValue);
-      }
+      return this.pickString(value[0]);
     }
     return undefined;
   }
 
-  private pickNestedString(
-    value: unknown,
-    key: string,
-  ): string | undefined {
+  private pickNestedString(value: unknown, key: string): string | undefined {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
       return undefined;
     }
-    const nestedValue = (value as Record<string, unknown>)[key];
-    return this.pickString(nestedValue);
-  }
-
-  private trace(_event: string, _data: Record<string, unknown>): void {
+    return this.pickString((value as Record<string, unknown>)[key]);
   }
 }

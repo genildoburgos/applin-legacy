@@ -5,6 +5,7 @@ import {
   PutCommand,
   UpdateCommand,
   ScanCommand,
+  QueryCommand,
 } from '@aws-sdk/lib-dynamodb';
 import {
   BadRequestException,
@@ -48,10 +49,6 @@ import { resolvePlanById, type PlanId } from '../kits/catalog/plan.catalog';
 import { DeliveryService } from '../kits/delivery.service';
 import { KitPreparationService } from '../kits/kit-preparation.service';
 import { KitRepository } from '../kits/kit.repository';
-import {
-  LegacyPaymentService,
-  type LegacyPaymentResult,
-} from './legacy-payment.service';
 interface AtsReport {
   alignmentScore: number;
   strengths: string[];
@@ -60,8 +57,12 @@ interface AtsReport {
   recommendations: string[];
 }
 
-interface PaymentResult extends LegacyPaymentResult {
+interface PaymentResult {
+  id?: string | number;
+  external_reference?: string;
   status?: string;
+  transaction_amount?: number;
+  currency_id?: string;
 }
 
 interface CheckoutReturnUrls {
@@ -129,8 +130,9 @@ export class BillingService {
   private readonly logger = new Logger(BillingService.name);
   private readonly transactionsTable =
     process.env.TABLE_TRANSACTIONS ?? 'Transactions';
+  private readonly webhookInboxTable =
+    process.env.TABLE_BILLING_WEBHOOK_INBOX ?? 'BillingWebhookInbox';
   private readonly mpClient: MercadoPagoConfig;
-  private readonly legacyPaymentService: LegacyPaymentService;
 
   constructor(
     @Inject('DYNAMO_CLIENT')
@@ -155,13 +157,6 @@ export class BillingService {
       );
     }
     this.mpClient = new MercadoPagoConfig({ accessToken });
-    this.legacyPaymentService = new LegacyPaymentService({
-      resolveDeliveryTemplateId: (resumeId, snapshotTemplateId) =>
-        this.resolveDeliveryTemplateId(resumeId, snapshotTemplateId),
-      tryCreateTransactionRecord: (input) =>
-        this.tryCreateTransactionRecord(input),
-      dispatchOfferDelivery: (input) => this.dispatchOfferDelivery(input),
-    });
   }
 
   public calculateUpgradePrice(currentPlanId: PlanId, targetPlanId: PlanId): number {
@@ -674,23 +669,6 @@ export class BillingService {
     return crypto.timingSafeEqual(expectedBuffer, generatedBuffer);
   }
 
-  public processWebhookNotificationInBackground(payload: {
-    type: string;
-    data: { id: string };
-    requestId?: string;
-  }): void {
-    void this.handleWebhookNotification(payload).catch((error: unknown) => {
-      this.logger.error(
-        JSON.stringify({
-          event: 'BILLING_WEBHOOK_BACKGROUND_PROCESSING_FAILED',
-          requestId: payload.requestId,
-          paymentId: payload.data?.id,
-          error: this.serializeUnknownError(error),
-        }),
-      );
-    });
-  }
-
   async handleWebhookNotification(payload: {
     type: string;
     data: { id: string };
@@ -987,11 +965,132 @@ export class BillingService {
 
     }
 
-    return this.legacyPaymentService.process({
-      payment: paymentDataRaw,
+    this.logger.warn(JSON.stringify({
+      event: 'BILLING_WEBHOOK_UNSUPPORTED_EXTERNAL_REFERENCE',
       paymentId: mpPaymentId,
-      requestId: payload.requestId,
-    });
+      externalReference: externalRef,
+    }));
+    return { received: true, credited: false };
+  }
+
+  public async enqueueWebhookNotification(payload: {
+    type: string;
+    data: { id: string };
+    requestId?: string;
+  }): Promise<void> {
+    if (!payload.data?.id) return;
+
+    const eventFingerprint = crypto
+      .createHash('sha256')
+      .update(`${payload.type}:${payload.data.id}:${payload.requestId ?? Date.now()}`)
+      .digest('hex');
+    const inboxId = `webhook_${eventFingerprint}`;
+    try {
+      await this.dynamoClient.send(new PutCommand({
+        TableName: this.webhookInboxTable,
+        Item: {
+          paymentId: inboxId,
+          recordType: 'BILLING_WEBHOOK',
+          webhookType: payload.type,
+          webhookPaymentId: payload.data.id,
+          requestId: payload.requestId ?? null,
+          status: 'PENDING',
+          attempts: 0,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        },
+        ConditionExpression: 'attribute_not_exists(paymentId)',
+      }));
+    } catch (error: unknown) {
+      if (!this.isConditionalCheckFailure(error)) throw error;
+    }
+  }
+
+  @Cron('*/1 * * * *')
+  async processPendingWebhookNotifications(): Promise<number> {
+    const cutoff = Date.now() - 5 * 60 * 1000;
+    const queryByStatus = (status: string, stale = false) =>
+      this.dynamoClient.send(new QueryCommand({
+        TableName: this.webhookInboxTable,
+        IndexName: 'StatusIndex',
+        KeyConditionExpression: stale
+          ? '#status = :status AND updatedAt < :cutoff'
+          : '#status = :status',
+        ExpressionAttributeNames: { '#status': 'status' },
+        ExpressionAttributeValues: stale
+          ? { ':status': status, ':cutoff': cutoff }
+          : { ':status': status },
+        Limit: 10,
+      }));
+    const [pending, failed, processing] = await Promise.all([
+      queryByStatus('PENDING'),
+      queryByStatus('FAILED'),
+      queryByStatus('PROCESSING', true),
+    ]);
+    const items = [
+      ...(pending.Items ?? []),
+      ...(failed.Items ?? []),
+      ...(processing.Items ?? []),
+    ] as Array<Record<string, unknown>>;
+
+    let processed = 0;
+    for (const item of items) {
+      const inboxId = typeof item.paymentId === 'string' ? item.paymentId : undefined;
+      const webhookType = typeof item.webhookType === 'string' ? item.webhookType : undefined;
+      const webhookPaymentId = typeof item.webhookPaymentId === 'string' ? item.webhookPaymentId : undefined;
+      if (!inboxId || !webhookType || !webhookPaymentId) continue;
+
+      try {
+        await this.dynamoClient.send(new UpdateCommand({
+          TableName: this.webhookInboxTable,
+          Key: { paymentId: inboxId },
+          ConditionExpression: '#status IN (:pending, :failed) OR (#status = :processing AND updatedAt < :cutoff)',
+          UpdateExpression: 'SET #status = :processing, attempts = if_not_exists(attempts, :zero) + :one, updatedAt = :updatedAt',
+          ExpressionAttributeNames: { '#status': 'status' },
+          ExpressionAttributeValues: {
+            ':pending': 'PENDING',
+            ':failed': 'FAILED',
+            ':processing': 'PROCESSING',
+            ':cutoff': Date.now() - 5 * 60 * 1000,
+            ':zero': 0,
+            ':one': 1,
+            ':updatedAt': Date.now(),
+          },
+        }));
+      } catch (error: unknown) {
+        if (this.isConditionalCheckFailure(error)) continue;
+        throw error;
+      }
+
+      try {
+        await this.handleWebhookNotification({
+          type: webhookType,
+          data: { id: webhookPaymentId },
+          requestId: typeof item.requestId === 'string' ? item.requestId : undefined,
+        });
+        await this.dynamoClient.send(new UpdateCommand({
+          TableName: this.webhookInboxTable,
+          Key: { paymentId: inboxId },
+          UpdateExpression: 'SET #status = :completed, updatedAt = :updatedAt',
+          ExpressionAttributeNames: { '#status': 'status' },
+          ExpressionAttributeValues: { ':completed': 'COMPLETED', ':updatedAt': Date.now() },
+        }));
+        processed += 1;
+      } catch (error: unknown) {
+        await this.dynamoClient.send(new UpdateCommand({
+          TableName: this.webhookInboxTable,
+          Key: { paymentId: inboxId },
+          UpdateExpression: 'SET #status = :failed, error = :error, updatedAt = :updatedAt',
+          ExpressionAttributeNames: { '#status': 'status' },
+          ExpressionAttributeValues: {
+            ':failed': 'FAILED',
+            ':error': this.serializeUnknownError(error),
+            ':updatedAt': Date.now(),
+          },
+        }));
+      }
+    }
+    return processed;
   }
 
   public dispatchOfferDelivery(
