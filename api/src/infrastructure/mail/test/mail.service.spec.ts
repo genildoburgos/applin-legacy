@@ -137,6 +137,21 @@ describe('MailService', () => {
     );
   });
 
+  it('sends attachments using multipart/mixed without dropping the HTML body', async () => {
+    sendMock.mockResolvedValue({ MessageId: 'msg-attachment' });
+
+    await service.sendEmail({
+      to: 'user@example.com', subject: 'Kit', html: '<p>Arquivos anexados</p>', text: 'Arquivos anexados',
+      attachments: [{ filename: 'resume.pdf', contentType: 'application/pdf', content: Buffer.from('pdf-content') }],
+    });
+
+    const command = sendMock.mock.calls[0][0];
+    const raw = command.RawMessage.Data.toString();
+    expect(raw).toContain('multipart/mixed');
+    expect(raw).toContain('filename="resume.pdf"');
+    expect(raw).toContain(Buffer.from('pdf-content').toString('base64'));
+  });
+
   it('throws internal server error when SES send fails', async () => {
     sendMock.mockRejectedValueOnce(new Error('boom'));
 

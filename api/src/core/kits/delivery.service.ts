@@ -109,22 +109,37 @@ export class DeliveryService {
   }
 
   private async sendDeliveryEmail(order: KitDeliveryOrder, kit: KitRecord): Promise<void> {
-    const links = await Promise.all(getMaterialsForPlan(order.planId).filter((materialType) => ![
+    const deliverables = getMaterialsForPlan(order.planId).filter((materialType) => ![
       MaterialType.COMPATIBILITY_REPORT, MaterialType.WHATSAPP_MESSAGE, MaterialType.EMAIL_TEXT, MaterialType.COVER_LETTER,
       MaterialType.INTERVIEW_QUESTIONS, MaterialType.SUGGESTED_ANSWERS, MaterialType.OBJECTIONS,
       MaterialType.PERSONAL_PITCH_30S, MaterialType.PERSONAL_PITCH_60S,
-    ].includes(materialType)).map(async (materialType) => {
+    ].includes(materialType)).map((materialType) => {
       const material = kit.materials[materialType];
       if (!material || material.status !== 'COMPLETED' || !material.s3Key) {
         throw new Error(`Material ${materialType} is missing from completed kit ${kit.kitId}`);
       }
-      return { label: MATERIAL_LABELS[materialType] ?? materialType, url: await this.s3.getPresignedDownloadUrl(material.s3Key, Number(process.env.KIT_DOWNLOAD_URL_EXPIRES_SECONDS ?? 900)) };
-    }));
+      return { label: MATERIAL_LABELS[materialType] ?? materialType, key: material.s3Key };
+    });
     if (order.planId !== 'CURRICULUM_PRO') {
       const key = `kits/${kit.kitId}/${order.planId === 'INTERVIEW_KIT' ? 'interview-materials' : 'application-materials'}.pdf`;
-      links.push({ label: order.planId === 'INTERVIEW_KIT' ? 'Materiais de entrevista (PDF)' : 'Materiais de candidatura (PDF)', url: await this.s3.getPresignedDownloadUrl(key, Number(process.env.KIT_DOWNLOAD_URL_EXPIRES_SECONDS ?? 900)) });
+      deliverables.push({ label: order.planId === 'INTERVIEW_KIT' ? 'Materiais de entrevista (PDF)' : 'Materiais de candidatura (PDF)', key });
     }
-    await this.mail.sendKitDeliveryEmail({ to: order.email, links, idempotencyKey: `kit-delivery:${order.orderId}` });
+    const attachments = await Promise.all(deliverables.map(async ({ label, key }) => {
+      const content = await this.s3.getObjectBuffer(key);
+      return {
+        filename: key.split('/').pop() ?? 'material.pdf',
+        contentType: key.endsWith('.docx') ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf',
+        content, label, sizeBytes: content.byteLength,
+      };
+    }));
+    const totalBytes = attachments.reduce((total, item) => total + item.content.byteLength, 0);
+    const maxBytes = Number(process.env.KIT_EMAIL_ATTACHMENTS_MAX_BYTES ?? 7 * 1024 * 1024);
+    if (totalBytes > maxBytes) throw new Error(`Kit attachments exceed configured email budget (${maxBytes} bytes)`);
+    const accessUrl = await this.s3.getPresignedDownloadUrl(
+      order.planId === 'CURRICULUM_PRO' ? deliverables[0].key : deliverables[deliverables.length - 1].key,
+      Number(process.env.KIT_DOWNLOAD_URL_EXPIRES_SECONDS ?? 900),
+    );
+    await this.mail.sendKitDeliveryEmail({ to: order.email, attachments, accessUrl, idempotencyKey: `kit-delivery:${order.orderId}` });
   }
 
   private async updateTransaction(orderId: string, status: string, kitId: string): Promise<void> {

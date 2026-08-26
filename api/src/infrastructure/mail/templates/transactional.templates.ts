@@ -50,6 +50,17 @@ export interface KitDeliveryLink {
   url: string;
 }
 
+export interface KitDeliveryAttachment {
+  filename: string;
+  label: string;
+  sizeBytes?: number;
+}
+
+export interface KitDeliveryEmailContent {
+  attachments: KitDeliveryAttachment[];
+  accessUrl?: string;
+}
+
 export interface LeadCaptureEmailInput {
   to: string;
   downloadUrl: string;
@@ -372,24 +383,22 @@ export function buildLeadCaptureText(input: LeadCaptureEmailInput): string {
 // Modo: BRANDED_TRANSACTIONAL
 // ---------------------------------------------------------------------------
 
-export function buildKitDeliveryHtml(links: KitDeliveryLink[]): string {
-  const linksHtml = links
-    .map(
-      ({ label, url }) =>
-        `<li style="margin-bottom: 8px;"><a href="${url}" style="color: #0f9ea6; text-decoration: underline; font-weight: 600;">${escapeHtml(label)}</a></li>`,
-    )
-    .join('');
+export function buildKitDeliveryHtml(input: KitDeliveryEmailContent): string {
+  const attachmentsHtml = input.attachments.map(({ label, filename, sizeBytes }) =>
+    `<li style="margin-bottom: 8px;"><strong>${escapeHtml(label)}</strong> <span style="color:#718096;">(${escapeHtml(filename)}${sizeBytes ? `, ${Math.ceil(sizeBytes / 1024)} KB` : ''})</span></li>`).join('');
+  const accessCta = input.accessUrl ? buildBrandedCta(input.accessUrl, 'Acessar meus materiais') : '';
 
   const bodyContent = `
     <p style="font-size: 16px; font-weight: 700; color: #112640; margin-bottom: 16px;">Seu Kit de Materiais está pronto</p>
     <p style="color: #51657e; margin-bottom: 20px; line-height: 1.6;">
-      Todos os materiais do seu plano foram gerados com sucesso. Utilize os links seguros abaixo para realizar o download:
+      Todos os materiais liberados pelo seu plano foram gerados com sucesso e estão anexados a este e-mail:
     </p>
     <ul style="margin: 20px 0; padding-left: 20px; font-size: 15px; color: #51657e;">
-      ${linksHtml}
+      ${attachmentsHtml}
     </ul>
+    ${accessCta ? `<div style="margin: 24px 0;">${accessCta}</div>` : ''}
     <p style="font-size: 13px; color: #718096; margin-top: 24px; line-height: 1.6; border-top: 1px solid #edf2f7; padding-top: 16px;">
-      Por segurança, estes links expiram em 7 dias. Caso precise de qualquer assistência, basta responder a este e-mail.
+      O botão acima oferece uma alternativa segura caso o provedor bloqueie os anexos. Caso precise de assistência, basta responder a este e-mail.
     </p>
   `;
 
@@ -401,12 +410,13 @@ export function buildKitDeliveryHtml(links: KitDeliveryLink[]): string {
   });
 }
 
-export function buildKitDeliveryText(links: KitDeliveryLink[]): string {
-  const linksText = links.map(({ label, url }) => `${label}: ${url}`).join('\n');
+export function buildKitDeliveryText(input: KitDeliveryEmailContent): string {
+  const attachmentsText = input.attachments.map(({ label, filename, sizeBytes }) => `${label}: ${filename}${sizeBytes ? ` (${Math.ceil(sizeBytes / 1024)} KB)` : ''}`).join('\n');
   return [
     'Seu Kit de Materiais está pronto na Applin.\n',
-    'Todos os materiais do seu plano foram gerados com sucesso. Links seguros de acesso (válidos por 7 dias):\n',
-    linksText,
+    'Todos os materiais liberados pelo seu plano foram anexados a este e-mail:\n',
+    attachmentsText,
+    input.accessUrl ? `\nAcesso seguro alternativo: ${input.accessUrl}` : '',
     '\n\nEquipe Applin\nsuporte@applin.com.br | applin.com.br',
   ].join('\n');
 }

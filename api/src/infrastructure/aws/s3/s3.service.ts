@@ -139,6 +139,23 @@ export class S3Service{
         }
     }
 
+    async getObjectBuffer(key: string): Promise<Buffer> {
+        try {
+            const result = await this.s3Client.send(new GetObjectCommand({
+                Bucket: this.bucketName,
+                Key: key,
+            }));
+            if (!result.Body) throw new Error('S3 object has no body');
+            return Buffer.from(await result.Body.transformToByteArray());
+        } catch (error) {
+            this.logger.error(JSON.stringify({
+                event: 'S3_DOWNLOAD_FAILED', key,
+                error: error instanceof Error ? error.message : String(error),
+            }));
+            throw new InternalServerErrorException('Error downloading file');
+        }
+    }
+
     async copyObject(sourceKey: string, destinationKey: string): Promise<void> {
         try {
             await this.s3Client.send(new CopyObjectCommand({

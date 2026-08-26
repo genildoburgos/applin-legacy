@@ -22,6 +22,15 @@ export interface SendMailInput {
   /** FROM customizado para separar reputação transacional vs marketing */
   from?: string;
   category?: EmailCategory;
+  attachments?: MailAttachment[];
+}
+
+export interface MailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+  label?: string;
+  sizeBytes?: number;
 }
 
 export type EmailCategory = 'TRANSACTIONAL' | 'MARKETING';
@@ -43,7 +52,6 @@ import {
   buildKitDeliveryText,
   buildPaymentConfirmationHtml,
   buildPaymentConfirmationText,
-  KitDeliveryLink,
   MicroSaasDeliveryInput,
   OrderCreatedEmailInput,
   PaymentConfirmationEmailInput,
@@ -109,6 +117,7 @@ export class MailService {
   }
 
   private buildRawEmail(input: SendMailInput): string {
+    if (input.attachments?.length) return this.buildRawEmailWithAttachments(input);
     const mixedBoundary = `----=_Part_Mixed_${Date.now()}_${Math.random().toString(36).substring(2)}`;
     const altBoundary = `----=_Part_Alt_${Date.now()}_${Math.random().toString(36).substring(2)}`;
     const toHeader = Array.isArray(input.to) ? input.to.join(', ') : input.to;
@@ -192,6 +201,47 @@ export class MailService {
     }
   }
 
+  private buildRawEmailWithAttachments(input: SendMailInput): string {
+    const mixedBoundary = `----=_Part_Mixed_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+    const altBoundary = `----=_Part_Alt_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+    const relatedBoundary = `----=_Part_Related_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+    const toHeader = Array.isArray(input.to) ? input.to.join(', ') : input.to;
+    const fromAddress = this.resolveFrom(input);
+    const headers = [
+      `From: ${fromAddress}`, `To: ${toHeader}`,
+      `Subject: =?UTF-8?B?${Buffer.from(input.subject).toString('base64')}?=`,
+      `Reply-To: ${input.replyTo || 'suporte@applin.com.br'}`, 'MIME-Version: 1.0',
+      `Content-Type: multipart/mixed; boundary="${mixedBoundary}"`, '',
+    ];
+    if (input.headers) {
+      headers.splice(headers.length - 1, 0, ...Object.entries(input.headers).map(([key, value]) => `${key}: ${value}`));
+    }
+    const bodyBoundary = input.html.includes('cid:logo-full') ? relatedBoundary : altBoundary;
+    const bodyParts = [
+      `--${mixedBoundary}`,
+      `Content-Type: ${input.html.includes('cid:logo-full') ? `multipart/related; boundary="${relatedBoundary}"` : `multipart/alternative; boundary="${altBoundary}"`}`,
+      '',
+      `--${bodyBoundary}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
+      Buffer.from(input.text ?? '').toString('base64'),
+      `--${bodyBoundary}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
+      Buffer.from(input.html).toString('base64'),
+    ];
+    if (input.html.includes('cid:logo-full')) {
+      bodyParts.push(`--${bodyBoundary}`, 'Content-Type: image/png; name="logo-full.png"', 'Content-Transfer-Encoding: base64', 'Content-ID: <logo-full>', 'Content-Disposition: inline; filename="logo-full.png"', '', ...this.wrapBase64(Buffer.from(LOGO_FULL_BASE64, 'base64')));
+    }
+    bodyParts.push(`--${bodyBoundary}--`);
+    for (const attachment of input.attachments ?? []) {
+      const filename = attachment.filename.replace(/[\r\n"\\]/g, '_');
+      bodyParts.push(`--${mixedBoundary}`, `Content-Type: ${attachment.contentType}; name="${filename}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename="${filename}"`, '', ...this.wrapBase64(attachment.content));
+    }
+    bodyParts.push(`--${mixedBoundary}--`);
+    return [...headers, ...bodyParts].join('\r\n');
+  }
+
+  private wrapBase64(content: Buffer): string[] {
+    return (content.toString('base64').match(/.{1,76}/g) ?? ['']);
+  }
+
   async sendEmail(input: SendMailInput): Promise<void> {
     const emailType = input.type || 'unknown';
     const category = input.category ?? getEmailCategory(emailType);
@@ -207,8 +257,9 @@ export class MailService {
     try {
       const hasHeaders = input.headers && Object.keys(input.headers).length > 0;
       const hasLogo = input.html && input.html.includes('cid:logo-full');
+      const hasAttachments = Boolean(input.attachments?.length);
 
-      if (hasHeaders || hasLogo) {
+      if (hasHeaders || hasLogo || hasAttachments) {
         const rawMessage = this.buildRawEmail(input);
         const command = new SendRawEmailCommand({
           RawMessage: {
@@ -281,13 +332,14 @@ export class MailService {
     });
   }
 
-  async sendKitDeliveryEmail(input: { to: string; links: KitDeliveryLink[]; idempotencyKey?: string }): Promise<void> {
+  async sendKitDeliveryEmail(input: { to: string; attachments: MailAttachment[]; accessUrl?: string; idempotencyKey?: string }): Promise<void> {
     await this.sendEmail({
       to: input.to,
       subject: 'Seu Kit de Carreira está pronto | Applin',
       type: 'kit_delivery',
-      html: buildKitDeliveryHtml(input.links),
-      text: buildKitDeliveryText(input.links),
+      html: buildKitDeliveryHtml({ attachments: input.attachments.map(({ filename, label, sizeBytes }) => ({ filename, label: label ?? filename, sizeBytes })), accessUrl: input.accessUrl }),
+      text: buildKitDeliveryText({ attachments: input.attachments.map(({ filename, label, sizeBytes }) => ({ filename, label: label ?? filename, sizeBytes })), accessUrl: input.accessUrl }),
+      attachments: input.attachments,
       idempotencyKey: input.idempotencyKey,
     });
   }
