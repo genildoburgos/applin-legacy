@@ -106,6 +106,37 @@ export class PdfRendererService {
     };
   }
 
+  /**
+   * Renderiza um snapshot alternativo sem alterar o currículo canônico.
+   * Usado para gerar a versão adaptada do currículo dentro de um kit.
+   */
+  async generateFromResumeData(
+    resumeId: string,
+    resumeData: Record<string, unknown>,
+    destinationKey: string,
+    templateId?: ResumeTemplateId,
+  ): Promise<string> {
+    const resume = await this.candidateService.getResume(resumeId);
+    const snapshot = normalizeAtsResumeData(resumeData, {
+      preferredLang: resume.targetLanguage,
+    });
+    const templateToRender = templateId ?? resolveResumeTemplateId(
+      typeof snapshot.template_key === 'string' ? snapshot.template_key : undefined,
+      'harvard',
+    );
+    const html = this.rendererService.render(
+      this.mapResumeDataFromSnapshot(snapshot, resume.targetLanguage),
+      templateToRender,
+    );
+    const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(html, resume.id);
+    const upload = await this.s3Service.uploadBufferWithKey(
+      pdfBuffer,
+      destinationKey,
+      'application/pdf',
+    );
+    return upload.key;
+  }
+
   async previewPublicHtmlFromResume(
     resumeId: string,
     templateId?: ResumeTemplateId,

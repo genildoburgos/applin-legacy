@@ -333,10 +333,22 @@ export class MailService {
 
     await this.sendEmail({
       to: input.to,
-      subject: 'Seu Kit de Carreira está pronto | Applin',
+      subject: input.candidateName?.trim()
+        ? `Seu material está pronto, ${input.candidateName.trim().split(/\s+/)[0]} | Applin`
+        : 'Seu material está pronto | Applin',
       type: 'kit_delivery',
-      html: buildKitDeliveryHtml({ attachments: attachmentMetadata, accessUrl: input.accessUrl }),
-      text: buildKitDeliveryText({ attachments: attachmentMetadata, accessUrl: input.accessUrl }),
+      html: buildKitDeliveryHtml({
+        attachments: attachmentMetadata,
+        candidateName: input.candidateName,
+        targetRole: input.targetRole,
+        supportWhatsAppUrl: input.supportWhatsAppUrl ?? process.env.SUPPORT_WHATSAPP_URL,
+      }),
+      text: buildKitDeliveryText({
+        attachments: attachmentMetadata,
+        candidateName: input.candidateName,
+        targetRole: input.targetRole,
+        supportWhatsAppUrl: input.supportWhatsAppUrl ?? process.env.SUPPORT_WHATSAPP_URL,
+      }),
       attachments: input.attachments,
       idempotencyKey: input.idempotencyKey,
     });

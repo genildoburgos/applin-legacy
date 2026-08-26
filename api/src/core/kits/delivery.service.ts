@@ -5,19 +5,13 @@ import { DeliveryFailureRepository } from './dlq.repository';
 import { KitEngineService } from './kit-engine.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
-import { getMaterialsForPlan, MaterialType, type PlanId } from './catalog/plan.catalog';
+import { getDeliveryDocumentsForPlan } from './catalog/delivery.catalog';
+import type { PlanId } from './catalog/plan.catalog';
 import type { KitRecord } from './interfaces/kit.interfaces';
-import { KIT_ARTIFACT_CONTENT_TYPES } from './interfaces/kit.interfaces';
 import { MonitoringService } from '../monitoring/monitoring.service';
+import { KitCandidateService } from './kit-candidate.service';
 
 export interface KitDeliveryOrder { orderId: string; userId: string; email: string; resumeId: string; planId: PlanId; targetLanguage?: 'pt' | 'en' | 'es'; jobDescription?: string; }
-
-const MATERIAL_LABELS: Partial<Record<MaterialType, string>> = {
-  OPTIMIZED_RESUME: 'Currículo otimizado', ATS_TEMPLATES: 'Modelos ATS', PDF: 'Currículo em PDF', DOCX: 'Currículo em DOCX',
-  ADAPTED_RESUME: 'Currículo adaptado à vaga', COMPATIBILITY_REPORT: 'Relatório de compatibilidade ATS', WHATSAPP_MESSAGE: 'Mensagem para WhatsApp',
-  EMAIL_TEXT: 'Texto de e-mail', COVER_LETTER: 'Carta de apresentação', INTERVIEW_QUESTIONS: 'Perguntas de entrevista', SUGGESTED_ANSWERS: 'Respostas sugeridas',
-  OBJECTIONS: 'Objeções e contra-argumentos', PERSONAL_PITCH_30S: 'Pitch pessoal de 30 segundos', PERSONAL_PITCH_60S: 'Pitch pessoal de 60 segundos',
-};
 
 @Injectable()
 export class DeliveryService {
@@ -31,6 +25,7 @@ export class DeliveryService {
     private readonly engine: KitEngineService,
     private readonly mail: MailService,
     private readonly s3: S3Service,
+    private readonly candidateService: KitCandidateService,
     @Optional() private readonly monitoring?: MonitoringService,
   ) {}
 
@@ -91,29 +86,28 @@ export class DeliveryService {
   }
 
   private async sendDeliveryEmail(order: KitDeliveryOrder, kit: KitRecord): Promise<void> {
-    const deliverables = getMaterialsForPlan(order.planId).filter((materialType) => ![
-      MaterialType.COMPATIBILITY_REPORT, MaterialType.WHATSAPP_MESSAGE, MaterialType.EMAIL_TEXT, MaterialType.COVER_LETTER,
-      MaterialType.INTERVIEW_QUESTIONS, MaterialType.SUGGESTED_ANSWERS, MaterialType.OBJECTIONS,
-      MaterialType.PERSONAL_PITCH_30S, MaterialType.PERSONAL_PITCH_60S,
-    ].includes(materialType)).map((materialType) => {
-      const material = kit.materials[materialType];
-      if (!material || material.status !== 'COMPLETED' || !material.s3Key) {
-        throw new Error(`Material ${materialType} is missing from completed kit ${kit.kitId}`);
+    const deliverables = getDeliveryDocumentsForPlan(order.planId).map((document) => {
+      if (document.source.kind === 'MATERIAL') {
+        const material = kit.materials[document.source.materialType];
+        if (!material || material.status !== 'COMPLETED' || !material.s3Key) {
+          throw new Error(`Material ${document.source.materialType} is missing from completed kit ${kit.kitId}`);
+        }
+        if (material.contentType !== document.contentType) {
+          throw new Error(`Material ${document.source.materialType} has an unexpected content type in completed kit ${kit.kitId}`);
+        }
+        return { label: document.label, key: material.s3Key, contentType: document.contentType, filename: document.filename };
       }
-      return {
-        label: MATERIAL_LABELS[materialType] ?? materialType,
-        key: material.s3Key,
-        contentType: material.contentType ?? KIT_ARTIFACT_CONTENT_TYPES[material.artifactType ?? (material.s3Key.endsWith('.docx') ? 'DOCX' : 'PDF')],
-      };
+
+      const artifact = kit.artifacts?.[document.id];
+      if (!artifact || !artifact.s3Key || artifact.contentType !== document.contentType) {
+        throw new Error(`Document ${document.id} is missing from completed kit ${kit.kitId}`);
+      }
+      return { label: document.label, key: artifact.s3Key, contentType: document.contentType, filename: document.filename };
     });
-    if (order.planId !== 'CURRICULUM_PRO') {
-      const key = `kits/${kit.kitId}/${order.planId === 'INTERVIEW_KIT' ? 'interview-materials' : 'application-materials'}.pdf`;
-      deliverables.push({ label: order.planId === 'INTERVIEW_KIT' ? 'Materiais de entrevista (PDF)' : 'Materiais de candidatura (PDF)', key, contentType: KIT_ARTIFACT_CONTENT_TYPES.PDF });
-    }
-    const attachments = await Promise.all(deliverables.map(async ({ label, key, contentType }) => {
+    const attachments = await Promise.all(deliverables.map(async ({ label, key, contentType, filename }) => {
       const content = await this.s3.getObjectBuffer(key);
       return {
-        filename: key.split('/').pop() ?? 'material.pdf',
+        filename,
         contentType,
         content, label, sizeBytes: content.byteLength,
       };
@@ -121,11 +115,36 @@ export class DeliveryService {
     const totalBytes = attachments.reduce((total, item) => total + item.content.byteLength, 0);
     const maxBytes = Number(process.env.KIT_EMAIL_ATTACHMENTS_MAX_BYTES ?? 7 * 1024 * 1024);
     if (totalBytes > maxBytes) throw new Error(`Kit attachments exceed configured email budget (${maxBytes} bytes)`);
-    const accessUrl = await this.s3.getPresignedDownloadUrl(
-      order.planId === 'CURRICULUM_PRO' ? deliverables[0].key : deliverables[deliverables.length - 1].key,
-      Number(process.env.KIT_DOWNLOAD_URL_EXPIRES_SECONDS ?? 900),
-    );
-    await this.mail.sendKitDeliveryEmail({ to: order.email, attachments, accessUrl, idempotencyKey: `kit-delivery:${order.orderId}` });
+    const personalization = await this.getDeliveryPersonalization(order);
+    await this.mail.sendKitDeliveryEmail({
+      to: order.email,
+      attachments,
+      candidateName: personalization.candidateName,
+      targetRole: personalization.targetRole,
+      supportWhatsAppUrl: process.env.SUPPORT_WHATSAPP_URL,
+      idempotencyKey: `kit-delivery:${order.orderId}`,
+    });
+  }
+
+  private async getDeliveryPersonalization(order: KitDeliveryOrder): Promise<{ candidateName?: string; targetRole?: string }> {
+    try {
+      const context = await this.candidateService.getContext(order.resumeId, order.jobDescription);
+      const name = this.readString(context.candidateData, 'name');
+      const rawRole = this.readString(context.candidateData, 'title') || this.readString(context.candidateData, 'role');
+      const targetRole = rawRole && rawRole.trim().toLowerCase() !== name.trim().toLowerCase() ? rawRole : undefined;
+      return { candidateName: name || undefined, targetRole };
+    } catch (error: unknown) {
+      this.logger.warn(JSON.stringify({
+        event: 'KIT_DELIVERY_PERSONALIZATION_UNAVAILABLE',
+        resumeId: order.resumeId,
+        error: error instanceof Error ? error.message : String(error),
+      }));
+      return {};
+    }
+  }
+
+  private readString(value: Record<string, unknown>, key: string): string {
+    return typeof value[key] === 'string' ? value[key] as string : '';
   }
 
   private async updateTransaction(orderId: string, status: string, kitId: string): Promise<void> {

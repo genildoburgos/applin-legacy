@@ -50,7 +50,9 @@ export type KitDeliveryAttachment = KitDeliveryAttachmentMetadata;
 
 export interface KitDeliveryEmailContent {
   attachments: KitDeliveryAttachment[];
-  accessUrl?: string;
+  candidateName?: string;
+  targetRole?: string;
+  supportWhatsAppUrl?: string;
 }
 
 export interface LeadCaptureEmailInput {
@@ -378,19 +380,26 @@ export function buildLeadCaptureText(input: LeadCaptureEmailInput): string {
 export function buildKitDeliveryHtml(input: KitDeliveryEmailContent): string {
   const attachmentsHtml = input.attachments.map(({ label, filename, sizeBytes }) =>
     `<li style="margin-bottom: 8px;"><strong>${escapeHtml(label)}</strong> <span style="color:#718096;">(${escapeHtml(filename)}${sizeBytes ? `, ${Math.ceil(sizeBytes / 1024)} KB` : ''})</span></li>`).join('');
-  const accessCta = input.accessUrl ? buildBrandedCta(input.accessUrl, 'Acessar meus materiais') : '';
+  const candidateName = input.candidateName?.trim();
+  const greeting = candidateName ? `Olá, ${escapeHtml(candidateName)}.` : 'Olá.';
+  const roleText = input.targetRole?.trim()
+    ? ` para a posição de <strong>${escapeHtml(input.targetRole.trim())}</strong>`
+    : '';
+  const supportText = input.supportWhatsAppUrl
+    ? `Ficou com alguma dúvida ou teve algum problema para abrir os arquivos? <a href="${escapeHtml(input.supportWhatsAppUrl)}" style="color:#51657e; text-decoration: underline;">Fale com o suporte pelo WhatsApp</a>.`
+    : 'Ficou com alguma dúvida ou teve algum problema para abrir os arquivos? Responda a este e-mail e nossa equipe ajudará você.';
 
   const bodyContent = `
-    <p style="font-size: 16px; font-weight: 700; color: #112640; margin-bottom: 16px;">Seu Kit de Materiais está pronto</p>
+    <p style="font-size: 16px; font-weight: 700; color: #112640; margin-bottom: 16px;">${greeting}</p>
+    <p style="color: #51657e; margin-bottom: 16px; line-height: 1.6;">Seu material${roleText} está pronto.</p>
     <p style="color: #51657e; margin-bottom: 20px; line-height: 1.6;">
       Todos os materiais liberados pelo seu plano foram gerados com sucesso e estão anexados a este e-mail:
     </p>
     <ul style="margin: 20px 0; padding-left: 20px; font-size: 15px; color: #51657e;">
       ${attachmentsHtml}
     </ul>
-    ${accessCta ? `<div style="margin: 24px 0;">${accessCta}</div>` : ''}
     <p style="font-size: 13px; color: #718096; margin-top: 24px; line-height: 1.6; border-top: 1px solid #edf2f7; padding-top: 16px;">
-      O botão acima oferece uma alternativa segura caso o provedor bloqueie os anexos. Caso precise de assistência, basta responder a este e-mail.
+      ${supportText}
     </p>
   `;
 
@@ -404,11 +413,18 @@ export function buildKitDeliveryHtml(input: KitDeliveryEmailContent): string {
 
 export function buildKitDeliveryText(input: KitDeliveryEmailContent): string {
   const attachmentsText = input.attachments.map(({ label, filename, sizeBytes }) => `${label}: ${filename}${sizeBytes ? ` (${Math.ceil(sizeBytes / 1024)} KB)` : ''}`).join('\n');
+  const candidateName = input.candidateName?.trim();
+  const greeting = candidateName ? `Olá, ${candidateName}.` : 'Olá.';
+  const roleText = input.targetRole?.trim() ? ` para a posição de ${input.targetRole.trim()}` : '';
+  const supportText = input.supportWhatsAppUrl
+    ? `Ficou com alguma dúvida? Fale com o suporte pelo WhatsApp: ${input.supportWhatsAppUrl}`
+    : 'Ficou com alguma dúvida? Responda a este e-mail e nossa equipe ajudará você.';
   return [
-    'Seu Kit de Materiais está pronto na Applin.\n',
+    greeting,
+    `Seu material${roleText} está pronto na Applin.\n`,
     'Todos os materiais liberados pelo seu plano foram anexados a este e-mail:\n',
     attachmentsText,
-    input.accessUrl ? `\nAcesso seguro alternativo: ${input.accessUrl}` : '',
+    `\n${supportText}`,
     '\n\nEquipe Applin\nsuporte@applin.com.br | applin.com.br',
   ].join('\n');
 }

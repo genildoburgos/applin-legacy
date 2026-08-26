@@ -203,6 +203,31 @@ export class DocxGeneratorService {
     return uploadKey;
   }
 
+  /**
+   * Gera um DOCX a partir de um snapshot alternativo sem sobrescrever o
+   * currículo canônico salvo para o candidato.
+   */
+  async generateFromResumeData(
+    resumeId: string,
+    resumeData: Record<string, unknown>,
+    destinationKey: string,
+    templateId?: ResumeTemplateId,
+  ): Promise<string> {
+    const resume = await this.candidateService.getResume(resumeId);
+    const snapshot = normalizeAtsResumeData(resumeData, {
+      preferredLang: resume.targetLanguage,
+    });
+    const templateToRender = this.resolveTemplateId(templateId, snapshot);
+    const doc = this.buildDocument(snapshot, templateToRender, resume);
+    const buffer = await Packer.toBuffer(doc);
+    const upload = await this.s3Service.uploadBufferWithKey(
+      buffer,
+      destinationKey,
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    );
+    return upload.key;
+  }
+
   private buildDocument(
     snapshot: ResumeSnapshot,
     templateId: ResumeTemplateId,

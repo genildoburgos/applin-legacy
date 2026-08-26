@@ -15,7 +15,9 @@ export interface KitDeliveryAttachmentMetadata {
 export interface KitDeliveryEmailInput {
   to: string;
   attachments: MailAttachment[];
-  accessUrl?: string;
+  candidateName?: string;
+  targetRole?: string;
+  supportWhatsAppUrl?: string;
   idempotencyKey?: string;
 }
 
