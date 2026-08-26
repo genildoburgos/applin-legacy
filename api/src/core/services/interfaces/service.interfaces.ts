@@ -32,9 +32,9 @@ export interface KitArtifactRecord {
 }
 export interface KitRecord {
   kitId: string;
+  serviceId: PlanId;
   resumeId: string;
   userId: string;
-  planId: PlanId;
   targetLanguage?: 'pt' | 'en' | 'es';
   status: KitStatus;
   materials: Record<string, MaterialRecord>;
@@ -55,10 +55,10 @@ export interface DeliveryFailureRecord {
   /** DynamoDB partition key. The table schema uses `id`. */
   id: string;
   failureId: string;
-  kitId: string;
+  serviceInstanceId: string;
   orderId: string;
   userId: string;
-  planId: PlanId;
+  serviceId: PlanId;
   failedMaterials: MaterialType[];
   error: string;
   retryCount: number;

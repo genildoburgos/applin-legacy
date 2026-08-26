@@ -1,7 +1,7 @@
-import { DeliveryService, type KitDeliveryOrder } from '../delivery.service';
-import { KIT_ARTIFACT_CONTENT_TYPES, type KitRecord } from '../interfaces/kit.interfaces';
+import { DeliveryService, type ServiceDeliveryOrder } from '../delivery.service';
+import { KIT_ARTIFACT_CONTENT_TYPES, type KitRecord } from '../interfaces/service.interfaces';
 
-function createCompletedKit(planId: KitDeliveryOrder['planId']): KitRecord {
+function createCompletedKit(serviceId: ServiceDeliveryOrder['serviceId']): KitRecord {
   const materials: KitRecord['materials'] = {
     OPTIMIZED_RESUME: {
       status: 'COMPLETED',
@@ -49,11 +49,11 @@ function createCompletedKit(planId: KitDeliveryOrder['planId']): KitRecord {
     kitId: 'kit-1',
     resumeId: 'resume-1',
     userId: 'user-1',
-    planId,
+    serviceId,
     status: 'COMPLETED',
     materials,
     artifacts: {
-      ...(planId !== 'CURRICULUM_PRO'
+      ...(serviceId !== 'CURRICULUM_PRO'
         ? {
             APPLICATION_MATERIALS_PDF: {
               artifactType: 'PDF',
@@ -85,7 +85,7 @@ function createCompletedKit(planId: KitDeliveryOrder['planId']): KitRecord {
             },
           }
         : {}),
-      ...(planId === 'INTERVIEW_KIT'
+      ...(serviceId === 'INTERVIEW_KIT'
         ? {
             APPLICATION_MATERIALS_WITH_PITCH_PDF: {
               artifactType: 'PDF',
@@ -122,7 +122,7 @@ function createService(s3: { getObjectBuffer: jest.Mock; getPresignedDownloadUrl
 }
 
 describe('DeliveryService customer attachments', () => {
-  const orderBase: Omit<KitDeliveryOrder, 'planId'> = {
+  const orderBase: Omit<ServiceDeliveryOrder, 'serviceId'> = {
     orderId: 'order-1',
     userId: 'user-1',
     email: 'candidate@example.com',
@@ -137,7 +137,7 @@ describe('DeliveryService customer attachments', () => {
     const mail = { sendKitDeliveryEmail: jest.fn().mockResolvedValue(undefined) };
     const service = createService(s3, mail);
 
-    await service['sendDeliveryEmail']({ ...orderBase, planId: 'CURRICULUM_PRO' }, createCompletedKit('CURRICULUM_PRO'));
+    await service['sendDeliveryEmail']({ ...orderBase, serviceId: 'CURRICULUM_PRO' }, createCompletedKit('CURRICULUM_PRO'));
 
     const input = mail.sendKitDeliveryEmail.mock.calls[0][0];
     expect(input.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual([
@@ -159,7 +159,7 @@ describe('DeliveryService customer attachments', () => {
     const mail = { sendKitDeliveryEmail: jest.fn().mockResolvedValue(undefined) };
     const service = createService(s3, mail);
 
-    await service['sendDeliveryEmail']({ ...orderBase, planId: 'INTERVIEW_KIT' }, createCompletedKit('INTERVIEW_KIT'));
+    await service['sendDeliveryEmail']({ ...orderBase, serviceId: 'INTERVIEW_KIT' }, createCompletedKit('INTERVIEW_KIT'));
 
     const input = mail.sendKitDeliveryEmail.mock.calls[0][0];
     expect(input.attachments.map((attachment: { filename: string }) => attachment.filename)).toEqual([
@@ -172,7 +172,7 @@ describe('DeliveryService customer attachments', () => {
       'preparacao-para-entrevista.pdf',
     ]);
     expect(input.attachments.map((attachment: { label: string }) => attachment.label)).toEqual([
-      'Currículo em PDF',
+      'Currículo otimizado em PDF',
       'Currículo em Word',
       'Currículo adaptado para a vaga em PDF',
       'Currículo adaptado para a vaga em Word',

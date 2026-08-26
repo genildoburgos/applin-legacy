@@ -10,7 +10,7 @@ import { S3Service } from '../../aws/s3/s3.service';
 import {
   KitCandidateService,
   type ResumeSnapshotRecord,
-} from '../../../core/kits/kit-candidate.service';
+} from '../../../core/services/service-candidate.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
 import {

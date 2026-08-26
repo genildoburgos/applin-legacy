@@ -93,16 +93,16 @@ variable "table_leads" {
   default     = "applin-leads-dev"
 }
 
-variable "table_kits" {
-  description = "Nome da tabela de kits de candidatura gerados"
+variable "table_services" {
+  description = "Nome da tabela de serviços gerados"
   type        = string
-  default     = "applin-kits-dev"
+  default     = "applin-services-dev"
 }
 
-variable "table_delivery_failures" {
-  description = "Nome da tabela de falhas de entrega (DLQ) dos kits"
+variable "table_service_delivery_failures" {
+  description = "Nome da tabela de falhas de entrega (DLQ) dos serviços"
   type        = string
-  default     = "applin-delivery-failures-dev"
+  default     = "applin-service-delivery-failures-dev"
 }
 
 variable "enable_stg_bucket" {

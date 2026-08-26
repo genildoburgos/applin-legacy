@@ -3,7 +3,7 @@ import { GotenbergPdfService } from '../../infrastructure/renderer/services/gote
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import { MaterialType } from './catalog/plan.catalog';
 import { KIT_DELIVERY_DOCUMENTS, type KitDeliveryDocumentId } from './catalog/delivery.catalog';
-import { KIT_ARTIFACT_CONTENT_TYPES, type KitArtifactRecord } from './interfaces/kit.interfaces';
+import { KIT_ARTIFACT_CONTENT_TYPES, type KitArtifactRecord } from './interfaces/service.interfaces';
 
 @Injectable()
 export class KitDeliveryArtifactService {
@@ -17,6 +17,7 @@ export class KitDeliveryArtifactService {
     documentId: KitDeliveryDocumentId,
     materials: ReadonlyMap<MaterialType, unknown>,
     language: 'pt' | 'en' | 'es' = 'pt',
+    serviceId?: string,
   ): Promise<KitArtifactRecord> {
     const document = KIT_DELIVERY_DOCUMENTS[documentId];
     if (!document || document.source.kind !== 'SECTIONS') {
@@ -38,7 +39,7 @@ export class KitDeliveryArtifactService {
       section { break-inside: avoid; margin-bottom: 18px; }
     </style></head><body><h1>${this.escape(document.title)}</h1>${sections}</body></html>`;
     const buffer = await this.gotenberg.generatePdfFromHtml(html, kitId);
-    const key = `kits/${kitId}/${document.filename}`;
+    const key = `${serviceId ? `services/${serviceId}` : 'kits'}/${kitId}/${document.filename}`;
     const upload = await this.s3.uploadBufferWithKey(buffer, key, KIT_ARTIFACT_CONTENT_TYPES.PDF);
     return { artifactType: 'PDF', contentType: KIT_ARTIFACT_CONTENT_TYPES.PDF, schemaVersion: 1, s3Key: upload.key, generatedAt: Date.now() };
   }

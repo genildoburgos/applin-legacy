@@ -25,7 +25,7 @@ import { MonitoringService } from '../monitoring/monitoring.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
-import { KitCandidateService } from '../kits/kit-candidate.service';
+import { KitCandidateService } from '../services/service-candidate.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import {
   SUPPORTED_RESUME_TEMPLATE_IDS,
@@ -45,10 +45,11 @@ import {
   type AttributionSnapshot,
   type AttributionTouch,
 } from '../../common/shared/attribution';
-import { resolvePlanById, type PlanId } from '../kits/catalog/plan.catalog';
-import { DeliveryService } from '../kits/delivery.service';
-import { KitPreparationService } from '../kits/kit-preparation.service';
-import { KitRepository } from '../kits/kit.repository';
+import { resolveServiceCatalog, type PlanId } from '../services/catalog/plan.catalog';
+import type { ServiceProductId } from './catalog/product.catalog';
+import { DeliveryService } from '../services/delivery.service';
+import { KitPreparationService } from '../services/service-preparation.service';
+import { KitRepository } from '../services/service.repository';
 interface AtsReport {
   alignmentScore: number;
   strengths: string[];
@@ -82,8 +83,7 @@ export interface CreateMicroSaasPreferenceInput {
   uiLanguage?: string;
   attribution?: AttributionSnapshot;
   offerId?: string;
-  productId?: PlanId;
-  planId?: PlanId;
+  serviceId?: ServiceProductId;
 }
 
 export interface TransactionRecord {
@@ -121,6 +121,7 @@ export interface TransactionRecord {
   checkoutExpiresAt?: number;
   preferenceId?: string;
   planId?: PlanId;
+  serviceId?: ServiceProductId;
   kitId?: string;
   paymentConfirmationSentAt?: number;
   upgradeFromPlanId?: PlanId;
@@ -161,7 +162,7 @@ export class BillingService {
   }
 
   public calculateUpgradePrice(currentPlanId: PlanId, targetPlanId: PlanId): number {
-    const difference = resolvePlanById(targetPlanId).priceInCents - resolvePlanById(currentPlanId).priceInCents;
+    const difference = resolveServiceCatalog(targetPlanId).priceInCents - resolveServiceCatalog(currentPlanId).priceInCents;
     if (difference <= 0) throw new BadRequestException('Target plan must be higher than current plan');
     return difference;
   }
@@ -175,11 +176,11 @@ export class BillingService {
 
   private getCurrentOrderPriceCents(order: Pick<TransactionRecord, 'planId' | 'upgradeFromPlanId' | 'offerId'>): number {
     if (order.planId) {
-      const targetPlan = resolvePlanById(order.planId);
+      const targetPlan = resolveServiceCatalog(order.planId);
       if (order.upgradeFromPlanId) {
         return Math.max(
           0,
-          targetPlan.priceInCents - resolvePlanById(order.upgradeFromPlanId).priceInCents,
+          targetPlan.priceInCents - resolveServiceCatalog(order.upgradeFromPlanId).priceInCents,
         );
       }
       return targetPlan.priceInCents;
@@ -274,10 +275,9 @@ export class BillingService {
       uiLanguage,
       attribution: attributionInput,
       offerId,
-      productId,
-      planId: requestedPlanId,
+      serviceId,
     } = input;
-    const planId = productId ?? requestedPlanId;
+    const planId = serviceId;
 
     this.trace('CHECKOUT_PREFERENCE_START_MICRO_SAAS', {
       email,
@@ -298,17 +298,17 @@ export class BillingService {
     if (!requestedEmail || requestedEmail !== ownerEmail) {
       throw new BadRequestException('Email does not match resume owner');
     }
-    const plan = planId ? resolvePlanById(planId) : undefined;
+    const plan = planId ? resolveServiceCatalog(planId) : undefined;
     let upgradeFromPlanId: PlanId | undefined;
     let offer = plan ? { amount: plan.priceInCents / 100, currency: 'BRL' as const, offerTitle: plan.name, offerId: DEFAULT_OFFER_ID as OfferId, deliverables: legacyDeliverables(undefined), catalogVersion: plan.catalogVersion } : resolveOfferSnapshot(offerId, 'BRL');
     if (plan && this.kitRepository) {
       const completed = (await this.kitRepository.getKitsByResume(resumeId)).filter((kit) => kit.status === 'COMPLETED');
-      if (completed.some((kit) => kit.planId === plan.id)) throw new BadRequestException('Plano já adquirido para este currículo');
+      if (completed.some((kit) => kit.serviceId === plan.id)) throw new BadRequestException('Serviço já adquirido para este currículo');
       const rank: Partial<Record<PlanId, number>> = { CURRICULUM_PRO: 1, APPLICATION_KIT: 2, INTERVIEW_KIT: 3 };
       const lower = completed
-        .filter((kit) => rank[kit.planId] !== undefined && rank[plan.id] !== undefined && rank[kit.planId]! < rank[plan.id]!)
-        .sort((a, b) => rank[b.planId]! - rank[a.planId]!)[0];
-      if (lower) { upgradeFromPlanId = lower.planId; offer = { ...offer, amount: this.calculateUpgradePrice(lower.planId, plan.id) / 100 }; }
+        .filter((kit) => rank[kit.serviceId] !== undefined && rank[plan.id] !== undefined && rank[kit.serviceId]! < rank[plan.id]!)
+        .sort((a, b) => rank[b.serviceId]! - rank[a.serviceId]!)[0];
+      if (lower) { upgradeFromPlanId = lower.serviceId; offer = { ...offer, amount: this.calculateUpgradePrice(lower.serviceId, plan.id) / 100 }; }
     }
 
     // ── BYPASS GRATUITO POR CUPOM ADMINISTRATIVO ──────────────────────────────
@@ -347,7 +347,7 @@ export class BillingService {
         referrer: attribution?.referrer,
         templateId,
         uiLanguage,
-        planId,
+        serviceId,
         upgradeFromPlanId,
       });
 
@@ -363,19 +363,13 @@ export class BillingService {
         'http://localhost:3001';
 
       // Inicia a entrega de forma assíncrona (não bloqueia a resposta)
-      const resolvedTemplateId = await this.resolveDeliveryTemplateId(resumeId, templateId);
-      this.dispatchOfferDelivery({
+      this.kitPreparationService?.ensureCandidateReady(resumeId).then(() => this.deliveryService?.dispatchService({
         orderId,
-        mpPaymentId: `coupon_${orderId}`,
         userId: publicUserId,
         email: ownerEmail!,
         resumeId,
-        amount: 0,
-        requestId: `coupon_bypass_${orderId}`,
-        templateId: resolvedTemplateId,
-        offerId: offer.offerId,
-        deliverables: offer.deliverables,
-      }).catch((err: unknown) => {
+        serviceId: serviceId!,
+      })).catch((err: unknown) => {
         this.logger.error(
           JSON.stringify({
             event: 'ADMIN_COUPON_DELIVERY_ERROR',
@@ -424,7 +418,7 @@ export class BillingService {
         templateId,
         offerId: offer.offerId,
         catalogVersion: offer.catalogVersion,
-        ...(planId ? { planId } : {}),
+        ...(serviceId ? { serviceId } : {}),
       },
       items: [
         {
@@ -467,7 +461,7 @@ export class BillingService {
       referrer: attribution?.referrer,
       templateId,
       uiLanguage,
-      planId,
+      serviceId,
       upgradeFromPlanId,
     });
 
@@ -935,11 +929,11 @@ export class BillingService {
       }
 
       if (order.isMicroSaas) {
-        if (order.planId && this.deliveryService) {
+        if (order.serviceId && this.deliveryService) {
           try {
             await this.kitPreparationService?.ensureCandidateReady(order.resumeId!);
-            const kit = await this.deliveryService.dispatchKitDelivery({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, planId: order.planId });
-            return { received: true, credited: kit.status === 'COMPLETED' };
+            const service = await this.deliveryService.dispatchService({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, serviceId: order.serviceId });
+            return { received: true, credited: service.status === 'COMPLETED' };
           } catch (error: unknown) {
             await this.markTransactionStatus(externalRef, 'CREDIT_FAILED', {
               requestId: payload.requestId,
@@ -1257,7 +1251,7 @@ export class BillingService {
       } else {
         this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
       }
-      this.monitoringService?.trackPaymentConfirmed(orderId, userId, order?.planId, amount ?? undefined);
+      this.monitoringService?.trackPaymentConfirmed(orderId, userId, order?.serviceId ?? order?.planId, amount ?? undefined);
 
 
 
@@ -1323,7 +1317,7 @@ export class BillingService {
     currency?: OfferCurrency;
     checkoutExpiresAt?: number;
     preferenceId?: string;
-    planId?: PlanId;
+    serviceId?: ServiceProductId;
     upgradeFromPlanId?: PlanId;
   }): Promise<boolean> {
     try {
@@ -1361,7 +1355,7 @@ export class BillingService {
             currency: input.currency ?? null,
             checkoutExpiresAt: input.checkoutExpiresAt ?? null,
             preferenceId: input.preferenceId ?? null,
-            ...(input.planId ? { planId: input.planId } : {}),
+            ...(input.serviceId ? { serviceId: input.serviceId } : {}),
             ...(input.upgradeFromPlanId ? { upgradeFromPlanId: input.upgradeFromPlanId } : {}),
             createdAt: Date.now(),
             updatedAt: Date.now(),
@@ -1544,7 +1538,7 @@ export class BillingService {
     status: string,
     fallbackToFailed: boolean,
   ): string | undefined {
-    if (!order.isMicroSaas || !order.planId) {
+    if (!order.isMicroSaas || !(order.serviceId ?? order.planId)) {
       return undefined;
     }
 

@@ -1,5 +1,5 @@
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
-import { MaterialType } from '../../kits/catalog/material-type';
+import { MaterialType } from '../../services/catalog/material-type';
 
 export type ServiceProductId =
   | 'RESUME_OPTIMIZATION'
@@ -39,7 +39,7 @@ export interface ServiceProductSnapshot {
 
 const resumeDocuments = [MaterialType.OPTIMIZED_RESUME, MaterialType.PDF, MaterialType.DOCX] as const;
 const adaptationDocuments = [MaterialType.ADAPTED_RESUME, MaterialType.COMPATIBILITY_REPORT] as const;
-const applicationDocuments = [MaterialType.COMPATIBILITY_REPORT, MaterialType.WHATSAPP_MESSAGE, MaterialType.EMAIL_TEXT, MaterialType.COVER_LETTER] as const;
+const applicationDocuments = [MaterialType.COMPATIBILITY_REPORT, MaterialType.WHATSAPP_MESSAGE, MaterialType.EMAIL_TEXT] as const;
 const interviewDocuments = [
   MaterialType.INTERVIEW_QUESTIONS,
   MaterialType.SUGGESTED_ANSWERS,
@@ -50,7 +50,7 @@ const interviewDocuments = [
 
 const resumeOptimization = [...resumeDocuments] as const;
 const resumeAdaptation = [...resumeDocuments, ...adaptationDocuments] as const;
-const applicationKit = [...resumeAdaptation, ...applicationDocuments] as const;
+const applicationKit = [...resumeAdaptation, ...applicationDocuments, MaterialType.COVER_LETTER] as const;
 const interviewKit = [...applicationKit, ...interviewDocuments] as const;
 
 export const SERVICE_PRODUCT_CATALOG: readonly ServiceProductCatalogEntry[] = [
@@ -60,7 +60,7 @@ export const SERVICE_PRODUCT_CATALOG: readonly ServiceProductCatalogEntry[] = [
     entitlements: resumeOptimization, requiresJobDescription: false, catalogVersion: 1,
   },
   {
-    id: 'RESUME_PDF', kind: 'SERVICE', title: 'Currículo em PDF', enabled: true,
+    id: 'RESUME_PDF', kind: 'SERVICE', title: 'Currículo otimizado em PDF', enabled: true,
     priceEnv: 'BILLING_SERVICE_RESUME_PDF_PRICE_BRL', defaultPriceInCents: 990,
     entitlements: [MaterialType.OPTIMIZED_RESUME, MaterialType.PDF], requiresJobDescription: false, catalogVersion: 1,
   },

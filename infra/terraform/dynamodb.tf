@@ -167,13 +167,13 @@ resource "aws_dynamodb_table" "leads" {
   }
 }
 
-resource "aws_dynamodb_table" "kits" {
-  name         = var.table_kits
-  hash_key     = "kitId"
+resource "aws_dynamodb_table" "services" {
+  name         = var.table_services
+  hash_key     = "serviceInstanceId"
   billing_mode = "PAY_PER_REQUEST"
 
   attribute {
-    name = "kitId"
+    name = "serviceInstanceId"
     type = "S"
   }
 
@@ -224,8 +224,8 @@ resource "aws_dynamodb_table" "kits" {
   }
 }
 
-resource "aws_dynamodb_table" "delivery_failures" {
-  name         = var.table_delivery_failures
+resource "aws_dynamodb_table" "service_delivery_failures" {
+  name         = var.table_service_delivery_failures
   hash_key     = "id"
   billing_mode = "PAY_PER_REQUEST"
 
@@ -235,13 +235,13 @@ resource "aws_dynamodb_table" "delivery_failures" {
   }
 
   attribute {
-    name = "kitId"
+    name = "serviceInstanceId"
     type = "S"
   }
 
   global_secondary_index {
-    name            = "KitIdIndex"
-    hash_key        = "kitId"
+    name            = "ServiceInstanceIdIndex"
+    hash_key        = "serviceInstanceId"
     projection_type = "ALL"
   }
 

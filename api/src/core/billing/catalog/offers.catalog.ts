@@ -83,7 +83,7 @@ export function resolveOfferSnapshot(
   }
 
   const envName = offer.prices.BRL;
-  let amountStr = process.env[envName];
+  const amountStr = process.env[envName];
 
   const amount = Number(amountStr);
   if (!Number.isFinite(amount) || amount <= 0) {

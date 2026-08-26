@@ -1,4 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
 import { MaterialType } from './material-type';
 import { resolveServiceProductSnapshot } from '../../billing/catalog/product.catalog';
 import type { ServiceProductId } from '../../billing/catalog/product.catalog';
@@ -25,9 +24,9 @@ export const PLAN_CATALOG: Record<'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERV
   INTERVIEW_KIT: { id: 'INTERVIEW_KIT', priceInCents: 6700, name: 'Candidatura + Entrevista', entitlements: interviewMaterials, catalogVersion: 1 },
 };
 
-export function resolvePlanById(planId: string): PlanCatalogEntry {
-  const entry = PLAN_CATALOG[planId as PlanId];
-  const productId = planId === 'CURRICULUM_PRO' ? 'RESUME_OPTIMIZATION' : planId;
+export function resolveServiceCatalog(serviceId: string): PlanCatalogEntry {
+  const entry = PLAN_CATALOG[serviceId as PlanId];
+  const productId = serviceId === 'CURRICULUM_PRO' ? 'RESUME_OPTIMIZATION' : serviceId;
   const product = resolveServiceProductSnapshot(productId);
   if (!entry) {
     return {
@@ -41,6 +40,6 @@ export function resolvePlanById(planId: string): PlanCatalogEntry {
   return { ...entry, priceInCents: product.amountInCents, catalogVersion: product.catalogVersion };
 }
 
-export function getMaterialsForPlan(planId: PlanId): readonly MaterialType[] {
-  return resolvePlanById(planId).entitlements;
+export function getMaterialsForService(serviceId: PlanId): readonly MaterialType[] {
+  return resolveServiceCatalog(serviceId).entitlements;
 }

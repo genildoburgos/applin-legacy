@@ -1,5 +1,5 @@
 import { MaterialType, type PlanId } from './plan.catalog';
-import { KIT_ARTIFACT_CONTENT_TYPES } from '../interfaces/kit.interfaces';
+import { KIT_ARTIFACT_CONTENT_TYPES } from '../interfaces/service.interfaces';
 
 /**
  * Contrato dos arquivos que podem chegar ao cliente por e-mail.
@@ -71,13 +71,19 @@ const interviewSections: readonly KitDeliverySectionDefinition[] = [
   { materialType: MaterialType.OBJECTIONS, title: 'Como responder a dúvidas' },
 ];
 
+const interviewSectionsWithPitch: readonly KitDeliverySectionDefinition[] = [
+  ...interviewSections,
+  { materialType: MaterialType.PERSONAL_PITCH_30S, title: 'Como se apresentar em 30 segundos' },
+  { materialType: MaterialType.PERSONAL_PITCH_60S, title: 'Como se apresentar em 60 segundos' },
+];
+
 export const KIT_DELIVERY_DOCUMENTS: Record<KitDeliveryDocumentId, KitDeliveryDocumentDefinition> = {
   RESUME_PDF: {
     id: 'RESUME_PDF',
     filename: 'curriculo.pdf',
     format: 'PDF',
     contentType: KIT_ARTIFACT_CONTENT_TYPES.PDF,
-    label: 'Currículo em PDF',
+    label: 'Currículo otimizado em PDF',
     title: 'Seu currículo',
     source: { kind: 'MATERIAL', materialType: MaterialType.PDF },
   },
@@ -145,7 +151,7 @@ export const KIT_DELIVERY_DOCUMENTS: Record<KitDeliveryDocumentId, KitDeliveryDo
     contentType: KIT_ARTIFACT_CONTENT_TYPES.PDF,
     label: 'Preparação para a entrevista',
     title: 'Preparação para a entrevista',
-    source: { kind: 'SECTIONS', sections: interviewSections },
+    source: { kind: 'SECTIONS', sections: interviewSectionsWithPitch },
   },
 };
 

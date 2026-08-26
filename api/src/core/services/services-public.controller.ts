@@ -15,14 +15,14 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { KitCandidatePipelineService } from './kit-candidate-pipeline.service';
-import { CreateKitPublicCandidateDto } from './dto/create-kit-public-candidate.dto';
-import { TestKitCandidateDto } from './dto/test-kit-candidate.dto';
+import { KitCandidatePipelineService } from './service-candidate-pipeline.service';
+import { CreateKitPublicCandidateDto } from './dto/create-service-candidate.dto';
+import { TestKitCandidateDto } from './dto/test-service-candidate.dto';
 import { DeliveryService } from './delivery.service';
 import { resolveServiceProductSnapshot } from '../billing/catalog/product.catalog';
 
-@ApiTags('kits', 'services')
-@Controller('kits/public')
+@ApiTags('services')
+@Controller('services/public')
 export class KitsPublicController {
   constructor(
     private readonly pipeline: KitCandidatePipelineService,
@@ -85,7 +85,6 @@ export class KitsPublicController {
         jobDescription: { type: 'string', example: 'Vaga de desenvolvedor backend com Node.js e AWS.' },
         targetLanguage: { type: 'string', enum: ['pt', 'en', 'es'], default: 'pt' },
         productId: { type: 'string', enum: ['RESUME_OPTIMIZATION', 'RESUME_PDF', 'RESUME_ADAPTATION', 'COVER_LETTER', 'APPLICATION_MATERIALS', 'INTERVIEW_PREPARATION', 'APPLICATION_KIT', 'INTERVIEW_KIT'], default: 'APPLICATION_KIT', description: 'Produto individual ou kit que será executado.' },
-        planId: { type: 'string', enum: ['CURRICULUM_PRO', 'APPLICATION_KIT', 'INTERVIEW_KIT'], description: 'Campo legado. Use productId em novos testes.' },
       },
     },
   })
@@ -97,7 +96,7 @@ export class KitsPublicController {
     @Body(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
     body: TestKitCandidateDto,
   ) {
-    const productId = body.productId ?? body.planId ?? 'APPLICATION_KIT';
+    const productId = body.productId ?? 'APPLICATION_KIT';
     const product = resolveServiceProductSnapshot(productId);
     const jobDescription = body.jobDescription?.trim() || undefined;
     if (product.requiresJobDescription && !jobDescription) {
@@ -110,15 +109,15 @@ export class KitsPublicController {
       mimeType: file?.mimetype,
       jobDescription,
       targetLanguage: body.targetLanguage,
-      plan: productId === 'CURRICULUM_PRO' ? 'FREE' : 'PREMIUM',
+      plan: 'PREMIUM',
     });
     const orderId = `test_${snapshot.resumeId}`;
-    const kit = await this.delivery.enqueueKitDelivery({
+    const kit = await this.delivery.enqueueService({
       orderId,
       userId: snapshot.resumeId,
       email: body.email.trim().toLowerCase(),
       resumeId: snapshot.resumeId,
-      planId: productId,
+      serviceId: product.productId,
       targetLanguage: body.targetLanguage,
       jobDescription,
     });
@@ -128,12 +127,12 @@ export class KitsPublicController {
       paid: false,
       orderId,
       resumeId: snapshot.resumeId,
+      serviceId: product.productId,
       kitId: kit.kitId,
-      planId: productId,
-      productId,
+      productId: product.productId,
       status: kit.status,
       emailSent: false,
-      progressUrl: `/kits/public/${kit.kitId}`,
+      progressUrl: `/services/public/${kit.kitId}`,
       materials: [],
     };
   }

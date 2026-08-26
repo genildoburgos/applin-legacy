@@ -356,9 +356,19 @@ export class MonitoringService {
     this.logger.log(JSON.stringify({ event: 'KIT_DELIVERY_COMPLETED', kitId, userId, timestamp: Date.now() }));
   }
 
+  trackServiceDeliveryCompleted(serviceInstanceId: string, userId: string, serviceId: string): void {
+    this.kitMetrics.deliveriesCompleted += 1;
+    this.logger.log(JSON.stringify({ event: 'SERVICE_DELIVERY_COMPLETED', serviceInstanceId, serviceId, userId, timestamp: Date.now() }));
+  }
+
   trackKitDeliveryFailed(kitId: string, orderId: string, retryCount: number, error: string): void {
     this.kitMetrics.deliveriesFailed += 1;
     this.logger.error(JSON.stringify({ event: 'KIT_DELIVERY_FAILED', kitId, orderId, retryCount, error, timestamp: Date.now() }));
+  }
+
+  trackServiceDeliveryFailed(serviceInstanceId: string, orderId: string, retryCount: number, error: string, serviceId: string): void {
+    this.kitMetrics.deliveriesFailed += 1;
+    this.logger.error(JSON.stringify({ event: 'SERVICE_DELIVERY_FAILED', serviceInstanceId, serviceId, orderId, retryCount, error, timestamp: Date.now() }));
   }
 
   trackDlqEntry(kitId: string, orderId: string, retryCount: number, reason: string): void {

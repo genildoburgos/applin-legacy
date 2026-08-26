@@ -1,4 +1,4 @@
-import { KitsPublicController } from '../kits-public.controller';
+import { KitsPublicController } from '../services-public.controller';
 
 describe('KitsPublicController', () => {
   it('creates an anonymous candidate through the kit pipeline', async () => {
@@ -34,7 +34,7 @@ describe('KitsPublicController', () => {
       create: jest.fn().mockResolvedValue({ resumeId: 'resume-test-1' }),
     };
     const delivery = {
-      enqueueKitDelivery: jest.fn().mockResolvedValue({
+      enqueueService: jest.fn().mockResolvedValue({
         kitId: 'kit-test-1',
         status: 'PENDING',
         materials: {},
@@ -49,7 +49,7 @@ describe('KitsPublicController', () => {
         rawText: 'resume text',
         jobDescription: 'Backend engineer',
         targetLanguage: 'pt',
-        planId: 'APPLICATION_KIT',
+        productId: 'APPLICATION_KIT',
       } as never,
     )).resolves.toMatchObject({
       paid: false,
@@ -65,12 +65,12 @@ describe('KitsPublicController', () => {
       rawText: 'resume text',
       plan: 'PREMIUM',
     }));
-    expect(delivery.enqueueKitDelivery).toHaveBeenCalledWith({
+    expect(delivery.enqueueService).toHaveBeenCalledWith({
       orderId: 'test_resume-test-1',
       userId: 'resume-test-1',
       email: 'candidate@example.com',
       resumeId: 'resume-test-1',
-      planId: 'APPLICATION_KIT',
+      serviceId: 'APPLICATION_KIT',
       targetLanguage: 'pt',
       jobDescription: 'Backend engineer',
     });
@@ -78,7 +78,7 @@ describe('KitsPublicController', () => {
 
   it('accepts an atomic catalog product and queues its email delivery', async () => {
     const pipeline = { create: jest.fn().mockResolvedValue({ resumeId: 'resume-letter' }) };
-    const delivery = { enqueueKitDelivery: jest.fn().mockResolvedValue({ kitId: 'kit-letter', status: 'PENDING', materials: {} }) };
+    const delivery = { enqueueService: jest.fn().mockResolvedValue({ kitId: 'kit-letter', status: 'PENDING', materials: {} }) };
     const controller = new KitsPublicController(pipeline as never, delivery as never);
 
     await expect(controller.testCandidature(undefined, {
@@ -89,8 +89,8 @@ describe('KitsPublicController', () => {
       productId: 'COVER_LETTER',
     } as never)).resolves.toMatchObject({ productId: 'COVER_LETTER', kitId: 'kit-letter' });
 
-    expect(delivery.enqueueKitDelivery).toHaveBeenCalledWith(expect.objectContaining({
-      planId: 'COVER_LETTER',
+    expect(delivery.enqueueService).toHaveBeenCalledWith(expect.objectContaining({
+      serviceId: 'COVER_LETTER',
       jobDescription: 'Vaga de analista financeiro',
     }));
   });

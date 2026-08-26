@@ -22,12 +22,12 @@ output "cv_bucket_arn" {
   value = aws_s3_bucket.cv_bucket.arn
 }
 
-output "kits_table_name" {
-  value = aws_dynamodb_table.kits.name
+output "services_table_name" {
+  value = aws_dynamodb_table.services.name
 }
 
-output "delivery_failures_table_name" {
-  value = aws_dynamodb_table.delivery_failures.name
+output "service_delivery_failures_table_name" {
+  value = aws_dynamodb_table.service_delivery_failures.name
 }
 
 output "cv_bucket_stg_name" {

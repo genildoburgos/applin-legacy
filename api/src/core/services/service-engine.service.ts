@@ -1,26 +1,27 @@
 import { BadRequestException, Injectable, Logger, Optional } from "@nestjs/common";
 import { S3Service } from "../../infrastructure/aws/s3/s3.service";
 import { AiGatewayService } from "../../infrastructure/ai/ai-gateway.service";
-import { KitRepository } from "./kit.repository";
-import { KitStateMachineService } from "./kit-state-machine.service";
+import { KitRepository } from "./service.repository";
+import { KitStateMachineService } from "./service-state-machine.service";
 import { ApplicationTextsAgentService } from "./agents/application-texts-agent.service";
 import { InterviewScriptAgentService } from "./agents/interview-script-agent.service";
-import { getMaterialsForPlan, MaterialType } from "./catalog/plan.catalog";
+import { getMaterialsForService, MaterialType } from "./catalog/plan.catalog";
 import { getDeliveryDocumentsForPlan, type KitDeliveryDocumentDefinition } from './catalog/delivery.catalog';
 import type { AgentInput, ApplicationMaterialsOutput } from "./interfaces/agent-output.interfaces";
-import type { KitRecord } from "./interfaces/kit.interfaces";
+import type { KitRecord } from "./interfaces/service.interfaces";
 import type {
   MaterialTelemetry,
   TelemetryErrorCategory,
 } from "./interfaces/telemetry.interfaces";
 import { MonitoringService } from '../monitoring/monitoring.service';
-import { KitCandidateService } from './kit-candidate.service';
+import { KitCandidateService } from './service-candidate.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
-import { KitDeliveryArtifactService } from './kit-delivery-artifact.service';
-import { KIT_ARTIFACT_CONTENT_TYPES } from './interfaces/kit.interfaces';
+import { KitDeliveryArtifactService } from './service-delivery-artifact.service';
+import { KIT_ARTIFACT_CONTENT_TYPES } from './interfaces/service.interfaces';
 import { OptimizationAgentService } from './agents/optimization-agent.service';
 import type { OptimizeAndAnalyzeOutput } from './agents/optimization-agent.service';
+import { resolveServiceProductSnapshot } from '../billing/catalog/product.catalog';
 
 interface GenerationSuccess {
   ok: true;
@@ -54,8 +55,9 @@ export class KitEngineService {
 
   async generateKit(kitId: string): Promise<void> {
     const kit = await this.repository.requireKit(kitId);
+    const service = resolveServiceProductSnapshot(kit.serviceId);
     const startedAt = Date.now();
-    this.monitoring?.trackKitGenerationStarted(kit.kitId, kit.userId, kit.planId);
+    this.monitoring?.trackKitGenerationStarted(kit.kitId, kit.userId, kit.serviceId);
     if (kit.status === "PENDING")
       await this.stateMachine.transitionKitStatus(
         kitId,
@@ -63,13 +65,15 @@ export class KitEngineService {
         "PROCESSING",
       );
     const current = await this.repository.requireKit(kitId);
-    const materials = getMaterialsForPlan(current.planId).filter(
+    const materials = getMaterialsForService(current.serviceId).filter(
       (type) => current.materials[type]?.status !== "COMPLETED",
     );
     this.logger.log(JSON.stringify({
-      event: 'KIT_MATERIALS_SCHEDULED',
+      event: 'SERVICE_MATERIALS_SCHEDULED',
+      serviceId: service.productId,
+      serviceTitle: service.title,
+      serviceKind: service.kind,
       kitId,
-      planId: current.planId,
       materials,
       materialCount: materials.length,
     }));
@@ -167,7 +171,7 @@ export class KitEngineService {
       generatedKit.status !== 'FAILED' &&
       !Object.values(generatedKit.materials).some((material) => material.status === 'FAILED')
     ) {
-      const deliveryDocuments = getDeliveryDocumentsForPlan(current.planId);
+      const deliveryDocuments = getDeliveryDocumentsForPlan(current.serviceId);
       const deliveryValues = await this.loadDeliveryValues(generatedKit, generatedValues, deliveryDocuments);
 
       for (const document of deliveryDocuments) {
@@ -177,6 +181,7 @@ export class KitEngineService {
             document.id,
             deliveryValues,
             current.targetLanguage ?? 'pt',
+            current.serviceId,
           );
           await this.repository.updateArtifact(kitId, document.id, artifact);
           continue;
@@ -206,14 +211,16 @@ export class KitEngineService {
       .filter(([, material]) => material.status === 'FAILED')
       .map(([type, material]) => ({ type, error: material.error ?? null }));
     this.logger.log(JSON.stringify({
-      event: 'KIT_MATERIALS_RESULT',
+      event: 'SERVICE_MATERIALS_RESULT',
+      serviceId: service.productId,
+      serviceTitle: service.title,
       kitId,
       completedMaterials: materialTypes,
       failedMaterials,
     }));
     const status = completed.status === 'COMPLETED' ? 'COMPLETED' : 'FAILED';
     this.monitoring?.trackKitGenerationCompleted(kitId, Date.now() - startedAt, status, materialTypes);
-    this.logger.log(JSON.stringify({ event: `KIT_GENERATION_${status}`, kitId, durationMs: Date.now() - startedAt, materialsGenerated: materialTypes }));
+    this.logger.log(JSON.stringify({ event: `SERVICE_GENERATION_${status}`, serviceId: service.productId, serviceTitle: service.title, kitId, durationMs: Date.now() - startedAt, materialsGenerated: materialTypes }));
   }
 
   async retryMaterial(
@@ -335,7 +342,7 @@ export class KitEngineService {
         const generatedResume = await this.candidateService.getContext(kit.resumeId);
         const s3Key = material === MaterialType.PDF ? generatedResume.pdfKey : generatedResume.docxKey;
         if (!s3Key) throw new Error(`${material} renderer did not persist an S3 key`);
-        const deliveryKey = `kits/${kit.kitId}/${material === MaterialType.PDF ? 'resume.pdf' : 'resume.docx'}`;
+        const deliveryKey = `services/${kit.serviceId}/${kit.kitId}/${material === MaterialType.PDF ? 'resume.pdf' : 'resume.docx'}`;
         await this.s3.copyObject(s3Key, deliveryKey);
         await this.stateMachine.transitionMaterialStatus(kit.kitId, material, "PROCESSING", "COMPLETED", {
           s3Key: deliveryKey, artifactType: material === MaterialType.PDF ? 'PDF' : 'DOCX', contentType: material === MaterialType.PDF ? KIT_ARTIFACT_CONTENT_TYPES.PDF : KIT_ARTIFACT_CONTENT_TYPES.DOCX, schemaVersion: 1, generatedAt: Date.now(), error: null,
@@ -399,7 +406,7 @@ export class KitEngineService {
     }
     try {
       const extension = "json";
-      const key = `kits/${kit.kitId}/metadata/${material}.${extension}`;
+      const key = `services/${kit.serviceId}/${kit.kitId}/metadata/${material}.${extension}`;
       await this.s3.uploadBufferWithKey(
         Buffer.from(JSON.stringify(result.value), "utf8"),
         key,
@@ -435,7 +442,7 @@ export class KitEngineService {
         material,
         stage: 'MATERIAL_PERSISTENCE',
         durationMs: Date.now() - materialStartedAt,
-        s3Key: `kits/${kit.kitId}/metadata/${material}.json`,
+        s3Key: `services/${kit.serviceId}/${kit.kitId}/metadata/${material}.json`,
         error: this.errorDetails(error),
       }));
       await this.stateMachine.transitionMaterialStatus(
@@ -491,7 +498,7 @@ export class KitEngineService {
     document: KitDeliveryDocumentDefinition,
     resumeData: Record<string, unknown>,
   ) {
-    const destinationKey = `kits/${kit.kitId}/${document.filename}`;
+    const destinationKey = `services/${kit.serviceId}/${kit.kitId}/${document.filename}`;
     const key = document.format === 'PDF'
       ? await this.pdfRenderer.generateFromResumeData(kit.resumeId, resumeData, destinationKey)
       : await this.docxGenerator.generateFromResumeData(kit.resumeId, resumeData, destinationKey);
