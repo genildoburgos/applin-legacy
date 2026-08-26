@@ -5,7 +5,7 @@ import { KitRepository } from "./service.repository";
 import { KitStateMachineService } from "./service-state-machine.service";
 import { ApplicationTextsAgentService } from "./agents/application-texts-agent.service";
 import { InterviewScriptAgentService } from "./agents/interview-script-agent.service";
-import { getMaterialsForPlan, MaterialType } from "./catalog/plan.catalog";
+import { getMaterialsForService, MaterialType } from "./catalog/plan.catalog";
 import { getDeliveryDocumentsForPlan, type KitDeliveryDocumentDefinition } from './catalog/delivery.catalog';
 import type { AgentInput, ApplicationMaterialsOutput } from "./interfaces/agent-output.interfaces";
 import type { KitRecord } from "./interfaces/service.interfaces";
@@ -65,7 +65,7 @@ export class KitEngineService {
         "PROCESSING",
       );
     const current = await this.repository.requireKit(kitId);
-    const materials = getMaterialsForPlan(current.serviceId).filter(
+    const materials = getMaterialsForService(current.serviceId).filter(
       (type) => current.materials[type]?.status !== "COMPLETED",
     );
     this.logger.log(JSON.stringify({

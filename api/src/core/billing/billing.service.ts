@@ -45,7 +45,7 @@ import {
   type AttributionSnapshot,
   type AttributionTouch,
 } from '../../common/shared/attribution';
-import { resolvePlanById, type PlanId } from '../services/catalog/plan.catalog';
+import { resolveServiceCatalog, type PlanId } from '../services/catalog/plan.catalog';
 import type { ServiceProductId } from './catalog/product.catalog';
 import { DeliveryService } from '../services/delivery.service';
 import { KitPreparationService } from '../services/service-preparation.service';
@@ -162,7 +162,7 @@ export class BillingService {
   }
 
   public calculateUpgradePrice(currentPlanId: PlanId, targetPlanId: PlanId): number {
-    const difference = resolvePlanById(targetPlanId).priceInCents - resolvePlanById(currentPlanId).priceInCents;
+    const difference = resolveServiceCatalog(targetPlanId).priceInCents - resolveServiceCatalog(currentPlanId).priceInCents;
     if (difference <= 0) throw new BadRequestException('Target plan must be higher than current plan');
     return difference;
   }
@@ -176,11 +176,11 @@ export class BillingService {
 
   private getCurrentOrderPriceCents(order: Pick<TransactionRecord, 'planId' | 'upgradeFromPlanId' | 'offerId'>): number {
     if (order.planId) {
-      const targetPlan = resolvePlanById(order.planId);
+      const targetPlan = resolveServiceCatalog(order.planId);
       if (order.upgradeFromPlanId) {
         return Math.max(
           0,
-          targetPlan.priceInCents - resolvePlanById(order.upgradeFromPlanId).priceInCents,
+          targetPlan.priceInCents - resolveServiceCatalog(order.upgradeFromPlanId).priceInCents,
         );
       }
       return targetPlan.priceInCents;
@@ -298,7 +298,7 @@ export class BillingService {
     if (!requestedEmail || requestedEmail !== ownerEmail) {
       throw new BadRequestException('Email does not match resume owner');
     }
-    const plan = planId ? resolvePlanById(planId) : undefined;
+    const plan = planId ? resolveServiceCatalog(planId) : undefined;
     let upgradeFromPlanId: PlanId | undefined;
     let offer = plan ? { amount: plan.priceInCents / 100, currency: 'BRL' as const, offerTitle: plan.name, offerId: DEFAULT_OFFER_ID as OfferId, deliverables: legacyDeliverables(undefined), catalogVersion: plan.catalogVersion } : resolveOfferSnapshot(offerId, 'BRL');
     if (plan && this.kitRepository) {

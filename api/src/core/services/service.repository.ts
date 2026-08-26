@@ -9,7 +9,7 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { randomBytes } from "crypto";
 import {
-  getMaterialsForPlan,
+  getMaterialsForService,
   MaterialType,
   type PlanId,
 } from "./catalog/plan.catalog";
@@ -51,7 +51,7 @@ export class KitRepository {
       sourceKitId: input.sourceKitId,
       jobDescription: input.jobDescription,
     };
-    for (const material of getMaterialsForPlan(input.serviceId))
+    for (const material of getMaterialsForService(input.serviceId))
       kit.materials[material] = {
         status: "PENDING",
         s3Key: null,
