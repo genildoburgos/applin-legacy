@@ -1,24 +1,24 @@
 import { BadRequestException, Injectable, Logger, Optional } from "@nestjs/common";
 import { S3Service } from "../../infrastructure/aws/s3/s3.service";
 import { AiGatewayService } from "../../infrastructure/ai/ai-gateway.service";
-import { KitRepository } from "./kit.repository";
-import { KitStateMachineService } from "./kit-state-machine.service";
+import { KitRepository } from "./service.repository";
+import { KitStateMachineService } from "./service-state-machine.service";
 import { ApplicationTextsAgentService } from "./agents/application-texts-agent.service";
 import { InterviewScriptAgentService } from "./agents/interview-script-agent.service";
 import { getMaterialsForPlan, MaterialType } from "./catalog/plan.catalog";
 import { getDeliveryDocumentsForPlan, type KitDeliveryDocumentDefinition } from './catalog/delivery.catalog';
 import type { AgentInput, ApplicationMaterialsOutput } from "./interfaces/agent-output.interfaces";
-import type { KitRecord } from "./interfaces/kit.interfaces";
+import type { KitRecord } from "./interfaces/service.interfaces";
 import type {
   MaterialTelemetry,
   TelemetryErrorCategory,
 } from "./interfaces/telemetry.interfaces";
 import { MonitoringService } from '../monitoring/monitoring.service';
-import { KitCandidateService } from './kit-candidate.service';
+import { KitCandidateService } from './service-candidate.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
-import { KitDeliveryArtifactService } from './kit-delivery-artifact.service';
-import { KIT_ARTIFACT_CONTENT_TYPES } from './interfaces/kit.interfaces';
+import { KitDeliveryArtifactService } from './service-delivery-artifact.service';
+import { KIT_ARTIFACT_CONTENT_TYPES } from './interfaces/service.interfaces';
 import { OptimizationAgentService } from './agents/optimization-agent.service';
 import type { OptimizeAndAnalyzeOutput } from './agents/optimization-agent.service';
 import { resolveServiceProductSnapshot } from '../billing/catalog/product.catalog';

@@ -1,11 +1,11 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
-import { KitRepository } from "./kit.repository";
+import { KitRepository } from "./service.repository";
 import type {
   KitStatus,
   MaterialRecord,
   MaterialStatus,
-} from "./interfaces/kit.interfaces";
+} from "./interfaces/service.interfaces";
 import { MaterialType } from "./catalog/plan.catalog";
 
 export const VALID_KIT_TRANSITIONS: Record<KitStatus, KitStatus[]> = {

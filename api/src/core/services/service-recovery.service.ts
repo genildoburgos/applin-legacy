@@ -1,12 +1,12 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { DynamoDBDocumentClient, ScanCommand } from '@aws-sdk/lib-dynamodb';
-import { KitRepository } from './kit.repository';
-import { KitEngineService } from './kit-engine.service';
+import { KitRepository } from './service.repository';
+import { KitEngineService } from './service-engine.service';
 import { DeliveryService } from './delivery.service';
 import type { PlanId } from './catalog/plan.catalog';
-import { KitPreparationService } from './kit-preparation.service';
-import { KitStateMachineService } from './kit-state-machine.service';
+import { KitPreparationService } from './service-preparation.service';
+import { KitStateMachineService } from './service-state-machine.service';
 
 interface StuckTransaction { paymentId: string; userId?: string; email?: string; resumeId?: string; serviceId?: PlanId; planId?: PlanId; kitId?: string; offerId?: string; status?: string; updatedAt?: number; }
 

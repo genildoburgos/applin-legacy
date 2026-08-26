@@ -17,7 +17,7 @@ import {
   type ISectionOptions,
 } from 'docx';
 import { normalizeAtsResumeData } from '../../../common/shared/resume-data-normalize';
-import { KitCandidateService, type ResumeSnapshotRecord } from '../../../core/services/kit-candidate.service';
+import { KitCandidateService, type ResumeSnapshotRecord } from '../../../core/services/service-candidate.service';
 import { S3Service } from '../../aws/s3/s3.service';
 import type { ResumeTemplateId } from '../types/pdf-renderer.types';
 

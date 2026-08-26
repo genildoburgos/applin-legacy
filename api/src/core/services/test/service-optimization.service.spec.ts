@@ -1,4 +1,4 @@
-import { KitOptimizationService } from '../kit-optimization.service';
+import { KitOptimizationService } from '../service-optimization.service';
 
 describe('KitOptimizationService', () => {
   it('optimizes and persists both the resume snapshot and analysis', async () => {

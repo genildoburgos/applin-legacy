@@ -18,7 +18,7 @@ import type {
   KitArtifactRecord,
   MaterialRecord,
   MaterialStatus,
-} from "./interfaces/kit.interfaces";
+} from "./interfaces/service.interfaces";
 
 @Injectable()
 export class KitRepository {

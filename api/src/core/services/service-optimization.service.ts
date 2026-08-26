@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DynamoDBDocumentClient, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import { OptimizationAgentService } from './agents/optimization-agent.service';
-import { KitCandidateService } from './kit-candidate.service';
+import { KitCandidateService } from './service-candidate.service';
 
 export interface KitOptimizationResult {
   resumeId: string;

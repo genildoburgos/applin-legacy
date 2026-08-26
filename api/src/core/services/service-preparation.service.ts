@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { KitCandidateService, KitCandidateContext } from './kit-candidate.service';
+import { KitCandidateService, KitCandidateContext } from './service-candidate.service';
 
 /**
  * Payment/recovery boundary for the kit. It validates that the canonical

@@ -15,7 +15,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { KitCandidatePipelineService } from './kit-candidate-pipeline.service';
+import { KitCandidatePipelineService } from './service-candidate-pipeline.service';
 import { CreateKitPublicCandidateDto } from './dto/create-service-candidate.dto';
 import { TestKitCandidateDto } from './dto/test-service-candidate.dto';
 import { DeliveryService } from './delivery.service';

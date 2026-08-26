@@ -3,7 +3,7 @@ import { GotenbergPdfService } from '../../infrastructure/renderer/services/gote
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import { MaterialType } from './catalog/plan.catalog';
 import { KIT_DELIVERY_DOCUMENTS, type KitDeliveryDocumentId } from './catalog/delivery.catalog';
-import { KIT_ARTIFACT_CONTENT_TYPES, type KitArtifactRecord } from './interfaces/kit.interfaces';
+import { KIT_ARTIFACT_CONTENT_TYPES, type KitArtifactRecord } from './interfaces/service.interfaces';
 
 @Injectable()
 export class KitDeliveryArtifactService {

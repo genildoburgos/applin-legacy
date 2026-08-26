@@ -1,6 +1,6 @@
-import { KitDeliveryArtifactService } from '../kit-delivery-artifact.service';
+import { KitDeliveryArtifactService } from '../service-delivery-artifact.service';
 import { MaterialType } from '../catalog/plan.catalog';
-import { KIT_ARTIFACT_CONTENT_TYPES } from '../interfaces/kit.interfaces';
+import { KIT_ARTIFACT_CONTENT_TYPES } from '../interfaces/service.interfaces';
 
 describe('KitDeliveryArtifactService', () => {
   function createService() {

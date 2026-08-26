@@ -1,15 +1,15 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
-import { KitRepository } from './kit.repository';
+import { KitRepository } from './service.repository';
 import { DeliveryFailureRepository } from './dlq.repository';
-import { KitEngineService } from './kit-engine.service';
+import { KitEngineService } from './service-engine.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import { getDeliveryDocumentsForPlan } from './catalog/delivery.catalog';
 import type { PlanId } from './catalog/plan.catalog';
-import type { KitRecord } from './interfaces/kit.interfaces';
+import type { KitRecord } from './interfaces/service.interfaces';
 import { MonitoringService } from '../monitoring/monitoring.service';
-import { KitCandidateService } from './kit-candidate.service';
+import { KitCandidateService } from './service-candidate.service';
 import { resolveServiceProductSnapshot } from '../billing/catalog/product.catalog';
 
 export interface ServiceDeliveryOrder { orderId: string; userId: string; email: string; resumeId: string; serviceId: PlanId; targetLanguage?: 'pt' | 'en' | 'es'; jobDescription?: string; }
@@ -123,7 +123,7 @@ export class DeliveryService {
       candidateName: personalization.candidateName,
       targetRole: personalization.targetRole,
       supportWhatsAppUrl: process.env.SUPPORT_WHATSAPP_URL,
-      idempotencyKey: `kit-delivery:${order.orderId}`,
+      idempotencyKey: `service-delivery:${order.orderId}`,
     });
   }
 

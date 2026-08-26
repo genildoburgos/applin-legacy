@@ -1,5 +1,5 @@
 import { MaterialType, type PlanId } from './plan.catalog';
-import { KIT_ARTIFACT_CONTENT_TYPES } from '../interfaces/kit.interfaces';
+import { KIT_ARTIFACT_CONTENT_TYPES } from '../interfaces/service.interfaces';
 
 /**
  * Contrato dos arquivos que podem chegar ao cliente por e-mail.

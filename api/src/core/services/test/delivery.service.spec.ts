@@ -1,5 +1,5 @@
 import { DeliveryService, type ServiceDeliveryOrder } from '../delivery.service';
-import { KIT_ARTIFACT_CONTENT_TYPES, type KitRecord } from '../interfaces/kit.interfaces';
+import { KIT_ARTIFACT_CONTENT_TYPES, type KitRecord } from '../interfaces/service.interfaces';
 
 function createCompletedKit(serviceId: ServiceDeliveryOrder['serviceId']): KitRecord {
   const materials: KitRecord['materials'] = {

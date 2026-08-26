@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
-import { KitCandidateService } from '../kit-candidate.service';
+import { KitCandidateService } from '../service-candidate.service';
 
 describe('KitCandidateService', () => {
   it('returns only the candidate context required by kit generation', async () => {

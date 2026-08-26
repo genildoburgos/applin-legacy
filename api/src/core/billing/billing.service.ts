@@ -25,7 +25,7 @@ import { MonitoringService } from '../monitoring/monitoring.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
-import { KitCandidateService } from '../services/kit-candidate.service';
+import { KitCandidateService } from '../services/service-candidate.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import {
   SUPPORTED_RESUME_TEMPLATE_IDS,
@@ -48,8 +48,8 @@ import {
 import { resolvePlanById, type PlanId } from '../services/catalog/plan.catalog';
 import type { ServiceProductId } from './catalog/product.catalog';
 import { DeliveryService } from '../services/delivery.service';
-import { KitPreparationService } from '../services/kit-preparation.service';
-import { KitRepository } from '../services/kit.repository';
+import { KitPreparationService } from '../services/service-preparation.service';
+import { KitRepository } from '../services/service.repository';
 interface AtsReport {
   alignmentScore: number;
   strengths: string[];

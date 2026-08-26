@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { KitCandidatePipelineService } from '../kit-candidate-pipeline.service';
+import { KitCandidatePipelineService } from '../service-candidate-pipeline.service';
 
 describe('KitCandidatePipelineService', () => {
   const parser = {
