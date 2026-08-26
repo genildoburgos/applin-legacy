@@ -5,8 +5,6 @@ import { ArrowRight } from "lucide-react";
 import type { BlogArticleId, BlogCluster, BlogCommercialTarget, BlogLocale, BlogPostSlug, BlogSearchIntent } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS, getLocalizedBlogCommercialDestination } from "@/lib/seo/blog";
 import { trackEvent } from "@/lib/analytics";
-import { useUtmParams } from "@/hooks/useUtmParams";
-import type { CanvasPersonaKey } from "@/lib/seo/persona";
 
 interface BlogArticleCtaProps {
   articleId: BlogArticleId;
@@ -16,7 +14,7 @@ interface BlogArticleCtaProps {
   searchIntent: BlogSearchIntent;
   position: "middle" | "final";
   destination: BlogCommercialTarget;
-  persona?: CanvasPersonaKey;
+  persona?: string;
 }
 
 export default function BlogArticleCta({
@@ -27,18 +25,13 @@ export default function BlogArticleCta({
   searchIntent,
   position,
   destination,
-  persona,
 }: BlogArticleCtaProps) {
   const labels = BLOG_LOCALE_HUB_LABELS[locale];
-  const { buildCanvasUrl } = useUtmParams();
   const localizedDestination = getLocalizedBlogCommercialDestination(destination, locale);
 
-  const isCanvasTarget =
-    localizedDestination === "/canvas" ||
-    localizedDestination.startsWith("/canvas?");
-
-  const href = isCanvasTarget
-    ? buildCanvasUrl({ para: persona })
+  // Map all canvas/product destinations to homepage
+  const href = localizedDestination === "/canvas" || localizedDestination.startsWith("/canvas?")
+    ? "/"
     : localizedDestination;
 
   return (

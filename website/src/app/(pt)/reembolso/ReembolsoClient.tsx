@@ -3,16 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
-import { useSupportChannel } from "@/hooks/useSupportChannel";
 import { getLocalizedInstitutionalHref } from "@/lib/seo/institutional-routes";
-import type { RouteUiLanguage } from "@/lib/seo/route-locale";
+import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 
 export default function ReembolsoClient() {
   const { t: i18nT, i18n } = useSafeTranslation();
   const pathname = usePathname();
-  const routeLocale: RouteUiLanguage = "pt";
-  const t = (key: string) => i18n.getFixedT(routeLocale)(key, { defaultValue: i18nT(key) });
-  const support = useSupportChannel(routeLocale);
+  const t = (key: string) => i18n.getFixedT("pt")(key, { defaultValue: i18nT(key) });
   const termsHref = getLocalizedInstitutionalHref(pathname, "termos");
 
   return (
@@ -57,12 +54,12 @@ export default function ReembolsoClient() {
           <p>
             {t("reembolso.s2TextPre")}{" "}
             <a
-              href={support.link}
-              target={support.type === "whatsapp" ? "_blank" : undefined}
-              rel={support.type === "whatsapp" ? "noopener noreferrer" : undefined}
+              href={SUPPORT_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="font-medium text-foreground underline transition-colors hover:text-brand"
             >
-              {support.type === 'email' ? 'suporte@applin.com.br' : support.label}
+              WhatsApp
             </a>{" "}
             {t("reembolso.s2TextPost")}
           </p>
@@ -104,12 +101,12 @@ export default function ReembolsoClient() {
           <p>
             {t("reembolso.s5Text")}{" "}
             <a
-              href={support.link}
-              target={support.type === "whatsapp" ? "_blank" : undefined}
-              rel={support.type === "whatsapp" ? "noopener noreferrer" : undefined}
+              href={SUPPORT_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="font-medium text-foreground underline transition-colors hover:text-brand"
             >
-              {support.type === 'email' ? 'suporte@applin.com.br' : support.label}
+              WhatsApp
             </a>
             .
           </p>

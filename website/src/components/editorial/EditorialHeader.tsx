@@ -6,17 +6,14 @@ import { Menu, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { useActiveSectionObserver } from "@/hooks/useActiveSectionObserver";
 import EditorialNav from "./EditorialNav";
 import { EDITORIAL_NAV_ITEMS } from "./editorial-nav-config";
 
 const SearchOverlay = dynamic(() => import("./SearchOverlay"), { ssr: false });
-const sectionIds = EDITORIAL_NAV_ITEMS.flatMap((item) => item.anchor ? [item.anchor] : []);
 
 export default function EditorialHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const activeSection = useActiveSectionObserver(sectionIds);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
@@ -44,7 +41,7 @@ export default function EditorialHeader() {
               <SheetContent className="editorial bg-[var(--editorial-header)] text-[var(--editorial-text-on-header)]">
                 <SheetTitle className="px-4 pt-5 text-xl text-[var(--editorial-text-on-header)]">Menu editorial</SheetTitle>
                 <div className="flex flex-col gap-5 p-4">
-                  <EditorialNav items={EDITORIAL_NAV_ITEMS} activeSection={activeSection} orientation="vertical" onItemClick={() => setMobileMenuOpen(false)} />
+                  <EditorialNav items={EDITORIAL_NAV_ITEMS} activeSection={null} orientation="vertical" onItemClick={() => setMobileMenuOpen(false)} />
                   <button type="button" onClick={openSearch} className="flex items-center gap-2 rounded-sm px-2 py-2 font-semibold hover:bg-[var(--editorial-hover-bg)]"><Search size={20} /> Buscar artigos</button>
                   <Link href="/" className="rounded-[var(--editorial-radius)] bg-[var(--editorial-cta-bg)] px-4 py-2.5 text-center text-sm font-bold text-[var(--editorial-cta-text)]">Acessar o Applin</Link>
                 </div>
@@ -65,7 +62,7 @@ export default function EditorialHeader() {
 
       <div className="overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="mx-auto flex h-11 min-w-max max-w-7xl items-center justify-start px-3 lg:justify-center lg:px-6">
-          <EditorialNav items={EDITORIAL_NAV_ITEMS} activeSection={activeSection} orientation="horizontal" />
+          <EditorialNav items={EDITORIAL_NAV_ITEMS} activeSection={null} orientation="horizontal" />
         </div>
       </div>
     </header>

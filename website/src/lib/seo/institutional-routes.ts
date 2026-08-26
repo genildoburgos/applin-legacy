@@ -1,6 +1,6 @@
 import type { RouteUiLanguage } from './route-locale';
 
-export type InstitutionalRouteId = 'home' | 'ajuda' | 'termos' | 'privacidade' | 'reembolso' | 'modelos';
+export type InstitutionalRouteId = 'home' | 'ajuda' | 'termos' | 'privacidade' | 'reembolso';
 export interface RouteLocaleMapping { pt: string }
 
 export const INSTITUTIONAL_ROUTE_MAP: Record<InstitutionalRouteId, RouteLocaleMapping> = {
@@ -9,7 +9,6 @@ export const INSTITUTIONAL_ROUTE_MAP: Record<InstitutionalRouteId, RouteLocaleMa
   termos: { pt: '/termos' },
   privacidade: { pt: '/privacidade' },
   reembolso: { pt: '/reembolso' },
-  modelos: { pt: '/modelos' },
 };
 
 export function getInstitutionalRouteAlternates(routeId: InstitutionalRouteId): Record<string, string> {

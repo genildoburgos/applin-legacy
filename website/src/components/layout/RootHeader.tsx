@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Search, ChevronRight } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
-import { useUtmParams } from "@/hooks/useUtmParams";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { getBlogHubPathForUiLocale } from "@/lib/seo/blog-navigation";
 import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
@@ -28,15 +27,13 @@ interface NavLink {
 }
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
-  const { buildCanvasUrl } = useUtmParams();
   const { t } = useSafeTranslation();
   return (
     <Link
-      href={buildCanvasUrl()}
+      href="/"
       onClick={onClick}
       className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-bold transition-all hover:brightness-110 active:scale-[0.97] ${className ?? ""}`}
       style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
-      suppressHydrationWarning
     >
       {t("header.cta")}
     </Link>
@@ -158,8 +155,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
                   >
                     {t("header.cta")}
                   </Link>
-                }
-              >
+                }              >
                 <HeaderCTA className="hidden sm:inline-flex" />
                 <HeaderCTA className="sm:hidden text-xs px-3 py-1.5" />
               </Suspense>

@@ -14,7 +14,7 @@ export default function HowToUseAiToWriteResumeContent() {
           Treat AI as an assistant. It can read the job description, identify keywords, suggest structure, improve verbs and point out gaps. You remain responsible for checking titles, dates, employers, tools, numbers and results.
         </p>
         <p>
-          If you prefer a guided workflow, Applin has a <BlogInlineLink href="/canvas">resume analysis flow</BlogInlineLink>. The method below works with any AI tool when you want more control.
+          If you prefer a guided workflow, Applin has a <BlogInlineLink href="/">resume analysis flow</BlogInlineLink>. The method below works with any AI tool when you want more control.
         </p>
       </section>
 

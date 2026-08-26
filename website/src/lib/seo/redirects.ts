@@ -1,6 +1,3 @@
-import { BLOG_ARTICLES } from "../../content/blog/registry.generated";
-import type { BlogArticleTranslation } from "../../content/blog/types";
-
 export interface SeoRedirect {
   source: string;
   destination: string;
@@ -19,27 +16,6 @@ export const STATIC_SEO_REDIRECTS: readonly SeoRedirect[] = [
   { source: "/blog/como-fazer-curriculo-simples-e-profissional", destination: "/blog/curriculo-simples-pronto", statusCode: 301 },
 ];
 
-export function generateInternationalRedirects(): SeoRedirect[] {
-  return BLOG_ARTICLES.flatMap((article) => {
-    const translations = article.translations as Partial<
-      Record<"pt-BR" | "en-US" | "es-ES", BlogArticleTranslation>
-    >;
-    const pt = translations["pt-BR"];
-    if (!pt || pt.status !== "published") return [];
-
-    return (["en-US", "es-ES"] as const).flatMap((locale) => {
-      const translation = translations[locale];
-      if (!translation) return [];
-      const prefix = locale === "en-US" ? "en" : "es";
-      return [{
-        source: `/${prefix}/blog/${translation.slug}`,
-        destination: `/blog/${pt.slug}`,
-        statusCode: 301 as const,
-      }];
-    });
-  });
-}
-
 export function getSeoRedirects(): SeoRedirect[] {
-  return [...STATIC_SEO_REDIRECTS, ...generateInternationalRedirects()];
+  return [...STATIC_SEO_REDIRECTS];
 }

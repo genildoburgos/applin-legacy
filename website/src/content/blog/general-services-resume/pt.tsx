@@ -355,7 +355,7 @@ export default function CurriculoServicosGeraisContent() {
           ]}
         />
         <p>
-          Para adaptar seu currículo a uma vaga de serviços gerais, acesse o <BlogInlineLink href="/canvas">Canvas do Applin</BlogInlineLink>, envie seu currículo e cole o anúncio da vaga. Você revisa uma versão ajustada antes de decidir baixar.
+          Para adaptar seu currículo a uma vaga de serviços gerais, acesse o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>, envie seu currículo e cole o anúncio da vaga. Você revisa uma versão ajustada antes de decidir baixar.
         </p>
       </section>
     </div>

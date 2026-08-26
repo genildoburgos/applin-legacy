@@ -2,14 +2,11 @@
 
 import Link from "next/link";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
-import { useSupportChannel } from "@/hooks/useSupportChannel";
-import type { RouteUiLanguage } from "@/lib/seo/route-locale";
+import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 
 export default function AjudaClient() {
   const { t: i18nT, i18n } = useSafeTranslation();
-  const routeLocale: RouteUiLanguage = "pt";
-  const t = i18n.getFixedT(routeLocale);
-  const support = useSupportChannel(routeLocale);
+  const t = i18n.getFixedT("pt");
 
   const faqs = t("ajuda.faq", { returnObjects: true, defaultValue: i18nT("ajuda.faq", { returnObjects: true }) }) as unknown as Array<{
     question: string;
@@ -47,12 +44,12 @@ export default function AjudaClient() {
         </p>
         {t("ajuda.stillNeedHelpText")}{" "}
         <a
-          href={support.link}
-          target={support.type === "whatsapp" ? "_blank" : undefined}
-          rel={support.type === "whatsapp" ? "noopener noreferrer" : undefined}
+          href={SUPPORT_WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
           className="font-medium text-foreground underline transition-colors hover:text-brand"
         >
-          {support.type === 'email' ? 'suporte@applin.com.br' : support.label}
+          WhatsApp
         </a>
         {t("ajuda.replyTime")}{" "}
         <Link

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
-import { useSupportChannel } from "@/hooks/useSupportChannel";
+import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
 import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
 
@@ -68,7 +68,6 @@ export default function Footer({ hideEditorialLinks = false }: FooterProps) {
   const pathname = usePathname();
   const shouldHideEditorialLinks = hideEditorialLinks || shouldHideEditorialLinksForPath(pathname);
   const routeLocale = "pt" as const;
-  const support = useSupportChannel(routeLocale);
 
   const blogHref = "/blog";
   const helpHref = getInstitutionalRoutePath("ajuda", routeLocale);
@@ -90,11 +89,7 @@ export default function Footer({ hideEditorialLinks = false }: FooterProps) {
       title: "Suporte",
       links: [
         { label: "Central de Ajuda", href: helpHref },
-        {
-          label: "Fale Conosco",
-          href: support.link,
-          external: support.type === "whatsapp",
-        },
+        { label: "Fale Conosco", href: SUPPORT_WHATSAPP_URL, external: true },
       ],
     },
     {

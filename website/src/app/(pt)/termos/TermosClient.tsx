@@ -1,14 +1,11 @@
 "use client";
 
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
-import { useSupportChannel } from "@/hooks/useSupportChannel";
-import type { RouteUiLanguage } from "@/lib/seo/route-locale";
+import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 
 export default function TermosClient() {
   const { t: safeT, i18n } = useSafeTranslation();
-  const routeLocale: RouteUiLanguage = "pt";
-  const t = (key: string) => i18n.getFixedT(routeLocale)(key, { defaultValue: safeT(key) });
-  const support = useSupportChannel(routeLocale);
+  const t = (key: string) => i18n.getFixedT("pt")(key, { defaultValue: safeT(key) });
 
   return (
     <>
@@ -55,12 +52,12 @@ export default function TermosClient() {
           <p>
             {t("termos.s5Text")}{" "}
             <a
-              href={support.link}
-              target={support.type === "whatsapp" ? "_blank" : undefined}
-              rel={support.type === "whatsapp" ? "noopener noreferrer" : undefined}
+              href={SUPPORT_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="font-medium text-foreground underline transition-colors hover:text-brand"
             >
-              {support.type === 'email' ? 'suporte@applin.com.br' : support.label}
+              WhatsApp
             </a>
             .
           </p>

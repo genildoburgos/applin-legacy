@@ -14,7 +14,7 @@ export default function CurriculoAtsOQueEContent() {
           Na prática, o objetivo não é enganar o sistema. O objetivo é remover ruído: arquivo ilegível, layout quebrado, seção com nome criativo demais, palavras-chave ausentes e experiências descritas de forma genérica. Um bom currículo ATS facilita a extração de dados e continua convincente quando uma pessoa lê o documento.
         </p>
         <p>
-          Se você quer testar um currículo real contra uma descrição de vaga, o caminho comercial da Applin está em <BlogInlineLink href="/canvas">analisar currículo com IA</BlogInlineLink>. Este artigo fica no fundamento: o que ajustar antes de enviar.
+          Se você quer testar um currículo real contra uma descrição de vaga, o caminho comercial da Applin está em <BlogInlineLink href="/">analisar currículo com IA</BlogInlineLink>. Este artigo fica no fundamento: o que ajustar antes de enviar.
         </p>
       </section>
 
@@ -119,7 +119,7 @@ export default function CurriculoAtsOQueEContent() {
           ]}
         />
         <p>
-          Se a vaga for especificamente na Gupy, leia o guia complementar sobre <BlogInlineLink href="/blog/como-passar-na-gupy-dicas-curriculo">como melhorar a aderência do currículo na Gupy</BlogInlineLink>. Para uma versão automática, acesse o <BlogInlineLink href="/canvas">aplicativo Applin</BlogInlineLink>.
+          Se a vaga for especificamente na Gupy, leia o guia complementar sobre <BlogInlineLink href="/blog/como-passar-na-gupy-dicas-curriculo">como melhorar a aderência do currículo na Gupy</BlogInlineLink>. Para uma versão automática, acesse o <BlogInlineLink href="/">aplicativo Applin</BlogInlineLink>.
         </p>
       </section>
     </div>

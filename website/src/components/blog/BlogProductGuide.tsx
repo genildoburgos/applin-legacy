@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { BlogLocale, BlogPost } from "@/lib/seo/blog";
-import { useUtmParams } from "@/hooks/useUtmParams";
 
 interface BlogProductGuideProps {
   post: BlogPost;
@@ -119,8 +118,6 @@ const getIntroText = (articleId: string, locale: BlogLocale): string => {
 
 
 export default function BlogProductGuide({ post, enabled }: BlogProductGuideProps) {
-  const { buildCanvasUrl } = useUtmParams();
-
   if (!enabled) {
     return null;
   }
@@ -128,7 +125,6 @@ export default function BlogProductGuide({ post, enabled }: BlogProductGuideProp
   const locale = post.locale;
   const content = translations[locale] || translations["pt-BR"];
   const introText = getIntroText(post.articleId, locale);
-  const href = buildCanvasUrl({ para: post.persona });
 
   return (
     <div className="my-10 space-y-6">
@@ -160,7 +156,7 @@ export default function BlogProductGuide({ post, enabled }: BlogProductGuideProp
       </ol>
 
       <Link
-        href={href}
+        href="/"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline underline-offset-4 transition"
       >
         <span>{content.button}</span>

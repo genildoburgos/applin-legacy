@@ -14,7 +14,7 @@ export default function ComoHacerCurriculumSimpleProfesionalContent() {
           Guías de carrera como la de Harvard recomiendan lenguaje específico, activo, organizado y fácil de escanear. Ese es el centro de un buen currículum: menos frases decorativas y más evidencia concreta.
         </p>
         <p>
-          Si quieres adaptarlo a una vacante concreta, usa el flujo de <BlogInlineLink href="/canvas">análisis de currículum</BlogInlineLink> de Applin.
+          Si quieres adaptarlo a una vacante concreta, usa el flujo de <BlogInlineLink href="/">análisis de currículum</BlogInlineLink> de Applin.
         </p>
       </section>
 

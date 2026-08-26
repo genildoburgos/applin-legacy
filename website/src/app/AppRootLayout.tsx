@@ -5,7 +5,6 @@ import Script from "next/script";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { GoogleAnalyticsTracker } from "@/components/providers/GoogleAnalyticsTracker";
-import { AttributionProvider } from "@/components/providers/AttributionProvider";
 import type { RouteHtmlLang } from "@/lib/seo/route-locale";
 import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 
@@ -29,7 +28,7 @@ export default function AppRootLayout({ children, htmlLang }: { children: React.
     <body className="relative flex min-h-full flex-col selection:bg-primary/35 selection:text-foreground">
       <Script id="theme-initialization" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
       {gaId && <><Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" /><Script id="google-analytics" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${gaId}',{send_page_view:false});`}</Script></>}
-      <ThemeProvider><TooltipProvider><Suspense fallback={null}><AttributionProvider /><GoogleAnalyticsTracker /></Suspense>{children}</TooltipProvider></ThemeProvider>
+      <ThemeProvider><TooltipProvider><Suspense fallback={null}><GoogleAnalyticsTracker /></Suspense>{children}</TooltipProvider></ThemeProvider>
     </body>
   </html>;
 }

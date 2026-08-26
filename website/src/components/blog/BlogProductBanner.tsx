@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import type { BlogLocale } from "@/lib/seo/blog";
-import { useUtmParams } from "@/hooks/useUtmParams";
-import type { CanvasPersonaKey } from "@/lib/seo/persona";
 
 interface BlogProductBannerProps {
   locale: BlogLocale;
   enabled: boolean;
-  persona?: CanvasPersonaKey;
+  persona?: string;
 }
 
 const translations = {
@@ -29,19 +27,16 @@ const translations = {
   },
 };
 
-export default function BlogProductBanner({ locale, enabled, persona }: BlogProductBannerProps) {
-  const { buildCanvasUrl } = useUtmParams();
-
+export default function BlogProductBanner({ locale, enabled }: BlogProductBannerProps) {
   if (!enabled) {
     return null;
   }
 
   const content = translations[locale] || translations["pt-BR"];
-  const href = buildCanvasUrl({ para: persona });
 
   return (
     <Link
-      href={href}
+      href="/"
       className="group block relative my-8 overflow-hidden rounded-xl border border-border bg-card p-6 md:p-8 shadow-sm transition hover:shadow-md hover:border-primary/40 duration-200"
     >
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">

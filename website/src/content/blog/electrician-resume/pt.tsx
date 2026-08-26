@@ -283,7 +283,7 @@ export default function CurriculoParaEletricistaContent() {
           ]}
         />
         <p>
-          Se quiser comparar seu currículo com uma vaga específica, você pode usar o <BlogInlineLink href="/canvas">Canvas do Applin</BlogInlineLink> para revisar a aderência sem cadastro. Para entender a parte de leitura por plataformas, veja o guia de <BlogInlineLink href="/blog/curriculo-ats-o-que-e">currículo ATS</BlogInlineLink>.
+          Se quiser comparar seu currículo com uma vaga específica, você pode usar o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink> para revisar a aderência sem cadastro. Para entender a parte de leitura por plataformas, veja o guia de <BlogInlineLink href="/blog/curriculo-ats-o-que-e">currículo ATS</BlogInlineLink>.
         </p>
       </section>
 

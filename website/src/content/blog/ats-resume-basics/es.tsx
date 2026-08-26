@@ -14,7 +14,7 @@ export default function QueEsUnCurriculumAtsContent() {
           El objetivo no es engañar al sistema. El objetivo es reducir ruido: archivos ilegibles, diseños rotos, secciones con nombres ambiguos, palabras clave ausentes y experiencias descritas de forma genérica. Un buen currículum compatible con ATS se puede leer por software y también resulta claro para una persona.
         </p>
         <p>
-          Si quieres probar un currículum real contra una descripción de vacante, puedes usar el flujo de Applin para <BlogInlineLink href="/canvas">analizar tu currículum con IA</BlogInlineLink>. Este artículo cubre la base que conviene ajustar antes de postular.
+          Si quieres probar un currículum real contra una descripción de vacante, puedes usar el flujo de Applin para <BlogInlineLink href="/">analizar tu currículum con IA</BlogInlineLink>. Este artículo cubre la base que conviene ajustar antes de postular.
         </p>
       </section>
 
