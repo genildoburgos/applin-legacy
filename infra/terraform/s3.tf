@@ -76,6 +76,19 @@ resource "aws_s3_bucket_lifecycle_configuration" "cv_bucket_lifecycle" {
     }
   }
 
+  rule {
+    id     = "expire-kit-artifacts"
+    status = "Enabled"
+
+    filter {
+      prefix = "kits/"
+    }
+
+    expiration {
+      days = var.s3_kit_retention_days
+    }
+  }
+
   dynamic "rule" {
     for_each = var.enable_s3_versioning ? [1] : []
 

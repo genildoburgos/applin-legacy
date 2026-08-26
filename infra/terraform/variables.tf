@@ -64,9 +64,15 @@ variable "enable_s3_versioning" {
 }
 
 variable "enable_public_s3_delivery" {
-  description = "Permite links S3 permanentes para materiais comprados no prefixo kits/"
+  description = "Permite leitura pública de materiais comprados; mantenha desabilitado ao usar URLs presigned"
   type        = bool
-  default     = true
+  default     = false
+}
+
+variable "s3_kit_retention_days" {
+  description = "Dias de retenção dos artefatos de kits"
+  type        = number
+  default     = 30
 }
 
 variable "s3_noncurrent_version_expiration_days" {

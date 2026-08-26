@@ -18,6 +18,7 @@ import { MonitoringService } from '../monitoring/monitoring.service';
 import { KitCandidateService } from './kit-candidate.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
+import { KitDeliveryArtifactService } from './kit-delivery-artifact.service';
 
 interface GenerationSuccess {
   ok: true;
@@ -46,6 +47,7 @@ export class KitEngineService {
     private readonly pdfRenderer: PdfRendererService,
     private readonly docxGenerator: DocxGeneratorService,
     private readonly candidateService: KitCandidateService,
+    private readonly deliveryArtifacts: KitDeliveryArtifactService,
     @Optional() private readonly monitoring?: MonitoringService,
   ) {}
 
@@ -98,6 +100,12 @@ export class KitEngineService {
         this.generateMaterial(current, material, input),
       ),
     );
+    const generatedValues = new Map<MaterialType, unknown>();
+    materialResults.forEach((result, index) => {
+      if (result.status === 'fulfilled' && result.value !== undefined) {
+        generatedValues.set(materials[index], result.value);
+      }
+    });
     const unexpectedFailures = materialResults
       .map((result, index) => ({ result, material: materials[index] }))
       .filter(
@@ -113,6 +121,22 @@ export class KitEngineService {
         material: failure.material,
         error: this.errorDetails(failure.result.reason),
       }));
+    }
+    const generatedKit = await this.repository.requireKit(kitId);
+    if (generatedKit.status !== 'FAILED' && generatedValues.size > 0) {
+      const applicationTypes = new Set<MaterialType>([
+        MaterialType.COMPATIBILITY_REPORT, MaterialType.WHATSAPP_MESSAGE,
+        MaterialType.EMAIL_TEXT, MaterialType.COVER_LETTER,
+      ]);
+      const interviewTypes = new Set<MaterialType>([
+        MaterialType.INTERVIEW_QUESTIONS, MaterialType.SUGGESTED_ANSWERS,
+        MaterialType.OBJECTIONS, MaterialType.PERSONAL_PITCH_30S,
+        MaterialType.PERSONAL_PITCH_60S,
+      ]);
+      const application = new Map([...generatedValues].filter(([type]) => applicationTypes.has(type)));
+      const interview = new Map([...generatedValues].filter(([type]) => interviewTypes.has(type)));
+      if (application.size > 0) await this.repository.updateArtifact(kitId, 'applicationMaterials', await this.deliveryArtifacts.createPdf(kitId, 'APPLICATION', application, current.targetLanguage ?? 'pt'));
+      if (interview.size > 0) await this.repository.updateArtifact(kitId, 'interviewMaterials', await this.deliveryArtifacts.createPdf(kitId, 'INTERVIEW', interview, current.targetLanguage ?? 'pt'));
     }
     await this.stateMachine.reevaluateKitStatus(kitId);
     const completed = await this.repository.requireKit(kitId);
@@ -171,7 +195,7 @@ export class KitEngineService {
     kit: KitRecord,
     material: MaterialType,
     input: AgentInput,
-  ): Promise<void> {
+  ): Promise<unknown | undefined> {
     const existing = (await this.repository.requireKit(kit.kitId)).materials[
       material
     ];
@@ -182,7 +206,7 @@ export class KitEngineService {
         material,
         reason: !existing ? 'MATERIAL_NOT_REGISTERED' : 'ALREADY_COMPLETED',
       }));
-      return;
+      return undefined;
     }
     const materialStartedAt = Date.now();
     this.logger.log(JSON.stringify({
@@ -210,8 +234,10 @@ export class KitEngineService {
         const generatedResume = await this.candidateService.getContext(kit.resumeId);
         const s3Key = material === MaterialType.PDF ? generatedResume.pdfKey : generatedResume.docxKey;
         if (!s3Key) throw new Error(`${material} renderer did not persist an S3 key`);
+        const deliveryKey = `kits/${kit.kitId}/${material === MaterialType.PDF ? 'resume.pdf' : 'resume.docx'}`;
+        await this.s3.copyObject(s3Key, deliveryKey);
         await this.stateMachine.transitionMaterialStatus(kit.kitId, material, "PROCESSING", "COMPLETED", {
-          s3Key, generatedAt: Date.now(), error: null,
+          s3Key: deliveryKey, artifactType: material === MaterialType.PDF ? 'PDF' : 'DOCX', contentType: material === MaterialType.PDF ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', schemaVersion: 1, generatedAt: Date.now(), error: null,
         });
         this.logger.log(JSON.stringify({
           event: 'KIT_MATERIAL_COMPLETED',
@@ -233,7 +259,7 @@ export class KitEngineService {
           error: error instanceof Error ? error.message : "Resume artifact generation failed",
         });
       }
-      return;
+      return undefined;
     }
 
     const result = await this.executeWithTelemetry(input.resumeId, () =>
@@ -262,11 +288,11 @@ export class KitEngineService {
           telemetry: result.telemetry,
         },
       );
-      return;
+      return undefined;
     }
     try {
       const extension = "json";
-      const key = `kits/${kit.kitId}/${material}.${extension}`;
+      const key = `kits/${kit.kitId}/metadata/${material}.${extension}`;
       await this.s3.uploadBufferWithKey(
         Buffer.from(JSON.stringify(result.value), "utf8"),
         key,
@@ -279,6 +305,9 @@ export class KitEngineService {
         "COMPLETED",
         {
           s3Key: key,
+          artifactType: 'JSON',
+          contentType: 'application/json',
+          schemaVersion: 1,
           generatedAt: Date.now(),
           error: null,
           telemetry: result.telemetry,
@@ -291,6 +320,7 @@ export class KitEngineService {
         durationMs: Date.now() - materialStartedAt,
         s3Key: key,
       }));
+      return result.value;
     } catch (error: unknown) {
       this.logger.error(JSON.stringify({
         event: 'KIT_MATERIAL_FAILED',
@@ -298,7 +328,7 @@ export class KitEngineService {
         material,
         stage: 'MATERIAL_PERSISTENCE',
         durationMs: Date.now() - materialStartedAt,
-        s3Key: `kits/${kit.kitId}/${material}.json`,
+        s3Key: `kits/${kit.kitId}/metadata/${material}.json`,
         error: this.errorDetails(error),
       }));
       await this.stateMachine.transitionMaterialStatus(
@@ -318,6 +348,7 @@ export class KitEngineService {
           },
         },
       );
+      return undefined;
     }
   }
 
@@ -361,6 +392,7 @@ export class KitEngineService {
     status: MaterialTelemetry["status"],
     errorCategory?: TelemetryErrorCategory,
   ): MaterialTelemetry {
+    const metadata = this.aiGateway.getLastGenerationMetadata(resumeId);
     return {
       aiModel: this.aiGateway.getModelUsed(resumeId) ?? "unknown",
       durationMs: Date.now() - startedAt,
@@ -368,6 +400,7 @@ export class KitEngineService {
       schemaVersion: 1,
       timestamp: Date.now(),
       ...(errorCategory ? { errorCategory } : {}),
+      ...(metadata ? { promptHash: metadata.promptHash, inputChars: metadata.inputChars, outputChars: metadata.outputChars, estimatedCostUsd: metadata.estimatedCostUsd, attempts: metadata.attempts } : {}),
     };
   }
 
@@ -404,11 +437,7 @@ export class KitEngineService {
       case MaterialType.PERSONAL_PITCH_60S:
         return this.interviewAgent.generate(input);
       default:
-        return {
-          materialType: material,
-          resumeId: input.resumeId,
-          generatedAt: Date.now(),
-        };
+        throw new BadRequestException(`Material ${material} is not implemented yet`);
     }
   }
 }

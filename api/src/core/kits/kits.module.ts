@@ -22,6 +22,7 @@ import { KitPreparationService } from './kit-preparation.service';
 import { KitsPublicController } from './kits-public.controller';
 import { ExtractionAgentService } from './agents/extraction-agent.service';
 import { OptimizationAgentService } from './agents/optimization-agent.service';
+import { KitDeliveryArtifactService } from './kit-delivery-artifact.service';
 
 @Module({
   imports: [DynamoDBModule, AwsModule, AiModule, MailModule, forwardRef(() => RendererModule)],
@@ -46,6 +47,7 @@ import { OptimizationAgentService } from './agents/optimization-agent.service';
     KitPreparationService,
     ExtractionAgentService,
     OptimizationAgentService,
+    KitDeliveryArtifactService,
   ],
   exports: [
     KitRepository,

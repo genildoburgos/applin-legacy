@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleInit, OnModuleDestroy, ServiceUnavailableEx
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
 import { AI_CONFIG } from './ai.constants';
+import { createHash } from 'crypto';
 
 const DEFAULT_EXTRACT_MODEL = 'gemini-2.5-flash';
 const DEFAULT_OPTIMIZE_MODEL = 'gemini-2.5-flash';
@@ -20,6 +21,16 @@ export interface GenerateJsonResult {
   parsed: unknown;
   rawText: string;
   modelUsed: string;
+}
+
+export interface AiGenerationMetadata {
+  operation: GenerateJsonOptions['operation'];
+  model: string;
+  promptHash: string;
+  inputChars: number;
+  outputChars: number;
+  estimatedCostUsd: number;
+  attempts: number;
 }
 
 export type AiFailureCategory =
@@ -71,9 +82,11 @@ export interface AiAccessDiagnosticsReport {
 export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AiGatewayService.name);
   private readonly modelUsedByResume = new Map<string, string>();
+  private readonly metadataByResume = new Map<string, AiGenerationMetadata>();
 
-  clearModelUsed(resumeId: string): void { this.modelUsedByResume.delete(resumeId); }
+  clearModelUsed(resumeId: string): void { this.modelUsedByResume.delete(resumeId); this.metadataByResume.delete(resumeId); }
   getModelUsed(resumeId: string): string | undefined { return this.modelUsedByResume.get(resumeId); }
+  getLastGenerationMetadata(resumeId: string): AiGenerationMetadata | undefined { return this.metadataByResume.get(resumeId); }
 
   constructor(
     @Optional()
@@ -223,6 +236,9 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     userPrompt: string,
     options: GenerateJsonOptions,
   ): Promise<GenerateJsonResult> {
+    const inputChars = systemPrompt.length + userPrompt.length;
+    const maxPromptChars = this.resolveMaxPromptChars();
+    if (inputChars > maxPromptChars) throw new ServiceUnavailableException(`AI prompt exceeds configured budget (${maxPromptChars} characters).`);
     const models = this.getModelHierarchy(options.operation);
     const apiKeys = this.getApiKeys();
     const started = Date.now();
@@ -326,6 +342,13 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
           this.monitoringService?.trackAiGeneration(durationMs);
           this.monitoringService?.trackAiGenerationByModel(modelName, durationMs);
           if (targetId) this.modelUsedByResume.set(targetId, modelName);
+          if (targetId) this.metadataByResume.set(targetId, {
+            operation: options.operation, model: modelName,
+            promptHash: createHash('sha256').update(`${systemPrompt}\n${userPrompt}`).digest('hex'),
+            inputChars, outputChars: rawText.length,
+            estimatedCostUsd: this.estimateCostUsd(modelName, inputChars, rawText.length),
+            attempts: attemptsTotal,
+          });
           return { parsed, rawText, modelUsed: modelName };
         } catch (err) {
           lastError = err;
@@ -476,15 +499,33 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   }
 
   private resolveMaxAttemptsTotal(): number {
-    return AI_CONFIG.AI_MAX_ATTEMPTS_TOTAL;
+    return this.resolveNumber('AI_MAX_ATTEMPTS_TOTAL', AI_CONFIG.AI_MAX_ATTEMPTS_TOTAL);
   }
 
   private resolveMaxKeysPerRequest(): number {
-    return AI_CONFIG.AI_MAX_KEYS_PER_REQUEST;
+    return this.resolveNumber('AI_MAX_KEYS_PER_REQUEST', AI_CONFIG.AI_MAX_KEYS_PER_REQUEST);
   }
 
   private resolveMaxLatencyMs(): number {
-    return AI_CONFIG.AI_MAX_LATENCY_MS;
+    return this.resolveNumber('AI_MAX_LATENCY_MS', AI_CONFIG.AI_MAX_LATENCY_MS);
+  }
+
+  private resolveMaxPromptChars(): number {
+    return this.resolveNumber('AI_MAX_PROMPT_CHARS', 120_000);
+  }
+
+  private estimateCostUsd(model: string, inputChars: number, outputChars: number): number {
+    const inputRate = Number(process.env.AI_COST_INPUT_USD_PER_MILLION_TOKENS ?? 0);
+    const outputRate = Number(process.env.AI_COST_OUTPUT_USD_PER_MILLION_TOKENS ?? 0);
+    const inputTokens = inputChars / 4;
+    const outputTokens = outputChars / 4;
+    const estimated = (inputTokens / 1_000_000) * inputRate + (outputTokens / 1_000_000) * outputRate;
+    return Number.isFinite(estimated) ? Number(estimated.toFixed(8)) : 0;
+  }
+
+  private resolveNumber(name: string, fallback: number): number {
+    const value = Number(process.env[name]);
+    return Number.isFinite(value) && value > 0 ? value : fallback;
   }
 
   private getAvailableKeyOrder(

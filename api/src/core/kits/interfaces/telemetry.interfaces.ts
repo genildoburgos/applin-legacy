@@ -11,6 +11,11 @@ export interface MaterialTelemetry {
   schemaVersion: number;
   timestamp: number;
   errorCategory?: TelemetryErrorCategory;
+  promptHash?: string;
+  inputChars?: number;
+  outputChars?: number;
+  estimatedCostUsd?: number;
+  attempts?: number;
 }
 export interface TelemetryAggregate {
   count: number;

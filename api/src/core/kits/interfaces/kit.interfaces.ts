@@ -6,18 +6,30 @@ export type MaterialStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
 
 export interface MaterialRecord {
   status: MaterialStatus;
+  artifactType?: 'PDF' | 'DOCX' | 'JSON';
+  contentType?: string;
+  schemaVersion?: number;
   s3Key: string | null;
   generatedAt: number | null;
   error: string | null;
   telemetry?: MaterialTelemetry;
+}
+export interface KitArtifactRecord {
+  artifactType: 'PDF' | 'DOCX' | 'JSON';
+  contentType: string;
+  schemaVersion: number;
+  s3Key: string;
+  generatedAt: number;
 }
 export interface KitRecord {
   kitId: string;
   resumeId: string;
   userId: string;
   planId: PlanId;
+  targetLanguage?: 'pt' | 'en' | 'es';
   status: KitStatus;
   materials: Record<string, MaterialRecord>;
+  artifacts?: Record<string, KitArtifactRecord>;
   createdAt: number;
   updatedAt: number;
   orderId?: string;

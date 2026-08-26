@@ -266,23 +266,15 @@ export class MailService {
 
   async sendCategorizedEmail(input: SendMailInput & { category: EmailCategory }): Promise<void> {
     return this.sendEmail(input);
-  }
-
-  async sendMicroSaasDeliveryEmail(input: MicroSaasDeliveryInput): Promise<void> {
-    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+  }  async sendMicroSaasDeliveryEmail(input: MicroSaasDeliveryInput): Promise<void> {
     const isPdfOnly = input.offerId === 'PDF_ONLY' || input.offerId === 'resume_pdf';
-    const subjects = isPdfOnly ? {
-      pt: 'Seu currículo em PDF está pronto! - Applin',
-      en: 'Your PDF resume is ready! - Applin',
-      es: '¡Tu currículum en PDF está listo! - Applin'
-    } : {
-      pt: 'Seu currículo completo está pronto! - Applin',
-      en: 'Your complete resume is ready! - Applin',
-      es: '¡Tu currículum completo está listo! - Applin'
-    };
+    const subject = isPdfOnly
+      ? 'Seu currículo em PDF está pronto | Applin'
+      : 'Seu currículo otimizado está pronto | Applin';
+
     await this.sendEmail({
       to: input.to,
-      subject: subjects[lang],
+      subject,
       type: 'micro_saas_delivery',
       html: buildMicroSaasDeliveryHtml(input),
       text: buildMicroSaasDeliveryText(input),
@@ -292,7 +284,7 @@ export class MailService {
   async sendKitDeliveryEmail(input: { to: string; links: KitDeliveryLink[]; idempotencyKey?: string }): Promise<void> {
     await this.sendEmail({
       to: input.to,
-      subject: 'Seu Kit de Carreira está pronto',
+      subject: 'Seu Kit de Carreira está pronto | Applin',
       type: 'kit_delivery',
       html: buildKitDeliveryHtml(input.links),
       text: buildKitDeliveryText(input.links),
@@ -301,35 +293,22 @@ export class MailService {
   }
 
   async sendOrderCreatedEmail(input: OrderCreatedEmailInput): Promise<void> {
-    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
-    const subjects = {
-      pt: 'Seu pedido foi criado — acesse aqui para baixar',
-      en: 'Your order was created — access here to download',
-      es: 'Tu pedido ha sido creado — accede aquí para descargar'
-    };
     await this.sendEmail({
       to: input.to,
       type: 'order_created',
-      subject: subjects[lang],
+      subject: 'Acesse seu pedido | Applin',
       html: buildOrderCreatedHtml(input),
       text: buildOrderCreatedText(input),
     });
   }
 
   async sendPaymentConfirmationEmail(input: PaymentConfirmationEmailInput): Promise<void> {
-    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
-    const subjects = {
-      pt: 'Pagamento confirmado — sua geração já começou - Applin',
-      en: 'Payment confirmed — generation has started - Applin',
-      es: 'Pago confirmado — la generación ya comenzó - Applin',
-    };
     await this.sendEmail({
       to: input.to,
       type: 'payment_confirmation',
-      subject: subjects[lang],
+      subject: 'Pagamento confirmado — gerando seu currículo | Applin',
       html: buildPaymentConfirmationHtml(input),
       text: buildPaymentConfirmationText(input),
     });
   }
-
 }

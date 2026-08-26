@@ -146,6 +146,11 @@ resource "aws_dynamodb_table" "kits" {
     type = "S"
   }
 
+  attribute {
+    name = "orderId"
+    type = "S"
+  }
+
   global_secondary_index {
     name            = "ResumeIdIndex"
     hash_key        = "resumeId"
@@ -155,6 +160,12 @@ resource "aws_dynamodb_table" "kits" {
   global_secondary_index {
     name            = "UserIndex"
     hash_key        = "userId"
+    projection_type = "ALL"
+  }
+
+  global_secondary_index {
+    name            = "OrderIdIndex"
+    hash_key        = "orderId"
     projection_type = "ALL"
   }
 

@@ -201,4 +201,80 @@ describe('MailService', () => {
     expect(monitoringServiceMock.trackEmailFailed).toHaveBeenCalledWith('micro_saas_delivery');
     expect(monitoringServiceMock.trackEmailSent).not.toHaveBeenCalled();
   });
+
+  describe('Transactional Templates (PT-BR)', () => {
+    it('sends micro saas delivery email with correct PT-BR subject and content', async () => {
+      sendMock.mockResolvedValue({ MessageId: 'msg-delivery' });
+
+      await service.sendMicroSaasDeliveryEmail({
+        to: 'user@example.com',
+        resumeDownloadUrl: 'https://applin.com.br/download/pdf',
+        docxDownloadUrl: 'https://applin.com.br/download/docx',
+        atsReport: {
+          alignmentScore: 85,
+          strengths: ['Experiência relevante'],
+          attentionPoints: ['Falta certificação'],
+          improvements: [{ title: 'Resumo', description: 'Mais focado' }],
+          recommendations: ['Aplicar para vagas seniores'],
+        },
+      });
+
+      expect(sendMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'SendEmailCommand',
+          Message: expect.objectContaining({
+            Subject: {
+              Data: 'Seu currículo otimizado está pronto | Applin',
+              Charset: 'UTF-8',
+            },
+          }),
+        }),
+      );
+    });
+
+    it('sends order created email with correct PT-BR subject', async () => {
+      sendMock.mockResolvedValue({ MessageId: 'msg-order' });
+
+      await service.sendOrderCreatedEmail({
+        to: 'user@example.com',
+        orderId: 'ord_123',
+        orderPageUrl: 'https://applin.com.br/pedido/ord_123',
+      });
+
+      expect(sendMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'SendEmailCommand',
+          Message: expect.objectContaining({
+            Subject: {
+              Data: 'Acesse seu pedido | Applin',
+              Charset: 'UTF-8',
+            },
+          }),
+        }),
+      );
+    });
+
+    it('sends payment confirmation email with correct PT-BR subject', async () => {
+      sendMock.mockResolvedValue({ MessageId: 'msg-payment' });
+
+      await service.sendPaymentConfirmationEmail({
+        to: 'user@example.com',
+        orderId: 'ord_123',
+        orderPageUrl: 'https://applin.com.br/pedido/ord_123',
+        amount: 29.9,
+      });
+
+      expect(sendMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'SendEmailCommand',
+          Message: expect.objectContaining({
+            Subject: {
+              Data: 'Pagamento confirmado — gerando seu currículo | Applin',
+              Charset: 'UTF-8',
+            },
+          }),
+        }),
+      );
+    });
+  });
 });

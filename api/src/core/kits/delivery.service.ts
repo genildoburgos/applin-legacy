@@ -5,11 +5,11 @@ import { DeliveryFailureRepository } from './dlq.repository';
 import { KitEngineService } from './kit-engine.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
-import { getMaterialsForPlan, type MaterialType, type PlanId } from './catalog/plan.catalog';
+import { getMaterialsForPlan, MaterialType, type PlanId } from './catalog/plan.catalog';
 import type { KitRecord } from './interfaces/kit.interfaces';
 import { MonitoringService } from '../monitoring/monitoring.service';
 
-export interface KitDeliveryOrder { orderId: string; userId: string; email: string; resumeId: string; planId: PlanId; }
+export interface KitDeliveryOrder { orderId: string; userId: string; email: string; resumeId: string; planId: PlanId; targetLanguage?: 'pt' | 'en' | 'es'; }
 
 const MATERIAL_LABELS: Partial<Record<MaterialType, string>> = {
   OPTIMIZED_RESUME: 'Currículo otimizado', ATS_TEMPLATES: 'Modelos ATS', PDF: 'Currículo em PDF', DOCX: 'Currículo em DOCX',
@@ -34,9 +34,32 @@ export class DeliveryService {
   ) {}
 
   async dispatchKitDelivery(order: KitDeliveryOrder): Promise<KitRecord> {
-    const kit = await this.kits.createKit({ resumeId: order.resumeId, userId: order.userId, planId: order.planId, orderId: order.orderId });
+    const existing = await this.kits.findByOrderId(order.orderId);
+    if (existing) {
+      if (existing.status === 'COMPLETED') await this.sendDeliveryEmail(order, existing);
+      return existing;
+    }
+    const kit = await this.kits.createKit({ resumeId: order.resumeId, userId: order.userId, planId: order.planId, orderId: order.orderId, targetLanguage: order.targetLanguage });
     this.logger.log(JSON.stringify({ event: 'KIT_DELIVERY_DISPATCHED', kitId: kit.kitId, orderId: order.orderId, userId: order.userId }));
     await this.updateTransaction(order.orderId, 'PROCESSING', kit.kitId);
+    await this.processKitDelivery(order, kit);
+    return this.kits.requireKit(kit.kitId);
+  }
+
+  async enqueueKitDelivery(order: KitDeliveryOrder): Promise<KitRecord> {
+    const existing = await this.kits.findByOrderId(order.orderId);
+    if (existing) return existing;
+    const kit = await this.kits.createKit({ resumeId: order.resumeId, userId: order.userId, planId: order.planId, orderId: order.orderId, targetLanguage: order.targetLanguage });
+    this.logger.log(JSON.stringify({ event: 'KIT_DELIVERY_ENQUEUED', kitId: kit.kitId, orderId: order.orderId }));
+    await this.updateTransaction(order.orderId, 'PROCESSING', kit.kitId);
+    setImmediate(() => this.processKitDelivery(order, kit).catch((error: unknown) => {
+      this.logger.error(JSON.stringify({ event: 'KIT_DELIVERY_ASYNC_FAILED', kitId: kit.kitId, error: error instanceof Error ? error.message : String(error) }));
+      void this.updateTransaction(order.orderId, 'DELIVERY_FAILED', kit.kitId);
+    }));
+    return kit;
+  }
+
+  private async processKitDelivery(order: KitDeliveryOrder, kit: KitRecord): Promise<void> {
     await this.engine.generateKit(kit.kitId);
     const completed = await this.kits.requireKit(kit.kitId);
 
@@ -56,31 +79,51 @@ export class DeliveryService {
       this.monitoring?.trackKitDeliveryFailed(kit.kitId, order.orderId, 0, 'Kit generation failed');
       await this.updateTransaction(order.orderId, 'DELIVERY_FAILED', kit.kitId);
     }
-    return completed;
   }
 
   async resendDelivery(order: KitDeliveryOrder, kit: KitRecord): Promise<void> {
     if (kit.status === 'COMPLETED') await this.sendDeliveryEmail(order, kit);
   }
 
+  async getKitProgress(kitId: string): Promise<KitRecord> {
+    return this.kits.requireKit(kitId);
+  }
+
   /** URLs dos materiais concluídos, útil para o endpoint manual de teste. */
-  getMaterialLinks(planId: PlanId, kit: KitRecord): Array<{ materialType: MaterialType; url: string }> {
-    return getMaterialsForPlan(planId).flatMap((materialType) => {
+  async getMaterialLinks(planId: PlanId, kit: KitRecord): Promise<Array<{ materialType: MaterialType; url: string }>> {
+    const expiresIn = Number(process.env.KIT_DOWNLOAD_URL_EXPIRES_SECONDS ?? 900);
+    const completed = getMaterialsForPlan(planId).filter((materialType) => {
       const material = kit.materials[materialType];
-      return material?.status === 'COMPLETED' && material.s3Key
-        ? [{ materialType, url: this.s3.getPermanentDownloadUrl(material.s3Key) }]
-        : [];
-    });
+      return material?.status === 'COMPLETED' && material.s3Key &&
+        ![MaterialType.COMPATIBILITY_REPORT, MaterialType.WHATSAPP_MESSAGE, MaterialType.EMAIL_TEXT, MaterialType.COVER_LETTER,
+          MaterialType.INTERVIEW_QUESTIONS, MaterialType.SUGGESTED_ANSWERS, MaterialType.OBJECTIONS,
+          MaterialType.PERSONAL_PITCH_30S, MaterialType.PERSONAL_PITCH_60S].includes(materialType);
+    }).map((materialType) => ({ materialType, key: kit.materials[materialType].s3Key as string }));
+    const aggregateKeys = planId === 'CURRICULUM_PRO' ? [] : [
+      { materialType: planId === 'INTERVIEW_KIT' ? MaterialType.INTERVIEW_QUESTIONS : MaterialType.COMPATIBILITY_REPORT,
+        key: `kits/${kit.kitId}/${planId === 'INTERVIEW_KIT' ? 'interview-materials' : 'application-materials'}.pdf` },
+    ];
+    const all = [...completed, ...aggregateKeys];
+    const urls = await Promise.all(all.map(({ key }) => this.s3.getPresignedDownloadUrl(key, expiresIn)));
+    return all.map(({ materialType }, index) => ({ materialType, url: urls[index] }));
   }
 
   private async sendDeliveryEmail(order: KitDeliveryOrder, kit: KitRecord): Promise<void> {
-    const links = getMaterialsForPlan(order.planId).map((materialType) => {
+    const links = await Promise.all(getMaterialsForPlan(order.planId).filter((materialType) => ![
+      MaterialType.COMPATIBILITY_REPORT, MaterialType.WHATSAPP_MESSAGE, MaterialType.EMAIL_TEXT, MaterialType.COVER_LETTER,
+      MaterialType.INTERVIEW_QUESTIONS, MaterialType.SUGGESTED_ANSWERS, MaterialType.OBJECTIONS,
+      MaterialType.PERSONAL_PITCH_30S, MaterialType.PERSONAL_PITCH_60S,
+    ].includes(materialType)).map(async (materialType) => {
       const material = kit.materials[materialType];
       if (!material || material.status !== 'COMPLETED' || !material.s3Key) {
         throw new Error(`Material ${materialType} is missing from completed kit ${kit.kitId}`);
       }
-      return { label: MATERIAL_LABELS[materialType] ?? materialType, url: this.s3.getPermanentDownloadUrl(material.s3Key) };
-    });
+      return { label: MATERIAL_LABELS[materialType] ?? materialType, url: await this.s3.getPresignedDownloadUrl(material.s3Key, Number(process.env.KIT_DOWNLOAD_URL_EXPIRES_SECONDS ?? 900)) };
+    }));
+    if (order.planId !== 'CURRICULUM_PRO') {
+      const key = `kits/${kit.kitId}/${order.planId === 'INTERVIEW_KIT' ? 'interview-materials' : 'application-materials'}.pdf`;
+      links.push({ label: order.planId === 'INTERVIEW_KIT' ? 'Materiais de entrevista (PDF)' : 'Materiais de candidatura (PDF)', url: await this.s3.getPresignedDownloadUrl(key, Number(process.env.KIT_DOWNLOAD_URL_EXPIRES_SECONDS ?? 900)) });
+    }
     await this.mail.sendKitDeliveryEmail({ to: order.email, links, idempotencyKey: `kit-delivery:${order.orderId}` });
   }
 

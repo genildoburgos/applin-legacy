@@ -15,6 +15,7 @@ import {
 } from "./catalog/plan.catalog";
 import type {
   KitRecord,
+  KitArtifactRecord,
   MaterialRecord,
   MaterialStatus,
 } from "./interfaces/kit.interfaces";
@@ -29,6 +30,7 @@ export class KitRepository {
     resumeId: string;
     userId: string;
     planId: PlanId;
+    targetLanguage?: 'pt' | 'en' | 'es';
     orderId?: string;
     sourceKitId?: string;
     jobDescription?: string;
@@ -39,8 +41,10 @@ export class KitRepository {
       resumeId: input.resumeId,
       userId: input.userId,
       planId: input.planId,
+      targetLanguage: input.targetLanguage,
       status: "PENDING",
       materials: {},
+      artifacts: {},
       createdAt: now,
       updatedAt: now,
       orderId: input.orderId,
@@ -103,12 +107,13 @@ export class KitRepository {
     await this.client.send(new UpdateCommand({
       TableName: this.table,
       Key: { kitId },
-      UpdateExpression: 'SET userId = :userId, resumeId = :resumeId, materials = :materials, anonymizedAt = :anonymizedAt, updatedAt = :updatedAt REMOVE jobDescription, sourceKitId',
+      UpdateExpression: 'SET userId = :userId, resumeId = :resumeId, materials = :materials, artifacts = :artifacts, anonymizedAt = :anonymizedAt, updatedAt = :updatedAt REMOVE jobDescription, sourceKitId',
       ConditionExpression: 'attribute_exists(kitId)',
       ExpressionAttributeValues: {
         ':userId': 'DELETED_USER',
         ':resumeId': 'ANONYMIZED',
-        ':materials': materials,
+      ':materials': materials,
+      ':artifacts': {},
         ':anonymizedAt': now,
         ':updatedAt': now,
       },
@@ -230,5 +235,44 @@ export class KitRepository {
         },
       }),
     );
+  }
+  async findByOrderId(orderId: string): Promise<KitRecord | null> {
+    let result;
+    try {
+      result = await this.client.send(new QueryCommand({
+        TableName: this.table, IndexName: 'OrderIdIndex',
+        KeyConditionExpression: 'orderId = :orderId',
+        ExpressionAttributeValues: { ':orderId': orderId }, Limit: 1,
+      }));
+    } catch (error: unknown) {
+      // Compatibility fallback while the OrderIdIndex is being deployed.
+      if (!(error as { name?: string }).name?.includes('ResourceNotFound')) throw error;
+      result = await this.client.send(new ScanCommand({
+        TableName: this.table, FilterExpression: 'orderId = :orderId',
+        ExpressionAttributeValues: { ':orderId': orderId }, Limit: 1,
+      }));
+    }
+    return ((result.Items as KitRecord[] | undefined) ?? [])[0] ?? null;
+  }
+  async scanProcessingKits(cutoff: number): Promise<KitRecord[]> {
+    const result = await this.client.send(new ScanCommand({
+      TableName: this.table,
+      FilterExpression: '#status = :processing AND updatedAt < :cutoff',
+      ExpressionAttributeNames: { '#status': 'status' },
+      ExpressionAttributeValues: { ':processing': 'PROCESSING', ':cutoff': cutoff },
+      Limit: 25,
+    }));
+    return (result.Items as KitRecord[] | undefined) ?? [];
+  }
+
+  async updateArtifact(kitId: string, name: string, artifact: KitArtifactRecord): Promise<void> {
+    await this.client.send(new UpdateCommand({
+      TableName: this.table,
+      Key: { kitId },
+      UpdateExpression: 'SET #artifacts.#name = :artifact, updatedAt = :updatedAt',
+      ConditionExpression: 'attribute_exists(kitId)',
+      ExpressionAttributeNames: { '#artifacts': 'artifacts', '#name': name },
+      ExpressionAttributeValues: { ':artifact': artifact, ':updatedAt': Date.now() },
+    }));
   }
 }

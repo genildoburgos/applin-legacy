@@ -1,9 +1,12 @@
 import {
   Body,
   Controller,
+  Get,
+  HttpCode,
   MaxFileSizeValidator,
   ParseFilePipe,
   Post,
+  Param,
   UploadedFile,
   UseInterceptors,
   ValidationPipe,
@@ -81,7 +84,8 @@ export class KitsPublicController {
       },
     },
   })
-  @ApiResponse({ status: 201, description: 'Kit gerado e e-mail de entrega enviado.' })
+  @ApiResponse({ status: 202, description: 'Kit aceito para processamento assíncrono.' })
+  @HttpCode(202)
   @UseInterceptors(FileInterceptor('file'))
   async testCandidature(
     @UploadedFile() file: Express.Multer.File | undefined,
@@ -98,12 +102,13 @@ export class KitsPublicController {
       plan: body.planId === 'CURRICULUM_PRO' ? 'FREE' : 'PREMIUM',
     });
     const orderId = `test_${snapshot.resumeId}`;
-    const kit = await this.delivery.dispatchKitDelivery({
+    const kit = await this.delivery.enqueueKitDelivery({
       orderId,
       userId: snapshot.resumeId,
       email: body.email.trim().toLowerCase(),
       resumeId: snapshot.resumeId,
       planId: body.planId,
+      targetLanguage: body.targetLanguage,
     });
 
     return {
@@ -114,8 +119,18 @@ export class KitsPublicController {
       kitId: kit.kitId,
       planId: body.planId,
       status: kit.status,
-      emailSent: kit.status === 'COMPLETED',
-      materials: this.delivery.getMaterialLinks(body.planId, kit),
+      emailSent: false,
+      progressUrl: `/kits/public/${kit.kitId}`,
+      materials: [],
     };
+  }
+
+  @Get(':kitId')
+  async getProgress(@Param('kitId') kitId: string) {
+    const kit = await this.delivery.getKitProgress(kitId);
+    const entries = Object.entries(kit.materials);
+    const completed = entries.filter(([, material]) => material.status === 'COMPLETED').length;
+    const failed = entries.filter(([, material]) => material.status === 'FAILED').length;
+    return { kitId: kit.kitId, status: kit.status, progress: { total: entries.length, completed, failed, percentage: entries.length ? Math.round((completed / entries.length) * 100) : 0 }, materials: kit.materials, artifacts: kit.artifacts ?? {} };
   }
 }

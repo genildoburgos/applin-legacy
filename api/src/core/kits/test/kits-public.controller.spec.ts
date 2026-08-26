@@ -34,14 +34,11 @@ describe('KitsPublicController', () => {
       create: jest.fn().mockResolvedValue({ resumeId: 'resume-test-1' }),
     };
     const delivery = {
-      dispatchKitDelivery: jest.fn().mockResolvedValue({
+      enqueueKitDelivery: jest.fn().mockResolvedValue({
         kitId: 'kit-test-1',
-        status: 'COMPLETED',
+        status: 'PENDING',
         materials: {},
       }),
-      getMaterialLinks: jest.fn().mockReturnValue([
-        { materialType: 'PDF', url: 'https://s3.example.com/resume.pdf' },
-      ]),
     };
     const controller = new KitsPublicController(pipeline as never, delivery as never);
 
@@ -58,9 +55,9 @@ describe('KitsPublicController', () => {
       paid: false,
       resumeId: 'resume-test-1',
       kitId: 'kit-test-1',
-      status: 'COMPLETED',
-      emailSent: true,
-      materials: [{ materialType: 'PDF' }],
+      status: 'PENDING',
+      emailSent: false,
+      materials: [],
     });
 
     expect(pipeline.create).toHaveBeenCalledWith(expect.objectContaining({
@@ -68,12 +65,13 @@ describe('KitsPublicController', () => {
       rawText: 'resume text',
       plan: 'PREMIUM',
     }));
-    expect(delivery.dispatchKitDelivery).toHaveBeenCalledWith({
+    expect(delivery.enqueueKitDelivery).toHaveBeenCalledWith({
       orderId: 'test_resume-test-1',
       userId: 'resume-test-1',
       email: 'candidate@example.com',
       resumeId: 'resume-test-1',
       planId: 'APPLICATION_KIT',
+      targetLanguage: 'pt',
     });
   });
 });

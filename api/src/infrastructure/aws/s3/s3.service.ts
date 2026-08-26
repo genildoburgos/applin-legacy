@@ -4,6 +4,7 @@ import { ConfigService } from "@nestjs/config";
 import {
     DeleteObjectCommand,
     GetObjectCommand,
+    CopyObjectCommand,
     PutObjectCommand,
     S3Client,
 } from "@aws-sdk/client-s3";
@@ -135,6 +136,22 @@ export class S3Service{
         } catch (error) {
             this.logger.error('Error generating presigned url');
             throw new InternalServerErrorException('Error generating file access URL');
+        }
+    }
+
+    async copyObject(sourceKey: string, destinationKey: string): Promise<void> {
+        try {
+            await this.s3Client.send(new CopyObjectCommand({
+                Bucket: this.bucketName,
+                CopySource: `${this.bucketName}/${sourceKey}`,
+                Key: destinationKey,
+            }));
+        } catch (error) {
+            this.logger.error(JSON.stringify({
+                event: 'S3_COPY_FAILED', sourceKey, destinationKey,
+                error: error instanceof Error ? error.message : String(error),
+            }));
+            throw new InternalServerErrorException('Error copying file');
         }
     }
 
