@@ -130,9 +130,9 @@ export default function RootHeader(_props?: RootHeaderProps) {
 
           {/* Center: Desktop Nav */}
           <nav className="hidden items-center gap-1 md:flex" aria-label={t("header.accountActions")}>
-            {navLinks.map((link) => (
+            {navLinks.map((link, index) => (
               <Link
-                key={link.href}
+                key={`${link.href}-${index}`}
                 href={link.href}
                 className="rounded px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-white/10"
                 style={{ color: COLORS.headerText }}
