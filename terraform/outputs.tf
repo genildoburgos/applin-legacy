@@ -37,3 +37,11 @@ output "cv_bucket_stg_name" {
 output "cv_bucket_stg_arn" {
   value = var.enable_stg_bucket ? aws_s3_bucket.cv_bucket_stg[0].arn : null
 }
+
+output "evolution_bucket_name" {
+  value = var.enable_evolution_bucket ? aws_s3_bucket.evolution_bucket[0].id : null
+}
+
+output "evolution_bucket_arn" {
+  value = var.enable_evolution_bucket ? aws_s3_bucket.evolution_bucket[0].arn : null
+}
