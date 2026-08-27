@@ -28,25 +28,30 @@ O ecossistema do Applin é 100% conteinerizado usando Docker. Isso garante que o
 
 ### 1. Topologia do Ambiente
 
-A infraestrutura é definida pelas configurações orquestradas via `infra/docker/test/docker-compose.yml` no ambiente local de testes e `infra/docker/docker-compose.yml` na produção. Ambos os ambientes possuem **quatro serviços** isolados interagindo numa rede de ponte fechada (`internal-net`):
+A infraestrutura é definida pelas configurações orquestradas via `docker-compose-dev.yml` no ambiente local de testes e `docker-compose.yml` na produção. Ambos os ambientes possuem cinco serviços isolados interagindo numa rede de ponte fechada (`internal-net`):
 
-| # | Serviço | Container (Produção) | Imagem | Função |
-|---|---------|---------------------|--------|--------|
-| 1 | API Core | `applin-api` | `genildodocker/applin-api:latest` | Backend NestJS (Node 20 Alpine) |
-| 2 | Gotenberg | `applin-gotenberg` | `gotenberg/gotenberg:8` | Chromium headless para renderização PDF |
-| 3 | Docker Proxy | `applin-docker-proxy` | `tecnativa/docker-socket-proxy` | Proxy readonly do Docker socket |
-| 4 | Cloudflare Tunnel | `applin-cloudflared` | `cloudflare/cloudflared:latest` | Túnel criptografado (substitui Nginx/SSL) |
+| # | Serviço | Imagem | Função |
+|---|---------|--------|--------|
+| 1 | Frontend | `genildodocker/applin-front-seo:latest` ou build local | BFF e frontend Next.js |
+| 2 | API Core | `genildodocker/applin-api:latest` ou build local | Backend NestJS (Node 20 Alpine) |
+| 3 | Gotenberg | `gotenberg/gotenberg:8` | Chromium headless para renderização PDF |
+| 4 | Docker Proxy | `tecnativa/docker-socket-proxy:latest` | Proxy readonly do Docker socket |
+| 5 | Cloudflare Tunnel | `cloudflare/cloudflared:latest` | Túnel criptografado (substitui Nginx/SSL) |
 
 #### Detalhes dos Serviços
 
-1.  **API Core (`applin-api`)**: Roda a imagem Node 20 Alpine (multi-stage build) via registro Docker Hub (`genildodocker/applin-api`). Configurada com limite de `384MB RAM` e `0.75 CPU`. Healthcheck via requisição HTTP a `/health` a cada 30s.
+1.  **API Core (`api`)**: Roda a imagem Node 20 Alpine (multi-stage build) via registro Docker Hub (`genildodocker/applin-api`) ou build local. Configurada com limite de `768MB RAM` e `0.75 CPU`. Healthcheck via requisição HTTP a `/health` a cada 30s.
 2.  **Gotenberg (`applin-gotenberg`)**: Servidor Chromium headless (versão 8) para renderização de currículos. Flags de configuração:
     - `--chromium-clear-cache` e `--chromium-clear-cookies` — anti-vazamento de memória entre renderizações
     - `--chromium-disable-javascript=false` — JavaScript **habilitado** (necessário para renderizar templates React)
     - `--libreoffice-disable-routes` e `--pdfengines-disable-routes` — desativa rotas não utilizadas
     - Configurado com `256MB` de shared memory (`shm_size`) e limite de `512MB RAM` / `1.0 CPU`
-3.  **Docker Proxy (`applin-docker-proxy`)**: Proxy readonly do Docker Socket (imagem `tecnativa/docker-socket-proxy`). Expõe apenas informações de containers (`CONTAINERS=1`). Permite que a API leia métricas de infraestrutura sem acesso direto ao socket. Limite de `48MB RAM` / `0.15 CPU`.
-4.  **Cloudflare Tunnel (`applin-cloudflared`)**: Em vez de expor portas (`80/443`) ou gerenciar SSL/Nginx na VPS, este container abre um túnel criptografado direto com a rede da Cloudflare, que atua como Firewall, Cache e CDN de borda. Depende do healthcheck da API para iniciar (`service_healthy`). Limite de `96MB RAM` / `0.25 CPU`.
+3.  **Docker Proxy (`docker-proxy`)**: Proxy readonly do Docker Socket (imagem `tecnativa/docker-socket-proxy`). Expõe apenas informações de containers (`CONTAINERS=1`). Permite que a API leia métricas de infraestrutura sem acesso direto ao socket. Limite de `48MB RAM` / `0.15 CPU`.
+4.  **Cloudflare Tunnel (`tunnel`)**: Em vez de expor portas (`80/443`) ou gerenciar SSL/Nginx na VPS, este container abre um túnel criptografado direto com a rede da Cloudflare, que atua como Firewall, Cache e CDN de borda. Depende do healthcheck da API para iniciar (`service_healthy`). Limite de `96MB RAM` / `0.25 CPU`.
+
+#### Escalabilidade e isolamento
+
+Os serviços não definem `container_name`, permitindo criar réplicas com `docker compose up --scale api=2`. O DNS interno continua usando o nome do serviço, como `api:3000` e `docker-proxy:2375`.
 
 #### Rede e Isolamento
 
@@ -104,8 +109,8 @@ CMD ["node", "dist/main"]
 
 | Arquivo | Ambiente | Descrição |
 |---------|----------|-----------|
-| `infra/docker/test/docker-compose.yml` | Local (Testes) | Builda API, frontends e levanta Gotenberg, Tunnel e Proxy |
-| `infra/docker/docker-compose.yml` | Produção (VPS) | Puxa imagem do Docker Hub (`genildodocker/applin-api:${API_TAG:-latest}`) |
+| `docker-compose-dev.yml` | Local (Testes) | Builda API, frontend e levanta Gotenberg, Tunnel e Proxy |
+| `docker-compose.yml` | Produção (VPS) | Puxa imagens do Docker Hub (`genildodocker/applin-api` e `genildodocker/applin-front-seo`) |
 | `api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
 | Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
@@ -117,22 +122,22 @@ CMD ["node", "dist/main"]
 #### A. Para Desenvolver Localmente
 Para simular a arquitetura backend em sua própria máquina, execute (na raiz do projeto):
 ```bash
-cp infra/docker/test/.env.example infra/docker/test/.env
-docker compose -f infra/docker/test/docker-compose.yml up -d --build
+cp .env.example .env
+docker compose -f docker-compose-dev.yml up -d --build
 ```
 Isto builda a API com as dependências Node locais e levanta os 4 serviços. O frontend se conecta em `localhost:3000`.
 
 #### B. Para Atualizar o Servidor de Produção (VPS)
 Sempre que uma nova build finalizar no Docker Hub (merge em `main`), entre no terminal da VPS e rode:
 ```bash
-docker compose -f infra/docker/docker-compose.yml pull && docker compose -f infra/docker/docker-compose.yml up -d
+docker compose pull && docker compose up -d
 ```
 O `pull` garante o download forçado da nova tag `latest`, enquanto o `up -d` reinicia os microserviços em background com downtime quase invisível.
 
 #### C. Para Verificar Saúde dos Containers
 ```bash
-docker compose -f infra/docker/docker-compose.yml ps
-docker logs applin-api --tail 50
+docker compose ps
+docker compose logs -f api
 ```
 
 ---
@@ -189,15 +194,15 @@ adicione secrets reais a `api/.env.example` ou a arquivos `*.tfvars` versionados
 Os valores devem existir em:
 
 - **staging:** no secret store/arquivo de ambiente protegido consumido pelo
-  `infra/docker/.env` da instalação de staging;
+  `.env` da instalação de staging;
 - **production:** no secret store/arquivo de ambiente protegido consumido pelo
-  `infra/docker/.env` da instalação de produção;
+  `.env` da instalação de produção;
 - **CI de integração que exercite o Canvas:** como secrets protegidos do provedor de
   CI, injetados no processo da API durante o teste;
 - **desenvolvimento local:** somente em `.env` ou no ambiente do processo,
   ambos fora do Git.
 
-O Docker Compose da API carrega `infra/docker/.env` no deploy por imagem e
+O Docker Compose da API carrega `.env` no deploy por imagem e
 `.env` no desenvolvimento local. Restrinja esses arquivos ao usuário do
 serviço e mantenha o mecanismo atual de backup seguro da configuração da VPS.
 

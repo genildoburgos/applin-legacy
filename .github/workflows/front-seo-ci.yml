@@ -5,11 +5,15 @@ on:
     branches: [main, developer]
     paths:
       - "website/**"
+      - "docker-compose.yml"
+      - "docker-compose-dev.yml"
       - ".github/workflows/front-seo-ci.yml"
   pull_request:
     branches: [main, developer]
     paths:
       - "website/**"
+      - "docker-compose.yml"
+      - "docker-compose-dev.yml"
       - ".github/workflows/front-seo-ci.yml"
   workflow_dispatch:
     inputs:

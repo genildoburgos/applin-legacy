@@ -100,12 +100,15 @@ O fluxo público atual é orientado a checkout e entrega por e-mail. As rotas p�
 
 ## Executar Localmente
 
+O Compose usa o `.env` da raiz do repositório. As variáveis `NEXT_PUBLIC_*` do
+frontend são aplicadas durante o build da imagem.
+
 ```bash
 # Build local com código-fonte (recomendado para desenvolvimento)
-docker compose -f ../docker-compose.yml up -d --build
+docker compose -f ../docker-compose-dev.yml up -d --build
 
 # Verificar logs
-docker logs applin-api --tail 50 -f
+docker compose -f ../docker-compose-dev.yml logs -f api
 
 # Rodar testes
 cd api && npm run test
@@ -122,8 +125,8 @@ Swagger disponível em `http://localhost:3000/api`
 
 ```bash
 # Atualiza imagem do Docker Hub e recria containers
-docker compose -f ../../infra/docker/docker-compose.yml pull
-docker compose -f ../../infra/docker/docker-compose.yml up -d
+docker compose -f ../docker-compose.yml pull
+docker compose -f ../docker-compose.yml up -d
 ```
 
 CI/CD automático via GitHub Actions (`.github/workflows/api-ci.yml`):

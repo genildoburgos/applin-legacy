@@ -51,13 +51,11 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 
 ```
 applin/
-├── apps/
-│   ├── api/                # Backend NestJS
-│   ├── front/              # Frontend Next.js
-│   └── docker-compose.yml  # Build local
-├── infra/
-│   └── docker/
-│       └── docker-compose.yml  # Deploy VPS (imagem Docker Hub)
+├── api/                    # Backend NestJS
+├── website/                # Frontend Next.js
+├── docker-compose-dev.yml     # Desenvolvimento/testes (build local)
+├── docker-compose.yml         # Produção (imagens Docker Hub)
+├── terraform/                 # Infraestrutura AWS
 ├── docs/                             # Documentação técnica completa
 │   ├── arquitetura-e-produto.md      # Fluxos, endpoints, canvas, segurança, IA
 │   ├── infraestrutura-e-operacoes.md # Docker, CI/CD, monitoramento, painel admin
@@ -90,9 +88,12 @@ applin/
 cp api/.env.example api/.env
 
 # Sobe a API compilando o código local (+ Gotenberg + Docker proxy + Cloudflared)
-cp infra/docker/test/.env.example infra/docker/test/.env
-docker compose -f infra/docker/test/docker-compose.yml up -d --build
+cp .env.example .env
+docker compose -f docker-compose-dev.yml up -d --build
 ```
+
+As variáveis `NEXT_PUBLIC_*` usadas no build do frontend são lidas automaticamente
+do `.env` da raiz e repassadas como build args pelo Compose.
 
 API disponível em `http://localhost:3000` | Swagger em `http://localhost:3000/api`
 
@@ -113,8 +114,8 @@ Frontend disponível em `http://localhost:3001`
 
 ```bash
 # Força download da imagem mais recente e recria os containers
-docker compose -f infra/docker/docker-compose.yml pull
-docker compose -f infra/docker/docker-compose.yml up -d
+docker compose pull
+docker compose up -d
 ```
 
 Validação e deploy:

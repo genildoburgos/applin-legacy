@@ -3,14 +3,14 @@ name: Terraform Infrastructure
 on:
   pull_request:
     paths:
-      - "infra/terraform/**"
+      - "terraform/**"
       - ".github/workflows/terraform.yml"
   push:
     branches:
       - developer
       - main
     paths:
-      - "infra/terraform/**"
+      - "terraform/**"
       - ".github/workflows/terraform.yml"
 
 permissions:
@@ -23,7 +23,7 @@ concurrency:
 
 defaults:
   run:
-    working-directory: infra/terraform
+        working-directory: terraform
 
 env:
   AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
