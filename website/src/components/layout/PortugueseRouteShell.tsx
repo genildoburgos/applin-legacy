@@ -7,7 +7,7 @@ import EditorialHeader from "@/components/editorial/EditorialHeader";
 
 export default function PortugueseRouteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isStandaloneLandingPage = pathname === "/landing-page" || pathname === "/coursespace";
+  const isStandaloneLandingPage = pathname === "/landing-page" || pathname === "/coursespace" || pathname === "/curriculo-com-ia-alt";
 
   if (isStandaloneLandingPage) return <>{children}</>;
 
