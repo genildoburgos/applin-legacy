@@ -300,7 +300,7 @@ export default function CurriculoParaMotoristaContent() {
           ]}
         />
         <p>
-          Para ajustar seu currículo a uma vaga específica, acesse o <BlogInlineLink href="/canvas">Canvas do Applin</BlogInlineLink>, envie seu currículo, cole a descrição da vaga e revise uma versão adaptada antes de decidir baixar.
+          Para ajustar seu currículo a uma vaga específica, acesse o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>, envie seu currículo, cole a descrição da vaga e revise uma versão adaptada antes de decidir baixar.
         </p>
       </section>
     </div>

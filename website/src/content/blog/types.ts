@@ -1,5 +1,4 @@
 import type { ComponentType } from "react";
-import type { CanvasPersonaKey } from "@/lib/seo/persona";
 export {
   BLOG_ARTICLE_STATUSES,
   BLOG_CLUSTERS,
@@ -107,7 +106,7 @@ export interface BlogArticleTranslationBase {
   editorial: BlogArticleEditorialMetadata;
   media?: BlogArticleMedia;
   blocks?: BlogArticleBlocks;
-  persona?: CanvasPersonaKey;
+  persona?: string;
 }
 
 export interface BlogArticleDraftTranslation extends BlogArticleTranslationBase {

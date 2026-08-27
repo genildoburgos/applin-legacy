@@ -161,7 +161,7 @@ export default function ComoExplicarLacunaNoCurriculoContent() {
           ]}
         />
         <p>
-          Para testar seu texto em uma vaga concreta, você pode usar o <BlogInlineLink href="/canvas">Canvas do Applin</BlogInlineLink>: cole a descrição da vaga, envie seu currículo e revise uma versão adaptada antes de decidir o próximo passo.
+          Para testar seu texto em uma vaga concreta, você pode usar o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>: cole a descrição da vaga, envie seu currículo e revise uma versão adaptada antes de decidir o próximo passo.
         </p>
       </section>
     </div>

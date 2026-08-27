@@ -14,7 +14,7 @@ export default function WhatIsAnAtsResumeContent() {
           The goal is not to trick the system. The goal is to remove noise: unreadable files, broken layouts, vague section names, missing job keywords and generic experience descriptions. A strong ATS-friendly resume is easy for software to parse and still persuasive when a person reads it.
         </p>
         <p>
-          If you want to test a real resume against a job description, you can use the Applin flow to <BlogInlineLink href="/canvas">analyze your resume with AI</BlogInlineLink>. This guide focuses on the foundations to fix before you apply.
+          If you want to test a real resume against a job description, you can use the Applin flow to <BlogInlineLink href="/">analyze your resume with AI</BlogInlineLink>. This guide focuses on the foundations to fix before you apply.
         </p>
       </section>
 

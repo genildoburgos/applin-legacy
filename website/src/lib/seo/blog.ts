@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import type { CanvasPersonaKey } from "@/lib/seo/persona";
-import { isValidPersona } from "@/lib/seo/persona";
 import { BLOG_ARTICLES, blogContentKeys, blogPostsFromRegistry } from "@/content/blog/registry";
 import {
   BLOG_ARTICLE_STATUSES,
@@ -76,7 +74,7 @@ export interface BlogPost {
   faq?: readonly BlogFaqItem[];
   media?: BlogArticleMedia;
   blocks?: BlogArticleBlocks;
-  persona?: CanvasPersonaKey;
+  persona?: string;
 }
 
 export interface BlogRegistryValidationResult {
@@ -553,7 +551,7 @@ export function validateBlogRegistry(
     }
     if (!isValidDate(post.updatedAt)) errors.push(`${prefix}: updatedAt deve estar em YYYY-MM-DD`);
     if (post.reviewedAt && !isValidDate(post.reviewedAt)) errors.push(`${prefix}: reviewedAt deve estar em YYYY-MM-DD`);
-    if (post.persona && !isValidPersona(post.persona)) {
+    if (post.persona && typeof post.persona !== "string") {
       errors.push(`${prefix}: persona invalida (${post.persona})`);
     }
     if (post.publishedAt && isValidDate(post.publishedAt) && isValidDate(post.updatedAt) && post.updatedAt < post.publishedAt) {

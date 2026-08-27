@@ -216,7 +216,7 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
           ]}
         />
         <p>
-          Para transformar essas informações em uma versão alinhada à vaga, use o <BlogInlineLink href="/canvas">Canvas do Applin</BlogInlineLink>: cole a vaga, envie seu currículo e revise uma adaptação antes de decidir.
+          Para transformar essas informações em uma versão alinhada à vaga, use o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>: cole a vaga, envie seu currículo e revise uma adaptação antes de decidir.
         </p>
       </section>
     </div>

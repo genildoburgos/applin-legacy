@@ -38,7 +38,7 @@ export function EnDraftContent({ answer, sections, relatedHref, relatedLabel }: 
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">A final vacancy check</h2>
         <p>Read the posting once more and keep only claims you can explain with a real example. For a second review, use <BlogInlineLink href={relatedHref}>{relatedLabel}</BlogInlineLink> before deciding which version to send.</p>
         <BlogChecklist items={["The target title and location are clear.", "Dates, credentials and availability are accurate.", "The file uses selectable text and familiar section headings.", "Keywords appear in context rather than as a list of claims.", "The document follows the employer's instructions."]} />
-        <p>Then paste the job description, upload your resume and review a tailored version in the <BlogInlineLink href="/canvas">Applin Canvas</BlogInlineLink>.</p>
+        <p>Then paste the job description, upload your resume and review a tailored version in the <BlogInlineLink href="/">Applin Canvas</BlogInlineLink>.</p>
       </section>
     </div>
   );
@@ -115,7 +115,7 @@ export function EsDraftContent({
         />
         <p>
           Pega la oferta, sube tu currículum y revisa una versión adaptada en el{" "}
-          <BlogInlineLink href="/canvas">Canvas de Applin</BlogInlineLink>.
+          <BlogInlineLink href="/">Canvas de Applin</BlogInlineLink>.
         </p>
       </section>
     </div>

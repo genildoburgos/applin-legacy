@@ -8,9 +8,15 @@ import { DEFAULT_FAQ_QUESTION_IDS } from "./faq-config";
 
 interface FaqSectionProps {
   variant?: string;
+  questions?: FaqItem[];
 }
 
-export default function FaqSection({ variant }: FaqSectionProps) {
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export default function FaqSection({ variant, questions }: FaqSectionProps) {
   const { t } = useSafeTranslation();
 
   const extraQuestions = variant ? (faqVariantExtras[variant] ?? []).map((item, idx) => ({
@@ -18,12 +24,12 @@ export default function FaqSection({ variant }: FaqSectionProps) {
     answer: t(`faq.variant.${variant}.a${idx}`, { defaultValue: item.answer }),
   })) : [];
   
-  const defaultQuestions = DEFAULT_FAQ_QUESTION_IDS.map((num) => ({
+  const defaultQuestions: FaqItem[] = DEFAULT_FAQ_QUESTION_IDS.map((num) => ({
     question: t(`faq.q${num}`),
     answer: t(`faq.a${num}`),
   }));
 
-  const allQuestions = [...extraQuestions, ...defaultQuestions];
+  const allQuestions = questions ?? [...extraQuestions, ...defaultQuestions];
 
   return (
     <section id="faq" className="py-20 md:py-28 bg-background">

@@ -14,7 +14,7 @@ export default function HowToWriteSimpleProfessionalResumeContent() {
           Career guidance from Harvard emphasizes specific, active, organized and easy-to-scan language. That is the center of a good resume: fewer decorative phrases, more concrete evidence.
         </p>
         <p>
-          If you want to adapt your resume to a specific job description, use the Applin <BlogInlineLink href="/canvas">resume analysis flow</BlogInlineLink>.
+          If you want to adapt your resume to a specific job description, use the Applin <BlogInlineLink href="/">resume analysis flow</BlogInlineLink>.
         </p>
       </section>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { getRouteUiLanguage } from '@/lib/seo/route-locale';
 import {
   captureAttribution,
   getCurrentUtmParams,
@@ -61,13 +62,13 @@ function getPersonaFromPathname(pathname: string | null): string | undefined {
 
 /**
  * Reads UTM parameters from the current URL and returns a helper
- * to build public-site links with those parameters propagated.
+ * to build canvas/canvas links with those parameters propagated.
  *
  * @example
  * const { buildCanvasUrl } = useUtmParams();
  * // Current URL: /lp/instagram?utm_source=instagram&utm_medium=bio&utm_campaign=test
- * buildCanvasUrl() // => '/?utm_source=instagram&utm_medium=bio&utm_campaign=test'
- * buildCanvasUrl({ overrides: { utm_campaign: 'other' } }) // => '/?utm_source=instagram&utm_medium=bio&utm_campaign=other'
+ * buildCanvasUrl() // => '/canvas?utm_source=instagram&utm_medium=bio&utm_campaign=test'
+ * buildCanvasUrl({ overrides: { utm_campaign: 'other' } }) // => '/canvas?utm_source=instagram&utm_medium=bio&utm_campaign=other'
  */
 export function useUtmParams() {
   const [utmParams, setUtmParams] = useState<UtmParams>({});
@@ -84,11 +85,7 @@ export function useUtmParams() {
   const hasUtms = useMemo(() => Object.keys(utmParams).length > 0, [utmParams]);
 
   const currentLang = useMemo(() => {
-    if (!pathname) return 'pt';
-    const normalizedPath = pathname.toLowerCase();
-    if (normalizedPath === '/en' || normalizedPath.startsWith('/en/')) return 'en';
-    if (normalizedPath === '/es' || normalizedPath.startsWith('/es/')) return 'es';
-    return 'pt';
+    return pathname ? getRouteUiLanguage(pathname) : 'pt';
   }, [pathname]);
 
   function buildCanvasUrl(overrides?: Partial<UtmParams> & { lang?: string; para?: string | null; flow?: string }): string {
