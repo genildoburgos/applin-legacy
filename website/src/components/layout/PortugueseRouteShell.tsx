@@ -7,9 +7,9 @@ import EditorialHeader from "@/components/editorial/EditorialHeader";
 
 export default function PortugueseRouteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isLegacyLandingPage = pathname === "/landing-page";
+  const isStandaloneLandingPage = pathname === "/landing-page" || pathname === "/coursespace";
 
-  if (isLegacyLandingPage) return <>{children}</>;
+  if (isStandaloneLandingPage) return <>{children}</>;
 
   return (
     <div className="editorial flex min-h-screen flex-col bg-[var(--editorial-bg)] text-[var(--editorial-body-text)]">
