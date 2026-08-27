@@ -14,7 +14,7 @@ export default function CurriculoPrimeiroEmpregoSemExperienciaContent() {
           Para vagas de Jovem Aprendiz, o próprio programa de aprendizagem profissional existe para formar jovens no ambiente de trabalho. Isso reforça a lógica do currículo: potencial, postura, comunicação e vontade de aprender são importantes, mas precisam aparecer com exemplos concretos.
         </p>
         <p>
-          A página comercial relacionada é <BlogInlineLink href="/curriculo-primeiro-emprego">currículo primeiro emprego</BlogInlineLink>.
+          Consulte também o guia de <BlogInlineLink href="/blog/curriculo-primeiro-emprego-sem-experiencia">currículo para primeiro emprego</BlogInlineLink>.
         </p>
       </section>
 
@@ -216,7 +216,7 @@ export default function CurriculoPrimeiroEmpregoSemExperienciaContent() {
           ]}
         />
         <p>
-          Se você também está buscando estágio em área específica, leia o guia de <BlogInlineLink href="/blog/curriculo-para-estagio-como-fazer">currículo para estágio sem experiência</BlogInlineLink>. Para regras de formatação e ATS, consulte o <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">guia de currículo simples e profissional</BlogInlineLink>.
+          Se você também está buscando estágio em área específica, leia o guia de <BlogInlineLink href="/blog/curriculo-para-estagio-como-fazer">currículo para estágio sem experiência</BlogInlineLink>. Para regras de formatação e ATS, consulte o <BlogInlineLink href="/blog/curriculo-simples-pronto">guia de currículo simples e profissional</BlogInlineLink>.
         </p>
         <p>
           Se quiser testar o currículo contra uma vaga real, use o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>: cole a descrição da vaga de Jovem Aprendiz, envie seu currículo e veja sugestões de melhoria antes de enviar.

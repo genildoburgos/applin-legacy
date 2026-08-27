@@ -14,7 +14,7 @@ export default function CurriculoAuxiliarAdministrativoContent() {
           Recrutadores e sistemas de triagem procuram sinais simples de aderência. Se a vaga fala em planilhas, documentos, atendimento e sistema interno, seu currículo precisa mostrar essas atividades quando elas fazem parte da sua experiência real. ATS, nesse contexto, é só a leitura organizada dessas palavras e seções.
         </p>
         <p>
-          Para revisar estrutura geral, veja o guia de <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">currículo simples e profissional</BlogInlineLink>. Neste artigo, o foco é tirar o administrativo do genérico.
+          Para revisar estrutura geral, veja o guia de <BlogInlineLink href="/blog/curriculo-simples-pronto">currículo simples e profissional</BlogInlineLink>. Neste artigo, o foco é tirar o administrativo do genérico.
         </p>
       </section>
 

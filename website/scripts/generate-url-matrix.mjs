@@ -6,7 +6,7 @@ const rows = [];
 for (const entry of readdirSync(root, { withFileTypes: true }).filter((item) => item.isDirectory())) {
   const source = readFileSync(join(root, entry.name, "manifest.ts"), "utf8");
   const articleId = source.match(/articleId:\s*"([^"]+)"/)?.[1] ?? entry.name;
-  const ptBlock = source.match(/"pt-BR"\s*:\s*\{([\s\S]*?)(?=\n\s*},?\n\s*"(?:en-US|es-ES)"|\n\s*}\s*\))/)?.[1];
+  const ptBlock = source.match(/"pt-BR"\s*:\s*\{([\\s\\S]*?)(?=\n\s*},?\n\s*"(?:en-US|es-ES)"|\n\s*}\s*\))/)?.[1];
   const ptSlug = ptBlock?.match(/slug:\s*"([^"]+)"/)?.[1];
   const ptPublished = ptBlock?.includes('status: "published"') ?? false;
   for (const [locale, prefix] of [["en-US", "en"], ["es-ES", "es"]]) {
@@ -20,12 +20,12 @@ for (const entry of readdirSync(root, { withFileTypes: true }).filter((item) => 
 }
 rows.push(
   { source: "/blog", locale: "pt-BR", articleId: "—", destination: "/", status: 301, reason: "Hub consolidado na home" },
-  { source: "/precos", locale: "pt-BR", articleId: "—", destination: "https://app.applin.com.br", status: 301, reason: "Fluxo transacional" },
+  { source: "/precos", locale: "pt-BR", articleId: "—", destination: "/", status: 301, reason: "Seção de preços removida" },
   { source: "/curriculo-com-ia", locale: "pt-BR", articleId: "—", destination: "/blog/curriculo-com-ia", status: 301, reason: "Conteúdo editorial" },
   { source: "/modelos", locale: "pt-BR", articleId: "—", destination: "/blog/curriculo-simples-pronto", status: 301, reason: "Conteúdo editorial" },
   { source: "/lp/*", locale: "pt-BR", articleId: "—", destination: "—", status: 410, reason: "Landing page removida" },
 );
-const header = "| URL original | Locale | articleId | URL destino | HTTP | Justificativa |\n|---|---|---|---|---:|---|\n";
+const header = "| URL original | Locale | articleId | URL destino | HTTP | Justificativa |\\n|---|---|---|---|---:|---|\\n";
 mkdirSync(join(process.cwd(), "docs"), { recursive: true });
-writeFileSync(join(process.cwd(), "docs/url-matrix.md"), header + rows.map((row) => `| ${row.source} | ${row.locale} | ${row.articleId} | ${row.destination} | ${row.status} | ${row.reason} |`).join("\n") + "\n");
+writeFileSync(join(process.cwd(), "docs/url-matrix.md"), header + rows.map((row) => `| ${row.source} | ${row.locale} | ${row.articleId} | ${row.destination} | ${row.status} | ${row.reason}|`).join("\\n") + "\\n");
 console.log(`Matriz gerada com ${rows.length} URLs.`);

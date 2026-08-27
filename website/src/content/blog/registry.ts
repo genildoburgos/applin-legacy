@@ -13,6 +13,9 @@ export type BlogRegistryPost = Omit<BlogArticleTranslation, "contentLoader" | "e
 
 function getArticleTranslations(article: BlogArticleManifest): BlogRegistryPost[] {
   return Object.entries(article.translations).flatMap(([locale, translation]) => {
+    if (locale !== "pt-BR") {
+      return [];
+    }
     if (!translation) {
       return [];
     }
@@ -44,7 +47,6 @@ function getArticleTranslations(article: BlogArticleManifest): BlogRegistryPost[
         sources: translation.sources,
         faq: translation.faq,
         media: translation.media,
-        blocks: translation.blocks,
         persona: translation.persona,
       } satisfies BlogRegistryPost,
     ];

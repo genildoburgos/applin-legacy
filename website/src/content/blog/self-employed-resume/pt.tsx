@@ -78,7 +78,7 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como colocar no currículo que trabalhei por conta própria</h2>
         <p>
-          Se a atividade tem relação com a vaga, coloque em &ldquo;Experiência Profissional&rdquo;. Se foi paralela, curta ou complementar, pode entrar em &ldquo;Projetos&rdquo;, &ldquo;Experiência adicional&rdquo; ou &ldquo;Atuação autônoma&rdquo;. O importante é que a seção ajude o recrutador a entender rapidamente o que você fazia. Aproveite para conferir nosso guia de <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">como fazer currículo simples e profissional</BlogInlineLink> para estruturar os demais campos.
+          Se a atividade tem relação com a vaga, coloque em &ldquo;Experiência Profissional&rdquo;. Se foi paralela, curta ou complementar, pode entrar em &ldquo;Projetos&rdquo;, &ldquo;Experiência adicional&rdquo; ou &ldquo;Atuação autônoma&rdquo;. O importante é que a seção ajude o recrutador a entender rapidamente o que você fazia. Aproveite para conferir nosso guia de <BlogInlineLink href="/blog/curriculo-simples-pronto">como fazer currículo simples e profissional</BlogInlineLink> para estruturar os demais campos.
         </p>
         <BlogComparisonTable
           rows={[
@@ -239,7 +239,7 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
           <p><em>Contribuir como vendedor interno ou externo em equipe comercial, com vivência em negociação direta, controle de pedidos e relacionamento com clientes recorrentes.</em></p>
         </BlogExampleBox>
         <p>
-          Evite objetivos genéricos como &ldquo;busco novos desafios&rdquo; ou &ldquo;crescer profissionalmente&rdquo;. Cite a área, o tipo de rotina e o diferencial que a experiência autônoma trouxe. Se precisar de orientação para montar o currículo completo, veja nosso guia de <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">currículo simples e profissional</BlogInlineLink>.
+          Evite objetivos genéricos como &ldquo;busco novos desafios&rdquo; ou &ldquo;crescer profissionalmente&rdquo;. Cite a área, o tipo de rotina e o diferencial que a experiência autônoma trouxe. Se precisar de orientação para montar o currículo completo, veja nosso guia de <BlogInlineLink href="/blog/curriculo-simples-pronto">currículo simples e profissional</BlogInlineLink>.
         </p>
       </section>
 

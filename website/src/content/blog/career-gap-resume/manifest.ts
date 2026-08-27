@@ -125,7 +125,7 @@ export const articleManifest = defineBlogArticle({
       cluster: "retorno-mercado",
       primaryQuestion: "How do you explain employment gaps on a resume?",
       relatedArticleIds: [
-        "returning-to-work-after-caregiving-resume",
+        "return-to-work-resume",
         "return-to-work-resume",
         "self-employed-resume",
       ],

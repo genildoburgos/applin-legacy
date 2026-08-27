@@ -25,7 +25,7 @@ export interface GuaranteeItem {
 export interface GuaranteesBlockConfig {
   items: GuaranteeItem[];
   support: {
-    imageSrc: string;
+    imageSrc?: string;
     text: string;
     whatsAppUrl: string;
   };
@@ -596,7 +596,6 @@ export const guaranteesBlockConfig: GuaranteesBlockConfig = {
     { icon: "CreditCard", text: `Pagamento único de ${MICRO_SAAS_PRICE_LABEL} — sem assinatura ou renovação.` },
   ],
   support: {
-    imageSrc: "/images/support_assistant.jpg",
     text: "Dúvidas? Fale com a Carol no WhatsApp. Atendimento em minutos.",
     whatsAppUrl: SUPPORT_WHATSAPP_URL,
   },

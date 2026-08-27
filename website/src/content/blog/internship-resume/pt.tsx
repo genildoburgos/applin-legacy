@@ -14,7 +14,7 @@ export default function CurriculoParaEstagioComoFazerContent() {
           A Lei do Estágio define estágio como ato educativo supervisionado desenvolvido no ambiente de trabalho. Isso ajuda a entender a expectativa do recrutador: ele busca potencial, aderência ao curso, clareza de comunicação e sinais de aprendizado, não uma carreira pronta.
         </p>
         <p>
-          A página comercial da Applin para esse público é <BlogInlineLink href="/curriculo-para-estagio">currículo para estágio</BlogInlineLink>.
+          Consulte também o guia de <BlogInlineLink href="/blog/curriculo-para-estagio-como-fazer">currículo para estágio</BlogInlineLink>.
         </p>
       </section>
 
@@ -182,7 +182,7 @@ export default function CurriculoParaEstagioComoFazerContent() {
           ]}
         />
         <p>
-          Se é seu primeiro contato com o mercado e não tem nem projetos acadêmicos ainda, veja o guia de <BlogInlineLink href="/blog/curriculo-primeiro-emprego-sem-experiencia">currículo para primeiro emprego</BlogInlineLink>. Para formatação técnica e regras de ATS, leia o <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">guia de currículo simples e profissional</BlogInlineLink>.
+          Se é seu primeiro contato com o mercado e não tem nem projetos acadêmicos ainda, veja o guia de <BlogInlineLink href="/blog/curriculo-primeiro-emprego-sem-experiencia">currículo para primeiro emprego</BlogInlineLink>. Para formatação técnica e regras de ATS, leia o <BlogInlineLink href="/blog/curriculo-simples-pronto">guia de currículo simples e profissional</BlogInlineLink>.
         </p>
       </section>
     </div>

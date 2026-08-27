@@ -14,7 +14,7 @@ export default function ComoFazerCurriculoEmInglesContent() {
           O maior erro de candidatos brasileiros é traduzir o currículo nacional mantendo foto, dados pessoais, objetivo longo, documentos e descrição genérica de atividades. Para vagas internacionais, o documento precisa ser mais enxuto, orientado a resultados e cuidadoso com informações pessoais sensíveis.
         </p>
         <p>
-          A página comercial correspondente é <BlogInlineLink href="/curriculo-em-ingles">currículo em inglês</BlogInlineLink>.
+          Para criar a base do documento, consulte <BlogInlineLink href="/blog/curriculo-simples-pronto">o guia de currículo simples e profissional</BlogInlineLink>.
         </p>
       </section>
 
@@ -104,7 +104,7 @@ export default function ComoFazerCurriculoEmInglesContent() {
           <p><em>Supported customer service operations via email and chat, tracked recurring issues in Excel reports, and helped the team improve response prioritization.</em></p>
         </BlogExampleBox>
         <p>
-          Se você está usando IA para traduzir ou adaptar, revise todos os cargos e ferramentas. O guia de <BlogInlineLink href="/blog/como-usar-ia-para-fazer-curriculo">IA para currículo sem inventar dados</BlogInlineLink> ajuda nesse controle.
+          Se você está usando IA para traduzir ou adaptar, revise todos os cargos e ferramentas. O guia de <BlogInlineLink href="/blog/curriculo-com-ia">IA para currículo sem inventar dados</BlogInlineLink> ajuda nesse controle.
         </p>
       </section>
 

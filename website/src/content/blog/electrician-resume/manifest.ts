@@ -144,7 +144,7 @@ export const articleManifest = defineBlogArticle({
       category: "Professions and trades",
       cluster: "profissoes-oficios",
       primaryQuestion: "How do you tailor an electrician resume?",
-      relatedArticleIds: ["blue-collar-resume", "simple-professional-resume"],
+      relatedArticleIds: ["simple-professional-resume"],
       primaryKeyword: "electrician resume",
       secondaryKeywords: [
         "electrician resume examples",

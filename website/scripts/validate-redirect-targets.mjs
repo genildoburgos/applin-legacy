@@ -14,7 +14,7 @@ export function validateRedirectTargets(manifestSources) {
 
 const blogDir = join(process.cwd(), "src/content/blog");
 const sources = readdirSync(blogDir, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
+  .filter((entry) => entry.isDirectory() && readdirSync(join(blogDir, entry.name)).includes("manifest.ts"))
   .map((entry) => readFileSync(join(blogDir, entry.name, "manifest.ts"), "utf8"));
 validateRedirectTargets(sources);
 console.log("Redirect targets válidos.");

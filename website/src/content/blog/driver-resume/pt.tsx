@@ -14,7 +14,7 @@ export default function CurriculoParaMotoristaContent() {
           ATS é apenas o nome dado a sistemas que ajudam empresas a organizar currículos. Para passar por essa leitura inicial, você não precisa escrever difícil. Precisa usar palavras reais da profissão: CNH, categoria, rota, entrega, coleta, passageiro, caminhão, van, ônibus, veículo leve, nota fiscal, checklist, atendimento e disponibilidade.
         </p>
         <p>
-          Se a base do documento ainda está bagunçada, veja o guia de <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">currículo simples e profissional</BlogInlineLink>. Aqui o foco é mostrar experiência de motorista sem inventar curso, número ou requisito que você não tem.
+          Se a base do documento ainda está bagunçada, veja o guia de <BlogInlineLink href="/blog/curriculo-simples-pronto">currículo simples e profissional</BlogInlineLink>. Aqui o foco é mostrar experiência de motorista sem inventar curso, número ou requisito que você não tem.
         </p>
       </section>
 

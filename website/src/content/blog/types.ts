@@ -69,18 +69,6 @@ export interface BlogArticleMedia {
   coverAlt?: string;
 }
 
-export interface BlogArticleBlocks {
-  productBanner?: {
-    enabled: boolean;
-  };
-  templateDownload?: {
-    enabled: boolean;
-  };
-  productGuide?: {
-    enabled: boolean;
-  };
-}
-
 export interface BlogArticleTranslationBase {
   contentLoader?: BlogArticleContentLoader;
   slug: string;
@@ -105,7 +93,6 @@ export interface BlogArticleTranslationBase {
   faq?: readonly BlogArticleFaqItem[];
   editorial: BlogArticleEditorialMetadata;
   media?: BlogArticleMedia;
-  blocks?: BlogArticleBlocks;
   persona?: string;
 }
 

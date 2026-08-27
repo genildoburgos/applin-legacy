@@ -136,7 +136,7 @@ export default function ComoHacerCurriculumSimpleProfesionalContent() {
           ]}
         />
         <p>
-          Para procesos con filtros automatizados, continúa con <BlogInlineLink href="/es/blog/que-es-un-curriculum-ats">qué es un currículum ATS</BlogInlineLink>.
+          Para procesos con filtros automatizados, continúa con <BlogInlineLink href="/blog/curriculo-ats-o-que-e">qué es un currículum ATS</BlogInlineLink>.
         </p>
       </section>
     </div>

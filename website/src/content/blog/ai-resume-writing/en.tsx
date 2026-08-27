@@ -127,7 +127,7 @@ export default function HowToUseAiToWriteResumeContent() {
           ]}
         />
         <p>
-          To understand the screening side, combine this guide with <BlogInlineLink href="/en/blog/what-is-an-ats-resume">the ATS resume guide</BlogInlineLink>.
+          To understand the screening side, combine this guide with <BlogInlineLink href="/blog/curriculo-ats-o-que-e">the ATS resume guide</BlogInlineLink>.
         </p>
       </section>
     </div>

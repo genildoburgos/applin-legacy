@@ -26,7 +26,7 @@ export default function CurriculoServicosGeraisContent() {
           Fontes ocupacionais e editoriais descrevem atividades como limpeza de recintos, conservação de ambientes, recolhimento de lixo, organização e apoio a diferentes espaços. Use essa ideia para lembrar detalhes da sua rotina, não para copiar uma descrição oficial no currículo.
         </p>
         <p>
-          Se você precisa montar a base do documento, o guia de <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">currículo simples e profissional</BlogInlineLink> ajuda na estrutura. Aqui vamos trabalhar a experiência operacional com mais respeito e clareza.
+          Se você precisa montar a base do documento, o guia de <BlogInlineLink href="/blog/curriculo-simples-pronto">currículo simples e profissional</BlogInlineLink> ajuda na estrutura. Aqui vamos trabalhar a experiência operacional com mais respeito e clareza.
         </p>
       </section>
 

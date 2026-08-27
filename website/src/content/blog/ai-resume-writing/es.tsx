@@ -127,7 +127,7 @@ export default function ComoUsarIaParaCrearCurriculumContent() {
           ]}
         />
         <p>
-          Para entender la etapa de filtrado, combina este artículo con <BlogInlineLink href="/es/blog/que-es-un-curriculum-ats">la guía de currículum ATS</BlogInlineLink>.
+          Para entender la etapa de filtrado, combina este artículo con <BlogInlineLink href="/blog/curriculo-ats-o-que-e">la guía de currículum ATS</BlogInlineLink>.
         </p>
       </section>
     </div>

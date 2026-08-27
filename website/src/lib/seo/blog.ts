@@ -14,7 +14,7 @@ import {
   BLOG_TARGET_MARKETS,
   DEFAULT_BLOG_LOCALE,
 } from "@/content/blog/config";
-import type { BlogArticleManifest, BlogArticleMedia, BlogArticleBlocks } from "@/content/blog/types";
+import type { BlogArticleManifest, BlogArticleMedia } from "@/content/blog/types";
 import type {
   BlogArticleStatus as BlogPostStatus,
   BlogCluster,
@@ -73,7 +73,6 @@ export interface BlogPost {
   sources?: readonly BlogSource[];
   faq?: readonly BlogFaqItem[];
   media?: BlogArticleMedia;
-  blocks?: BlogArticleBlocks;
   persona?: string;
 }
 

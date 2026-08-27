@@ -233,7 +233,7 @@ export default function CurriculoParaVoltarAoMercadoDeTrabalhoContent() {
           Checklist final antes de enviar
         </h2>
         <p>
-          Antes de enviar, confira se o currículo responde à vaga atual. Se você também está mudando de área, leia o guia de <BlogInlineLink href="/blog/curriculo-para-transicao-de-carreira">currículo para transição de carreira</BlogInlineLink>. Se a base do documento ainda está desorganizada, comece pelo <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">currículo simples e profissional</BlogInlineLink>.
+          Antes de enviar, confira se o currículo responde à vaga atual. Se você também está mudando de área, leia o guia de <BlogInlineLink href="/blog/curriculo-para-transicao-de-carreira">currículo para transição de carreira</BlogInlineLink>. Se a base do documento ainda está desorganizada, comece pelo <BlogInlineLink href="/blog/curriculo-simples-pronto">currículo simples e profissional</BlogInlineLink>.
         </p>
         <BlogChecklist
           items={[

@@ -136,7 +136,7 @@ export default function HowToWriteSimpleProfessionalResumeContent() {
           ]}
         />
         <p>
-          For automated screening, continue with the guide on <BlogInlineLink href="/en/blog/what-is-an-ats-resume">what an ATS resume is</BlogInlineLink>.
+          For automated screening, continue with the guide on <BlogInlineLink href="/blog/curriculo-ats-o-que-e">what an ATS resume is</BlogInlineLink>.
         </p>
       </section>
     </div>

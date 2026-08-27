@@ -70,7 +70,7 @@ export default function CurriculoAtsOQueEContent() {
           <p><em>Construí relatórios gerenciais em Excel e Power BI para acompanhar indicadores de atendimento, reduzindo o tempo de consolidação semanal de dados.</em></p>
         </BlogExampleBox>
         <p>
-          Para aprofundar esse processo com IA, veja também o guia sobre <BlogInlineLink href="/blog/como-usar-ia-para-fazer-curriculo">como usar inteligência artificial para fazer currículo sem inventar dados</BlogInlineLink>.
+          Para aprofundar esse processo com IA, veja também o guia sobre <BlogInlineLink href="/blog/curriculo-com-ia">como usar inteligência artificial para fazer currículo sem inventar dados</BlogInlineLink>.
         </p>
       </section>
 

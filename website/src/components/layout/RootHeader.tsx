@@ -53,6 +53,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
 
   const blogHref = getBlogHubPathForUiLocale(routeLocale);
   const homeHref = getInstitutionalRoutePath("home", routeLocale);
+  const sectionHref = (section: string) => pathname === "/" ? `#${section}` : `/#${section}`;
 
   const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
   const isFeedbackPage = pathname === "/feedback" || pathname.startsWith("/feedback/");
@@ -63,9 +64,9 @@ export default function RootHeader(_props?: RootHeaderProps) {
   const navLinks: NavLink[] = [
     { href: homeHref, label: "Início" },
     { href: blogHref, label: t("header.blog") },
-    { href: "#como-funciona", label: t("header.howItWorks") },
-    { href: "#precos", label: t("header.pricing") },
-    { href: "#faq", label: t("header.faq") },
+    { href: sectionHref("como-funciona"), label: t("header.howItWorks") },
+    { href: sectionHref("servicos"), label: t("header.pricing") },
+    { href: sectionHref("faq"), label: t("header.faq") },
     { href: getInstitutionalRoutePath("ajuda", routeLocale), label: t("header.help") },
   ];
 
@@ -75,9 +76,9 @@ export default function RootHeader(_props?: RootHeaderProps) {
       links: [
         { href: homeHref, label: "Início" },
         { href: blogHref, label: "Blog" },
-        { href: "#como-funciona", label: "Como funciona" },
-        { href: "#precos", label: "Preços" },
-        { href: "#faq", label: "Perguntas Frequentes" },
+        { href: sectionHref("como-funciona"), label: "Como funciona" },
+        { href: sectionHref("servicos"), label: "Preços" },
+        { href: sectionHref("faq"), label: "Perguntas Frequentes" },
       ],
     },
     {

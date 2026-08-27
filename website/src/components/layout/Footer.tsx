@@ -74,6 +74,7 @@ export default function Footer({ hideEditorialLinks = false }: FooterProps) {
   const termsHref = getInstitutionalRoutePath("termos", routeLocale);
   const privacyHref = getInstitutionalRoutePath("privacidade", routeLocale);
   const refundHref = getInstitutionalRoutePath("reembolso", routeLocale);
+  const sectionHref = (section: string) => pathname === "/" ? `#${section}` : `/#${section}`;
 
   const columns: FooterColumn[] = [
     {
@@ -81,8 +82,8 @@ export default function Footer({ hideEditorialLinks = false }: FooterProps) {
       links: [
         { label: "Criar Currículo", href: "/" },
         ...(!shouldHideEditorialLinks ? [{ label: "Blog", href: blogHref }] : []),
-        { label: "Preços", href: "#precos" },
-        { label: "Como funciona", href: "#como-funciona" },
+        { label: "Preços", href: sectionHref("servicos") },
+        { label: "Como funciona", href: sectionHref("como-funciona") },
       ],
     },
     {

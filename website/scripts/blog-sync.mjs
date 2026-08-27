@@ -1,4 +1,5 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,7 +23,7 @@ async function listArticleDirectories() {
   const entries = await readdir(blogDir, { withFileTypes: true });
 
   return entries
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && existsSync(path.join(blogDir, entry.name, 'manifest.ts')))
     .map((entry) => entry.name)
     .sort((left, right) => left.localeCompare(right, 'en'));
 }

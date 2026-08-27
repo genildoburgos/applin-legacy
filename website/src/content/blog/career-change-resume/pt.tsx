@@ -14,7 +14,7 @@ export default function CurriculoParaTransicaoDeCarreiraContent() {
           O segredo para atrair entrevistas na nova área é saber traduzir suas conquistas anteriores para o vocabulário técnico do novo setor, declarando de forma transparente e honesta a transição. Recrutadores valorizam profissionais em transição quando percebem coerência técnica: formação ou cursos recentes na área pretendida, projetos práticos simulados, identificação de habilidades transferíveis e um objetivo bem posicionado.
         </p>
         <p>
-          Para uma página de conversão focada nesse cenário, veja <BlogInlineLink href="/curriculo-transicao-de-carreira">currículo para transição de carreira</BlogInlineLink>.
+          Para uma página de conversão focada nesse cenário, veja <BlogInlineLink href="/blog/curriculo-para-transicao-de-carreira">currículo para transição de carreira</BlogInlineLink>.
         </p>
       </section>
 
@@ -161,7 +161,7 @@ export default function CurriculoParaTransicaoDeCarreiraContent() {
           ]}
         />
         <p>
-          Para obter auxílio inteligente na adaptação minuciosa dos termos do currículo com base nas descrições de vagas reais, consulte o guia de <BlogInlineLink href="/blog/como-usar-ia-para-fazer-curriculo">IA para criar currículo sem mentir dados</BlogInlineLink>.
+          Para obter auxílio inteligente na adaptação minuciosa dos termos do currículo com base nas descrições de vagas reais, consulte o guia de <BlogInlineLink href="/blog/curriculo-com-ia">IA para criar currículo sem mentir dados</BlogInlineLink>.
         </p>
       </section>
     </div>

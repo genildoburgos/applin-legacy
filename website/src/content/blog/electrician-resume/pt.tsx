@@ -14,7 +14,7 @@ export default function CurriculoParaEletricistaContent() {
           A NR-10 trata de segurança em instalações e serviços com eletricidade em etapas como projeto, construção, montagem, operação e manutenção. No currículo, isso significa traduzir prática em contexto: baixa tensão, quadros, iluminação, comandos, motores, preventiva, corretiva, leitura de diagramas, instrumentos de medição e rotina de segurança.
         </p>
         <p>
-          Se você precisa primeiro organizar a base do documento, leia também o guia de <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">currículo simples e profissional</BlogInlineLink>. Aqui o foco é a profissão: como transformar serviço prático em informação clara para recrutadores e plataformas, sem depender de jargão de RH.
+          Se você precisa primeiro organizar a base do documento, leia também o guia de <BlogInlineLink href="/blog/curriculo-simples-pronto">currículo simples e profissional</BlogInlineLink>. Aqui o foco é a profissão: como transformar serviço prático em informação clara para recrutadores e plataformas, sem depender de jargão de RH.
         </p>
       </section>
 

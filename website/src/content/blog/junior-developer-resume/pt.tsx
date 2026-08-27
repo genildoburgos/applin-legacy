@@ -14,7 +14,7 @@ export default function CurriculoParaProgramadorJuniorContent() {
           Para os sistemas de triagem ATS, a regra é ainda mais direta: as tecnologias precisam aparecer escritas de forma textual. Um link para o GitHub é útil para a avaliação dos engenheiros seniores na fase técnica, mas o sistema de triagem primário não vai abrir cada repositório seu para descobrir se você utilizou React, Node.js, PostgreSQL ou Docker. Se a palavra-chave não estiver legível no arquivo de texto, você corre o risco de ser eliminado antes de ser avaliado por um humano.
         </p>
         <p>
-          Se quiser uma página comercial focada nesse público, veja <BlogInlineLink href="/curriculo-programador-junior">currículo para programador júnior</BlogInlineLink>.
+          Consulte também o guia de <BlogInlineLink href="/blog/curriculo-para-programador-junior">currículo para programador júnior</BlogInlineLink>.
         </p>
       </section>
 
@@ -153,7 +153,7 @@ export default function CurriculoParaProgramadorJuniorContent() {
           ]}
         />
         <p>
-          Para adaptar o vocabulário técnico de forma customizada a cada vaga aberta, leia nosso artigo de <BlogInlineLink href="/blog/como-usar-ia-para-fazer-curriculo">como usar IA para fazer currículo sem inventar dados</BlogInlineLink>.
+          Para adaptar o vocabulário técnico de forma customizada a cada vaga aberta, leia nosso artigo de <BlogInlineLink href="/blog/curriculo-com-ia">como usar IA para fazer currículo sem inventar dados</BlogInlineLink>.
         </p>
       </section>
     </div>

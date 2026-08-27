@@ -149,7 +149,7 @@ export default function ComoPassarNaGupyDicasCurriculoContent() {
           ]}
         />
         <p>
-          Se quiser uma página comercial focada nesse cenário, a Applin mantém o guia de <BlogInlineLink href="/curriculo-ats-gupy">currículo ATS para Gupy</BlogInlineLink>.
+          Para aprofundar o tema, consulte o guia de <BlogInlineLink href="/blog/curriculo-ats-o-que-e">currículo ATS</BlogInlineLink>.
         </p>
       </section>
     </div>

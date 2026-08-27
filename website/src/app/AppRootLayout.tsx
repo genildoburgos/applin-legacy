@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { GoogleAnalyticsTracker } from "@/components/providers/GoogleAnalyticsTracker";
 import type { RouteHtmlLang } from "@/lib/seo/route-locale";
-import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 
 const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -20,15 +16,13 @@ export const defaultMetadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Applin — Currículo com IA para a Vaga que Você Quer", description: "Adapte seu currículo para cada vaga com inteligência artificial.", images: [defaultOgImage] },
 };
 
-const themeInitializationScript = `(() => { const root = document.documentElement; try { const saved = localStorage.getItem('${THEME_STORAGE_KEY}'); const explicit = localStorage.getItem('${THEME_EXPLICIT_STORAGE_KEY}') === '1'; const dark = '${THEME_PRESET.OBSIDIAN}'; const light = '${THEME_PRESET.LIGHT}'; const theme = explicit && (saved === dark || saved === light) ? saved : '${DEFAULT_THEME}'; root.setAttribute('data-theme', theme); root.classList.toggle('dark', theme === dark); root.style.colorScheme = theme === dark ? 'dark' : 'light'; } catch { root.setAttribute('data-theme', '${DEFAULT_THEME}'); } })();`;
-
 export default function AppRootLayout({ children, htmlLang }: { children: React.ReactNode; htmlLang: RouteHtmlLang }) {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-  return <html lang={htmlLang} suppressHydrationWarning data-theme={DEFAULT_THEME} data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+  return <html lang={htmlLang} data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
     <body className="relative flex min-h-full flex-col selection:bg-primary/35 selection:text-foreground">
-      <Script id="theme-initialization" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
       {gaId && <><Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" /><Script id="google-analytics" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${gaId}',{send_page_view:false});`}</Script></>}
-      <ThemeProvider><TooltipProvider><Suspense fallback={null}><GoogleAnalyticsTracker /></Suspense>{children}</TooltipProvider></ThemeProvider>
+      <GoogleAnalyticsTracker />
+      {children}
     </body>
   </html>;
 }

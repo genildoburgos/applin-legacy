@@ -70,7 +70,7 @@ export default function QueEsUnCurriculumAtsContent() {
           <p><em>Construí informes gerenciales en Excel y Power BI para dar seguimiento a indicadores de atención y reducir el tiempo semanal de consolidación de datos.</em></p>
         </BlogExampleBox>
         <p>
-          Para profundizar, lee también <BlogInlineLink href="/es/blog/como-usar-ia-para-crear-un-curriculum">cómo usar IA para crear un currículum sin inventar datos</BlogInlineLink>.
+          Para profundizar, lee también <BlogInlineLink href="/blog/curriculo-com-ia">cómo usar IA para crear un currículum sin inventar datos</BlogInlineLink>.
         </p>
       </section>
 
@@ -119,7 +119,7 @@ export default function QueEsUnCurriculumAtsContent() {
           ]}
         />
         <p>
-          Para completar la base, combina este artículo con <BlogInlineLink href="/es/blog/como-hacer-un-curriculum-simple-y-profesional">cómo hacer un currículum simple y profesional</BlogInlineLink>.
+          Para completar la base, combina este artículo con <BlogInlineLink href="/blog/curriculo-simples-pronto">cómo hacer un currículum simple y profesional</BlogInlineLink>.
         </p>
       </section>
     </div>

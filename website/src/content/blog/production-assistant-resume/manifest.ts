@@ -87,7 +87,7 @@ export const articleManifest = defineBlogArticle({
       category: "Oficios y profesiones",
       cluster: "profissoes-oficios",
       primaryQuestion: "¿Cómo hacer un currículum de operario de producción?",
-      relatedArticleIds: ["simple-professional-resume", "blue-collar-resume"],
+      relatedArticleIds: ["simple-professional-resume"],
       primaryKeyword: "currículum operario de producción",
       secondaryKeywords: [
         "CV operario fábrica",

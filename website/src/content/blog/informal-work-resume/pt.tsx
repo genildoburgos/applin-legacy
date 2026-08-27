@@ -203,7 +203,7 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Checklist para experiências sem registro</h2>
         <p>
-          Trabalho informal bem descrito não precisa pedir desculpa. Ele precisa ser legível, verdadeiro e conectado ao cargo. Se você precisa de uma formatação geral limpa, utilize nosso modelo de <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">currículo simples e profissional</BlogInlineLink>. Se a dúvida principal for uma pausa sem trabalho, leia também o guia de <BlogInlineLink href="/blog/como-explicar-lacuna-no-curriculo">como explicar lacuna no currículo</BlogInlineLink>. Se a atuação foi independente e recorrente, o guia de <BlogInlineLink href="/blog/como-colocar-trabalho-autonomo-no-curriculo">trabalho autônomo no currículo</BlogInlineLink> pode ser mais adequado.
+          Trabalho informal bem descrito não precisa pedir desculpa. Ele precisa ser legível, verdadeiro e conectado ao cargo. Se você precisa de uma formatação geral limpa, utilize nosso modelo de <BlogInlineLink href="/blog/curriculo-simples-pronto">currículo simples e profissional</BlogInlineLink>. Se a dúvida principal for uma pausa sem trabalho, leia também o guia de <BlogInlineLink href="/blog/como-explicar-lacuna-no-curriculo">como explicar lacuna no currículo</BlogInlineLink>. Se a atuação foi independente e recorrente, o guia de <BlogInlineLink href="/blog/como-colocar-trabalho-autonomo-no-curriculo">trabalho autônomo no currículo</BlogInlineLink> pode ser mais adequado.
         </p>
         <BlogChecklist
           items={[

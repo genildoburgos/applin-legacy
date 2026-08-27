@@ -4,96 +4,70 @@
 import { articleManifest as AdministrativeAssistantResumeManifest0 } from "./administrative-assistant-resume/manifest";
 import { articleManifest as AiResumeWritingManifest1 } from "./ai-resume-writing/manifest";
 import { articleManifest as AtsResumeBasicsManifest2 } from "./ats-resume-basics/manifest";
-import { articleManifest as BlueCollarResumeManifest3 } from "./blue-collar-resume/manifest";
-import { articleManifest as CanadianResumeForNewcomersManifest4 } from "./canadian-resume-for-newcomers/manifest";
-import { articleManifest as CareerChangeResumeManifest5 } from "./career-change-resume/manifest";
-import { articleManifest as CareerGapResumeManifest6 } from "./career-gap-resume/manifest";
-import { articleManifest as CashierResumeManifest7 } from "./cashier-resume/manifest";
-import { articleManifest as CashierSalespersonResumeManifest8 } from "./cashier-salesperson-resume/manifest";
-import { articleManifest as ColombiaResumeManifest9 } from "./colombia-resume/manifest";
-import { articleManifest as DescribeActualJobDutiesManifest10 } from "./describe-actual-job-duties/manifest";
-import { articleManifest as DoormanAccessControllerResumeManifest11 } from "./doorman-access-controller-resume/manifest";
-import { articleManifest as DriverResumeManifest12 } from "./driver-resume/manifest";
-import { articleManifest as ElderlyCaregiverResumeManifest13 } from "./elderly-caregiver-resume/manifest";
-import { articleManifest as ElectricianResumeManifest14 } from "./electrician-resume/manifest";
-import { articleManifest as EnglishResumeManifest15 } from "./english-resume/manifest";
-import { articleManifest as EuropassCvVsLocalResumeManifest16 } from "./europass-cv-vs-local-resume/manifest";
-import { articleManifest as FirstJobResumeManifest17 } from "./first-job-resume/manifest";
-import { articleManifest as FreelanceContractWorkOnResumeManifest18 } from "./freelance-contract-work-on-resume/manifest";
-import { articleManifest as GeneralServicesResumeManifest19 } from "./general-services-resume/manifest";
-import { articleManifest as GreenhouseResumeParsingManifest20 } from "./greenhouse-resume-parsing/manifest";
-import { articleManifest as GupyResumeScreeningManifest21 } from "./gupy-resume-screening/manifest";
-import { articleManifest as IndustrialBuildingElectricianResumeManifest22 } from "./industrial-building-electrician-resume/manifest";
-import { articleManifest as InformalWorkResumeManifest23 } from "./informal-work-resume/manifest";
-import { articleManifest as InternshipResumeManifest24 } from "./internship-resume/manifest";
-import { articleManifest as JuniorDeveloperResumeManifest25 } from "./junior-developer-resume/manifest";
-import { articleManifest as LeverResumeParsingManifest26 } from "./lever-resume-parsing/manifest";
-import { articleManifest as LongExperienceResumeManifest27 } from "./long-experience-resume/manifest";
-import { articleManifest as MechanicMaintenanceTechnicianResumeManifest28 } from "./mechanic-maintenance-technician-resume/manifest";
-import { articleManifest as OlderWorkerResumeManifest29 } from "./older-worker-resume/manifest";
-import { articleManifest as PdfVsWordResumeManifest30 } from "./pdf-vs-word-resume/manifest";
-import { articleManifest as ProductionAssistantResumeManifest31 } from "./production-assistant-resume/manifest";
-import { articleManifest as ReceptionistResumeManifest32 } from "./receptionist-resume/manifest";
-import { articleManifest as ResumeAfterRetirementManifest33 } from "./resume-after-retirement/manifest";
-import { articleManifest as ResumeResultsWithoutNumbersManifest34 } from "./resume-results-without-numbers/manifest";
-import { articleManifest as RetailSalespersonResumeManifest35 } from "./retail-salesperson-resume/manifest";
-import { articleManifest as ReturnToWorkResumeManifest36 } from "./return-to-work-resume/manifest";
-import { articleManifest as ReturningToWorkAfterCaregivingResumeManifest37 } from "./returning-to-work-after-caregiving-resume/manifest";
-import { articleManifest as SelectJobDescriptionKeywordsManifest38 } from "./select-job-description-keywords/manifest";
-import { articleManifest as SelfEmployedResumeManifest39 } from "./self-employed-resume/manifest";
-import { articleManifest as SendResumeByWhatsappManifest40 } from "./send-resume-by-whatsapp/manifest";
-import { articleManifest as SimpleProfessionalResumeManifest41 } from "./simple-professional-resume/manifest";
-import { articleManifest as TruckDriverResumeManifest42 } from "./truck-driver-resume/manifest";
-import { articleManifest as UkCvVsUsResumeManifest43 } from "./uk-cv-vs-us-resume/manifest";
-import { articleManifest as UsajobsFederalResumeManifest44 } from "./usajobs-federal-resume/manifest";
-import { articleManifest as WriteStrongResumeBulletsManifest45 } from "./write-strong-resume-bullets/manifest";
+import { articleManifest as CareerChangeResumeManifest3 } from "./career-change-resume/manifest";
+import { articleManifest as CareerGapResumeManifest4 } from "./career-gap-resume/manifest";
+import { articleManifest as CashierResumeManifest5 } from "./cashier-resume/manifest";
+import { articleManifest as DescribeActualJobDutiesManifest6 } from "./describe-actual-job-duties/manifest";
+import { articleManifest as DoormanAccessControllerResumeManifest7 } from "./doorman-access-controller-resume/manifest";
+import { articleManifest as DriverResumeManifest8 } from "./driver-resume/manifest";
+import { articleManifest as ElderlyCaregiverResumeManifest9 } from "./elderly-caregiver-resume/manifest";
+import { articleManifest as ElectricianResumeManifest10 } from "./electrician-resume/manifest";
+import { articleManifest as EnglishResumeManifest11 } from "./english-resume/manifest";
+import { articleManifest as FirstJobResumeManifest12 } from "./first-job-resume/manifest";
+import { articleManifest as GeneralServicesResumeManifest13 } from "./general-services-resume/manifest";
+import { articleManifest as GupyResumeScreeningManifest14 } from "./gupy-resume-screening/manifest";
+import { articleManifest as IndustrialBuildingElectricianResumeManifest15 } from "./industrial-building-electrician-resume/manifest";
+import { articleManifest as InformalWorkResumeManifest16 } from "./informal-work-resume/manifest";
+import { articleManifest as InternshipResumeManifest17 } from "./internship-resume/manifest";
+import { articleManifest as JuniorDeveloperResumeManifest18 } from "./junior-developer-resume/manifest";
+import { articleManifest as LongExperienceResumeManifest19 } from "./long-experience-resume/manifest";
+import { articleManifest as MechanicMaintenanceTechnicianResumeManifest20 } from "./mechanic-maintenance-technician-resume/manifest";
+import { articleManifest as OlderWorkerResumeManifest21 } from "./older-worker-resume/manifest";
+import { articleManifest as PdfVsWordResumeManifest22 } from "./pdf-vs-word-resume/manifest";
+import { articleManifest as ProductionAssistantResumeManifest23 } from "./production-assistant-resume/manifest";
+import { articleManifest as ReceptionistResumeManifest24 } from "./receptionist-resume/manifest";
+import { articleManifest as RetailSalespersonResumeManifest25 } from "./retail-salesperson-resume/manifest";
+import { articleManifest as ReturnToWorkResumeManifest26 } from "./return-to-work-resume/manifest";
+import { articleManifest as SelectJobDescriptionKeywordsManifest27 } from "./select-job-description-keywords/manifest";
+import { articleManifest as SelfEmployedResumeManifest28 } from "./self-employed-resume/manifest";
+import { articleManifest as SendResumeByWhatsappManifest29 } from "./send-resume-by-whatsapp/manifest";
+import { articleManifest as SimpleProfessionalResumeManifest30 } from "./simple-professional-resume/manifest";
+import { articleManifest as TruckDriverResumeManifest31 } from "./truck-driver-resume/manifest";
+import { articleManifest as WriteStrongResumeBulletsManifest32 } from "./write-strong-resume-bullets/manifest";
 import type { BlogArticleManifest } from "./types";
 
 export const BLOG_ARTICLES = [
   AdministrativeAssistantResumeManifest0,
   AiResumeWritingManifest1,
   AtsResumeBasicsManifest2,
-  BlueCollarResumeManifest3,
-  CanadianResumeForNewcomersManifest4,
-  CareerChangeResumeManifest5,
-  CareerGapResumeManifest6,
-  CashierResumeManifest7,
-  CashierSalespersonResumeManifest8,
-  ColombiaResumeManifest9,
-  DescribeActualJobDutiesManifest10,
-  DoormanAccessControllerResumeManifest11,
-  DriverResumeManifest12,
-  ElderlyCaregiverResumeManifest13,
-  ElectricianResumeManifest14,
-  EnglishResumeManifest15,
-  EuropassCvVsLocalResumeManifest16,
-  FirstJobResumeManifest17,
-  FreelanceContractWorkOnResumeManifest18,
-  GeneralServicesResumeManifest19,
-  GreenhouseResumeParsingManifest20,
-  GupyResumeScreeningManifest21,
-  IndustrialBuildingElectricianResumeManifest22,
-  InformalWorkResumeManifest23,
-  InternshipResumeManifest24,
-  JuniorDeveloperResumeManifest25,
-  LeverResumeParsingManifest26,
-  LongExperienceResumeManifest27,
-  MechanicMaintenanceTechnicianResumeManifest28,
-  OlderWorkerResumeManifest29,
-  PdfVsWordResumeManifest30,
-  ProductionAssistantResumeManifest31,
-  ReceptionistResumeManifest32,
-  ResumeAfterRetirementManifest33,
-  ResumeResultsWithoutNumbersManifest34,
-  RetailSalespersonResumeManifest35,
-  ReturnToWorkResumeManifest36,
-  ReturningToWorkAfterCaregivingResumeManifest37,
-  SelectJobDescriptionKeywordsManifest38,
-  SelfEmployedResumeManifest39,
-  SendResumeByWhatsappManifest40,
-  SimpleProfessionalResumeManifest41,
-  TruckDriverResumeManifest42,
-  UkCvVsUsResumeManifest43,
-  UsajobsFederalResumeManifest44,
-  WriteStrongResumeBulletsManifest45,
+  CareerChangeResumeManifest3,
+  CareerGapResumeManifest4,
+  CashierResumeManifest5,
+  DescribeActualJobDutiesManifest6,
+  DoormanAccessControllerResumeManifest7,
+  DriverResumeManifest8,
+  ElderlyCaregiverResumeManifest9,
+  ElectricianResumeManifest10,
+  EnglishResumeManifest11,
+  FirstJobResumeManifest12,
+  GeneralServicesResumeManifest13,
+  GupyResumeScreeningManifest14,
+  IndustrialBuildingElectricianResumeManifest15,
+  InformalWorkResumeManifest16,
+  InternshipResumeManifest17,
+  JuniorDeveloperResumeManifest18,
+  LongExperienceResumeManifest19,
+  MechanicMaintenanceTechnicianResumeManifest20,
+  OlderWorkerResumeManifest21,
+  PdfVsWordResumeManifest22,
+  ProductionAssistantResumeManifest23,
+  ReceptionistResumeManifest24,
+  RetailSalespersonResumeManifest25,
+  ReturnToWorkResumeManifest26,
+  SelectJobDescriptionKeywordsManifest27,
+  SelfEmployedResumeManifest28,
+  SendResumeByWhatsappManifest29,
+  SimpleProfessionalResumeManifest30,
+  TruckDriverResumeManifest31,
+  WriteStrongResumeBulletsManifest32,
 ] as const satisfies readonly BlogArticleManifest[];

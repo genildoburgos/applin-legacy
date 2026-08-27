@@ -70,7 +70,7 @@ export default function WhatIsAnAtsResumeContent() {
           <p><em>Built management reports in Excel and Power BI to track customer support indicators and reduce weekly data consolidation time.</em></p>
         </BlogExampleBox>
         <p>
-          To go deeper, read the guide on <BlogInlineLink href="/en/blog/how-to-use-ai-to-write-a-resume">how to use AI to write a resume without inventing details</BlogInlineLink>.
+          To go deeper, read the guide on <BlogInlineLink href="/blog/curriculo-com-ia">how to use AI to write a resume without inventing details</BlogInlineLink>.
         </p>
       </section>
 
@@ -119,7 +119,7 @@ export default function WhatIsAnAtsResumeContent() {
           ]}
         />
         <p>
-          For a broader base, combine this guide with <BlogInlineLink href="/en/blog/how-to-write-a-simple-professional-resume">how to write a simple professional resume</BlogInlineLink>.
+          For a broader base, combine this guide with <BlogInlineLink href="/blog/curriculo-simples-pronto">how to write a simple professional resume</BlogInlineLink>.
         </p>
       </section>
     </div>
