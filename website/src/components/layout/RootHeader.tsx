@@ -105,7 +105,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
         className="sticky top-0 z-50 w-full shadow-md"
         style={{ backgroundColor: COLORS.headerBg }}
       >
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Left: Hamburger + Logo */}
           <div className="flex items-center gap-3">
             <button
@@ -122,7 +122,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
               <Logo
                 variant="applin"
                 locale={routeLocale}
-                className="h-8 w-auto"
+                className="h-9 w-auto"
                 style={{ color: COLORS.headerText }}
               />
             </Link>
@@ -181,7 +181,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
         aria-label="Menu lateral"
       >
         {/* Drawer Header */}
-        <div className="flex h-14 items-center justify-between px-4 border-b border-white/10">
+        <div className="flex h-16 items-center justify-between px-4 border-b border-white/10">
           <Logo variant="applin" locale={routeLocale} className="h-7 w-auto" style={{ color: COLORS.headerText }} />
           <button
             onClick={closeDrawer}
