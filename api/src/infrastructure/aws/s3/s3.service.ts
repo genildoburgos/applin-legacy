@@ -4,11 +4,11 @@ import { ConfigService } from "@nestjs/config";
 import {
     DeleteObjectCommand,
     GetObjectCommand,
+    CopyObjectCommand,
     PutObjectCommand,
     S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { v4 as uuidv4 } from "uuid";
 
 @Injectable()
 export class S3Service{
@@ -34,59 +34,11 @@ export class S3Service{
         });
     }
 
-    async uploadFile(file: Express.Multer.File, pathPrefix: string): Promise<{ url: string, key: string }> {
-        const fileExtension = file.originalname.split('.').pop();
-        const key = `${pathPrefix}/${uuidv4()}.${fileExtension}`;
-
-        const command = new PutObjectCommand({
-            Bucket: this.bucketName,
-            Key: key,
-            Body: file.buffer,
-            ContentType: file.mimetype,
-        })
-
-        try{
-            await this.s3Client.send(command);
-            //contruir a URL do arquivo
-            const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
-            return { url: fileUrl, key };
-        } catch (error){
-            this.logger.error('Error uploading file to S3');
-            throw new InternalServerErrorException('Error uploading file');
-        }
-    }
-
-    async uploadFileWithKey(file: Express.Multer.File, key: string): Promise<{ url: string, key: string }> {
-        const command = new PutObjectCommand({
-            Bucket: this.bucketName,
-            Key: key,
-            Body: file.buffer,
-            ContentType: file.mimetype,
-        });
-
-        try {
-            await this.s3Client.send(command);
-            const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
-            return { url: fileUrl, key };
-        } catch (error) {
-            this.logger.error(JSON.stringify({
-                event: 'S3_UPLOAD_FAILED',
-                bucket: this.bucketName,
-                region: this.region,
-                key,
-                error: error instanceof Error
-                    ? { name: error.name, message: error.message, stack: error.stack }
-                    : { message: String(error) },
-            }));
-            throw new InternalServerErrorException('Error uploading file');
-        }
-    }
-
     async uploadBufferWithKey(
         buffer: Buffer,
         key: string,
         contentType: string,
-    ): Promise<{ url: string, key: string }> {
+    ): Promise<{ key: string }> {
         const command = new PutObjectCommand({
             Bucket: this.bucketName,
             Key: key,
@@ -95,9 +47,8 @@ export class S3Service{
         });
 
         try {
-            await this.s3Client.send(command);
-            const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
-            return { url: fileUrl, key };
+            await this.sendWithRetry(command, key);
+            return { key };
         } catch (error) {
             this.logger.error(JSON.stringify({
                 event: 'S3_UPLOAD_FAILED',
@@ -138,10 +89,64 @@ export class S3Service{
         }
     }
 
-    /** Stable URL for purchased materials delivered by email. */
-    getPermanentDownloadUrl(key: string): string {
-        const encodedKey = key.split('/').map((segment) => encodeURIComponent(segment)).join('/');
-        return `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${encodedKey}`;
+    private async sendWithRetry(command: PutObjectCommand, key: string): Promise<void> {
+        const maxAttempts = Math.max(1, Number(this.configService.get<string>('S3_UPLOAD_MAX_ATTEMPTS') ?? 3));
+        const baseDelayMs = Math.max(100, Number(this.configService.get<string>('S3_RETRY_BASE_DELAY_MS') ?? 500));
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+            try {
+                await this.s3Client.send(command);
+                return;
+            } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                const code = (error as { code?: string; name?: string }).code ?? (error as { name?: string }).name;
+                const transient = ['EAI_AGAIN', 'ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'ServiceUnavailable', 'SlowDown'].some((value) => message.includes(value) || code === value);
+                if (!transient || attempt === maxAttempts) throw error;
+
+                this.logger.warn(JSON.stringify({
+                    event: 'S3_UPLOAD_RETRY',
+                    key,
+                    attempt,
+                    nextAttempt: attempt + 1,
+                    delayMs: baseDelayMs * 2 ** (attempt - 1),
+                    reason: message,
+                }));
+                await new Promise((resolve) => setTimeout(resolve, baseDelayMs * 2 ** (attempt - 1)));
+            }
+        }
+    }
+
+    async getObjectBuffer(key: string): Promise<Buffer> {
+        try {
+            const result = await this.s3Client.send(new GetObjectCommand({
+                Bucket: this.bucketName,
+                Key: key,
+            }));
+            if (!result.Body) throw new Error('S3 object has no body');
+            return Buffer.from(await result.Body.transformToByteArray());
+        } catch (error) {
+            this.logger.error(JSON.stringify({
+                event: 'S3_DOWNLOAD_FAILED', key,
+                error: error instanceof Error ? error.message : String(error),
+            }));
+            throw new InternalServerErrorException('Error downloading file');
+        }
+    }
+
+    async copyObject(sourceKey: string, destinationKey: string): Promise<void> {
+        try {
+            await this.s3Client.send(new CopyObjectCommand({
+                Bucket: this.bucketName,
+                CopySource: `${this.bucketName}/${sourceKey}`,
+                Key: destinationKey,
+            }));
+        } catch (error) {
+            this.logger.error(JSON.stringify({
+                event: 'S3_COPY_FAILED', sourceKey, destinationKey,
+                error: error instanceof Error ? error.message : String(error),
+            }));
+            throw new InternalServerErrorException('Error copying file');
+        }
     }
 
     async deleteFile(key: string): Promise<void> {

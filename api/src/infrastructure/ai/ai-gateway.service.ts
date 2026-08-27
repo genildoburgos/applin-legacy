@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleInit, OnModuleDestroy, ServiceUnavailableEx
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
 import { AI_CONFIG } from './ai.constants';
+import { createHash } from 'crypto';
 
 const DEFAULT_EXTRACT_MODEL = 'gemini-2.5-flash';
 const DEFAULT_OPTIMIZE_MODEL = 'gemini-2.5-flash';
@@ -20,6 +21,16 @@ export interface GenerateJsonResult {
   parsed: unknown;
   rawText: string;
   modelUsed: string;
+}
+
+export interface AiGenerationMetadata {
+  operation: GenerateJsonOptions['operation'];
+  model: string;
+  promptHash: string;
+  inputChars: number;
+  outputChars: number;
+  estimatedCostUsd: number;
+  attempts: number;
 }
 
 export type AiFailureCategory =
@@ -71,9 +82,11 @@ export interface AiAccessDiagnosticsReport {
 export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AiGatewayService.name);
   private readonly modelUsedByResume = new Map<string, string>();
+  private readonly metadataByResume = new Map<string, AiGenerationMetadata>();
 
-  clearModelUsed(resumeId: string): void { this.modelUsedByResume.delete(resumeId); }
+  clearModelUsed(resumeId: string): void { this.modelUsedByResume.delete(resumeId); this.metadataByResume.delete(resumeId); }
   getModelUsed(resumeId: string): string | undefined { return this.modelUsedByResume.get(resumeId); }
+  getLastGenerationMetadata(resumeId: string): AiGenerationMetadata | undefined { return this.metadataByResume.get(resumeId); }
 
   constructor(
     @Optional()
@@ -86,8 +99,12 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   private readonly maxAttemptsTotal = this.resolveMaxAttemptsTotal();
   private readonly maxKeysPerRequest = this.resolveMaxKeysPerRequest();
   private readonly maxLatencyMs = this.resolveMaxLatencyMs();
+  private readonly maxConcurrentRequests = this.resolveMaxConcurrentRequests();
+  private activeRequests = 0;
+  private readonly waitingRequests: Array<() => void> = [];
   private readonly keyCooldownUntil = new Map<number, number>();
   private readonly keyModelCooldownUntil = new Map<string, number>();
+  private readonly keyModelFailureCounts = new Map<string, number>();
   private cleanupTimer: ReturnType<typeof setInterval> | null = null;
   private static readonly MODEL_NOT_FOUND_PATTERNS = [
     '404',
@@ -223,6 +240,22 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     userPrompt: string,
     options: GenerateJsonOptions,
   ): Promise<GenerateJsonResult> {
+    const release = await this.acquireRequestSlot();
+    try {
+      return await this.generateJsonFromPromptInternal(systemPrompt, userPrompt, options);
+    } finally {
+      release();
+    }
+  }
+
+  private async generateJsonFromPromptInternal(
+    systemPrompt: string,
+    userPrompt: string,
+    options: GenerateJsonOptions,
+  ): Promise<GenerateJsonResult> {
+    const inputChars = systemPrompt.length + userPrompt.length;
+    const maxPromptChars = this.resolveMaxPromptChars();
+    if (inputChars > maxPromptChars) throw new ServiceUnavailableException(`AI prompt exceeds configured budget (${maxPromptChars} characters).`);
     const models = this.getModelHierarchy(options.operation);
     const apiKeys = this.getApiKeys();
     const started = Date.now();
@@ -239,7 +272,6 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     let attemptsTotal = 0;
     const keysTried = new Set<number>();
     const keyOrder = this.getAvailableKeyOrder(apiKeys);
-    const maxKeysToTry = Math.min(this.maxKeysPerRequest, keyOrder.length);
 
     if (keyOrder.length === 0) {
       lastClassification = {
@@ -258,8 +290,11 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     for (const modelName of models) {
       if (shouldAbort) break;
 
-      for (let keyOrderIndex = 0; keyOrderIndex < maxKeysToTry; keyOrderIndex++) {
-        const selectedKey = keyOrder[keyOrderIndex];
+      const reservedForModel = new Set<number>();
+      for (let keyOrderIndex = 0; keyOrderIndex < this.maxKeysPerRequest; keyOrderIndex++) {
+        const selectedKey = this.reserveNextAvailableKey(apiKeys, modelName, reservedForModel);
+        if (!selectedKey) break;
+        reservedForModel.add(selectedKey.keyIndex);
         keysTried.add(selectedKey.keyIndex);
 
         const durationMsNow = Date.now() - started;
@@ -298,17 +333,20 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
 
         attemptsTotal++;
         try {
+          const remainingLatencyMs = this.maxLatencyMs - (Date.now() - started);
           const rawText = await this.generateContentWithTimeout(
             selectedKey.apiKey,
             modelName,
             systemPrompt,
             userPrompt,
+            remainingLatencyMs,
           );
           const parsed = this.parseJsonObject(rawText);
           const durationMs = Date.now() - started;
 
           // Advance round-robin pointer on SUCCESS — ensures next request starts from the next key
           this.lastUsedKeyIndex = (selectedKey.keyIndex + 1) % apiKeys.length;
+          this.keyModelFailureCounts.delete(this.getKeyModelCooldownKey(selectedKey.keyIndex, modelName));
 
           const targetId = options.resumeId;
           this.logger.log(
@@ -326,6 +364,13 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
           this.monitoringService?.trackAiGeneration(durationMs);
           this.monitoringService?.trackAiGenerationByModel(modelName, durationMs);
           if (targetId) this.modelUsedByResume.set(targetId, modelName);
+          if (targetId) this.metadataByResume.set(targetId, {
+            operation: options.operation, model: modelName,
+            promptHash: createHash('sha256').update(`${systemPrompt}\n${userPrompt}`).digest('hex'),
+            inputChars, outputChars: rawText.length,
+            estimatedCostUsd: this.estimateCostUsd(modelName, inputChars, rawText.length),
+            attempts: attemptsTotal,
+          });
           return { parsed, rawText, modelUsed: modelName };
         } catch (err) {
           lastError = err;
@@ -398,6 +443,7 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     modelName: string,
     systemPrompt: string,
     userPrompt: string,
+    timeoutMs = this.maxLatencyMs,
   ): Promise<string> {
     const client = this.getClient(apiKey);
     const model = client.getGenerativeModel({
@@ -410,10 +456,11 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     });
 
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const effectiveTimeoutMs = Math.min(JSON_GENERATION_TIMEOUT_MS, Math.max(1_000, timeoutMs));
     const timeoutPromise = new Promise<never>((_, reject) => {
       timeoutId = setTimeout(() => {
-        reject(new Error(`Gemini request timed out after ${JSON_GENERATION_TIMEOUT_MS}ms`));
-      }, JSON_GENERATION_TIMEOUT_MS);
+        reject(new Error(`Gemini request timed out after ${effectiveTimeoutMs}ms`));
+      }, effectiveTimeoutMs);
     });
 
     const generatePromise = Promise.resolve().then(() =>
@@ -476,15 +523,37 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   }
 
   private resolveMaxAttemptsTotal(): number {
-    return AI_CONFIG.AI_MAX_ATTEMPTS_TOTAL;
+    return this.resolveNumber('AI_MAX_ATTEMPTS_TOTAL', AI_CONFIG.AI_MAX_ATTEMPTS_TOTAL);
   }
 
   private resolveMaxKeysPerRequest(): number {
-    return AI_CONFIG.AI_MAX_KEYS_PER_REQUEST;
+    return this.resolveNumber('AI_MAX_KEYS_PER_REQUEST', AI_CONFIG.AI_MAX_KEYS_PER_REQUEST);
+  }
+
+  private resolveMaxConcurrentRequests(): number {
+    return this.resolveNumber('AI_MAX_CONCURRENT_REQUESTS', 2);
   }
 
   private resolveMaxLatencyMs(): number {
-    return AI_CONFIG.AI_MAX_LATENCY_MS;
+    return this.resolveNumber('AI_MAX_LATENCY_MS', AI_CONFIG.AI_MAX_LATENCY_MS);
+  }
+
+  private resolveMaxPromptChars(): number {
+    return this.resolveNumber('AI_MAX_PROMPT_CHARS', 120_000);
+  }
+
+  private estimateCostUsd(model: string, inputChars: number, outputChars: number): number {
+    const inputRate = Number(process.env.AI_COST_INPUT_USD_PER_MILLION_TOKENS ?? 0);
+    const outputRate = Number(process.env.AI_COST_OUTPUT_USD_PER_MILLION_TOKENS ?? 0);
+    const inputTokens = inputChars / 4;
+    const outputTokens = outputChars / 4;
+    const estimated = (inputTokens / 1_000_000) * inputRate + (outputTokens / 1_000_000) * outputRate;
+    return Number.isFinite(estimated) ? Number(estimated.toFixed(8)) : 0;
+  }
+
+  private resolveNumber(name: string, fallback: number): number {
+    const value = Number(process.env[name]);
+    return Number.isFinite(value) && value > 0 ? value : fallback;
   }
 
   private getAvailableKeyOrder(
@@ -502,6 +571,47 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     }
     // Do NOT advance lastUsedKeyIndex here — advance it on success only
     return result;
+  }
+
+  private reserveNextAvailableKey(
+    apiKeys: string[],
+    modelName: string,
+    reservedForModel: Set<number>,
+  ): { apiKey: string; keyIndex: number } | undefined {
+    const now = Date.now();
+    for (let offset = 0; offset < apiKeys.length; offset++) {
+      const keyIndex = (this.lastUsedKeyIndex + offset) % apiKeys.length;
+      if (reservedForModel.has(keyIndex)) continue;
+
+      const keyCooldownUntil = this.keyCooldownUntil.get(keyIndex) ?? 0;
+      if (keyCooldownUntil > now) continue;
+      if (this.isKeyModelOnCooldown(keyIndex, modelName)) continue;
+
+      this.lastUsedKeyIndex = (keyIndex + 1) % apiKeys.length;
+      return { apiKey: apiKeys[keyIndex], keyIndex };
+    }
+    return undefined;
+  }
+
+  private async acquireRequestSlot(): Promise<() => void> {
+    if (this.activeRequests < this.maxConcurrentRequests) {
+      this.activeRequests += 1;
+      return () => this.releaseRequestSlot();
+    }
+
+    await new Promise<void>((resolve) => this.waitingRequests.push(resolve));
+    this.activeRequests += 1;
+    return () => this.releaseRequestSlot();
+  }
+
+  private releaseRequestSlot(): void {
+    const next = this.waitingRequests.shift();
+    if (next) {
+      this.activeRequests = Math.max(0, this.activeRequests - 1);
+      next();
+      return;
+    }
+    this.activeRequests = Math.max(0, this.activeRequests - 1);
   }
 
   private isKeyOnCooldown(keyIndex: number): boolean {
@@ -555,9 +665,36 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     is503?: boolean,
   ): void {
     const defaultCooldown = is503 ? this.serviceCooldownMs : this.rateLimitCooldownMs;
-    const cooldownMs = retryDelayMs && retryDelayMs > 0 ? retryDelayMs : defaultCooldown;
     const key = this.getKeyModelCooldownKey(keyIndex, modelName);
+    const failures = (this.keyModelFailureCounts.get(key) ?? 0) + 1;
+    this.keyModelFailureCounts.set(key, failures);
+
+    const threshold = AI_CONFIG.AI_CIRCUIT_BREAKER_FAILURE_THRESHOLD;
+    const circuitCooldown = failures >= threshold
+      ? Math.min(
+          AI_CONFIG.AI_CIRCUIT_BREAKER_MAX_COOLDOWN_MS,
+          defaultCooldown * 2 ** (failures - threshold + 1),
+        )
+      : defaultCooldown;
+    const requestedCooldown = retryDelayMs && retryDelayMs > 0 ? retryDelayMs : 0;
+    const cooldownMs = this.withJitter(Math.max(requestedCooldown, circuitCooldown));
     this.keyModelCooldownUntil.set(key, Date.now() + cooldownMs);
+
+    this.logger.warn(JSON.stringify({
+      event: 'AI_CIRCUIT_BREAKER_COOLDOWN',
+      keyIndex,
+      model: modelName,
+      consecutiveFailures: failures,
+      threshold,
+      state: failures >= threshold ? 'OPEN' : 'COOLDOWN',
+      cooldownMs,
+    }));
+  }
+
+  private withJitter(delayMs: number): number {
+    const ratio = AI_CONFIG.AI_RETRY_JITTER_RATIO;
+    const jitter = (Math.random() * 2 - 1) * ratio;
+    return Math.max(1_000, Math.round(delayMs * (1 + jitter)));
   }
 
   private classifyError(err: unknown): AiErrorClassification {

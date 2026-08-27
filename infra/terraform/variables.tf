@@ -64,9 +64,21 @@ variable "enable_s3_versioning" {
 }
 
 variable "enable_public_s3_delivery" {
-  description = "Permite links S3 permanentes para materiais comprados no prefixo kits/"
+  description = "Permite leitura pública de materiais comprados; mantenha desabilitado ao usar URLs presigned"
   type        = bool
-  default     = true
+  default     = false
+}
+
+variable "table_billing_webhook_inbox" {
+  description = "Tabela durável de eventos recebidos do webhook de billing"
+  type        = string
+  default     = "applin-billing-webhook-inbox-dev"
+}
+
+variable "s3_kit_retention_days" {
+  description = "Dias de retenção dos artefatos de kits"
+  type        = number
+  default     = 30
 }
 
 variable "s3_noncurrent_version_expiration_days" {
@@ -81,16 +93,16 @@ variable "table_leads" {
   default     = "applin-leads-dev"
 }
 
-variable "table_kits" {
-  description = "Nome da tabela de kits de candidatura gerados"
+variable "table_services" {
+  description = "Nome da tabela de serviços gerados"
   type        = string
-  default     = "applin-kits-dev"
+  default     = "applin-services-dev"
 }
 
-variable "table_delivery_failures" {
-  description = "Nome da tabela de falhas de entrega (DLQ) dos kits"
+variable "table_service_delivery_failures" {
+  description = "Nome da tabela de falhas de entrega (DLQ) dos serviços"
   type        = string
-  default     = "applin-delivery-failures-dev"
+  default     = "applin-service-delivery-failures-dev"
 }
 
 variable "enable_stg_bucket" {

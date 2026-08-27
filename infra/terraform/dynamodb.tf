@@ -107,6 +107,47 @@ resource "aws_dynamodb_table" "transactions" {
   }
 }
 
+resource "aws_dynamodb_table" "billing_webhook_inbox" {
+  name         = var.table_billing_webhook_inbox
+  hash_key     = "paymentId"
+  billing_mode = "PAY_PER_REQUEST"
+
+  attribute {
+    name = "paymentId"
+    type = "S"
+  }
+
+  attribute {
+    name = "status"
+    type = "S"
+  }
+
+  attribute {
+    name = "updatedAt"
+    type = "N"
+  }
+
+  global_secondary_index {
+    name            = "StatusIndex"
+    hash_key        = "status"
+    range_key       = "updatedAt"
+    projection_type = "ALL"
+  }
+
+  ttl {
+    attribute_name = "ttl"
+    enabled        = true
+  }
+
+  point_in_time_recovery {
+    enabled = var.enable_dynamodb_pitr
+  }
+
+  server_side_encryption {
+    enabled = true
+  }
+}
+
 resource "aws_dynamodb_table" "leads" {
   name         = var.table_leads
   hash_key     = "email"
@@ -126,13 +167,13 @@ resource "aws_dynamodb_table" "leads" {
   }
 }
 
-resource "aws_dynamodb_table" "kits" {
-  name         = var.table_kits
-  hash_key     = "kitId"
+resource "aws_dynamodb_table" "services" {
+  name         = var.table_services
+  hash_key     = "serviceInstanceId"
   billing_mode = "PAY_PER_REQUEST"
 
   attribute {
-    name = "kitId"
+    name = "serviceInstanceId"
     type = "S"
   }
 
@@ -146,6 +187,11 @@ resource "aws_dynamodb_table" "kits" {
     type = "S"
   }
 
+  attribute {
+    name = "orderId"
+    type = "S"
+  }
+
   global_secondary_index {
     name            = "ResumeIdIndex"
     hash_key        = "resumeId"
@@ -155,6 +201,12 @@ resource "aws_dynamodb_table" "kits" {
   global_secondary_index {
     name            = "UserIndex"
     hash_key        = "userId"
+    projection_type = "ALL"
+  }
+
+  global_secondary_index {
+    name            = "OrderIdIndex"
+    hash_key        = "orderId"
     projection_type = "ALL"
   }
 
@@ -172,8 +224,8 @@ resource "aws_dynamodb_table" "kits" {
   }
 }
 
-resource "aws_dynamodb_table" "delivery_failures" {
-  name         = var.table_delivery_failures
+resource "aws_dynamodb_table" "service_delivery_failures" {
+  name         = var.table_service_delivery_failures
   hash_key     = "id"
   billing_mode = "PAY_PER_REQUEST"
 
@@ -183,13 +235,13 @@ resource "aws_dynamodb_table" "delivery_failures" {
   }
 
   attribute {
-    name = "kitId"
+    name = "serviceInstanceId"
     type = "S"
   }
 
   global_secondary_index {
-    name            = "KitIdIndex"
-    hash_key        = "kitId"
+    name            = "ServiceInstanceIdIndex"
+    hash_key        = "serviceInstanceId"
     projection_type = "ALL"
   }
 

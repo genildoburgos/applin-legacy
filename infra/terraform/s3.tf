@@ -39,7 +39,7 @@ resource "aws_s3_bucket_policy" "cv_bucket_delivery_policy" {
       Effect    = "Allow"
       Principal = "*"
       Action    = "s3:GetObject"
-      Resource  = "${aws_s3_bucket.cv_bucket.arn}/kits/*"
+      Resource  = "${aws_s3_bucket.cv_bucket.arn}/services/*"
     }]
   })
 }
@@ -73,6 +73,19 @@ resource "aws_s3_bucket_lifecycle_configuration" "cv_bucket_lifecycle" {
 
     abort_incomplete_multipart_upload {
       days_after_initiation = 7
+    }
+  }
+
+  rule {
+    id     = "expire-kit-artifacts"
+    status = "Enabled"
+
+    filter {
+      prefix = "services/"
+    }
+
+    expiration {
+      days = var.s3_kit_retention_days
     }
   }
 
@@ -126,7 +139,7 @@ resource "aws_s3_bucket_policy" "cv_bucket_stg_delivery_policy" {
       Effect    = "Allow"
       Principal = "*"
       Action    = "s3:GetObject"
-      Resource  = "${aws_s3_bucket.cv_bucket_stg[0].arn}/kits/*"
+      Resource  = "${aws_s3_bucket.cv_bucket_stg[0].arn}/services/*"
     }]
   })
 }

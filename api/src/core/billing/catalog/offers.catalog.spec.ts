@@ -3,8 +3,8 @@ import { resolveOfferSnapshot } from './offers.catalog';
 
 describe('offers catalog', () => {
   beforeEach(() => {
-    process.env.BILLING_MICRO_SAAS_PRICE = '19';
-    process.env.BILLING_RESUME_PDF_PRICE = '9.90';
+    process.env.BILLING_SERVICE_RESUME_OPTIMIZATION_PRICE_BRL = '19';
+    process.env.BILLING_SERVICE_RESUME_PDF_PRICE_BRL = '9.90';
   });
 
   it('usa resume_complete quando offerId nao e informado', () => {

@@ -137,6 +137,21 @@ describe('MailService', () => {
     );
   });
 
+  it('sends attachments using multipart/mixed without dropping the HTML body', async () => {
+    sendMock.mockResolvedValue({ MessageId: 'msg-attachment' });
+
+    await service.sendEmail({
+      to: 'user@example.com', subject: 'Kit', html: '<p>Arquivos anexados</p>', text: 'Arquivos anexados',
+      attachments: [{ filename: 'resume.pdf', contentType: 'application/pdf', content: Buffer.from('pdf-content') }],
+    });
+
+    const command = sendMock.mock.calls[0][0];
+    const raw = command.RawMessage.Data.toString();
+    expect(raw).toContain('multipart/mixed');
+    expect(raw).toContain('filename="resume.pdf"');
+    expect(raw).toContain(Buffer.from('pdf-content').toString('base64'));
+  });
+
   it('throws internal server error when SES send fails', async () => {
     sendMock.mockRejectedValueOnce(new Error('boom'));
 
@@ -200,5 +215,81 @@ describe('MailService', () => {
 
     expect(monitoringServiceMock.trackEmailFailed).toHaveBeenCalledWith('micro_saas_delivery');
     expect(monitoringServiceMock.trackEmailSent).not.toHaveBeenCalled();
+  });
+
+  describe('Transactional Templates (PT-BR)', () => {
+    it('sends micro saas delivery email with correct PT-BR subject and content', async () => {
+      sendMock.mockResolvedValue({ MessageId: 'msg-delivery' });
+
+      await service.sendMicroSaasDeliveryEmail({
+        to: 'user@example.com',
+        resumeDownloadUrl: 'https://applin.com.br/download/pdf',
+        docxDownloadUrl: 'https://applin.com.br/download/docx',
+        atsReport: {
+          alignmentScore: 85,
+          strengths: ['Experiência relevante'],
+          attentionPoints: ['Falta certificação'],
+          improvements: [{ title: 'Resumo', description: 'Mais focado' }],
+          recommendations: ['Aplicar para vagas seniores'],
+        },
+      });
+
+      expect(sendMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'SendEmailCommand',
+          Message: expect.objectContaining({
+            Subject: {
+              Data: 'Seu currículo otimizado está pronto | Applin',
+              Charset: 'UTF-8',
+            },
+          }),
+        }),
+      );
+    });
+
+    it('sends order created email with correct PT-BR subject', async () => {
+      sendMock.mockResolvedValue({ MessageId: 'msg-order' });
+
+      await service.sendOrderCreatedEmail({
+        to: 'user@example.com',
+        orderId: 'ord_123',
+        orderPageUrl: 'https://applin.com.br/pedido/ord_123',
+      });
+
+      expect(sendMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'SendEmailCommand',
+          Message: expect.objectContaining({
+            Subject: {
+              Data: 'Acesse seu pedido | Applin',
+              Charset: 'UTF-8',
+            },
+          }),
+        }),
+      );
+    });
+
+    it('sends payment confirmation email with correct PT-BR subject', async () => {
+      sendMock.mockResolvedValue({ MessageId: 'msg-payment' });
+
+      await service.sendPaymentConfirmationEmail({
+        to: 'user@example.com',
+        orderId: 'ord_123',
+        orderPageUrl: 'https://applin.com.br/pedido/ord_123',
+        amount: 29.9,
+      });
+
+      expect(sendMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'SendEmailCommand',
+          Message: expect.objectContaining({
+            Subject: {
+              Data: 'Pagamento confirmado — gerando seu currículo | Applin',
+              Charset: 'UTF-8',
+            },
+          }),
+        }),
+      );
+    });
   });
 });

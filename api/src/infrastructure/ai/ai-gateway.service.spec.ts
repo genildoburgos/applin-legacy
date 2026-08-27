@@ -44,6 +44,7 @@ describe('AiGatewayService', () => {
     delete process.env.AI_MODEL_MEDIUM;
     delete process.env.AI_MODEL_LIGHT;
     delete process.env.AI_GENERATION_TEMPERATURE;
+    delete process.env.AI_MAX_CONCURRENT_REQUESTS;
   });
 
   it('uses deterministic temperature by default and accepts an environment override', async () => {
@@ -74,6 +75,25 @@ describe('AiGatewayService', () => {
         generationConfig: expect.objectContaining({ temperature: 0.25 }),
       }),
     );
+  });
+
+  it('reserves different keys for concurrent requests before they start', async () => {
+    process.env.GEMINI_API_KEYS = 'key1,key2';
+    process.env.AI_MODEL_PRIMARY = 'primary';
+    const model = {
+      generateContent: jest.fn().mockResolvedValue({
+        response: { text: () => JSON.stringify({ success: true }) },
+      }),
+    };
+    mockGoogleAI.getGenerativeModel.mockReturnValue(model as any);
+
+    await Promise.all([
+      service.generateJsonFromPrompt('sys', 'first', { operation: 'optimize' }),
+      service.generateJsonFromPrompt('sys', 'second', { operation: 'optimize' }),
+    ]);
+
+    expect(GoogleGenerativeAI).toHaveBeenCalledWith('key1');
+    expect(GoogleGenerativeAI).toHaveBeenCalledWith('key2');
   });
 
   it('should fallback to next key on the same model before rotating model', async () => {
