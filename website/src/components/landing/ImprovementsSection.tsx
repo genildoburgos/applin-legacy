@@ -129,7 +129,7 @@ export default function ImprovementsSection() {
               href={buildCanvasUrl()}
               className="flex items-center gap-2"
             >
-              {t("improvements.cta", { defaultValue: "Testar grátis agora →" })}
+              {t("improvements.cta", { defaultValue: "Criar meu currículo grátis" })}
             </Link>
           </Button>
         </motion.div>

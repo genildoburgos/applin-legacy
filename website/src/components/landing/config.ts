@@ -69,6 +69,7 @@ export interface TestimonialItem {
   photoUrl?: string;
   imageAlt?: string;
   linkedinUrl?: string;
+  result?: string;
 }
 
 // DorSection Content (Seção 3)
@@ -323,7 +324,7 @@ export const reinforcementContent = {
   headline: "Checklist antes de enviar",
   description:
     "Confirme se seu currículo está alinhado à vaga e legível para o robô do RH (ATS). É grátis checar — você só paga para baixar.",
-  ctaLabel: "Testar grátis agora →",
+  ctaLabel: "Criar meu currículo grátis",
   ctaHref: "/canvas",
 };
 
@@ -356,7 +357,7 @@ export const ctaFinalContent = {
   headline: "Teste grátis. Pague só se gostar.",
   description:
     "Cole a vaga, envie seu currículo e veja o resultado antes de qualquer pagamento. Sem cadastro, sem assinatura.",
-  ctaLabel: "Testar grátis agora →",
+  ctaLabel: "Criar meu currículo grátis",
   supportingText:
     `Preview e análise gratuitos. Apenas ${MICRO_SAAS_PRICE_LABEL} para liberar PDF + DOCX no seu e-mail.`,
 };
@@ -530,6 +531,7 @@ export const testimonials: TestimonialItem[] = [
     text: "Eu estava perdida tentando mudar de área, meu currículo antigo não chamava atenção de ninguém. Com o Applin, consegui **mostrar o que eu já sabia fazer de um jeito que a nova área pedia**. Depois de meses travada, finalmente fui chamada pra uma entrevista!",
     imageSrc: "/testimonials/marina-v.jpg",
     imageAlt: "Foto de Mariana V.",
+    result: "Resultado relatado: chamada para entrevista",
   },
   {
     id: "camila-rocha",
@@ -541,6 +543,7 @@ export const testimonials: TestimonialItem[] = [
     imageSrc: "/testimonials/camila-r.webp",
     imageAlt: "Foto de Camila Rocha",
     linkedinUrl: "",
+    result: "Resultado relatado: passou na triagem e recebeu ligação para entrevista",
   },
 ];
 
@@ -550,7 +553,7 @@ export const mainLandingHeroConfig = {
   title: "Seu currículo está sendo eliminado antes de qualquer entrevista",
   headline: "Seu currículo está sendo eliminado antes de qualquer entrevista",
   subtitle: "Descubra o que falta para passar na triagem automática e receba uma versão otimizada com as palavras-chave que o robô do RH procura.",
-  ctaLabel: "Testar grátis agora →",
+  ctaLabel: "Criar meu currículo grátis",
   // ctaHelper: `Análise e preview gratuitos em ~2 min. Download PDF + DOCX opcional por ${MICRO_SAAS_PRICE_LABEL} — pagamento único.`,
   subCta: "Veja sua Nota de Compatibilidade em menos de 2 min. Sem cartão de crédito para testar.",
   secondaryLink: {

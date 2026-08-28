@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { Menu, X, Search, ChevronRight } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
-import { getBlogHubPathForUiLocale } from "@/lib/seo/blog-navigation";
 import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
 import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
@@ -30,7 +29,7 @@ function HeaderCTA({ className, onClick }: { className?: string; onClick?: () =>
   const { t } = useSafeTranslation();
   return (
     <Link
-      href="/"
+      href="/canvas"
       onClick={onClick}
       className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-bold transition-all hover:brightness-110 active:scale-[0.97] ${className ?? ""}`}
       style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
@@ -51,7 +50,6 @@ export default function RootHeader(_props?: RootHeaderProps) {
   const pathname = usePathname();
   const routeLocale: RouteUiLanguage = "pt";
 
-  const blogHref = getBlogHubPathForUiLocale(routeLocale);
   const homeHref = getInstitutionalRoutePath("home", routeLocale);
   const sectionHref = (section: string) => pathname === "/" ? `#${section}` : `/#${section}`;
 
@@ -62,23 +60,16 @@ export default function RootHeader(_props?: RootHeaderProps) {
 
   /* Main horizontal nav (desktop) */
   const navLinks: NavLink[] = [
-    { href: homeHref, label: "Início" },
-    { href: blogHref, label: t("header.blog") },
     { href: sectionHref("como-funciona"), label: t("header.howItWorks") },
     { href: sectionHref("servicos"), label: t("header.pricing") },
-    { href: sectionHref("faq"), label: t("header.faq") },
-    { href: getInstitutionalRoutePath("ajuda", routeLocale), label: t("header.help") },
   ];
 
   /* Drawer sections for mobile (InfoMoney-style sidebar) */
   const drawerSections: { title?: string; links: NavLink[] }[] = [
     {
       links: [
-        { href: homeHref, label: "Início" },
-        { href: blogHref, label: "Blog" },
         { href: sectionHref("como-funciona"), label: "Como funciona" },
         { href: sectionHref("servicos"), label: "Preços" },
-        { href: sectionHref("faq"), label: "Perguntas Frequentes" },
       ],
     },
     {
@@ -150,7 +141,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
               <Suspense
                 fallback={
                   <Link
-                    href="/"
+                    href="/canvas"
                     className="inline-flex items-center rounded-md px-4 py-2 text-sm font-bold"
                     style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
                   >

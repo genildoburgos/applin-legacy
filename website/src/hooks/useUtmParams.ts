@@ -116,7 +116,7 @@ export function useUtmParams() {
     }
 
     const query = params.toString();
-    return query ? `/?${query}` : '/';
+    return query ? `/canvas?${query}` : '/canvas';
   }
 
   return { utmParams, hasUtms, buildCanvasUrl, isReady };

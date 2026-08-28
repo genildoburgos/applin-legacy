@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import InstitutionalLandingClient from "./InstitutionalLandingClient";
 
-const title = "Applin — Soluções digitais para transformar ideias em movimento";
+const title = "Applin — Crie seu currículo profissional para a vaga que você quer";
 const description =
-  "O Applin reúne serviços práticos, tecnologia e inteligência artificial para ajudar pessoas e negócios a avançarem.";
+  "Cole a vaga, envie seu currículo e veja uma versão clara, organizada e direcionada. Teste grátis e pague apenas para baixar PDF e DOCX.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://applin.com.br"),

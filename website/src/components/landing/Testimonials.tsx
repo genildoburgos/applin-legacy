@@ -33,6 +33,7 @@ function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem
   const translatedText = t(`testimonials.${key}.text`, { defaultValue: testimonial.text });
   const translatedRole = t(`testimonials.${key}.role`, { defaultValue: testimonial.role });
   const translatedContext = t(`testimonials.${key}.context`, { defaultValue: testimonial.context });
+  const displayRole = translatedRole || translatedContext;
 
   return (
     <article
@@ -71,15 +72,13 @@ function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem
               </a>
             )}
           </div>
-          {translatedRole && (
+          {displayRole && (
             <p className="mt-1 text-xs font-semibold text-foreground/80">
-              {translatedRole}
+              {displayRole}
             </p>
           )}
-          {translatedContext && (
-            <p className="text-xs font-medium text-primary">
-              {translatedContext}
-            </p>
+          {testimonial.result && (
+            <p className="mt-2 text-xs font-semibold text-primary">{testimonial.result}</p>
           )}
         </div>
       </div>
@@ -122,6 +121,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
   const translatedText = t(`testimonials.${key}.text`, { defaultValue: testimonial.text });
   const translatedRole = t(`testimonials.${key}.role`, { defaultValue: testimonial.role });
   const translatedContext = t(`testimonials.${key}.context`, { defaultValue: testimonial.context });
+  const displayRole = translatedRole || translatedContext;
 
   return (
     <article
@@ -184,15 +184,13 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
               </a>
             )}
           </div>
-          {translatedRole && (
+          {displayRole && (
             <p className="truncate text-xs font-medium text-foreground/80">
-              {translatedRole}
+              {displayRole}
             </p>
           )}
-          {translatedContext && (
-            <p className="truncate text-xs text-muted-foreground">
-              {translatedContext}
-            </p>
+          {testimonial.result && (
+            <p className="mt-1 truncate text-xs font-semibold text-primary">{testimonial.result}</p>
           )}
         </div>
       </div>
@@ -266,10 +264,6 @@ export default function TestimonialsSection({ variant, audienceMode = "default" 
           </p>
         </div>
 
-        {/* Featured Testimonial Card */}
-        <FeaturedTestimonialCard testimonial={featuredTestimonial} />
-
-        {/* Grid remanescente */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {orderedTestimonials.map((testimonial) => (
             <TestimonialCard
@@ -278,6 +272,23 @@ export default function TestimonialsSection({ variant, audienceMode = "default" 
             />
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+export function FounderStorySection() {
+  return (
+    <section className="bg-muted/30 py-16 md:py-20" aria-labelledby="nossa-historia-title">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-8 max-w-2xl text-center">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">Nossa história</p>
+          <h2 id="nossa-historia-title" className="mt-2 text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
+            Por trás do Applin, existe uma experiência real
+          </h2>
+          <p className="mt-3 text-muted-foreground">Conheça por que a ferramenta foi criada.</p>
+        </div>
+        <FeaturedTestimonialCard testimonial={featuredTestimonial} />
       </div>
     </section>
   );

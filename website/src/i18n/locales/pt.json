@@ -5,7 +5,7 @@
     "seeResult": "Ver resultado",
     "faq": "Perguntas Frequentes",
     "freeTemplate": "Template Grátis (Word)",
-    "cta": "Aumentar minhas chances",
+    "cta": "Criar meu currículo grátis",
     "logoSub": "currículos com IA",
     "blog": "Blog",
     "pricing": "Preços",
@@ -438,7 +438,7 @@
     "headline": "Teste grátis.",
     "headlineHighlight": "Pague só se gostar.",
     "description": "Sem cadastro, sem assinatura. Veja o resultado antes de pagar.",
-    "cta": "Testar grátis agora",
+    "cta": "Criar meu currículo grátis",
     "supportingText": "Preview e análise gratuitos. Apenas {{price}} para liberar PDF + DOCX no seu e-mail."
   },
   "faq": {
@@ -1032,7 +1032,7 @@
     "afterBullet3": "Experiência em cuidados de pessoa idosa, com apoio na rotina diária, acompanhamento em compromissos e auxílio na organização de atividades conforme orientações da família.",
     "footnotePrefix": "Nota:",
     "footnoteText": "O Applin não inventa empregos, cursos ou resultados. Ele ajuda a escrever profissionalmente aquilo que você realmente fez.",
-    "cta": "Testar grátis agora →"
+    "cta": "Criar meu currículo grátis"
   },
   "testimonials": {
     "titlePrefix": "Quem adaptou,",
@@ -1078,7 +1078,7 @@
     "titlePrefix": "O que o Applin",
     "titleHighlight": "melhora no seu currículo",
     "subtitle": "O Applin estrutura suas informações reais para criar uma versão clara, objetiva e direcionada para a vaga escolhida.",
-    "cta": "Testar grátis agora →",
+    "cta": "Criar meu currículo grátis",
     "features": {
       "organize": { "title": "Organiza sua experiência", "desc": "Transforma informações soltas em uma trajetória profissional fácil de entender." },
       "write": { "title": "Ajuda a escrever melhor", "desc": "Melhora a forma de apresentar atividades, responsabilidades e conhecimentos sem inventar informações." },
@@ -2129,7 +2129,7 @@
       "Meu texto está claro e profissional?",
       "Estou enviando uma versão específica para esta vaga?"
     ],
-    "cta": "Testar grátis agora",
+    "cta": "Criar meu currículo grátis",
     "ctaDone": "Ver onde meu currículo perde pontos",
     "ctaAllDone": "Ver meu Score ATS grátis",
     "counter": "{{done}} de {{total}} verificados",
