@@ -89,6 +89,68 @@ services:
     mem_limit: 48m
     cpus: 0.15
 
+  postgres:
+    <<: *service-defaults
+    image: ${POSTGRES_IMAGE:-postgres:15}
+    command:
+      - postgres
+      - -c
+      - max_connections=1000
+      - -c
+      - listen_addresses=*
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      <<: *healthcheck
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-app}
+    mem_limit: 512m
+    cpus: 0.5
+
+  redis:
+    <<: *service-defaults
+    image: ${REDIS_IMAGE:-redis:latest}
+    command: [redis-server, --port, "6379", --appendonly, "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, redis-cli, ping]
+    mem_limit: 128m
+    cpus: 0.25
+
+  evolution-api:
+    <<: *service-defaults
+    image: ${EVOLUTION_IMAGE:-evoapicloud/evolution-api:latest}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    expose:
+      - 8080
+    env_file: *env-file
+    volumes:
+      - evolution_instances:/evolution/instances
+    healthcheck:
+      <<: *healthcheck
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:8080,path:'/',timeout:2000},res=>process.exit(res.statusCode<500?0:1));req.on('error',()=>process.exit(1));req.end();"
+    mem_limit: 1024m
+    cpus: 1.0
+
+volumes:
+  evolution_instances:
+  postgres_data:
+  redis_data:
+
 networks:
   internal-net:
     driver: bridge

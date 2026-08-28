@@ -116,3 +116,21 @@ variable "cv_bucket_stg_name" {
   type        = string
   default     = "applin-cvs-private-stg-genildoburgos"
 }
+
+variable "enable_evolution_bucket" {
+  description = "Cria o bucket S3 privado dedicado à mídia da Evolution API"
+  type        = bool
+  default     = true
+}
+
+variable "evolution_bucket_name" {
+  description = "Nome globalmente único do bucket privado de mídia da Evolution API"
+  type        = string
+  default     = "applin-evolution-media-private-dev-genildoburgos"
+}
+
+variable "evolution_media_retention_days" {
+  description = "Dias de retenção da mídia da Evolution API (0 desabilita a expiração)"
+  type        = number
+  default     = 0
+}

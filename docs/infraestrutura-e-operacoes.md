@@ -28,7 +28,7 @@ O ecossistema do Applin é 100% conteinerizado usando Docker. Isso garante que o
 
 ### 1. Topologia do Ambiente
 
-A infraestrutura é definida pelas configurações orquestradas via `docker-compose-dev.yml` no ambiente local de testes e `docker-compose.yml` na produção. Ambos os ambientes possuem cinco serviços isolados interagindo numa rede de ponte fechada (`internal-net`):
+A infraestrutura é definida pelas configurações orquestradas via `docker-compose-dev.yml` no ambiente local de testes e `docker-compose.yml` na produção. Ambos os ambientes possuem serviços isolados interagindo numa rede de ponte fechada (`internal-net`):
 
 | # | Serviço | Imagem | Função |
 |---|---------|--------|--------|
@@ -37,6 +37,9 @@ A infraestrutura é definida pelas configurações orquestradas via `docker-comp
 | 3 | Gotenberg | `gotenberg/gotenberg:8` | Chromium headless para renderização PDF |
 | 4 | Docker Proxy | `tecnativa/docker-socket-proxy:latest` | Proxy readonly do Docker socket |
 | 5 | Cloudflare Tunnel | `cloudflare/cloudflared:latest` | Túnel criptografado (substitui Nginx/SSL) |
+| 6 | PostgreSQL | `postgres:15` | Banco de dados compartilhado (reutilizável por API, n8n, Evolution) |
+| 7 | Redis | `redis:latest` | Cache compartilhado (reutilizável por API, n8n, Evolution) |
+| 8 | Evolution API | `evoapicloud/evolution-api:latest` | API WhatsApp (imagem oficial Evolution) |
 
 #### Detalhes dos Serviços
 
@@ -56,6 +59,70 @@ Os serviços não definem `container_name`, permitindo criar réplicas com `dock
 #### Rede e Isolamento
 
 Todos os serviços se comunicam exclusivamente pela rede bridge interna `internal-net`. A API acessa o Gotenberg via hostname interno (`gotenberg:3000`) e o Docker Proxy via `docker-proxy:2375` (ou `applin-docker-proxy:2375` em produção). Nenhuma porta é exposta publicamente além do túnel Cloudflare.
+
+---
+
+### 1.1 Serviços compartilhados (PostgreSQL e Redis) e Evolution API
+
+O PostgreSQL e o Redis são serviços de infraestrutura **genéricos e compartilhados**, propositalmente nomeados `postgres` e `redis` para serem reutilizados por múltiplos consumidores (a própria API do Applin, um futuro n8n, a Evolution API, etc.). A Evolution API usa a **imagem oficial** (`evoapicloud/evolution-api:latest`), sem recriar sua configuração interna; apenas a orquestração (Compose, rede, volumes e variáveis) foi adaptada ao padrão do Applin.
+
+#### Serviços adicionados
+
+| Serviço | Imagem | Rede | Volume | Exposição |
+|---------|--------|------|--------|-----------|
+| `postgres` | `postgres:15` | `internal-net` | `postgres_data` → `/var/lib/postgresql/data` | interna em produção; `5432:5432` em dev |
+| `redis` | `redis:latest` | `internal-net` | `redis_data` → `/data` | interna em produção; `6379:6379` em dev |
+| `evolution-api` | `evoapicloud/evolution-api:latest` | `internal-net` | `evolution_instances` → `/evolution/instances` | interna (`expose: 8080`) em produção; `8080:8080` em dev |
+
+- `evolution-api` só sobe após `postgres` e `redis` ficarem `service_healthy`.
+- Todos os serviços seguem os anchors `x-service-defaults` (init, restart, logging, `internal-net`) e `x-healthcheck` já usados pelo Applin, com `mem_limit`/`cpus` próprios.
+- Em produção os serviços **não** expõem portas ao host; o acesso externo deve passar pelo Cloudflare Tunnel. Em dev, as portas `5432`, `6379` e `8080` são publicadas para facilitar testes locais.
+
+#### Reutilização por outros consumidores
+
+- **PostgreSQL:** use um banco/schema dedicado por consumidor no mesmo serviço `postgres`. A Evolution API, por exemplo, conecta usando `?schema=evolution`; um n8n pode usar um banco `n8n` próprio.
+- **Redis:** use um índice lógico (`/0`..`/15`) ou um `PREFIX_KEY` por consumidor. A Evolution API usa `redis://redis:6379/6` com prefixo `evolution`.
+
+#### Armazenamento de mídia (S3)
+
+A Evolution API armazena a mídia das mensagens do WhatsApp em um bucket S3 **privado e dedicado**, provisionado via Terraform (`terraform/s3.tf`, recurso `evolution_bucket`). O bucket:
+
+- É sempre privado (public access block total); o acesso ocorre pela própria Evolution via credenciais/URLs presigned, nunca por leitura pública.
+- Usa `BucketOwnerEnforced`, criptografia `AES256` e a mesma flag `enable_s3_versioning` dos demais buckets.
+- Tem lifecycle para abortar uploads multipart incompletos e, opcionalmente, expirar a mídia via `evolution_media_retention_days` (`0` = sem expiração).
+
+Variáveis Terraform relevantes: `enable_evolution_bucket` (default `true`), `evolution_bucket_name` e `evolution_media_retention_days`. Saídas: `evolution_bucket_name` e `evolution_bucket_arn`.
+
+No `.env`, a Evolution consome o bucket pelas variáveis oficiais `S3_*` (`S3_ENABLED`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_ENDPOINT`, `S3_PORT`, `S3_USE_SSL`, `S3_REGION`). Para AWS S3, o endpoint é `s3.<region>.amazonaws.com` com porta `443` e SSL habilitado.
+
+#### Hostnames internos
+
+Os consumidores alcançam as dependências pelos nomes de serviço na `internal-net`:
+
+- PostgreSQL: `postgres:5432`
+- Redis: `redis:6379`
+
+#### Variáveis de ambiente
+
+As variáveis vivem no mesmo `.env` da raiz (carregado via `env_file`), nas seções **Redis**, **PostgreSQL** e **Evolution Api** do `.env.example`. Os nomes das variáveis da Evolution seguem os oficiais; apenas os hosts apontam para os serviços genéricos do Compose.
+
+| Variável | Padrão | Descrição |
+|----------|--------|-----------|
+| `POSTGRES_IMAGE` | `postgres:15` | Imagem do PostgreSQL compartilhado |
+| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `app` / `app` / `change-me-postgres-password` | Credenciais iniciais do PostgreSQL compartilhado |
+| `REDIS_IMAGE` | `redis:latest` | Imagem do Redis compartilhado |
+| `REDIS_URL` | `redis://redis:6379` | URL base do Redis compartilhado |
+| `EVOLUTION_IMAGE` | `evoapicloud/evolution-api:latest` | Imagem da Evolution API |
+| `DATABASE_CONNECTION_URI` | `postgresql://app:...@postgres:5432/app?schema=evolution` | Conexão da Evolution ao PostgreSQL compartilhado |
+| `CACHE_REDIS_URI` | `redis://redis:6379/6` | Conexão da Evolution ao Redis compartilhado |
+| `AUTHENTICATION_API_KEY` | `change-me-evolution-api-key` | API key global da Evolution (trocar em produção) |
+| `SERVER_PORT` | `8080` | Porta interna da Evolution API |
+| `S3_ENABLED` | `true` | Habilita o armazenamento de mídia em S3 |
+| `S3_BUCKET` | `applin-evolution-media-private-dev-genildoburgos` | Bucket dedicado (output `evolution_bucket_name`) |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | — | Credenciais IAM com acesso ao bucket da Evolution |
+| `S3_ENDPOINT` / `S3_PORT` / `S3_USE_SSL` / `S3_REGION` | `s3.us-east-2.amazonaws.com` / `443` / `true` / `us-east-2` | Endpoint AWS S3 |
+
+> **Segurança:** troque `AUTHENTICATION_API_KEY` e `POSTGRES_PASSWORD` por valores fortes antes de qualquer deploy (atualize também a senha embutida em `DATABASE_CONNECTION_URI`). Não versione os valores reais.
 
 ---
 
@@ -109,8 +176,8 @@ CMD ["node", "dist/main"]
 
 | Arquivo | Ambiente | Descrição |
 |---------|----------|-----------|
-| `docker-compose-dev.yml` | Local (Testes) | Builda API, frontend e levanta Gotenberg, Tunnel e Proxy |
-| `docker-compose.yml` | Produção (VPS) | Puxa imagens do Docker Hub (`genildodocker/applin-api` e `genildodocker/applin-front-seo`) |
+| `docker-compose-dev.yml` | Local (Testes) | Builda API, frontend e levanta Gotenberg, Tunnel, Proxy, serviços compartilhados (`postgres`, `redis`) e a Evolution API |
+| `docker-compose.yml` | Produção (VPS) | Puxa imagens do Docker Hub (`genildodocker/applin-api` e `genildodocker/applin-front-seo`), os serviços compartilhados (`postgres`, `redis`) e a Evolution API oficial |
 | `api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
 | Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
