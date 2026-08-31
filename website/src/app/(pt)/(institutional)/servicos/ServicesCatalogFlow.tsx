@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BriefcaseBusiness, FileText, Mail, MessagesSquare, ScrollText, Sparkles } from "lucide-react";
 import { SERVICES, getServicePrice, getServicePriceInCents, type ServiceCard } from "@/components/landing/services-catalog";
 import { formatCurrency } from "@/lib/billing";
 import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
+import { createPublicCheckout, createPublicResume } from "@/lib/public-api";
 
 const SERVICE_ICONS = [Sparkles, FileText, BriefcaseBusiness, Mail, ScrollText, MessagesSquare];
 
@@ -24,6 +25,8 @@ export default function ServicesCatalogFlow() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [addonServiceIds, setAddonServiceIds] = useState<string[]>([]);
+  const [purchaseState, setPurchaseState] = useState<"idle" | "uploading" | "creating_checkout" | "redirecting" | "error">("idle");
+  const [purchaseError, setPurchaseError] = useState<string | null>(null);
   const formRef = useRef<HTMLElement>(null);
   const stepTwoRef = useRef<HTMLElement>(null);
 
@@ -63,24 +66,40 @@ export default function ServicesCatalogFlow() {
     requestAnimationFrame(() => stepTwoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
-  function handlePurchase(event: React.FormEvent<HTMLFormElement>) {
+  async function handlePurchase(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedService) return;
+    if (!selectedService || !resumeFile || purchaseState !== "idle") return;
 
-    const details = [
-      `Nome: ${name}`,
-      `E-mail: ${email}`,
-      phone ? `Telefone: ${phone}` : "",
-      resumeFile ? `Currículo: ${resumeFile.name}` : "Currículo: ainda vou enviar",
-      jobDescription ? "Tenho uma vaga para considerar." : "Sem vaga específica no momento.",
-      addonServiceIds.length > 0
-        ? `Complementos: ${addonServices.filter((service) => addonServiceIds.includes(service.id)).map((service) => service.title).join(", ")}`
-        : "Sem complementos adicionais.",
-      `Total da entrega: ${formatCurrency(totalInCents / 100)}`,
-    ].filter(Boolean).join("\n");
+    setPurchaseError(null);
+    try {
+      setPurchaseState("uploading");
+      const resume = await createPublicResume({ email, file: resumeFile, jobDescription });
+      const serviceIds = [selectedService.id, ...addonServiceIds];
 
-    window.open(getContactUrl(selectedService.title, details), "_blank", "noopener,noreferrer");
+      setPurchaseState("creating_checkout");
+      const checkout = await createPublicCheckout({
+        email,
+        resumeId: resume.resumeId,
+        serviceIds,
+        returnUrl: "/servicos/retorno",
+      });
+
+      window.sessionStorage.setItem("applin_last_order_id", checkout.orderId);
+      setPurchaseState("redirecting");
+      window.location.assign(checkout.initPoint);
+    } catch (error) {
+      setPurchaseState("idle");
+      setPurchaseError(error instanceof Error ? error.message : "Não foi possível iniciar o pagamento.");
+    }
   }
+
+  const purchaseButtonLabel = purchaseState === "uploading"
+    ? "Enviando currículo..."
+    : purchaseState === "creating_checkout"
+      ? "Preparando pagamento..."
+      : purchaseState === "redirecting"
+        ? "Redirecionando..."
+        : "Comprar serviço";
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -155,9 +174,10 @@ export default function ServicesCatalogFlow() {
                 <div className="flex items-center justify-between gap-4"><span>{selectedService.title}</span><strong className="text-slate-900">{getServicePrice(selectedService)}</strong></div>
                 {addonServiceIds.length > 0 && <p className="mt-2 text-xs text-slate-600">+ {addonServiceIds.length} complemento(s)</p>}
                 <div className="mt-3 flex items-center justify-between gap-4 border-t border-slate-200 pt-3 text-base"><strong>Total da entrega</strong><strong className="text-slate-900">{formatCurrency(totalInCents / 100)}</strong></div>
-                <p className="mt-2 text-xs text-slate-500">Pagamento único • Sem assinatura • Atendimento pelo WhatsApp</p>
+                <p className="mt-2 text-xs text-slate-500">Pagamento único • Sem assinatura • Pagamento seguro via Mercado Pago</p>
               </div>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse"><button type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center rounded bg-[#25D366] px-5 py-2 text-sm font-semibold text-white hover:bg-[#20bd5a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2">Comprar serviço</button><button type="button" onClick={() => setStep(1)} className="inline-flex min-h-11 flex-1 items-center justify-center rounded border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2">Voltar</button></div>
+              {purchaseError && <p role="alert" className="mt-5 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{purchaseError}</p>}
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse"><button type="submit" disabled={purchaseState !== "idle"} className="inline-flex min-h-11 flex-1 items-center justify-center rounded bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2">{purchaseButtonLabel}</button><button type="button" onClick={() => setStep(1)} disabled={purchaseState !== "idle"} className="inline-flex min-h-11 flex-1 items-center justify-center rounded border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2">Voltar</button></div>
               <details className="mt-6 border-t border-slate-200 pt-4">
                 <summary className="cursor-pointer text-sm font-medium text-slate-700 hover:text-blue-700">Quer adicionar algo ao seu pedido?</summary>
                 <div className="pt-3">

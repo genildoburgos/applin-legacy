@@ -31,7 +31,7 @@ export class DeliveryService {
   ) {}
 
   async dispatchService(order: ServiceDeliveryOrder): Promise<KitRecord> {
-    const existing = await this.kits.findByOrderId(order.orderId);
+    const existing = await this.kits.findByOrderId(order.orderId, order.serviceId);
     if (existing) {
       if (existing.status === 'COMPLETED') await this.sendDeliveryEmail(order, existing);
       return existing;
@@ -44,7 +44,7 @@ export class DeliveryService {
   }
 
   async enqueueService(order: ServiceDeliveryOrder): Promise<KitRecord> {
-    const existing = await this.kits.findByOrderId(order.orderId);
+    const existing = await this.kits.findByOrderId(order.orderId, order.serviceId);
     if (existing) return existing;
     const kit = await this.kits.createKit({ resumeId: order.resumeId, userId: order.userId, serviceId: order.serviceId, orderId: order.orderId, targetLanguage: order.targetLanguage, jobDescription: order.jobDescription });
     this.logServiceEvent('SERVICE_DELIVERY_ENQUEUED', order, kit.kitId);
@@ -123,7 +123,7 @@ export class DeliveryService {
       candidateName: personalization.candidateName,
       targetRole: personalization.targetRole,
       supportWhatsAppUrl: process.env.SUPPORT_WHATSAPP_URL,
-      idempotencyKey: `service-delivery:${order.orderId}`,
+      idempotencyKey: `service-delivery:${order.orderId}:${order.serviceId}`,
     });
   }
 

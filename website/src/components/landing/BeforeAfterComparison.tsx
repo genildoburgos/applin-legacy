@@ -25,7 +25,7 @@ export default function BeforeAfterComparison() {
   const { t } = useSafeTranslation();
 
   return (
-    <section id="antes-depois" className="py-20 md:py-28 bg-background">
+    <section id="antes-depois" className="py-20 md:py-28 bg-muted/40">
       <div className="container mx-auto max-w-screen-2xl px-4 sm:px-8 lg:px-12">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">

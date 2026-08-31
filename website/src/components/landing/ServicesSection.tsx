@@ -41,7 +41,7 @@ const sliderSettings: Settings = {
 
 export default function ServicesSection() {
   return (
-    <section id="servicos" className="bg-muted/30 py-16 md:py-24">
+    <section id="servicos" className="bg-muted/40 py-16 md:py-24">
       <div className="container mx-auto max-w-screen-2xl px-4 sm:px-8 lg:px-12">
         <div className="grid items-center gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
           <div>

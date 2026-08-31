@@ -1,16 +1,17 @@
 import {
   Body,
+  BadRequestException,
   Controller,
   Headers,
   HttpCode,
+  Get,
+  Param,
   Post,
   Query,
-  Req,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
-import type { Request } from 'express';
 import { BillingService } from './billing.service';
 import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
 
@@ -18,6 +19,13 @@ import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
 @Controller('billing')
 export class BillingController {
   constructor(private readonly billingService: BillingService) {}
+
+  @Get('orders/:orderId')
+  @ApiOperation({ summary: 'Consultar o status de um pedido público' })
+  @ApiResponse({ status: 200, description: 'Status do pedido e da entrega' })
+  async orderStatus(@Param('orderId') orderId: string) {
+    return this.billingService.getTransactionStatus(orderId);
+  }
 
   @Post('public-checkout')
   @ApiOperation({ summary: 'Criar preferência de pagamento no Mercado Pago' })
@@ -40,6 +48,7 @@ export class BillingController {
       },
       offerId: dto.offerCode ?? dto.offerId,
       serviceId: dto.serviceId,
+      serviceIds: dto.serviceIds,
     });
   }
 
@@ -49,7 +58,6 @@ export class BillingController {
   @ApiOperation({ summary: 'Webhook público do Mercado Pago' })
   @ApiResponse({ status: 200, description: 'Webhook recebido' })
   async webhook(
-    @Req() req: Request,
     @Body() body: Record<string, unknown>,
     @Query() query: Record<string, string | string[] | undefined>,
     @Headers('x-signature') xSignature?: string,
@@ -75,6 +83,10 @@ export class BillingController {
       return { received: true, credited: false };
     }
 
+    if (!paymentId) {
+      throw new BadRequestException('Mercado Pago payment notification missing data.id');
+    }
+
     const skipSignatureValidation =
       this.billingService.shouldSkipWebhookSignatureValidation();
     const isValidSignature = skipSignatureValidation
@@ -89,7 +101,6 @@ export class BillingController {
       throw new UnauthorizedException('Invalid Mercado Pago webhook signature');
     }
 
-    void req;
     await this.billingService.enqueueWebhookNotification({
       type,
       data: { id: paymentId },

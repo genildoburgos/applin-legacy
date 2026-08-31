@@ -11,6 +11,9 @@ import HeroSection from "@/components/landing/HeroSection";
 import ComoFuncionaSection from "@/components/landing/ComoFuncionaSection";
 import ServicesSection from "@/components/landing/ServicesSection";
 import TestimonialsSection, { FounderStorySection } from "@/components/landing/Testimonials";
+import CtaBreakSection from "@/components/landing/CtaBreakSection";
+import TrustSection from "@/components/landing/TrustSection";
+import BlogPreviewSection from "@/components/landing/BlogPreviewSection";
 import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 import type { FaqItem } from "@/components/landing/FaqSection";
 
@@ -108,9 +111,12 @@ export default function InstitutionalLandingClient() {
         {/* <ImprovementsSection /> */}
         <BeforeAfterComparison />
         <TestimonialsSection audienceMode="worker-first" />
+        <CtaBreakSection landingVersion="institutional_phase_1" />
         <FounderStorySection />
+        <TrustSection />
+        <BlogPreviewSection />
         <FaqSection questions={INSTITUTIONAL_FAQ} />
-        <section className="bg-background px-4 pb-16" aria-label="Suporte pré-venda">
+        {/* <section className="bg-background px-4 pb-16" aria-label="Suporte pré-venda">
           <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-card px-6 py-5 text-center shadow-sm sm:flex-row sm:text-left">
             <div>
               <h2 className="font-bold text-foreground">Ainda ficou com alguma dúvida?</h2>
@@ -125,7 +131,7 @@ export default function InstitutionalLandingClient() {
               Falar no WhatsApp
             </a>
           </div>
-        </section>
+        </section> */}
       </main>
 
       <Footer />

@@ -225,7 +225,7 @@ export default function TestimonialsSection({ variant, audienceMode = "default" 
 
 export function FounderStorySection() {
   return (
-    <section className="bg-muted/30 py-16 md:py-20" aria-labelledby="nossa-historia-title">
+    <section className="bg-muted/40 py-16 md:py-20" aria-labelledby="nossa-historia-title">
       <div className="mx-auto max-w-6xl px-4 sm:px-8 lg:px-12">
         <div className="mx-auto mb-8 max-w-2xl text-center">
           <h2 id="nossa-historia-title" className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">

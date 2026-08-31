@@ -236,13 +236,13 @@ export class KitRepository {
       }),
     );
   }
-  async findByOrderId(orderId: string): Promise<KitRecord | null> {
+  async findByOrderId(orderId: string, serviceId?: PlanId): Promise<KitRecord | null> {
     let result;
     try {
       result = await this.client.send(new QueryCommand({
         TableName: this.table, IndexName: 'OrderIdIndex',
         KeyConditionExpression: 'orderId = :orderId',
-        ExpressionAttributeValues: { ':orderId': orderId }, Limit: 1,
+        ExpressionAttributeValues: { ':orderId': orderId },
       }));
     } catch (error: unknown) {
       // Compatibility fallback while the OrderIdIndex is being deployed.
@@ -252,10 +252,11 @@ export class KitRepository {
       if (!missingIndex) throw error;
       result = await this.client.send(new ScanCommand({
         TableName: this.table, FilterExpression: 'orderId = :orderId',
-        ExpressionAttributeValues: { ':orderId': orderId }, Limit: 1,
+        ExpressionAttributeValues: { ':orderId': orderId },
       }));
     }
-    return ((result.Items as KitRecord[] | undefined) ?? [])[0] ?? null;
+    const kits = (result.Items as KitRecord[] | undefined) ?? [];
+    return kits.find((kit) => !serviceId || kit.serviceId === serviceId) ?? null;
   }
   async scanProcessingKits(cutoff: number): Promise<KitRecord[]> {
     const result = await this.client.send(new ScanCommand({
