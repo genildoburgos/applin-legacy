@@ -3,11 +3,11 @@
 import Footer from "@/components/layout/Footer";
 import RootHeader from "@/components/layout/RootHeader";
 import BeforeAfterComparison from "@/components/landing/BeforeAfterComparison";
-import AudienceSection from "@/components/landing/AudienceSection";
-import DorSection from "@/components/landing/DorSection";
+// import AudienceSection from "@/components/landing/AudienceSection";
+// import DorSection from "@/components/landing/DorSection";
 import FaqSection from "@/components/landing/FaqSection";
 import HeroSection from "@/components/landing/HeroSection";
-import ImprovementsSection from "@/components/landing/ImprovementsSection";
+// import ImprovementsSection from "@/components/landing/ImprovementsSection";
 import ComoFuncionaSection from "@/components/landing/ComoFuncionaSection";
 import ServicesSection from "@/components/landing/ServicesSection";
 import TestimonialsSection, { FounderStorySection } from "@/components/landing/Testimonials";
@@ -97,21 +97,21 @@ export default function InstitutionalLandingClient() {
           ctaLabel="Criar meu currículo grátis"
           secondaryLink={{ label: "Como funciona", href: "#como-funciona" }}
           showBadge={false}
-          backgroundImage="/images/successful_candidate.jpg"
+          backgroundImage="/images/landing/candidates/hero-grupo-profissoes-01.webp"
           centered
         />
 
-        <ComoFuncionaSection />
         <ServicesSection />
-        <AudienceSection />
-        <DorSection />
-        <ImprovementsSection />
+        <ComoFuncionaSection />
+        {/* <AudienceSection /> */}
+        {/* <DorSection /> */}
+        {/* <ImprovementsSection /> */}
         <BeforeAfterComparison />
         <TestimonialsSection audienceMode="worker-first" />
         <FounderStorySection />
         <FaqSection questions={INSTITUTIONAL_FAQ} />
         <section className="bg-background px-4 pb-16" aria-label="Suporte pré-venda">
-          <div className="mx-auto flex max-w-3xl flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-card px-6 py-5 text-center shadow-sm sm:flex-row sm:text-left">
+          <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-card px-6 py-5 text-center shadow-sm sm:flex-row sm:text-left">
             <div>
               <h2 className="font-bold text-foreground">Ainda ficou com alguma dúvida?</h2>
               <p className="mt-1 text-sm text-muted-foreground">Fale com uma pessoa antes de começar.</p>

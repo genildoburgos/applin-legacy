@@ -1,8 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { useUtmParams } from '@/hooks/useUtmParams';
+import Image from "next/image";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
 const containerVariants = {
@@ -24,78 +22,59 @@ const itemVariants: import("framer-motion").Variants = {
 };
 
 export default function BeforeAfterComparison() {
-  const { buildCanvasUrl } = useUtmParams();
   const { t } = useSafeTranslation();
 
   return (
     <section id="antes-depois" className="py-20 md:py-28 bg-background">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto max-w-screen-2xl px-4 sm:px-8 lg:px-12">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-            {t('beforeAfter.titlePrefix')}{' '}
-            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t('beforeAfter.titleHighlight')}</span>
+            Antes e depois
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            {t('beforeAfter.subtitle')}
-          </p>
         </div>
         <motion.div
           variants={containerVariants}
           initial={false}
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
-          className="mx-auto mb-12 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2"
+          className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-4 md:grid-cols-[1fr_auto_1.35fr] md:gap-6"
         >
-          <div className="relative h-full rounded-2xl border border-border bg-card p-8 text-left shadow-(--shadow-soft)">
-            <div className="flex items-start justify-between gap-4 mb-6">
-              <div className="text-xs font-bold tracking-[0.05em] text-muted-foreground/70 uppercase">
-                {t('beforeAfter.beforeLabel')}
-              </div>
+          <motion.div variants={itemVariants} className="overflow-hidden rounded-lg border border-border bg-card text-left">
+            <Image
+              src="/images/landing/candidates/hero-curriculo-03.webp"
+              alt="Pessoa organizando informações profissionais em um notebook"
+              width={1200}
+              height={800}
+              className="h-40 w-full object-cover md:h-44"
+              loading="lazy"
+            />
+            <div className="p-6 md:p-8">
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.05em] text-muted-foreground">Antes</p>
+            <p className="text-base leading-relaxed text-foreground/80 md:text-lg">
+              “{t('beforeAfter.beforeBullet1')}”
+            </p>
             </div>
-            <ul className="space-y-6">
-              <motion.li variants={itemVariants} className="text-sm leading-relaxed text-foreground/80 md:text-base">
-                &quot;{t('beforeAfter.beforeBullet1')}&quot;
-              </motion.li>
-              <motion.li variants={itemVariants} className="text-sm leading-relaxed text-foreground/80 md:text-base">
-                &quot;{t('beforeAfter.beforeBullet2')}&quot;
-              </motion.li>
-              <motion.li variants={itemVariants} className="text-sm leading-relaxed text-foreground/80 md:text-base">
-                &quot;{t('beforeAfter.beforeBullet3')}&quot;
-              </motion.li>
-            </ul>
-          </div>
-          <div className="relative h-full overflow-hidden rounded-2xl border border-primary/30 bg-card p-8 text-left">
-            <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-accent-cyan/10 blur-xl" />
-            <div className="relative z-10">
-              <div className="flex items-start justify-between gap-4 mb-6">
-                <div className="text-xs font-bold tracking-[0.05em] text-primary uppercase">
-                  {t('beforeAfter.afterLabel')}
-                </div>
-              </div>
-              <ul className="space-y-6">
-                <motion.li variants={itemVariants} className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
-                  &quot;{t('beforeAfter.afterBullet1')}&quot;
-                </motion.li>
-                <motion.li variants={itemVariants} className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
-                  &quot;{t('beforeAfter.afterBullet2')}&quot;
-                </motion.li>
-                <motion.li variants={itemVariants} className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
-                  &quot;{t('beforeAfter.afterBullet3')}&quot;
-                </motion.li>
-              </ul>
+          </motion.div>
+
+          <div className="flex items-center justify-center text-xl text-muted-foreground md:px-1">→</div>
+
+          <motion.div variants={itemVariants} className="overflow-hidden rounded-lg border border-border bg-muted/30 text-left">
+            <Image
+              src="/images/landing/candidates/profissional-eletricista-01.webp"
+              alt="Eletricista trabalhando em um painel elétrico"
+              width={1200}
+              height={800}
+              className="h-40 w-full object-cover md:h-44"
+              loading="lazy"
+            />
+            <div className="p-6 md:p-8">
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.05em] text-muted-foreground">Depois</p>
+            <p className="text-base font-semibold leading-relaxed text-foreground md:text-lg">
+              “{t('beforeAfter.afterBullet1')}”
+            </p>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm italic text-muted-foreground">
-            <strong>{t('beforeAfter.footnotePrefix')}</strong>{t('beforeAfter.footnoteText')}
-          </p>
-        </div>
-        <div className="mt-10 flex justify-center">
-          <Button asChild variant="brand" size="lg" className="h-12 px-8 font-semibold">
-            <Link href={buildCanvasUrl()}>{t('beforeAfter.cta')}</Link>
-          </Button>
-        </div>
       </div>
     </section>
   );

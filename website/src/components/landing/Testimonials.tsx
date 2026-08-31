@@ -5,24 +5,6 @@ import { Star } from "lucide-react";
 import { testimonials, featuredTestimonial, type TestimonialItem } from "./config";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
-function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-      <rect x="2" y="9" width="4" height="12" />
-      <circle cx="4" cy="4" r="2" />
-    </svg>
-  );
-}
-
 function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
   const [imageLoadFailed, setImageLoadFailed] = useState(false);
   const imageUrl = testimonial.photoUrl || testimonial.imageSrc;
@@ -60,17 +42,6 @@ function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem
         <div className="mt-4 w-full">
           <div className="flex items-center justify-center gap-1.5">
             <h3 className="text-lg font-bold text-foreground">{testimonial.name}</h3>
-            {testimonial.linkedinUrl && (
-              <a
-                href={testimonial.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-[#0a66c2] transition-colors shrink-0"
-                aria-label={`LinkedIn de ${testimonial.name}`}
-              >
-                <LinkedinIcon className="h-4 w-4" />
-              </a>
-            )}
           </div>
           {displayRole && (
             <p className="mt-1 text-xs font-semibold text-foreground/80">
@@ -78,7 +49,7 @@ function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem
             </p>
           )}
           {testimonial.result && (
-            <p className="mt-2 text-xs font-semibold text-primary">{testimonial.result}</p>
+            <p className="mt-2 text-xs font-semibold text-foreground">{testimonial.result}</p>
           )}
         </div>
       </div>
@@ -89,7 +60,7 @@ function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem
           {Array.from({ length: 5 }).map((_, index) => (
             <Star
               key={index}
-              className="h-5 w-5 fill-amber-400/70 text-amber-400/70"
+              className="h-5 w-5 fill-muted-foreground/50 text-muted-foreground/70"
               aria-hidden="true"
             />
           ))}
@@ -98,7 +69,7 @@ function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem
         <p className="text-center md:text-left text-base md:text-lg leading-relaxed text-foreground/90 italic font-medium">
           &ldquo;{translatedText.split(/(\*\*.*?\*\*)/g).map((part, i) =>
             part.startsWith("**") && part.endsWith("**") ? (
-              <strong key={i} className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent font-bold">
+              <strong key={i} className="font-bold text-foreground">
                 {part.slice(2, -2)}
               </strong>
             ) : (
@@ -125,24 +96,15 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
 
   return (
     <article
-      className="group relative flex h-[300px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm"
+      className="group border-b border-border/70 px-2 py-8 last:border-b-0 md:px-6"
       aria-label={`Depoimento de ${testimonial.name}`}
     >
-      <div className="relative z-10">
-        <div className="mb-4 flex gap-1" aria-label="Avaliacao de 5 estrelas">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <Star
-              key={index}
-              className="h-4 w-4 fill-amber-400/70 text-amber-400/70"
-              aria-hidden="true"
-            />
-          ))}
-        </div>
-
-        <p className="text-sm leading-relaxed text-foreground/90">
-          &ldquo;{translatedText.split(/(\*\*.*?\*\*)/g).map((part, i) =>
+      <div className="relative z-10 grid gap-5 md:grid-cols-[minmax(0,1fr)_220px] md:items-center md:gap-10">
+        <p className="text-base leading-relaxed text-foreground/90 md:text-lg">
+          <span className="mr-1 text-3xl leading-none text-muted-foreground/50">“</span>
+          {translatedText.split(/(\*\*.*?\*\*)/g).map((part, i) =>
             part.startsWith("**") && part.endsWith("**") ? (
-              <strong key={i} className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent font-bold">
+              <strong key={i} className="font-bold text-foreground">
                 {part.slice(2, -2)}
               </strong>
             ) : (
@@ -150,48 +112,35 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
             )
           )}&rdquo;
         </p>
-      </div>
 
-      <div className="relative z-10 mt-6 flex items-center gap-3 border-t border-border/50 pt-5">
-        {shouldShowImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={imageUrl}
-            alt={testimonial.imageAlt ?? `Foto de ${testimonial.name}`}
-            className="h-14 w-14 shrink-0 rounded-full object-cover"
-            loading="lazy"
-            decoding="async"
-            onError={() => setImageLoadFailed(true)}
-          />
-        ) : (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-muted text-base font-bold text-foreground ring-1 ring-border shadow-sm">
-            {testimonial.initials}
-          </div>
-        )}
+        <div className="flex items-center gap-3">
+          {shouldShowImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={imageUrl}
+              alt={testimonial.imageAlt ?? `Foto de ${testimonial.name}`}
+              className="h-14 w-14 shrink-0 rounded-full object-cover"
+              loading="lazy"
+              decoding="async"
+              onError={() => setImageLoadFailed(true)}
+            />
+          ) : (
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-muted text-base font-bold text-foreground ring-1 ring-border shadow-sm">
+              {testimonial.initials}
+            </div>
+          )}
 
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
+          <div className="min-w-0">
             <h3 className="text-sm font-bold text-foreground">{testimonial.name}</h3>
-            {testimonial.linkedinUrl && (
-              <a
-                href={testimonial.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-[#0a66c2] transition-colors shrink-0"
-                aria-label={`LinkedIn de ${testimonial.name}`}
-              >
-                <LinkedinIcon className="h-3.5 w-3.5" />
-              </a>
+            {displayRole && (
+              <p className="truncate text-xs font-medium text-foreground/80">
+                {displayRole}
+              </p>
+            )}
+            {testimonial.result && (
+              <p className="mt-1 text-xs font-semibold text-foreground">{testimonial.result}</p>
             )}
           </div>
-          {displayRole && (
-            <p className="truncate text-xs font-medium text-foreground/80">
-              {displayRole}
-            </p>
-          )}
-          {testimonial.result && (
-            <p className="mt-1 truncate text-xs font-semibold text-primary">{testimonial.result}</p>
-          )}
         </div>
       </div>
     </article>
@@ -204,8 +153,6 @@ interface TestimonialsSectionProps {
 }
 
 export default function TestimonialsSection({ variant, audienceMode = "default" }: TestimonialsSectionProps = {}) {
-  const { t } = useSafeTranslation();
-
   const orderedTestimonials = useMemo(() => {
     if (variant === 'junior' || variant === 'tech' || variant === 'ingles') {
       // Priorizar perfis tech / vagas globais
@@ -253,24 +200,23 @@ export default function TestimonialsSection({ variant, audienceMode = "default" 
 
   return (
     <section id="depoimentos" className="py-20 md:py-28 bg-background">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-screen-2xl px-4 sm:px-8 lg:px-12">
         <div className="mx-auto mb-16 max-w-2xl text-center">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-            {t('testimonials.titlePrefix')}{' '}
-            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t('testimonials.titleHighlight')}</span>
+            Depoimentos
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            {t('testimonials.subtitle')}
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {orderedTestimonials.map((testimonial) => (
+        <div className="mx-auto max-w-6xl">
+          {['mariana-v', 'camila-rocha', 'dimas-casemiro']
+            .map((id) => orderedTestimonials.find((testimonial) => testimonial.id === id))
+            .filter((testimonial): testimonial is TestimonialItem => Boolean(testimonial))
+            .map((testimonial) => (
             <TestimonialCard
               key={testimonial.id}
               testimonial={testimonial}
             />
-          ))}
+            ))}
         </div>
       </div>
     </section>
@@ -280,13 +226,11 @@ export default function TestimonialsSection({ variant, audienceMode = "default" 
 export function FounderStorySection() {
   return (
     <section className="bg-muted/30 py-16 md:py-20" aria-labelledby="nossa-historia-title">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-8 lg:px-12">
         <div className="mx-auto mb-8 max-w-2xl text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">Nossa história</p>
-          <h2 id="nossa-historia-title" className="mt-2 text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
-            Por trás do Applin, existe uma experiência real
+          <h2 id="nossa-historia-title" className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
+            Nossa história
           </h2>
-          <p className="mt-3 text-muted-foreground">Conheça por que a ferramenta foi criada.</p>
         </div>
         <FeaturedTestimonialCard testimonial={featuredTestimonial} />
       </div>

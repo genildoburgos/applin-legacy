@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
-import { useUtmParams } from "@/hooks/useUtmParams";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
 interface HeroSectionProps {
@@ -34,7 +33,6 @@ export default function HeroSection({
   centered = false,
   showBadge = true,
 }: HeroSectionProps) {
-  const { buildCanvasUrl } = useUtmParams();
   const { t } = useSafeTranslation();
   const hasBackgroundImage = Boolean(backgroundImage);
   const isCentered = centered || hasBackgroundImage;
@@ -55,7 +53,7 @@ export default function HeroSection({
       {hasBackgroundImage && <div className="absolute inset-0 bg-black/55" />}
       <div className={`pointer-events-none absolute inset-0 hero-grid ${hasBackgroundImage ? "opacity-[0.08]" : "opacity-[0.04]"}`} />
 
-      <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="container relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-8 lg:px-12">
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
@@ -82,7 +80,7 @@ export default function HeroSection({
               size="lg"
               className="h-12 min-w-56 bg-[#fbbd08] px-6 text-sm font-bold text-[#071427] transition-all hover:bg-[#f6b600] hover:brightness-100"
             >
-              <Link href={buildCanvasUrl()} onClick={handlePrimaryCtaClick}>
+              <Link href="/servicos" onClick={handlePrimaryCtaClick}>
                 {ctaLabel || "Criar meu currículo grátis"}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>

@@ -325,7 +325,7 @@ export const reinforcementContent = {
   description:
     "Confirme se seu currículo está alinhado à vaga e legível para o robô do RH (ATS). É grátis checar — você só paga para baixar.",
   ctaLabel: "Criar meu currículo grátis",
-  ctaHref: "/canvas",
+  ctaHref: "/servicos",
 };
 
 export const reinforcementChecklist: ChecklistItem[] = [

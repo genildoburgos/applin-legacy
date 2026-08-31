@@ -29,7 +29,7 @@ function HeaderCTA({ className, onClick }: { className?: string; onClick?: () =>
   const { t } = useSafeTranslation();
   return (
     <Link
-      href="/canvas"
+      href="/servicos"
       onClick={onClick}
       className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-bold transition-all hover:brightness-110 active:scale-[0.97] ${className ?? ""}`}
       style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
@@ -141,7 +141,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
               <Suspense
                 fallback={
                   <Link
-                    href="/canvas"
+                    href="/servicos"
                     className="inline-flex items-center rounded-md px-4 py-2 text-sm font-bold"
                     style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
                   >
@@ -227,7 +227,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
             <Suspense
               fallback={
                 <Link
-                    href="/"
+                  href="/servicos"
                   className="flex w-full items-center justify-center rounded-md py-3 text-sm font-bold"
                   style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
                 >

@@ -4,9 +4,9 @@ import { LayoutGrid, Timer, ScanSearch, ShieldCheck, BriefcaseBusiness } from "l
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { useUtmParams } from "@/hooks/useUtmParams";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { motion, Variants } from "framer-motion";
+import LandingCardsSlider from "./LandingCardsSlider";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -19,7 +19,6 @@ const itemVariants: Variants = {
 };
 
 export default function ImprovementsSection() {
-  const { buildCanvasUrl } = useUtmParams();
   const { t } = useSafeTranslation();
 
   const improvements = [
@@ -27,89 +26,67 @@ export default function ImprovementsSection() {
       icon: LayoutGrid,
       title: t("improvements.features.organize.title"),
       description: t("improvements.features.organize.desc"),
-      iconBg: "bg-blue-500/10 dark:bg-blue-500/20 border-blue-500/20 text-blue-600 dark:text-blue-400 group-hover:bg-blue-500/15 group-hover:border-blue-500/40",
+      iconBg: "bg-muted border-border text-muted-foreground",
     },
     {
       icon: BriefcaseBusiness,
       title: t("improvements.features.write.title"),
       description: t("improvements.features.write.desc"),
-      iconBg: "bg-amber-500/15 dark:bg-amber-500/25 border-amber-500/30 text-amber-600 dark:text-amber-500 group-hover:bg-amber-500/20 group-hover:border-amber-500/50",
+      iconBg: "bg-muted border-border text-muted-foreground",
     },
     {
       icon: Timer,
       title: t("improvements.features.adapt.title"),
       description: t("improvements.features.adapt.desc"),
-      iconBg: "bg-indigo-500/10 dark:bg-indigo-500/20 border-indigo-500/20 text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-500/15 group-hover:border-indigo-500/40",
+      iconBg: "bg-muted border-border text-muted-foreground",
     },
     {
       icon: ScanSearch,
       title: t("improvements.features.presentation.title"),
       description: t("improvements.features.presentation.desc"),
-      iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20 border-emerald-500/20 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/15 group-hover:border-emerald-500/40",
+      iconBg: "bg-muted border-border text-muted-foreground",
     },
     {
       icon: ShieldCheck,
       title: t("improvements.features.compatibility.title"),
       description: t("improvements.features.compatibility.desc"),
-      iconBg: "bg-purple-500/10 dark:bg-purple-500/20 border-purple-500/20 text-purple-600 dark:text-purple-400 group-hover:bg-purple-500/15 group-hover:border-purple-500/40",
+      iconBg: "bg-muted border-border text-muted-foreground",
     },
   ];
 
   return (
     <section id="melhorias" className="py-20 md:py-28 bg-background">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Cabeçalho padronizado com gradiente amarelo */}
+      <div className="container mx-auto max-w-screen-2xl px-4 sm:px-8 lg:px-12">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-            {t("improvements.titlePrefix")}{" "}
-            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
-              {t("improvements.titleHighlight")}
-            </span>
+            O que melhora
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            {t("improvements.subtitle")}
-          </p>
         </div>
 
-        {/* Grid de Diferenciais animado - layout centralizado para linhas incompletas */}
         <motion.div
-          className="grid gap-6 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-5 max-w-7xl mx-auto"
           variants={containerVariants}
           initial={false}
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
         >
-          {improvements.map((feature, index) => {
-            const IconComponent = feature.icon;
-            return (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                whileHover={{ y: -4 }}
-                className={`flex flex-col h-full col-span-1 sm:col-span-2 lg:col-span-2 xl:col-span-1 ${
-                  index === 3 ? "lg:col-start-2 xl:col-start-auto" : ""
-                } ${index === 4 ? "sm:col-start-2 lg:col-start-auto" : ""}`}
-              >
-                <Card className="h-full rounded-2xl border border-border/80 bg-card/60 shadow-sm transition-all duration-300 group flex flex-col justify-between p-6 relative overflow-hidden hover:border-brand/30 hover:shadow-md">
-                  <div className="flex flex-col h-full justify-between">
-                    <div>
-                      {/* Icon wrapper personalizado com as cores diferenciadas */}
+          <LandingCardsSlider ariaLabel="Melhorias proporcionadas pelo Applin">
+            {improvements.map((feature, index) => {
+              const IconComponent = feature.icon;
+              return (
+                <div key={index} className="px-1.5 py-1 md:px-2">
+                  <motion.div variants={itemVariants} whileHover={{ y: -4 }} className="flex h-full flex-col">
+                    <Card className="flex h-full min-h-[300px] flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card/60 p-6 shadow-sm transition-all duration-300 hover:border-brand/30 hover:shadow-md">
                       <div className={`mb-5 flex size-11 items-center justify-center rounded-xl border transition-all duration-300 ${feature.iconBg}`}>
                         <IconComponent className="size-5 shrink-0" />
                       </div>
-                      <h3 className="text-lg font-bold tracking-tight text-foreground">
-                        {feature.title}
-                      </h3>
-                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        {feature.description}
-                      </p>
-                    </div>
-
-                  </div>
-                </Card>
-              </motion.div>
-            );
-          })}
+                      <h3 className="text-lg font-bold tracking-tight text-foreground">{feature.title}</h3>
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{feature.description}</p>
+                    </Card>
+                  </motion.div>
+                </div>
+              );
+            })}
+          </LandingCardsSlider>
         </motion.div>
 
         {/* CTA final padronizado */}
@@ -126,7 +103,7 @@ export default function ImprovementsSection() {
             className="h-12 px-8 text-base font-semibold group"
           >
             <Link
-              href={buildCanvasUrl()}
+              href="/servicos"
               className="flex items-center gap-2"
             >
               {t("improvements.cta", { defaultValue: "Criar meu currículo grátis" })}
