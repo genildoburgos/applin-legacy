@@ -29,12 +29,14 @@ const CONFIGURED_PRICES: Record<string, string | undefined> = {
 };
 
 export function getServicePrice(service: ServiceCard): string {
+  return formatCurrency(getServicePriceInCents(service) / 100);
+}
+
+export function getServicePriceInCents(service: ServiceCard): number {
   const configuredPrice = Number(CONFIGURED_PRICES[service.id]);
-  const priceInCents = Number.isFinite(configuredPrice) && configuredPrice > 0
+  return Number.isFinite(configuredPrice) && configuredPrice > 0
     ? Math.round(configuredPrice * 100)
     : service.priceInCents;
-
-  return formatCurrency(priceInCents / 100);
 }
 
 export interface KitOption {

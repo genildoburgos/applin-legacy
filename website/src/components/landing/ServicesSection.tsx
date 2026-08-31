@@ -52,7 +52,7 @@ export default function ServicesSection() {
 
           <div className="relative min-w-0 pb-16 md:pb-0">
             <Slider {...sliderSettings}>
-              {SERVICES.map((service) => (
+              {SERVICES.map((service, index) => (
                 <div key={service.id} className="px-1.5 py-1 md:px-2">
                   <Link
                     href="/servicos"
@@ -60,7 +60,9 @@ export default function ServicesSection() {
                     className="block h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
                   <article className="flex min-h-[340px] flex-col rounded-lg border border-border bg-card p-6 shadow-sm transition-shadow hover:shadow-md">
-                    <h3 className="line-clamp-2 min-h-12 text-base font-semibold leading-snug text-foreground">{service.title}</h3>
+                    <h3 className="line-clamp-2 min-h-12 text-base font-semibold leading-snug text-foreground">
+                      {String(index + 1).padStart(2, "0")}. {service.title}
+                    </h3>
                     {service.imageSrc && (
                       <Image
                         src={service.imageSrc}

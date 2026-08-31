@@ -1,12 +1,12 @@
-import EditorialFooter from "@/components/editorial/EditorialFooter";
-import EditorialHeader from "@/components/editorial/EditorialHeader";
+import Footer from "@/components/layout/Footer";
+import RootHeader from "@/components/layout/RootHeader";
 
 export default function EditorialLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="editorial flex min-h-screen flex-col bg-[var(--editorial-bg)] text-[var(--editorial-body-text)]">
-      <EditorialHeader />
+      <RootHeader variant="blog" />
       <main className="flex-1">{children}</main>
-      <EditorialFooter />
+      <Footer />
     </div>
   );
 }
