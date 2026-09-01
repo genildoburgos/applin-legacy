@@ -59,7 +59,17 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          source: docker-compose.yml,.env.infrastructure
+          source: docker-compose.yml
+          target: /opt/applin
+          overwrite: true
+
+      - name: Upload infrastructure image pins
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: .env.infrastructure
           target: /opt/applin
           overwrite: true
 
@@ -69,38 +79,87 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          debug: true
           script: |
             set -eu
             cd /opt/applin
 
-            test -f .env
-            test -f docker-compose.yml
-            test -f .env.infrastructure
+            for required_file in .env docker-compose.yml .env.infrastructure; do
+              if [ ! -f "${required_file}" ]; then
+                echo "Arquivo obrigatório ausente: ${required_file}" >&2
+                exit 1
+              fi
+            done
 
-            compose='docker compose --env-file .env --env-file .env.infrastructure'
-            ${compose} config --quiet
+            compose() {
+              docker compose --env-file .env --env-file .env.infrastructure "$@"
+            }
+
+            echo '==> Validando Compose efetivo'
+            if ! compose config --quiet; then
+              echo 'Falha em docker compose config' >&2
+              compose config || true
+              exit 1
+            fi
 
             # PostgreSQL e Redis são stateful: não fazer pull nem recreate nesta pipeline.
             for dependency in postgres redis; do
-              container_id="$(${compose} ps -q "${dependency}")"
-              test -n "${container_id}"
-              test "$(docker inspect --format '{{.State.Status}}' "${container_id}")" = running
+              container_id="$(compose ps -q "${dependency}")"
+              if [ -z "${container_id}" ]; then
+                echo "Container da dependência ausente: ${dependency}" >&2
+                compose ps || true
+                exit 1
+              fi
+              state="$(docker inspect --format '{{.State.Status}}' "${container_id}")"
+              if [ "${state}" != running ]; then
+                echo "Dependência ${dependency} não está running: ${state}" >&2
+                docker inspect --format '{{json .State}}' "${container_id}" || true
+                exit 1
+              fi
             done
 
             services="gotenberg docker-proxy tunnel evolution-api n8n-main n8n-work"
-            ${compose} pull ${services}
-            ${compose} up -d --no-deps --wait --wait-timeout 120 ${services}
+            echo "==> Atualizando imagens: ${services}"
+            if ! compose pull ${services}; then
+              echo 'Falha no pull das imagens de infraestrutura' >&2
+              compose ps || true
+              exit 1
+            fi
+
+            echo "==> Recriando somente: ${services}"
+            if ! compose up -d --no-deps --wait --wait-timeout 300 ${services}; then
+              echo 'Falha ao iniciar serviços de infraestrutura' >&2
+              compose ps || true
+              for failed_service in ${services}; do
+                compose logs --tail=80 "${failed_service}" || true
+              done
+              exit 1
+            fi
 
             for service in ${services}; do
-              container_id="$(${compose} ps -q "${service}")"
-              test -n "${container_id}"
-              test "$(docker inspect --format '{{.State.Status}}' "${container_id}")" = running
+              container_id="$(compose ps -q "${service}")"
+              if [ -z "${container_id}" ]; then
+                echo "Container ausente após atualização: ${service}" >&2
+                compose ps || true
+                exit 1
+              fi
+              state="$(docker inspect --format '{{.State.Status}}' "${container_id}")"
+              if [ "${state}" != running ]; then
+                echo "Serviço ${service} não está running: ${state}" >&2
+                compose logs --tail=80 "${service}" || true
+                exit 1
+              fi
             done
 
             for service in gotenberg evolution-api n8n-main; do
-              container_id="$(${compose} ps -q "${service}")"
+              container_id="$(compose ps -q "${service}")"
               health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${container_id}")"
-              test "${health}" = healthy
+              if [ "${health}" != healthy ]; then
+                echo "Health check falhou para ${service}: ${health}" >&2
+                docker inspect --format '{{json .State.Health}}' "${container_id}" || true
+                compose logs --tail=80 "${service}" || true
+                exit 1
+              fi
             done
 
-            ${compose} ps
+            compose ps
