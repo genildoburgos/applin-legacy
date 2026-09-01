@@ -84,6 +84,7 @@ export interface CreateMicroSaasPreferenceInput {
   attribution?: AttributionSnapshot;
   offerId?: string;
   serviceId?: ServiceProductId;
+  serviceIds?: ServiceProductId[];
 }
 
 export interface TransactionRecord {
@@ -122,6 +123,7 @@ export interface TransactionRecord {
   preferenceId?: string;
   planId?: PlanId;
   serviceId?: ServiceProductId;
+  serviceIds?: ServiceProductId[];
   kitId?: string;
   paymentConfirmationSentAt?: number;
   upgradeFromPlanId?: PlanId;
@@ -174,7 +176,10 @@ export class BillingService {
     return Math.round(amount * 100);
   }
 
-  private getCurrentOrderPriceCents(order: Pick<TransactionRecord, 'planId' | 'upgradeFromPlanId' | 'offerId'>): number {
+  private getCurrentOrderPriceCents(order: Pick<TransactionRecord, 'planId' | 'upgradeFromPlanId' | 'offerId' | 'serviceIds'>): number {
+    if (order.serviceIds?.length) {
+      return order.serviceIds.reduce((total, serviceId) => total + resolveServiceCatalog(serviceId).priceInCents, 0);
+    }
     if (order.planId) {
       const targetPlan = resolveServiceCatalog(order.planId);
       if (order.upgradeFromPlanId) {
@@ -276,8 +281,9 @@ export class BillingService {
       attribution: attributionInput,
       offerId,
       serviceId,
+      serviceIds,
     } = input;
-    const planId = serviceId;
+    const selectedServiceIds = [...new Set(serviceIds?.length ? serviceIds : serviceId ? [serviceId] : [])];
 
     this.trace('CHECKOUT_PREFERENCE_START_MICRO_SAAS', {
       email,
@@ -298,9 +304,12 @@ export class BillingService {
     if (!requestedEmail || requestedEmail !== ownerEmail) {
       throw new BadRequestException('Email does not match resume owner');
     }
-    const plan = planId ? resolveServiceCatalog(planId) : undefined;
+    const plans = selectedServiceIds.map((id) => resolveServiceCatalog(id));
+    const plan = plans.length === 1 ? plans[0] : undefined;
     let upgradeFromPlanId: PlanId | undefined;
-    let offer = plan ? { amount: plan.priceInCents / 100, currency: 'BRL' as const, offerTitle: plan.name, offerId: DEFAULT_OFFER_ID as OfferId, deliverables: legacyDeliverables(undefined), catalogVersion: plan.catalogVersion } : resolveOfferSnapshot(offerId, 'BRL');
+    let offer = plans.length > 0
+      ? { amount: plans.reduce((total, item) => total + item.priceInCents, 0) / 100, currency: 'BRL' as const, offerTitle: plans.map((item) => item.name).join(' + '), offerId: DEFAULT_OFFER_ID as OfferId, deliverables: legacyDeliverables(undefined), catalogVersion: Math.max(...plans.map((item) => item.catalogVersion)) }
+      : resolveOfferSnapshot(offerId, 'BRL');
     if (plan && this.kitRepository) {
       const completed = (await this.kitRepository.getKitsByResume(resumeId)).filter((kit) => kit.status === 'COMPLETED');
       if (completed.some((kit) => kit.serviceId === plan.id)) throw new BadRequestException('Serviço já adquirido para este currículo');
@@ -347,7 +356,8 @@ export class BillingService {
         referrer: attribution?.referrer,
         templateId,
         uiLanguage,
-        serviceId,
+        serviceId: selectedServiceIds.length === 1 ? selectedServiceIds[0] : undefined,
+        serviceIds: selectedServiceIds,
         upgradeFromPlanId,
       });
 
@@ -363,13 +373,11 @@ export class BillingService {
         'http://localhost:3001';
 
       // Inicia a entrega de forma assíncrona (não bloqueia a resposta)
-      this.kitPreparationService?.ensureCandidateReady(resumeId).then(() => this.deliveryService?.dispatchService({
-        orderId,
-        userId: publicUserId,
-        email: ownerEmail!,
-        resumeId,
-        serviceId: serviceId!,
-      })).catch((err: unknown) => {
+      this.kitPreparationService?.ensureCandidateReady(resumeId).then(async () => {
+        for (const selectedServiceId of selectedServiceIds) {
+          await this.deliveryService?.dispatchService({ orderId, userId: publicUserId, email: ownerEmail!, resumeId, serviceId: selectedServiceId });
+        }
+      }).catch((err: unknown) => {
         this.logger.error(
           JSON.stringify({
             event: 'ADMIN_COUPON_DELIVERY_ERROR',
@@ -418,17 +426,24 @@ export class BillingService {
         templateId,
         offerId: offer.offerId,
         catalogVersion: offer.catalogVersion,
-        ...(serviceId ? { serviceId } : {}),
+        ...(selectedServiceIds.length === 1 ? { serviceId: selectedServiceIds[0] } : {}),
+        serviceIds: selectedServiceIds,
       },
-      items: [
-        {
-          id: 'micro_saas_resume',
-          title: offer.offerTitle,
-          currency_id: offer.currency,
-          unit_price: expectedAmount,
-          quantity: 1,
-        },
-      ],
+      items: plans.length > 0
+        ? plans.map((item) => ({
+            id: item.id,
+            title: item.name,
+            currency_id: offer.currency,
+            unit_price: item.priceInCents / 100,
+            quantity: 1,
+          }))
+        : [{
+            id: 'micro_saas_resume',
+            title: offer.offerTitle,
+            currency_id: offer.currency,
+            unit_price: expectedAmount,
+            quantity: 1,
+          }],
     };
 
     // Pre-create the transaction record as PENDING
@@ -461,7 +476,8 @@ export class BillingService {
       referrer: attribution?.referrer,
       templateId,
       uiLanguage,
-      serviceId,
+      serviceId: selectedServiceIds.length === 1 ? selectedServiceIds[0] : undefined,
+      serviceIds: selectedServiceIds,
       upgradeFromPlanId,
     });
 
@@ -598,11 +614,13 @@ export class BillingService {
     
     // The operational frontend was removed. All payment outcomes return to
     // the remaining public website until a dedicated confirmation page exists.
-    this.sanitizeReturnPath(returnUrl);
-    const path = '/';
+    const path = this.sanitizeReturnPath(returnUrl) ?? '/';
     const successUrl = new URL(path, frontendBaseUrl);
     const pendingUrl = new URL(path, frontendBaseUrl);
     const failureUrl = new URL(path, frontendBaseUrl);
+    successUrl.searchParams.set('orderId', orderId);
+    pendingUrl.searchParams.set('orderId', orderId);
+    failureUrl.searchParams.set('orderId', orderId);
     failureUrl.searchParams.set('status', 'failure');
 
     return {
@@ -781,7 +799,6 @@ export class BillingService {
 
     const mpPaymentId = String(paymentDataRaw.id ?? payload.data.id);
     const externalRef = paymentDataRaw.external_reference;
-
     if (!externalRef) {
       this.logger.warn(`Missing external_reference for payment ${mpPaymentId}`);
       return { received: true, credited: false };
@@ -929,11 +946,15 @@ export class BillingService {
       }
 
       if (order.isMicroSaas) {
-        if (order.serviceId && this.deliveryService) {
+        const servicesToDeliver = order.serviceIds?.length ? order.serviceIds : order.serviceId ? [order.serviceId] : [];
+        if (servicesToDeliver.length > 0 && this.deliveryService) {
           try {
             await this.kitPreparationService?.ensureCandidateReady(order.resumeId!);
-            const service = await this.deliveryService.dispatchService({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, serviceId: order.serviceId });
-            return { received: true, credited: service.status === 'COMPLETED' };
+            const services: Array<{ status: string }> = [];
+            for (const serviceId of servicesToDeliver) {
+              services.push(await this.deliveryService.dispatchService({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, serviceId }));
+            }
+            return { received: true, credited: services.every((service) => service.status === 'COMPLETED') };
           } catch (error: unknown) {
             await this.markTransactionStatus(externalRef, 'CREDIT_FAILED', {
               requestId: payload.requestId,
@@ -1079,8 +1100,8 @@ export class BillingService {
         await this.dynamoClient.send(new UpdateCommand({
           TableName: this.webhookInboxTable,
           Key: { paymentId: inboxId },
-          UpdateExpression: 'SET #status = :failed, error = :error, updatedAt = :updatedAt',
-          ExpressionAttributeNames: { '#status': 'status' },
+          UpdateExpression: 'SET #status = :failed, #error = :error, updatedAt = :updatedAt',
+          ExpressionAttributeNames: { '#status': 'status', '#error': 'error' },
           ExpressionAttributeValues: {
             ':failed': 'FAILED',
             ':error': this.serializeUnknownError(error),
@@ -1318,6 +1339,7 @@ export class BillingService {
     checkoutExpiresAt?: number;
     preferenceId?: string;
     serviceId?: ServiceProductId;
+    serviceIds?: ServiceProductId[];
     upgradeFromPlanId?: PlanId;
   }): Promise<boolean> {
     try {
@@ -1356,6 +1378,7 @@ export class BillingService {
             checkoutExpiresAt: input.checkoutExpiresAt ?? null,
             preferenceId: input.preferenceId ?? null,
             ...(input.serviceId ? { serviceId: input.serviceId } : {}),
+            ...(input.serviceIds?.length ? { serviceIds: input.serviceIds } : {}),
             ...(input.upgradeFromPlanId ? { upgradeFromPlanId: input.upgradeFromPlanId } : {}),
             createdAt: Date.now(),
             updatedAt: Date.now(),
@@ -1585,7 +1608,6 @@ export class BillingService {
     });
     const resolvedOrder = resolvedState.order;
     let status = resolvedState.status;
-
     let offerCode = resolvedOrder.offerId ?? 'COMPLETE';
     if (offerCode === 'resume_complete') offerCode = 'COMPLETE';
     if (offerCode === 'resume_pdf') offerCode = 'PDF_ONLY';

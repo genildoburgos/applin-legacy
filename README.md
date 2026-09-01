@@ -134,7 +134,7 @@ Validação e deploy:
 | PATCH | `/resumes/public/:id` | Edita currículo (requer `x-resume-edit-token`) |
 | POST | `/resumes/public/:id/preview-html` | Gera HTML de preview |
 | POST | `/billing/public-checkout` | Cria checkout (Mercado Pago) |
-| GET | `/billing/public-order/:orderId` | Consulta status do pedido e URLs de download |
+| GET | `/billing/orders/:orderId` | Consulta status do pedido e URLs de download |
 | POST | `/billing/webhook` | Webhook Mercado Pago |
 | POST | `/leads/capture` | Captura lead (isca digital — template grátis) |
 

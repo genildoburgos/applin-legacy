@@ -3,14 +3,18 @@
 import Footer from "@/components/layout/Footer";
 import RootHeader from "@/components/layout/RootHeader";
 import BeforeAfterComparison from "@/components/landing/BeforeAfterComparison";
-import AudienceSection from "@/components/landing/AudienceSection";
-import DorSection from "@/components/landing/DorSection";
+// import AudienceSection from "@/components/landing/AudienceSection";
+// import DorSection from "@/components/landing/DorSection";
 import FaqSection from "@/components/landing/FaqSection";
 import HeroSection from "@/components/landing/HeroSection";
-import ImprovementsSection from "@/components/landing/ImprovementsSection";
+// import ImprovementsSection from "@/components/landing/ImprovementsSection";
 import ComoFuncionaSection from "@/components/landing/ComoFuncionaSection";
 import ServicesSection from "@/components/landing/ServicesSection";
-import TestimonialsSection from "@/components/landing/Testimonials";
+import TestimonialsSection, { FounderStorySection } from "@/components/landing/Testimonials";
+import CtaBreakSection from "@/components/landing/CtaBreakSection";
+import TrustSection from "@/components/landing/TrustSection";
+import BlogPreviewSection from "@/components/landing/BlogPreviewSection";
+import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 import type { FaqItem } from "@/components/landing/FaqSection";
 
 const INSTITUTIONAL_FAQ: FaqItem[] = [
@@ -88,26 +92,46 @@ export default function InstitutionalLandingClient() {
           landingVersion="institutional_phase_1"
           title={
             <>
-              Soluções digitais para transformar
-              <span className="block text-brand">ideias em movimento.</span>
+              <span className="block">Crie um currículo profissional</span>
+              <span className="block">para a partir de R$ 19</span>
             </>
           }
-          subtitle="O Applin reúne serviços práticos, tecnologia e inteligência artificial para ajudar pessoas e negócios a avançarem com mais clareza, velocidade e confiança."
-          ctaLabel="Conhecer o Applin"
-          subCta="Comece com uma solução e evolua no seu ritmo."
-          secondaryLink={{ label: "Ver como funciona", href: "#como-funciona" }}
-          backgroundImage="/images/successful_candidate.jpg"
+          subtitle="Cole a vaga, envie seu currículo e veja uma versão mais clara, organizada e direcionada — sem precisar montar tudo no Canva ou no Word."
+          ctaLabel="Criar meu currículo grátis"
+          secondaryLink={{ label: "Como funciona", href: "#como-funciona" }}
+          showBadge={false}
+          backgroundImage="/images/landing/candidates/hero-grupo-profissoes-01.webp"
           centered
         />
 
-        <ComoFuncionaSection />
         <ServicesSection />
-        <AudienceSection />
-        <DorSection />
-        <ImprovementsSection />
+        <ComoFuncionaSection />
+        {/* <AudienceSection /> */}
+        {/* <DorSection /> */}
+        {/* <ImprovementsSection /> */}
         <BeforeAfterComparison />
         <TestimonialsSection audienceMode="worker-first" />
+        <CtaBreakSection landingVersion="institutional_phase_1" />
+        <FounderStorySection />
+        <TrustSection />
+        <BlogPreviewSection />
         <FaqSection questions={INSTITUTIONAL_FAQ} />
+        {/* <section className="bg-background px-4 pb-16" aria-label="Suporte pré-venda">
+          <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-card px-6 py-5 text-center shadow-sm sm:flex-row sm:text-left">
+            <div>
+              <h2 className="font-bold text-foreground">Ainda ficou com alguma dúvida?</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Fale com uma pessoa antes de começar.</p>
+            </div>
+            <a
+              href={SUPPORT_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center rounded-md bg-[#25D366] px-4 py-2 text-sm font-bold text-white transition hover:brightness-95"
+            >
+              Falar no WhatsApp
+            </a>
+          </div>
+        </section> */}
       </main>
 
       <Footer />

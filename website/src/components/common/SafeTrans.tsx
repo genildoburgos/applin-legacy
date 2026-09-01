@@ -14,11 +14,32 @@
  */
 
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
+import { cloneElement, type ReactNode } from 'react';
 
 interface SafeTransProps { i18nKey: string; values?: Record<string, unknown>; defaults?: string; defaultValue?: string; components?: React.ReactNode[]; children?: React.ReactNode }
 
-export function SafeTrans({ i18nKey, values, children }: SafeTransProps) {
+function renderRichText(text: string, components: ReactNode[] = []): ReactNode {
+  const normalizedText = text.replace(/\\(?=<\/?\d+>)/g, '');
+  const match = normalizedText.match(/^(.*?)<(\d+)>([\s\S]*?)<\/\2>([\s\S]*)$/);
+
+  if (!match) return normalizedText;
+
+  const [, before, index, inside, after] = match;
+  const component = components[Number(index)];
+  const renderedInside = renderRichText(inside, components);
+  const renderedAfter = renderRichText(after, components);
+
+  return [
+    before,
+    component && typeof component === 'object' && 'type' in component
+      ? cloneElement(component as React.ReactElement, undefined, renderedInside)
+      : renderedInside,
+    renderedAfter,
+  ];
+}
+
+export function SafeTrans({ i18nKey, values, components, children }: SafeTransProps) {
   const { t } = useSafeTranslation();
   const text = t(i18nKey, values);
-  return <>{text === i18nKey ? children ?? text : text}</>;
+  return <>{text === i18nKey ? children ?? text : renderRichText(text, components)}</>;
 }

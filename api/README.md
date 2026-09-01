@@ -83,12 +83,17 @@ src/
 
 ### Billing
 
-O fluxo público atual é orientado a checkout e entrega por e-mail. As rotas públicas de status, progresso e regeneração foram removidas do contrato HTTP.
+O fluxo público atual é orientado a checkout, consulta de status e entrega por e-mail.
 | Método | Endpoint | Autenticação | Descrição |
 |--------|----------|-------------|-----------|
 | POST | `/billing/public-checkout` | — | Checkout MP; `publicEditToken` legado é opcional no fluxo de Kit |
-| GET | `/billing/public-order/:orderId` | — | Status operacional do pedido; materiais são enviados por e-mail |
+| GET | `/billing/orders/:orderId` | — | Status operacional do pedido; materiais são enviados por e-mail |
 | POST | `/billing/webhook` | HMAC-SHA256 | Webhook Mercado Pago |
+
+No ambiente de teste do Mercado Pago, pagamentos criados com credenciais de teste
+não disparam Webhooks automaticamente. Use Webhooks > Simular notificação,
+selecione a URL de teste, o evento Pagamentos e informe o ID de um pagamento de
+teste. O processamento da inbox ocorre de forma assíncrona.
 
 ### Leads & Outros
 | Método | Endpoint | Autenticação | Descrição |

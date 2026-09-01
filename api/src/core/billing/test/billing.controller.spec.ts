@@ -39,7 +39,6 @@ describe('BillingController', () => {
 
   it('processa webhook de payment com assinatura válida', async () => {
     const result = await controller.webhook(
-      { headers: {} } as never,
       { type: 'payment', data: { id: 'pay-1' } },
       {},
       'ts=1742505638683,v1=test-signature',
@@ -62,7 +61,6 @@ describe('BillingController', () => {
 
   it('ignora eventos que não são payment', async () => {
     const result = await controller.webhook(
-      { headers: {} } as never,
       { type: 'merchant_order', data: { id: 'ord-1' } },
       {},
       undefined,
@@ -79,10 +77,37 @@ describe('BillingController', () => {
 
     await expect(
       controller.webhook(
-        { headers: {} } as never,
         { type: 'payment', data: { id: 'pay-no-secret' } },
         {},
       ),
     ).rejects.toThrow('Invalid Mercado Pago webhook signature');
+  });
+
+  it('aceita o formato oficial com type e data.id na query string', async () => {
+    const result = await controller.webhook(
+      {},
+      { type: 'payment', 'data.id': 'pay-query' },
+      'ts=1742505638683,v1=test-signature',
+      'req-query',
+    );
+
+    expect(result).toEqual({ received: true, credited: false });
+    expect(billingServiceMock.enqueueWebhookNotification).toHaveBeenCalledWith({
+      type: 'payment',
+      data: { id: 'pay-query' },
+      requestId: 'req-query',
+    });
+  });
+
+  it('rejeita notificação de payment sem data.id', async () => {
+    await expect(
+      controller.webhook(
+        {},
+        { type: 'payment' },
+        {},
+        undefined,
+        undefined,
+      ),
+    ).rejects.toThrow('missing data.id');
   });
 });

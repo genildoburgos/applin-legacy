@@ -5,9 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
-import { useUtmParams } from "@/hooks/useUtmParams";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
-import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
 interface HeroSectionProps {
   variant: "A" | "B";
@@ -20,6 +18,7 @@ interface HeroSectionProps {
   secondaryLink?: { label: string; href: string };
   backgroundImage?: string;
   centered?: boolean;
+  showBadge?: boolean;
 }
 
 export default function HeroSection({
@@ -32,8 +31,8 @@ export default function HeroSection({
   secondaryLink,
   backgroundImage,
   centered = false,
+  showBadge = true,
 }: HeroSectionProps) {
-  const { buildCanvasUrl } = useUtmParams();
   const { t } = useSafeTranslation();
   const hasBackgroundImage = Boolean(backgroundImage);
   const isCentered = centered || hasBackgroundImage;
@@ -48,28 +47,30 @@ export default function HeroSection({
 
   return (
     <section
-      className={`relative overflow-hidden pb-12 pt-20 md:pb-16 md:pt-28 ${isCentered ? "flex min-h-[620px] items-center md:min-h-[700px]" : ""} ${hasBackgroundImage ? "bg-cover bg-center" : ""}`}
-      style={backgroundImage ? { backgroundImage: `url(${backgroundImage})` } : undefined}
+      className={`relative overflow-hidden pb-12 pt-20 md:pb-16 md:pt-28 ${isCentered ? "flex min-h-[580px] items-center md:min-h-[586px]" : ""} ${hasBackgroundImage ? "bg-cover bg-center" : ""}`}
+      style={backgroundImage ? { backgroundImage: `url(${backgroundImage})`, backgroundPosition: "center 15%" } : undefined}
     >
-      {hasBackgroundImage && <div className="absolute inset-0 bg-[#071427]/72" />}
+      {hasBackgroundImage && <div className="absolute inset-0 bg-black/55" />}
       <div className={`pointer-events-none absolute inset-0 hero-grid ${hasBackgroundImage ? "opacity-[0.08]" : "opacity-[0.04]"}`} />
 
-      <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="container relative z-10 mx-auto max-w-screen-2xl px-4 sm:px-8 lg:px-12">
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className={isCentered ? "mx-auto max-w-4xl text-center" : "mx-auto max-w-3xl text-center"}
         >
-          <div className={`mb-4 text-xs font-medium ${hasBackgroundImage ? "text-white/80" : "text-muted-foreground"}`}>
-            {t("hero.badge")}
-          </div>
+          {showBadge && (
+            <div className={`mb-4 text-xs font-medium ${hasBackgroundImage ? "text-white/80" : "text-muted-foreground"}`}>
+              {t("hero.badge")}
+            </div>
+          )}
 
-          <h1 className={`mb-5 break-words text-4xl font-extrabold tracking-tighter sm:text-5xl lg:text-[4.5rem] lg:leading-[1.05] ${hasBackgroundImage ? "text-white" : "text-foreground"}`}>
+          <h1 className={`mb-5 break-words text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-[2.5rem] ${hasBackgroundImage ? "text-white" : "text-foreground"}`}>
             {title}
           </h1>
 
-          <p className={`mx-auto mb-8 max-w-2xl text-base leading-relaxed sm:text-lg ${hasBackgroundImage ? "text-white/85" : "text-foreground/70"}`}>
+          <p className={`mx-auto mb-8 max-w-2xl text-base leading-relaxed sm:text-lg ${hasBackgroundImage ? "text-white/90" : "text-foreground/70"}`}>
             {subtitle}
           </p>
 
@@ -77,10 +78,10 @@ export default function HeroSection({
             <Button
               asChild
               size="lg"
-              className="h-10 px-4 text-xs font-semibold transition-all hover:brightness-90 sm:h-12 sm:px-6 sm:text-sm"
+              className="h-12 min-w-56 bg-[#fbbd08] px-6 text-sm font-bold text-[#071427] transition-all hover:bg-[#f6b600] hover:brightness-100"
             >
-              <Link href={buildCanvasUrl()} onClick={handlePrimaryCtaClick}>
-                {ctaLabel || "Testar grátis agora"}
+              <Link href="/servicos" onClick={handlePrimaryCtaClick}>
+                {ctaLabel || "Criar meu currículo grátis"}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
@@ -93,12 +94,13 @@ export default function HeroSection({
                     trackEvent("landing_cta_clicked", { click_location: "ver_exemplo", landingVersion });
                   }
                 }}
-                className={`inline-flex items-center gap-1 text-sm font-medium underline-offset-4 transition-colors hover:underline ${hasBackgroundImage ? "text-white/85 hover:text-white" : "text-muted-foreground hover:text-foreground"}`}
+                className={`inline-flex items-center gap-1 text-base font-normal transition-colors ${hasBackgroundImage ? "text-white/90 hover:text-white" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {secondaryLink.label}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             )}
+
           </div>
 
           {subCta && (
@@ -107,9 +109,6 @@ export default function HeroSection({
             </p>
           )}
 
-          <p className={`mt-2 text-[11px] ${hasBackgroundImage ? "text-white/60" : "text-muted-foreground/55"}`}>
-            {t("hero.priceMicrocopy", { price: MICRO_SAAS_PRICE_LABEL })}
-          </p>
         </motion.div>
       </div>
     </section>

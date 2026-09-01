@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, useEffect, useCallback, Suspense } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Search, ChevronRight } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
-import { getBlogHubPathForUiLocale } from "@/lib/seo/blog-navigation";
 import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
 import type { RouteUiLanguage } from "@/lib/seo/route-locale";
+import dynamic from "next/dynamic";
+
+const SearchOverlay = dynamic(() => import("@/components/editorial/SearchOverlay"), { ssr: false });
 
 /* ─── Color Tokens (InfoMoney-style palette for Applin) ─── */
 const COLORS = {
@@ -30,7 +32,7 @@ function HeaderCTA({ className, onClick }: { className?: string; onClick?: () =>
   const { t } = useSafeTranslation();
   return (
     <Link
-      href="/"
+      href="/servicos"
       onClick={onClick}
       className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-bold transition-all hover:brightness-110 active:scale-[0.97] ${className ?? ""}`}
       style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
@@ -43,15 +45,18 @@ function HeaderCTA({ className, onClick }: { className?: string; onClick?: () =>
 interface RootHeaderProps {
   /** Kept for backward compat — does not affect the new fixed nav. */
   activeSections?: string[];
+  /** Selects the navigation/features that belong to the page context. */
+  variant?: "landing" | "blog";
 }
 
-export default function RootHeader(_props?: RootHeaderProps) {
+export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { t } = useSafeTranslation();
   const pathname = usePathname();
   const routeLocale: RouteUiLanguage = "pt";
+  const isBlog = variant === "blog";
 
-  const blogHref = getBlogHubPathForUiLocale(routeLocale);
   const homeHref = getInstitutionalRoutePath("home", routeLocale);
   const sectionHref = (section: string) => pathname === "/" ? `#${section}` : `/#${section}`;
 
@@ -61,25 +66,28 @@ export default function RootHeader(_props?: RootHeaderProps) {
   const hideCTA = isAdminPage || isFeedbackPage || isUnsubscribePage;
 
   /* Main horizontal nav (desktop) */
-  const navLinks: NavLink[] = [
-    { href: homeHref, label: "Início" },
-    { href: blogHref, label: t("header.blog") },
-    { href: sectionHref("como-funciona"), label: t("header.howItWorks") },
-    { href: sectionHref("servicos"), label: t("header.pricing") },
-    { href: sectionHref("faq"), label: t("header.faq") },
-    { href: getInstitutionalRoutePath("ajuda", routeLocale), label: t("header.help") },
-  ];
+  const navLinks: NavLink[] = isBlog
+    ? [
+        { href: "/blog", label: "Início" },
+        { href: "/blog#curriculo", label: "Currículo" },
+        { href: "/blog#carreira", label: "Carreira" },
+        { href: "/blog#emprego", label: "Emprego" },
+      ]
+    : [
+        { href: sectionHref("como-funciona"), label: t("header.howItWorks") },
+        { href: sectionHref("servicos"), label: t("header.pricing") },
+      ];
 
   /* Drawer sections for mobile (InfoMoney-style sidebar) */
   const drawerSections: { title?: string; links: NavLink[] }[] = [
     {
-      links: [
-        { href: homeHref, label: "Início" },
-        { href: blogHref, label: "Blog" },
-        { href: sectionHref("como-funciona"), label: "Como funciona" },
-        { href: sectionHref("servicos"), label: "Preços" },
-        { href: sectionHref("faq"), label: "Perguntas Frequentes" },
-      ],
+      title: isBlog ? "Blog" : undefined,
+      links: isBlog
+        ? navLinks
+        : [
+            { href: sectionHref("como-funciona"), label: "Como funciona" },
+            { href: sectionHref("servicos"), label: "Preços" },
+          ],
     },
     {
       title: "Institucional",
@@ -127,6 +135,18 @@ export default function RootHeader(_props?: RootHeaderProps) {
                 style={{ color: COLORS.headerText }}
               />
             </Link>
+
+            {isBlog && (
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="hidden items-center gap-2 rounded px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-white/10 lg:flex"
+                style={{ color: COLORS.headerText }}
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+                Buscar artigos
+              </button>
+            )}
           </div>
 
           {/* Center: Desktop Nav */}
@@ -147,19 +167,7 @@ export default function RootHeader(_props?: RootHeaderProps) {
           {/* Right: CTA */}
           <div className="flex items-center gap-3">
             {!hideCTA && (
-              <Suspense
-                fallback={
-                  <Link
-                    href="/"
-                    className="inline-flex items-center rounded-md px-4 py-2 text-sm font-bold"
-                    style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
-                  >
-                    {t("header.cta")}
-                  </Link>
-                }              >
-                <HeaderCTA className="hidden sm:inline-flex" />
-                <HeaderCTA className="sm:hidden text-xs px-3 py-1.5" />
-              </Suspense>
+              <HeaderCTA className="max-w-[9.75rem] px-3 py-2 text-center text-xs leading-tight sm:max-w-none sm:px-4 sm:py-2 sm:text-sm" />
             )}
           </div>
         </div>
@@ -194,13 +202,19 @@ export default function RootHeader(_props?: RootHeaderProps) {
           </button>
         </div>
 
-        {/* Search Bar (visual, InfoMoney-style) */}
-        <div className="px-4 py-3 border-b border-white/10">
-          <div className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-2">
-            <Search className="h-4 w-4 text-white/60" />
-            <span className="text-sm text-white/50">Buscar no Applin</span>
+        {isBlog && (
+          <div className="px-4 py-3 border-b border-white/10">
+            <button
+              type="button"
+              onClick={() => { closeDrawer(); setSearchOpen(true); }}
+              className="flex w-full items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-left transition-colors hover:bg-white/15"
+              style={{ color: COLORS.headerText }}
+            >
+              <Search className="h-4 w-4 opacity-70" aria-hidden="true" />
+              <span className="text-sm opacity-70">Buscar artigos</span>
+            </button>
           </div>
-        </div>
+        )}
 
         {/* Drawer Sections */}
         <nav className="flex-1 px-4 py-4 space-y-6">
@@ -233,22 +247,11 @@ export default function RootHeader(_props?: RootHeaderProps) {
         {/* Drawer CTA */}
         {!hideCTA && (
           <div className="px-4 pb-6 pt-2 border-t border-white/10">
-            <Suspense
-              fallback={
-                <Link
-                    href="/"
-                  className="flex w-full items-center justify-center rounded-md py-3 text-sm font-bold"
-                  style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
-                >
-                  {t("header.cta")}
-                </Link>
-              }
-            >
-              <HeaderCTA className="w-full justify-center py-3" onClick={closeDrawer} />
-            </Suspense>
+            <HeaderCTA className="w-full justify-center py-3" onClick={closeDrawer} />
           </div>
         )}
       </aside>
+      {isBlog && <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />}
     </>
   );
 }

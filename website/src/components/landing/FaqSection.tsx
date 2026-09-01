@@ -33,14 +33,8 @@ export default function FaqSection({ variant, questions }: FaqSectionProps) {
 
   return (
     <section id="faq" className="py-20 md:py-28 bg-background">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <h2 className="mb-4 text-center text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-          {t('faq.title')}{' '}
-          <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t('faq.titleHighlight')}</span>
-        </h2>
-        <p className="mb-12 text-center text-base leading-relaxed text-muted-foreground md:text-lg">
-          {t('faq.subtitle')}
-        </p>
+      <div className="mx-auto max-w-5xl px-4 sm:px-8 lg:px-12">
+        <h2 className="mb-12 text-center text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">Dúvidas frequentes</h2>
         
         <div className="w-full">
           <Accordion.Root

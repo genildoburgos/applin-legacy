@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsString, IsEmail, MinLength, IsOptional, IsIn, ValidateNested } from 'class-validator';
+import { IsString, IsEmail, MinLength, IsOptional, IsIn, ValidateNested, IsArray, ArrayNotEmpty } from 'class-validator';
 
 class AttributionTouchDto {
   @IsOptional()
@@ -159,11 +159,12 @@ export class CreatePublicCheckoutDto {
   uiLanguage?: string;
 
   @IsString()
+  @IsOptional()
   @IsIn([
     'RESUME_OPTIMIZATION', 'RESUME_PDF', 'RESUME_ADAPTATION', 'COVER_LETTER',
     'APPLICATION_MATERIALS', 'INTERVIEW_PREPARATION', 'APPLICATION_KIT', 'INTERVIEW_KIT',
   ])
-  serviceId!:
+  serviceId?:
     | 'RESUME_OPTIMIZATION'
     | 'RESUME_PDF'
     | 'RESUME_ADAPTATION'
@@ -172,5 +173,18 @@ export class CreatePublicCheckoutDto {
     | 'INTERVIEW_PREPARATION'
     | 'APPLICATION_KIT'
     | 'INTERVIEW_KIT';
+
+  @ApiProperty({ required: false, isArray: true, description: 'Serviços comprados juntos. Substitui serviceId.', example: ['COVER_LETTER', 'INTERVIEW_PREPARATION'] })
+  @IsOptional()
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsIn([
+    'RESUME_OPTIMIZATION', 'RESUME_PDF', 'RESUME_ADAPTATION', 'COVER_LETTER',
+    'APPLICATION_MATERIALS', 'INTERVIEW_PREPARATION', 'APPLICATION_KIT', 'INTERVIEW_KIT',
+  ], { each: true })
+  serviceIds?: Array<
+    | 'RESUME_OPTIMIZATION' | 'RESUME_PDF' | 'RESUME_ADAPTATION' | 'COVER_LETTER'
+    | 'APPLICATION_MATERIALS' | 'INTERVIEW_PREPARATION' | 'APPLICATION_KIT' | 'INTERVIEW_KIT'
+  >;
 
 }
