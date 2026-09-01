@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DynamoDBDocumentClient, DeleteCommand, UpdateCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { IncomingWhatsappMessage, WhatsappInboxStatus } from './whatsapp.types';
-import { WhatsappProvider } from './interfaces/whatsapp-provider';
+import type { WhatsappProvider } from './interfaces/whatsapp-provider';
 
 @Injectable()
 export class WhatsappFunnelService {

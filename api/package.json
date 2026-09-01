@@ -50,6 +50,7 @@
     "mammoth": "^1.12.0",
     "mercadopago": "^2.12.0",
     "pdf-parse": "^1.1.4",
+    "redis": "^5.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "swagger-ui-express": "^5.0.1"
@@ -85,9 +86,13 @@
       "ts"
     ],
     "rootDir": "..",
-    "roots": ["<rootDir>/api/src"],
+    "roots": [
+      "<rootDir>/api/src"
+    ],
     "testRegex": "api/src/.*\\.spec\\.ts$",
-    "testPathIgnorePatterns": ["/api/src/core/billing/test/analytics\\.spec\\.ts$"],
+    "testPathIgnorePatterns": [
+      "/api/src/core/billing/test/analytics\\.spec\\.ts$"
+    ],
     "transform": {
       "^.+\\.(t|j)s$": [
         "<rootDir>/api/node_modules/ts-jest",

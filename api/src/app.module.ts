@@ -18,12 +18,14 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
 import { ServicesModule } from './core/services/services.module';
 import { AgentDemoModule } from './core/agent-demo/agent-demo.module';
 import { WhatsappModule } from './core/whatsapp/whatsapp.module';
+import { RedisModule } from './infrastructure/redis/redis.module';
 
 @Module({
   imports: [
     NestConfigModule.forRoot({
       isGlobal: true,
     }),
+    RedisModule,
     ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([
       {
