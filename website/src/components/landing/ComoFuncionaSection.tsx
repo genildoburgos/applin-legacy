@@ -105,7 +105,7 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
         >
           <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
             <Link href="/servicos">
-              {t('hero.cta')}
+              {t('comoFunciona.cta', { defaultValue: 'Escolher serviço e começar' })}
               <ArrowRight className="ml-2 size-4" />
             </Link>
           </Button>

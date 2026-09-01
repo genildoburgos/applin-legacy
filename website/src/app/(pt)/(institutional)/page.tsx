@@ -3,7 +3,7 @@ import InstitutionalLandingClient from "./InstitutionalLandingClient";
 
 const title = "Applin — Crie seu currículo profissional para a vaga que você quer";
 const description =
-  "Cole a vaga, envie seu currículo e veja uma versão clara, organizada e direcionada. Teste grátis e pague apenas para baixar PDF e DOCX.";
+  "Envie seu currículo ou histórico de trabalho e receba uma versão clara, organizada e pronta para a vaga. Entrega rápida em PDF e Word.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://applin.com.br"),

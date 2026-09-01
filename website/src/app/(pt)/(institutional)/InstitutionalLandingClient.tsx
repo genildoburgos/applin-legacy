@@ -19,68 +19,48 @@ import type { FaqItem } from "@/components/landing/FaqSection";
 
 const INSTITUTIONAL_FAQ: FaqItem[] = [
   {
-    question: "Que tipo de serviço o Applin oferece?",
+    question: "Como o Applin ajuda a conseguir mais entrevistas?",
     answer:
-      "O Applin está construindo uma linha de serviços digitais para apoiar pessoas e negócios em diferentes necessidades. Cada serviço terá uma proposta, escopo e forma de contratação apresentados com clareza.",
+      "A maioria das vagas recebe dezenas de currículos e os recrutadores fazem uma triagem rápida. O Applin organiza suas experiências com clareza, destacando suas principais competências e adequando o currículo aos requisitos que as empresas procuram.",
   },
   {
-    question: "Preciso entender de tecnologia ou inteligência artificial?",
+    question: "Preciso entender de tecnologia ou saber formatar no Word?",
     answer:
-      "Não. Você explica o que precisa em linguagem simples e nossa equipe orienta os próximos passos. A tecnologia fica nos bastidores para tornar o processo mais prático.",
+      "Não. Você não precisa mexer em modelos difíceis ou quebrar a cabeça com formatação. Você apenas envia seus dados ou currículo atual e nós entregamos o material pronto e formatado em PDF e Word.",
   },
   {
-    question: "O atendimento é personalizado?",
+    question: "Funciona se eu tiver pouca experiência ou trabalho autônomo?",
     answer:
-      "Sim. Antes de iniciar, entendemos seu contexto e verificamos qual solução faz sentido. Quando um serviço não for adequado, essa orientação também será informada.",
+      "Sim. Se você trabalhou por conta própria, prestou serviços, fez bicos ou está buscando o primeiro emprego, nós estruturamos seu histórico de forma profissional e verdadeira, valorizando tudo o que você já realizou.",
   },
   {
-    question: "Como sei quanto vou pagar?",
+    question: "Como e quando recebo meu currículo pronto?",
     answer:
-      "O investimento depende do serviço e do escopo necessário. Você recebe as condições e o que está incluído antes de confirmar a contratação, sem cobrança surpresa.",
+      "A entrega é rápida e digital. Assim que o pagamento for confirmado, os arquivos em PDF e Word (DOCX) chegam direto no seu e-mail e você recebe uma notificação no WhatsApp para baixar e usar na hora.",
   },
   {
-    question: "Meus dados e informações ficam protegidos?",
+    question: "É uma assinatura mensal com cobrança recorrente?",
     answer:
-      "Tratamos as informações fornecidas com cuidado e usamos os dados apenas para executar e melhorar o serviço contratado, seguindo nossa política de privacidade.",
+      "Não. O Applin funciona com pagamento único por serviço contratado. Você não paga mensalidade, não fica preso a assinaturas e não tem cobranças automáticas no cartão.",
   },
   {
-    question: "Posso falar com uma pessoa antes de contratar?",
+    question: "Meus dados e informações pessoais ficam seguros?",
     answer:
-      "Sim. Se ainda tiver dúvidas, você pode falar com nosso suporte antes de tomar uma decisão. O objetivo é que você contrate apenas quando entender a proposta.",
+      "Sim. Suas informações são tratadas com total sigilo e utilizadas exclusivamente para gerar seus materiais profissionais. Não compartilhamos nem vendemos seus dados para terceiros.",
   },
   {
-    question: "E se a inteligência artificial gerar algo incorreto?",
+    question: "E se eu precisar de ajustes no resultado?",
     answer:
-      "A tecnologia apoia o trabalho, mas não substitui a revisão e a decisão humana. As informações são conferidas dentro do processo e qualquer ajuste necessário pode ser tratado antes da entrega.",
+      "Você recebe o currículo também em formato Word (DOCX), o que permite fazer edições sempre que quiser, além de contar com o suporte da nossa equipe para tirar dúvidas.",
   },
   {
-    question: "Meu material já está pronto. Por que adaptar ou melhorar?",
+    question: "Posso falar com uma pessoa se tiver dúvidas antes de contratar?",
     answer:
-      "Mesmo quando algo já está pronto, uma revisão pode tornar a mensagem mais clara, organizada e adequada ao objetivo. A recomendação depende do seu contexto e não parte da ideia de refazer tudo.",
-  },
-  {
-    question: "Posso revisar o resultado antes da entrega final?",
-    answer:
-      "Sim. O processo prevê uma etapa de revisão para que você entenda o que foi produzido, peça ajustes quando necessário e aprove o resultado final.",
-  },
-  {
-    question: "Preciso fornecer todas as informações sozinho?",
-    answer:
-      "Não. Orientamos você sobre o que é necessário e organizamos as informações recebidas. Se algo importante estiver faltando, explicaremos antes de avançar.",
-  },
-  {
-    question: "O serviço garante um resultado específico?",
-    answer:
-      "Nenhum serviço sério deve prometer resultados que dependem de fatores externos. O compromisso do Applin é entregar um processo claro, cuidadoso e alinhado ao objetivo combinado.",
-  },
-  {
-    question: "Posso contratar outros serviços depois?",
-    answer:
-      "Sim. Você pode começar pela solução mais adequada para o momento e avaliar outros serviços conforme novas necessidades surgirem.",
+      "Sim. Nossa equipe de suporte está disponível pelo WhatsApp para ajudar você a escolher o serviço ideal para o seu momento profissional.",
   },
 ];
 
-/** Fase 1: composição institucional com componentes já validados na LP antiga. */
+/** Fase 1: composição institucional com foco em clareza, autoridade e conversão. */
 export default function InstitutionalLandingClient() {
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
@@ -92,12 +72,13 @@ export default function InstitutionalLandingClient() {
           landingVersion="institutional_phase_1"
           title={
             <>
-              <span className="block">Crie um currículo profissional</span>
-              <span className="block">para a partir de R$ 19</span>
+              <span className="block">Seu currículo profissional</span>
+              <span className="block">pronto para a vaga que você quer</span>
             </>
           }
-          subtitle="Cole a vaga, envie seu currículo e veja uma versão mais clara, organizada e direcionada — sem precisar montar tudo no Canva ou no Word."
-          ctaLabel="Criar meu currículo grátis"
+          subtitle="Envie seu currículo ou informações de trabalho e receba uma versão clara, elegante e direcionada para a vaga — sem perder tempo brigando com Word ou Canva."
+          ctaLabel="Escolher serviço e criar currículo"
+          subCta="Entrega rápida por e-mail e WhatsApp • Pagamento único a partir de R$ 15 • Sem assinatura"
           secondaryLink={{ label: "Como funciona", href: "#como-funciona" }}
           showBadge={false}
           backgroundImage="/images/landing/candidates/hero-grupo-profissoes-01.webp"
@@ -111,27 +92,16 @@ export default function InstitutionalLandingClient() {
         {/* <ImprovementsSection /> */}
         <BeforeAfterComparison />
         <TestimonialsSection audienceMode="worker-first" />
-        <CtaBreakSection landingVersion="institutional_phase_1" />
+        <CtaBreakSection
+          landingVersion="institutional_phase_1"
+          headline="As melhores vagas fecham rápido. Destaque-se na triagem."
+          subline="Tenha um currículo profissional organizado para a vaga que você quer. Pagamento único, sem assinatura."
+          ctaLabel="Quero meu currículo profissional"
+        />
         <FounderStorySection />
         <TrustSection />
         <BlogPreviewSection />
         <FaqSection questions={INSTITUTIONAL_FAQ} />
-        {/* <section className="bg-background px-4 pb-16" aria-label="Suporte pré-venda">
-          <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-card px-6 py-5 text-center shadow-sm sm:flex-row sm:text-left">
-            <div>
-              <h2 className="font-bold text-foreground">Ainda ficou com alguma dúvida?</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Fale com uma pessoa antes de começar.</p>
-            </div>
-            <a
-              href={SUPPORT_WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center rounded-md bg-[#25D366] px-4 py-2 text-sm font-bold text-white transition hover:brightness-95"
-            >
-              Falar no WhatsApp
-            </a>
-          </div>
-        </section> */}
       </main>
 
       <Footer />
