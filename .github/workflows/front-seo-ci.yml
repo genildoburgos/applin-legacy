@@ -5,15 +5,11 @@ on:
     branches: [main, developer]
     paths:
       - "website/**"
-      - "docker-compose.yml"
-      - "docker-compose-dev.yml"
       - ".github/workflows/front-seo-ci.yml"
   pull_request:
     branches: [main, developer]
     paths:
       - "website/**"
-      - "docker-compose.yml"
-      - "docker-compose-dev.yml"
       - ".github/workflows/front-seo-ci.yml"
   workflow_dispatch:
     inputs:
@@ -139,4 +135,4 @@ jobs:
           script: |
             cd /opt/applin
             docker compose pull front
-            docker compose up -d --remove-orphans --wait --wait-timeout 90 front
+            docker compose up -d --wait --wait-timeout 90 front

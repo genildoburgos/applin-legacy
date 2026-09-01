@@ -874,7 +874,7 @@ O serviço Gotenberg roda como container Docker com os seguintes parâmetros de 
 
 ```yaml
 gotenberg:
-  image: gotenberg/gotenberg:8
+  image: gotenberg/gotenberg:8.36.0
   container_name: applin-gotenberg
   command:
     - "gotenberg"

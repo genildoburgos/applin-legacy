@@ -21,6 +21,23 @@ x-healthcheck: &healthcheck
 x-env-file: &env-file
   - ${COMPOSE_ENV_FILE:-.env}
 
+x-n8n-environment: &n8n-environment
+  DB_TYPE: postgresdb
+  DB_POSTGRESDB_HOST: postgres
+  DB_POSTGRESDB_PORT: 5432
+  DB_POSTGRESDB_DATABASE: ${N8N_DB_POSTGRESDB_DATABASE:-${POSTGRES_DB:-app}}
+  DB_POSTGRESDB_USER: ${N8N_DB_POSTGRESDB_USER:-${POSTGRES_USER:-app}}
+  DB_POSTGRESDB_PASSWORD: ${N8N_DB_POSTGRESDB_PASSWORD:-${POSTGRES_PASSWORD:-app}}
+  DB_POSTGRESDB_SCHEMA: ${N8N_DB_POSTGRESDB_SCHEMA:-n8n}
+  EXECUTIONS_MODE: queue
+  QUEUE_BULL_REDIS_HOST: redis
+  QUEUE_BULL_REDIS_PORT: 6379
+  QUEUE_BULL_REDIS_DB: ${N8N_REDIS_DB:-1}
+  N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-change-me-n8n-encryption-key}
+  N8N_RUNNERS_ENABLED: ${N8N_RUNNERS_ENABLED:-true}
+  N8N_LOG_LEVEL: ${N8N_LOG_LEVEL:-info}
+  GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-America/Fortaleza}
+
 services:
   front:
     <<: *service-defaults
@@ -67,17 +84,20 @@ services:
 
   gotenberg:
     <<: *service-defaults
-    image: gotenberg/gotenberg:8
+    image: "${GOTENBERG_IMAGE:-gotenberg/gotenberg:8.36.0}"
     expose:
       - 3000
     shm_size: 256m
     command: [gotenberg, --api-port=3000, --libreoffice-disable-routes, --pdfengines-disable-routes, --chromium-clear-cache, --chromium-clear-cookies, --chromium-disable-javascript=false]
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD-SHELL, curl -fsS http://127.0.0.1:3000/health]
     mem_limit: 1024m
     cpus: 1.0
 
   tunnel:
     <<: *service-defaults
-    image: cloudflare/cloudflared:latest
+    image: "${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:2026.8.3}"
     command: [tunnel, run]
     depends_on:
       api:
@@ -90,7 +110,7 @@ services:
 
   docker-proxy:
     <<: *service-defaults
-    image: tecnativa/docker-socket-proxy:latest
+    image: "${DOCKER_PROXY_IMAGE:-tecnativa/docker-socket-proxy:v0.5.0}"
     privileged: true
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -101,7 +121,7 @@ services:
 
   postgres:
     <<: *service-defaults
-    image: ${POSTGRES_IMAGE:-postgres:15}
+    image: "${POSTGRES_IMAGE:-postgres:15.19}"
     command:
       - postgres
       - -c
@@ -126,7 +146,7 @@ services:
 
   redis:
     <<: *service-defaults
-    image: ${REDIS_IMAGE:-redis:latest}
+    image: "${REDIS_IMAGE:-redis:7.4.11-alpine}"
     command: [redis-server, --port, "6379", --appendonly, "yes"]
     ports:
       - "6379:6379"
@@ -138,9 +158,53 @@ services:
     mem_limit: 128m
     cpus: 0.25
 
+  n8n-main:
+    <<: *service-defaults
+    image: "${N8N_IMAGE:-n8nio/n8n:2.38.1}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file: *env-file
+    environment:
+      <<: *n8n-environment
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PORT: 5678
+      N8N_PROTOCOL: ${N8N_PROTOCOL:-http}
+      N8N_EDITOR_BASE_URL: ${N8N_EDITOR_BASE_URL:-http://localhost:5678}
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://localhost:5678/}
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    healthcheck:
+      <<: *healthcheck
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:5678,path:'/healthz',timeout:2000},res=>process.exit(res.statusCode===200?0:1));req.on('error',()=>process.exit(1));req.end();"
+    mem_limit: 512m
+    cpus: 0.5
+
+  n8n-work:
+    <<: *service-defaults
+    image: "${N8N_IMAGE:-n8nio/n8n:2.38.1}"
+    command: ["worker", "--concurrency=${N8N_WORKER_CONCURRENCY:-5}"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file: *env-file
+    environment:
+      <<: *n8n-environment
+    mem_limit: 512m
+    cpus: 0.5
+
   evolution-api:
     <<: *service-defaults
-    image: ${EVOLUTION_IMAGE:-evoapicloud/evolution-api:latest}
+    image: "${EVOLUTION_IMAGE:-evoapicloud/evolution-api:v2.3.7}"
     depends_on:
       postgres:
         condition: service_healthy
@@ -162,6 +226,7 @@ services:
 
 volumes:
   evolution_instances:
+  n8n_data:
   postgres_data:
   redis_data:
 
