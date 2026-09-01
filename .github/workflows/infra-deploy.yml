@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 env:
-  COMPOSE_ENV_FILE: .env.deploy
+  COMPOSE_ENV_FILE: .env
   COMPOSE_PROJECT_NAME: applin
 
 jobs:
@@ -31,14 +31,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare non-secret Compose environment
+        shell: bash
+        run: cp .env.example .env
+
       - name: Validate Compose syntax and interpolation
-        run: docker compose --env-file .env.deploy --env-file .env.infrastructure -f docker-compose.yml config --quiet
+        run: docker compose --env-file .env --env-file .env.infrastructure -f docker-compose.yml config --quiet
 
       - name: Assert infrastructure images are pinned
         shell: bash
         run: |
           set -euo pipefail
-          if grep -Eiq 'cloudflare/cloudflared:latest|docker-socket-proxy:latest|postgres:latest|redis:latest|gotenberg/gotenberg:latest|evoapicloud/evolution-api:latest|n8nio/n8n:latest' docker-compose.yml .env.deploy .env.infrastructure; then
+          if grep -Eiq 'cloudflare/cloudflared:latest|docker-socket-proxy:latest|postgres:latest|redis:latest|gotenberg/gotenberg:latest|evoapicloud/evolution-api:latest|n8nio/n8n:latest' docker-compose.yml .env .env.infrastructure; then
             echo 'An infrastructure image is still using the latest tag.' >&2
             exit 1
           fi
