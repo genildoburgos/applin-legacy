@@ -6,8 +6,8 @@ O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currí
 ## Modelo de Negócios (Single-Checkout Transacional)
 O Applin opera em um modelo transacional puro por uso (**single-checkout**), reduzindo fricção ao máximo e evitando planos de assinatura ou mensalidades recorrentes:
 1.  **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via arquivo PDF/DOCX ou texto) e a descrição da vaga desejada. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto com um score básico de compatibilidade ATS.
-2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único configurável via variável `BILLING_MICRO_SAAS_PRICE` (valor atual R$ 19,00 no Brasil, Mercado Pago — Pix ou Cartão) ou `STRIPE_MICRO_SAAS_PRICE_USD` (Internacional, Stripe — Cartão). O gateway é selecionado automaticamente pelo frontend via `useBillingRegion` (timezone/idioma do navegador).
-3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago (ou Stripe) valida a assinatura da transação, renderiza o PDF (via Gotenberg), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
+2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único configurável via variável `BILLING_MICRO_SAAS_PRICE` (valor atual R$ 19,00, Mercado Pago — Pix ou Cartão).
+3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura da transação, renderiza o PDF (via Gotenberg), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
 
 ---
 
@@ -28,25 +28,33 @@ O ecossistema do Applin é 100% conteinerizado usando Docker. Isso garante que o
 
 ### 1. Topologia do Ambiente
 
-A infraestrutura é definida pelas configurações orquestradas via `docker-compose.yml`. Ambos os ambientes (local e produção) possuem **quatro serviços** isolados interagindo numa rede de ponte fechada (`internal-net`):
+A infraestrutura é definida pelas configurações orquestradas via `docker-compose-dev.yml` no ambiente local de testes e `docker-compose.yml` na produção. Ambos os ambientes possuem serviços isolados interagindo numa rede de ponte fechada (`internal-net`):
 
-| # | Serviço | Container (Produção) | Imagem | Função |
-|---|---------|---------------------|--------|--------|
-| 1 | API Core | `applin-api` | `genildodocker/applin-api:latest` | Backend NestJS (Node 20 Alpine) |
-| 2 | Gotenberg | `applin-gotenberg` | `gotenberg/gotenberg:8` | Chromium headless para renderização PDF |
-| 3 | Docker Proxy | `applin-docker-proxy` | `tecnativa/docker-socket-proxy` | Proxy readonly do Docker socket |
-| 4 | Cloudflare Tunnel | `applin-cloudflared` | `cloudflare/cloudflared:latest` | Túnel criptografado (substitui Nginx/SSL) |
+| # | Serviço | Imagem | Função |
+|---|---------|--------|--------|
+| 1 | Frontend | `genildodocker/applin-front-seo:latest` ou build local | BFF e frontend Next.js |
+| 2 | API Core | `genildodocker/applin-api:latest` ou build local | Backend NestJS (Node 20 Alpine) |
+| 3 | Gotenberg | `gotenberg/gotenberg:8` | Chromium headless para renderização PDF |
+| 4 | Docker Proxy | `tecnativa/docker-socket-proxy:latest` | Proxy readonly do Docker socket |
+| 5 | Cloudflare Tunnel | `cloudflare/cloudflared:latest` | Túnel criptografado (substitui Nginx/SSL) |
+| 6 | PostgreSQL | `postgres:15` | Banco de dados compartilhado (reutilizável por API, n8n, Evolution) |
+| 7 | Redis | `redis:latest` | Cache compartilhado (reutilizável por API, n8n, Evolution) |
+| 8 | Evolution API | `evoapicloud/evolution-api:latest` | API WhatsApp (imagem oficial Evolution) |
 
 #### Detalhes dos Serviços
 
-1.  **API Core (`applin-api`)**: Roda a imagem Node 20 Alpine (multi-stage build) via registro Docker Hub (`genildodocker/applin-api`). Configurada com limite de `384MB RAM` e `0.75 CPU`. Healthcheck via requisição HTTP a `/health` a cada 30s.
+1.  **API Core (`api`)**: Roda a imagem Node 20 Alpine (multi-stage build) via registro Docker Hub (`genildodocker/applin-api`) ou build local. Configurada com limite de `768MB RAM` e `0.75 CPU`. Healthcheck via requisição HTTP a `/health` a cada 30s.
 2.  **Gotenberg (`applin-gotenberg`)**: Servidor Chromium headless (versão 8) para renderização de currículos. Flags de configuração:
     - `--chromium-clear-cache` e `--chromium-clear-cookies` — anti-vazamento de memória entre renderizações
     - `--chromium-disable-javascript=false` — JavaScript **habilitado** (necessário para renderizar templates React)
     - `--libreoffice-disable-routes` e `--pdfengines-disable-routes` — desativa rotas não utilizadas
     - Configurado com `256MB` de shared memory (`shm_size`) e limite de `512MB RAM` / `1.0 CPU`
-3.  **Docker Proxy (`applin-docker-proxy`)**: Proxy readonly do Docker Socket (imagem `tecnativa/docker-socket-proxy`). Expõe apenas informações de containers (`CONTAINERS=1`). Permite que a API leia métricas de infraestrutura sem acesso direto ao socket. Limite de `48MB RAM` / `0.15 CPU`.
-4.  **Cloudflare Tunnel (`applin-cloudflared`)**: Em vez de expor portas (`80/443`) ou gerenciar SSL/Nginx na VPS, este container abre um túnel criptografado direto com a rede da Cloudflare, que atua como Firewall, Cache e CDN de borda. Depende do healthcheck da API para iniciar (`service_healthy`). Limite de `96MB RAM` / `0.25 CPU`.
+3.  **Docker Proxy (`docker-proxy`)**: Proxy readonly do Docker Socket (imagem `tecnativa/docker-socket-proxy`). Expõe apenas informações de containers (`CONTAINERS=1`). Permite que a API leia métricas de infraestrutura sem acesso direto ao socket. Limite de `48MB RAM` / `0.15 CPU`.
+4.  **Cloudflare Tunnel (`tunnel`)**: Em vez de expor portas (`80/443`) ou gerenciar SSL/Nginx na VPS, este container abre um túnel criptografado direto com a rede da Cloudflare, que atua como Firewall, Cache e CDN de borda. Depende do healthcheck da API para iniciar (`service_healthy`). Limite de `96MB RAM` / `0.25 CPU`.
+
+#### Escalabilidade e isolamento
+
+Os serviços não definem `container_name`, permitindo criar réplicas com `docker compose up --scale api=2`. O DNS interno continua usando o nome do serviço, como `api:3000` e `docker-proxy:2375`.
 
 #### Rede e Isolamento
 
@@ -54,15 +62,79 @@ Todos os serviços se comunicam exclusivamente pela rede bridge interna `interna
 
 ---
 
+### 1.1 Serviços compartilhados (PostgreSQL e Redis) e Evolution API
+
+O PostgreSQL e o Redis são serviços de infraestrutura **genéricos e compartilhados**, propositalmente nomeados `postgres` e `redis` para serem reutilizados por múltiplos consumidores (a própria API do Applin, um futuro n8n, a Evolution API, etc.). A Evolution API usa a **imagem oficial** (`evoapicloud/evolution-api:latest`), sem recriar sua configuração interna; apenas a orquestração (Compose, rede, volumes e variáveis) foi adaptada ao padrão do Applin.
+
+#### Serviços adicionados
+
+| Serviço | Imagem | Rede | Volume | Exposição |
+|---------|--------|------|--------|-----------|
+| `postgres` | `postgres:15` | `internal-net` | `postgres_data` → `/var/lib/postgresql/data` | interna em produção; `5432:5432` em dev |
+| `redis` | `redis:latest` | `internal-net` | `redis_data` → `/data` | interna em produção; `6379:6379` em dev |
+| `evolution-api` | `evoapicloud/evolution-api:latest` | `internal-net` | `evolution_instances` → `/evolution/instances` | interna (`expose: 8080`) em produção; `8080:8080` em dev |
+
+- `evolution-api` só sobe após `postgres` e `redis` ficarem `service_healthy`.
+- Todos os serviços seguem os anchors `x-service-defaults` (init, restart, logging, `internal-net`) e `x-healthcheck` já usados pelo Applin, com `mem_limit`/`cpus` próprios.
+- Em produção os serviços **não** expõem portas ao host; o acesso externo deve passar pelo Cloudflare Tunnel. Em dev, as portas `5432`, `6379` e `8080` são publicadas para facilitar testes locais.
+
+#### Reutilização por outros consumidores
+
+- **PostgreSQL:** use um banco/schema dedicado por consumidor no mesmo serviço `postgres`. A Evolution API, por exemplo, conecta usando `?schema=evolution`; um n8n pode usar um banco `n8n` próprio.
+- **Redis:** use um índice lógico (`/0`..`/15`) ou um `PREFIX_KEY` por consumidor. A Evolution API usa `redis://redis:6379/6` com prefixo `evolution`.
+
+#### Armazenamento de mídia (S3)
+
+A Evolution API armazena a mídia das mensagens do WhatsApp em um bucket S3 **privado e dedicado**, provisionado via Terraform (`terraform/s3.tf`, recurso `evolution_bucket`). O bucket:
+
+- É sempre privado (public access block total); o acesso ocorre pela própria Evolution via credenciais/URLs presigned, nunca por leitura pública.
+- Usa `BucketOwnerEnforced`, criptografia `AES256` e a mesma flag `enable_s3_versioning` dos demais buckets.
+- Tem lifecycle para abortar uploads multipart incompletos e, opcionalmente, expirar a mídia via `evolution_media_retention_days` (`0` = sem expiração).
+
+Variáveis Terraform relevantes: `enable_evolution_bucket` (default `true`), `evolution_bucket_name` e `evolution_media_retention_days`. Saídas: `evolution_bucket_name` e `evolution_bucket_arn`.
+
+No `.env`, a Evolution consome o bucket pelas variáveis oficiais `S3_*` (`S3_ENABLED`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_ENDPOINT`, `S3_PORT`, `S3_USE_SSL`, `S3_REGION`). Para AWS S3, o endpoint é `s3.<region>.amazonaws.com` com porta `443` e SSL habilitado.
+
+#### Hostnames internos
+
+Os consumidores alcançam as dependências pelos nomes de serviço na `internal-net`:
+
+- PostgreSQL: `postgres:5432`
+- Redis: `redis:6379`
+
+#### Variáveis de ambiente
+
+As variáveis vivem no mesmo `.env` da raiz (carregado via `env_file`), nas seções **Redis**, **PostgreSQL** e **Evolution Api** do `.env.example`. Os nomes das variáveis da Evolution seguem os oficiais; apenas os hosts apontam para os serviços genéricos do Compose.
+
+| Variável | Padrão | Descrição |
+|----------|--------|-----------|
+| `POSTGRES_IMAGE` | `postgres:15` | Imagem do PostgreSQL compartilhado |
+| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `app` / `app` / `change-me-postgres-password` | Credenciais iniciais do PostgreSQL compartilhado |
+| `REDIS_IMAGE` | `redis:latest` | Imagem do Redis compartilhado |
+| `REDIS_URL` | `redis://redis:6379` | URL base do Redis compartilhado |
+| `EVOLUTION_IMAGE` | `evoapicloud/evolution-api:latest` | Imagem da Evolution API |
+| `DATABASE_CONNECTION_URI` | `postgresql://app:...@postgres:5432/app?schema=evolution` | Conexão da Evolution ao PostgreSQL compartilhado |
+| `CACHE_REDIS_URI` | `redis://redis:6379/6` | Conexão da Evolution ao Redis compartilhado |
+| `AUTHENTICATION_API_KEY` | `change-me-evolution-api-key` | API key global da Evolution (trocar em produção) |
+| `SERVER_PORT` | `8080` | Porta interna da Evolution API |
+| `S3_ENABLED` | `true` | Habilita o armazenamento de mídia em S3 |
+| `S3_BUCKET` | `applin-evolution-media-private-dev-genildoburgos` | Bucket dedicado (output `evolution_bucket_name`) |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | — | Credenciais IAM com acesso ao bucket da Evolution |
+| `S3_ENDPOINT` / `S3_PORT` / `S3_USE_SSL` / `S3_REGION` | `s3.us-east-2.amazonaws.com` / `443` / `true` / `us-east-2` | Endpoint AWS S3 |
+
+> **Segurança:** troque `AUTHENTICATION_API_KEY` e `POSTGRES_PASSWORD` por valores fortes antes de qualquer deploy (atualize também a senha embutida em `DATABASE_CONNECTION_URI`). Não versione os valores reais.
+
+---
+
 ### 2. Fluxo de CI/CD (Integração e Entrega Contínuas)
 
-O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker. O frontend é validado pelo Vercel a cada PR/push relevante, com geração de preview deployment. Não criar `.github/workflows/front-ci.yml`.
+O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker. O `website` é validado e publicado pelo `.github/workflows/front-seo-ci.yml` como imagem Docker.
 
 #### Etapas do Pipeline
 
 | Etapa | Trigger | Ação |
 |-------|---------|------|
-| **build-and-test** | Push ou PR em `main`/`developer` (paths: `apps/api/**`) | `npm ci` → `npm run lint` → `npm run build` → `npm run test` |
+| **build-and-test** | Push ou PR em `main`/`developer` (paths: `api/**`) | `npm ci` → `npm run lint` → `npm run build` → `npm run test` |
 | **push_to_registry** | Push (merge) em `main` ou `developer` (somente) | Build multi-arch (QEMU/Buildx) → Push para Docker Hub |
 | **frontend-preview** | PR/push relevante com alterações do frontend | Validação do Vercel → preview deployment |
 
@@ -104,9 +176,9 @@ CMD ["node", "dist/main"]
 
 | Arquivo | Ambiente | Descrição |
 |---------|----------|-----------|
-| `deploy/api/docker-compose.yml` | Local (Dev) | Builda a API localmente + levanta Gotenberg, Tunnel e Proxy |
-| `deploy/api/image/docker-compose.yml` | Produção (VPS) | Puxa imagem do Docker Hub (`genildodocker/applin-api:${API_TAG:-latest}`) |
-| `apps/api/Dockerfile` | Build | Multi-stage build da API NestJS |
+| `docker-compose-dev.yml` | Local (Testes) | Builda API, frontend e levanta Gotenberg, Tunnel, Proxy, serviços compartilhados (`postgres`, `redis`) e a Evolution API |
+| `docker-compose.yml` | Produção (VPS) | Puxa imagens do Docker Hub (`genildodocker/applin-api` e `genildodocker/applin-front-seo`), os serviços compartilhados (`postgres`, `redis`) e a Evolution API oficial |
+| `api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
 | Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
 
@@ -117,21 +189,22 @@ CMD ["node", "dist/main"]
 #### A. Para Desenvolver Localmente
 Para simular a arquitetura backend em sua própria máquina, execute (na raiz do projeto):
 ```bash
-docker compose -f deploy/api/docker-compose.yml up -d --build
+cp .env.example .env
+docker compose -f docker-compose-dev.yml up -d --build
 ```
 Isto builda a API com as dependências Node locais e levanta os 4 serviços. O frontend se conecta em `localhost:3000`.
 
 #### B. Para Atualizar o Servidor de Produção (VPS)
 Sempre que uma nova build finalizar no Docker Hub (merge em `main`), entre no terminal da VPS e rode:
 ```bash
-docker compose -f deploy/api/image/docker-compose.yml pull && docker compose -f deploy/api/image/docker-compose.yml up -d
+docker compose pull && docker compose up -d
 ```
 O `pull` garante o download forçado da nova tag `latest`, enquanto o `up -d` reinicia os microserviços em background com downtime quase invisível.
 
 #### C. Para Verificar Saúde dos Containers
 ```bash
-docker compose -f deploy/api/image/docker-compose.yml ps
-docker logs applin-api --tail 50
+docker compose ps
+docker compose logs -f api
 ```
 
 ---
@@ -148,13 +221,84 @@ docker logs applin-api --tail 50
 | `API_TAG` | `latest` | Tag da imagem da API no Docker Hub |
 | `DOCKER_PROXY_URL` | `http://docker-proxy:2375` | URL do proxy Docker socket |
 
+#### Variáveis introduzidas pelo fluxo V2 seguro
+
+As classificações abaixo são de implantação. Um valor com fallback no código não
+significa que a infraestrutura correspondente possa deixar de existir.
+
+| Variável | Classe | Ausente ou inválida | Requisito operacional |
+|----------|--------|---------------------|-----------------------|
+| `PUBLIC_DRAFT_SECRET` | **A — obrigatória para `/canvas` funcionar** | A API lança erro 500 ao criar a identidade ou cifrar/decifrar um public draft. Como o Canvas usa `draft → offer → finalize`, o fluxo atual não consegue gerar currículos. | Secret estável, exclusivo por ambiente e com pelo menos 32 caracteres; gerar a partir de pelo menos 32 bytes aleatórios. |
+| `APP_AUTH_SECRET` | **B — obrigatória somente para AppAuth** | `/app/auth/request` e `/app/auth/verify` falham com erro 500 quando precisam calcular HMAC. Canvas, shadow profiles e admin auth continuam independentes. | Secret diferente de `PUBLIC_DRAFT_SECRET`, exclusivo por ambiente e com pelo menos 32 caracteres. |
+| `TABLE_APP_ACCOUNTS` | **B — obrigatória somente para AppAuth** | O código usa o fallback `applin-app-accounts`. Se essa tabela não existir ou não estiver autorizada, a verificação do challenge falha ao criar/carregar a conta. | Apontar para a tabela Terraform `app_accounts` do ambiente. |
+| `TABLE_APP_AUTH_CHALLENGES` | **B — obrigatória somente para AppAuth** | O código usa o fallback `applin-app-auth-challenges`. Se a tabela não existir ou não estiver autorizada, a solicitação/verificação do challenge falha. | Apontar para `app_auth_challenges`, com TTL habilitado no atributo `ttl`. |
+| `TABLE_APP_AUTH_SESSIONS` | **B — obrigatória somente para AppAuth** | O código usa o fallback `applin-app-auth-sessions`. Se a tabela não existir ou não estiver autorizada, emissão, autenticação e revogação de sessão falham. | Apontar para `app_auth_sessions`, com TTL habilitado no atributo `ttl`. |
+
+Não houve variável de ambiente nova da classe **C — opcional** nesse conjunto. Os
+inputs Terraform `table_app_accounts`, `table_app_auth_challenges` e
+`table_app_auth_sessions` possuem defaults para desenvolvimento; sobrescrevê-los é
+opcional, mas as três tabelas são obrigatórias antes de habilitar AppAuth.
+
+> **Bloqueio de deploy:** não fazer merge para uma branch com deploy automático e
+> não publicar a API em staging ou produção enquanto `PUBLIC_DRAFT_SECRET` não
+> estiver configurado. O healthcheck geral pode continuar respondendo mesmo sem o
+> secret, pois a validação acontece sob demanda; isso não significa que o Canvas
+> esteja operacional.
+
+#### Geração e armazenamento dos secrets
+
+Gere cada secret separadamente a partir de 32 bytes aleatórios. Por exemplo:
+
+```bash
+openssl rand -base64 32
+```
+
+O resultado possui 32 bytes de entropia e mais de 32 caracteres. Execute o comando
+duas vezes: uma para `PUBLIC_DRAFT_SECRET` e outra para `APP_AUTH_SECRET`. Não use o
+mesmo valor, não inclua o resultado em commits, tickets, logs ou documentação e não
+adicione secrets reais a `api/.env.example` ou a arquivos `*.tfvars` versionados.
+
+Os valores devem existir em:
+
+- **staging:** no secret store/arquivo de ambiente protegido consumido pelo
+  `.env` da instalação de staging;
+- **production:** no secret store/arquivo de ambiente protegido consumido pelo
+  `.env` da instalação de produção;
+- **CI de integração que exercite o Canvas:** como secrets protegidos do provedor de
+  CI, injetados no processo da API durante o teste;
+- **desenvolvimento local:** somente em `.env` ou no ambiente do processo,
+  ambos fora do Git.
+
+O Docker Compose da API carrega `.env` no deploy por imagem e
+`.env` no desenvolvimento local. Restrinja esses arquivos ao usuário do
+serviço e mantenha o mecanismo atual de backup seguro da configuração da VPS.
+
+`PUBLIC_DRAFT_SECRET` precisa permanecer estável: trocá-lo sem uma estratégia de
+rotação versionada impede validar tokens e decifrar drafts já persistidos.
+`APP_AUTH_SECRET` também deve permanecer estável; sua troca invalida challenges e
+sessões AppAuth existentes. Use valores diferentes entre staging e produção.
+
+#### Checklist antes do deploy
+
+1. Provisionar as três tabelas AppAuth via Terraform caso `/app/auth` seja habilitado.
+2. Confirmar que challenges e sessions possuem TTL no atributo `ttl`.
+3. Configurar `PUBLIC_DRAFT_SECRET` em staging/production com valor não vazio gerado
+   a partir de pelo menos 32 bytes aleatórios.
+4. Se AppAuth estiver habilitado, configurar `APP_AUTH_SECRET` e os três nomes de
+   tabela explicitamente.
+5. Confirmar permissões DynamoDB `GetItem`, `PutItem` e `UpdateItem` para a API.
+6. Executar um smoke test do Canvas (`create draft → finalize → recovery`) antes de
+   promover a imagem.
+
 ---
 
 Sistema de Monitoramento e Métricas
 
+> **Nota de reestruturação (e-mail-only):** o módulo de autenticação do aplicativo (`/app/auth`), as tabelas `app_accounts`, `app_auth_challenges` e `app_auth_sessions`, e o fluxo de histórico/download do app foram removidos da API. As referências históricas abaixo devem ser ignoradas; o único segredo de sessão pública mantido é `PUBLIC_DRAFT_SECRET`.
+
 ## Sistema de Monitoramento e Métricas
 
-O `MonitoringService` (`apps/api/src/core/monitoring/monitoring.service.ts`) é o serviço central de observabilidade do Applin. Ele coleta métricas de sistema, requisições HTTP, e-mails, currículos, billing e IA — disponibilizando tudo para o painel admin via snapshot JSON.
+O `MonitoringService` (`api/src/core/monitoring/monitoring.service.ts`) é o serviço central de observabilidade do Applin. Ele coleta métricas de sistema, requisições HTTP, e-mails, currículos, billing e IA — disponibilizando tudo para o painel admin via snapshot JSON.
 
 ---
 
@@ -269,9 +413,6 @@ Coletado via Docker Socket Proxy (`DOCKER_PROXY_URL`):
 
 | Método | Endpoint | Proteção | Retorno |
 |--------|----------|----------|---------|
-| GET | `/admin/monitoring` | JWT Admin | `MonitoringSnapshot` completo |
-| GET | `/admin/monitoring/ai` | JWT Admin | Status do gateway IA + diagnósticos |
-| POST | `/admin/monitoring/ai/diagnostics` | JWT Admin | Executa probe em todas as chaves |
 
 ---
 
@@ -325,13 +466,13 @@ Para cada container, o serviço faz 2 chamadas adicionais:
 
 ---
 
-Painel de Administração e Métricas (Applin)
+Consulta Operacional (sem painel administrativo)
 
-## Painel de Administração e Métricas (Applin)
+## Consulta Operacional (sem painel administrativo)
 
-O Painel Administrativo, acessível na rota `/admin`, é a central de comando do Applin. Ele se conecta diretamente à API NestJS para consolidar métricas transacionais, operacionais e de marketing, permitindo gestão em tempo real sem a necessidade de acessar o banco de dados (DynamoDB) ou a infraestrutura da AWS.
+O painel administrativo legado foi removido. Consultas operacionais são realizadas diretamente no DynamoDB ou na VPS, conforme a decisão atual do produto. As descrições históricas abaixo não representam endpoints ativos da API.
 
-**Autenticação:** O acesso é protegido por login em `/admin/login`. Tokens expirados resultam em redirecionamento automático com flag `?expired=true`.
+**Autenticação:** não existe mais login administrativo na API.
 
 ---
 
@@ -498,3 +639,8 @@ O sistema opera com **dois bots** separados no Telegram:
 | GET | `/leads/admin` | Leads Capturados | Retorna a lista completa de leads capturados ordenados por data |
 
 ---
+# Frontends e CI/CD
+
+O `website` é o único frontend Next.js mantido, publicado como `genildodocker/applin-front-seo` pela pipeline `.github/workflows/front-seo-ci.yml` e implantado na VPS como `applin-front-seo`.
+
+As pipelines da API e do website executam lint, testes e build antes de publicar. O Compose mantém apenas o website, a API e os componentes de infraestrutura necessários na rede `internal-net`.

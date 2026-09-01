@@ -8,7 +8,7 @@ Replace low-quality JPG images and hand-coded CSS mini-previews with high-qualit
 
 - [x] 1. Create mock resume data file
   - [x] 1.1 Create `scripts/generate-mockups/mock-data.ts` with a static `ResumeData` object
-    - Import `ResumeData` and `PDF_SECTION_LABELS` from `../../apps/api/src/infrastructure/renderer/types/pdf-renderer.types`
+    - Import `ResumeData` and `PDF_SECTION_LABELS` from `../../api/src/infrastructure/renderer/types/pdf-renderer.types`
     - Populate all fields with fictional Brazilian Portuguese content (fictional name, title, email, phone, location, linkedin, github, website)
     - Include summary (2-3 sentences in Portuguese)
     - Include at least 3 skill groups, 3 experience entries, 2 education entries, 2 projects, 2 languages, 2 certifications
@@ -27,7 +27,7 @@ Replace low-quality JPG images and hand-coded CSS mini-previews with high-qualit
   - [x] 2.2 Implement `scripts/generate-mockups/generate.ts` main script
     - Import all 5 strategy classes directly (HarvardStrategy, LinkedinStrategy, MinimalistStrategy, ModernStrategy, ProfessionalStrategy) and instantiate with `new`
     - Import `Handlebars` and `fs` for template compilation
-    - Read each `.template.html` file from `apps/api/src/infrastructure/renderer/template-engine/templates/`
+    - Read each `.template.html` file from `api/src/infrastructure/renderer/template-engine/templates/`
     - For each template: call `strategy.buildView(mockData)`, compile Handlebars template, produce full HTML string
     - Launch Playwright Chromium, set viewport to capture A4 page at target resolutions
     - Capture two screenshots per template: thumbnail (~400px width, A4 aspect ratio height) and large (~800px width, A4 aspect ratio height)

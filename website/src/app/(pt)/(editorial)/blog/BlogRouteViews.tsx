@@ -1,0 +1,133 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import BlogArticleLayout from "@/components/blog/BlogArticleLayout";
+import BlogHubView from "@/components/blog/BlogHubView";
+import StructuredData, { buildBlogIndexStructuredData, buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
+import { getBlogContentByArticleId } from "@/content/blog";
+import type { BlogLocale, BlogPostSlug } from "@/lib/seo/blog";
+import {
+  buildBlogArticleMetadata,
+  getBlogHubLastModified,
+  getBlogHubPath,
+  getBlogOpenGraphLocale,
+  getBlogPostBySlug,
+  getBlogStaticParams,
+  getPublishedBlogPosts,
+} from "@/lib/seo/blog";
+
+const ogImage = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "Applin - Currículo com IA e Score ATS",
+};
+
+const hubMetadata = {
+  "pt-BR": {
+    title: "Blog Applin | Guias de Currículo ATS, IA e Carreira",
+    description:
+      "Guias práticos sobre currículo ATS, otimização com IA e carreira para candidatos que querem preparar currículos mais claros para vagas reais.",
+    h1: "Guias para preparar currículos mais claros para vagas reais.",
+    intro:
+      "Conteúdos práticos para candidatos entenderem sistemas ATS, estrutura de palavras-chave e uso consciente de IA na adaptação para processos seletivos.",
+    notFoundTitle: "Artigo não encontrado | Applin",
+  },
+} as const satisfies Record<BlogLocale, { title: string; description: string; h1: string; intro: string; notFoundTitle: string }>;
+
+export function getBlogArticleStaticParams(locale: BlogLocale) {
+  return getBlogStaticParams(locale);
+}
+
+export function buildBlogHubMetadata(locale: BlogLocale): Metadata {
+  const content = hubMetadata[locale];
+  const path = getBlogHubPath(locale);
+
+  return {
+    metadataBase: new URL("https://applin.com.br"),
+    title: content.title,
+    description: content.description,
+    alternates: {
+      canonical: path,
+    },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title: content.title,
+      description: content.description,
+      url: path,
+      type: "website",
+      siteName: "Applin",
+      locale: getBlogOpenGraphLocale(locale),
+      images: [ogImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: content.title,
+      description: content.description,
+      images: [ogImage],
+    },
+  };
+}
+
+export function BlogIndexRoute({ locale }: { locale: BlogLocale }) {
+  const posts = getPublishedBlogPosts(locale);
+  const content = hubMetadata[locale];
+
+  return (
+    <>
+      <StructuredData data={buildBlogIndexStructuredData(posts, locale)} />
+      <div className="mx-auto w-full max-w-6xl px-6 py-12 md:py-20">
+        <header className="mb-10 max-w-3xl space-y-4">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
+            {content.h1}
+          </h1>
+          <p className="text-base text-muted-foreground md:text-lg leading-relaxed">
+            {content.intro}
+          </p>
+        </header>
+
+        <Suspense fallback={<div className="h-60 bg-muted/10 rounded-2xl animate-pulse" />}>
+          <BlogHubView posts={posts} locale={locale} />
+        </Suspense>
+      </div>
+    </>
+  );
+}
+
+export async function buildBlogArticleRouteMetadata(locale: BlogLocale, slug: string): Promise<Metadata> {
+  const post = getBlogPostBySlug(locale, slug);
+
+  if (!post || post.status !== "published") {
+    return {
+      title: hubMetadata[locale].notFoundTitle,
+      robots: { index: false, follow: true },
+    };
+  }
+
+  return buildBlogArticleMetadata(post);
+}
+
+export async function BlogArticleRoute({ locale, slug }: { locale: BlogLocale; slug: BlogPostSlug }) {
+  const post = getBlogPostBySlug(locale, slug);
+
+  if (!post || post.status !== "published") {
+    notFound();
+  }
+
+  const Content = await getBlogContentByArticleId(post.articleId, post.locale);
+
+  if (!Content) {
+    notFound();
+  }
+
+  return (
+    <>
+      <StructuredData data={buildBlogPostingStructuredData(post)} />
+      <BlogArticleLayout post={{ ...post, slug }} Content={Content} />
+    </>
+  );
+}
+
+export function getBlogHubSitemapLastModified(locale: BlogLocale) {
+  return getBlogHubLastModified(locale);
+}

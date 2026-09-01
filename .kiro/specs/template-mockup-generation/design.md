@@ -19,7 +19,7 @@ A centralized **Template Registry** module provides a single source of truth for
 | Handlebars helpers | None needed | Templates use only built-in Handlebars features (`#if`, `#each`, `#unless`, `@first`) |
 | Image format | WebP | Superior compression vs JPG; native browser support; Next.js Image optimizes further |
 | Registry location | `apps/front/src/lib/template-registry.ts` | Colocated with frontend consumers; importable by any component |
-| Package manager | npm (matches `apps/api/package-lock.json`) | Consistent with existing monorepo tooling |
+| Package manager | npm (matches `api/package-lock.json`) | Consistent with existing monorepo tooling |
 
 ## Architecture
 
@@ -49,7 +49,7 @@ graph TD
 
 ### Data Flow
 
-1. **Build-time**: `generate.ts` reads template HTML files from `apps/api/src/infrastructure/renderer/template-engine/templates/`, instantiates each strategy class, calls `buildView(mockData)` to get the view object, compiles the Handlebars template, and produces a full HTML string.
+1. **Build-time**: `generate.ts` reads template HTML files from `api/src/infrastructure/renderer/template-engine/templates/`, instantiates each strategy class, calls `buildView(mockData)` to get the view object, compiles the Handlebars template, and produces a full HTML string.
 
 2. **Rendering**: The HTML is wrapped in a page shell that simulates an A4 page (210mm × 297mm) on a neutral `#f8f9fa` background with a subtle drop shadow. Playwright loads this HTML, sets the viewport to capture the page at the target resolution, and takes a screenshot in WebP format.
 
@@ -60,7 +60,7 @@ graph TD
 ### 1. Mock Data (`scripts/generate-mockups/mock-data.ts`)
 
 ```typescript
-import { ResumeData } from '../../apps/api/src/infrastructure/renderer/types/pdf-renderer.types';
+import { ResumeData } from '../../api/src/infrastructure/renderer/types/pdf-renderer.types';
 
 export const mockResumeData: ResumeData = {
   name: string;           // Fictional Brazilian name
@@ -182,7 +182,7 @@ export type { TemplateEntry };
 
 ### ResumeData (existing — no changes)
 
-The `ResumeData` interface at `apps/api/src/infrastructure/renderer/types/pdf-renderer.types.ts` is the canonical data model. The mock data file creates a single static instance conforming to this interface.
+The `ResumeData` interface at `api/src/infrastructure/renderer/types/pdf-renderer.types.ts` is the canonical data model. The mock data file creates a single static instance conforming to this interface.
 
 ### TemplateEntry (new)
 

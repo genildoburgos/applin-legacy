@@ -1,0 +1,156 @@
+name: Terraform Infrastructure
+
+on:
+  pull_request:
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform.yml"
+  push:
+    branches:
+      - developer
+      - main
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: terraform-${{ github.ref_name }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+        working-directory: terraform
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  AWS_REGION: ${{ secrets.AWS_REGION || 'us-east-2' }}
+  AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION || 'us-east-2' }}
+
+jobs:
+  terraform:
+    name: Terraform ${{ github.event_name == 'pull_request' && 'validation' || 'apply' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Select environment and variables
+        shell: bash
+        run: |
+          target_branch="${GITHUB_BASE_REF:-${GITHUB_REF_NAME}}"
+
+          if [[ "${target_branch}" == "main" ]]; then
+            environment="prod"
+            state_key="infra/prod/terraform.tfstate"
+          else
+            environment="dev"
+            # Preserva o state legado usado pelo ambiente developer.
+            state_key="infra/terraform.tfstate"
+          fi
+
+          echo "TF_VAR_aws_region=${AWS_REGION}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_project_name=applin" >> "${GITHUB_ENV}"
+          echo "TF_VAR_environment=${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_cv_bucket_name=applin-cvs-private-${environment}-genildoburgos" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_resumes=applin-resumes-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_resume_analyses=applin-resume-analyses-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_resume_extractions=applin-resume-extractions-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_transactions=applin-transactions-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_candidate_profiles=applin-candidate-profiles-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_leads=applin-leads-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_kits=applin-kits-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_delivery_failures=applin-delivery-failures-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_enable_dynamodb_pitr=false" >> "${GITHUB_ENV}"
+          echo "TF_VAR_enable_s3_versioning=false" >> "${GITHUB_ENV}"
+          echo "TF_VAR_enable_public_s3_delivery=true" >> "${GITHUB_ENV}"
+          echo "TF_VAR_s3_noncurrent_version_expiration_days=90" >> "${GITHUB_ENV}"
+          echo "TF_STATE_KEY=${state_key}" >> "${GITHUB_ENV}"
+
+      - name: Terraform format check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init
+        shell: bash
+        run: |
+          terraform init -reconfigure -input=false \
+            -backend-config="region=${AWS_REGION}" \
+            -backend-config="key=${TF_STATE_KEY}"
+
+      - name: Terraform validate
+        run: terraform validate -no-color
+
+      - name: Terraform plan
+        id: plan
+        continue-on-error: true
+        run: terraform plan -input=false -lock-timeout=5m -out=tfplan -no-color
+
+      - name: Comment plan on pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          PLAN: ${{ steps.plan.outputs.stdout }}
+          PLAN_OUTCOME: ${{ steps.plan.outcome }}
+        with:
+          script: |
+            const maxLength = 60000;
+            let plan = process.env.PLAN || 'No plan output captured.';
+            if (plan.length > maxLength) {
+              plan = plan.slice(0, maxLength) + '\n\n... (output truncated)';
+            }
+            const outcome = process.env.PLAN_OUTCOME === 'success' ? '✅ success' : '❌ failed';
+            const marker = '<!-- terraform-plan -->';
+            const body = [
+              marker,
+              `### Terraform Plan \`${process.env.TF_VAR_environment}\` — ${outcome}`,
+              '',
+              '<details><summary>Show plan</summary>',
+              '',
+              '```terraform',
+              plan,
+              '```',
+              '',
+              '</details>',
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find((comment) => comment.body?.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      - name: Fail if plan failed
+        if: steps.plan.outcome == 'failure'
+        run: exit 1
+
+      - name: Terraform apply
+        if: github.event_name == 'push'
+        run: terraform apply -input=false -lock-timeout=5m -auto-approve tfplan

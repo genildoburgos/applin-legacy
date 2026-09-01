@@ -6,23 +6,33 @@ on:
       - main
       - developer
     paths:
-      - 'apps/api/**'
+      - 'api/**'
+      - 'docker-compose.yml'
+      - 'docker-compose-dev.yml'
       - '.github/workflows/api-ci.yml'
   pull_request:
     branches:
       - main
       - developer
     paths:
-      - 'apps/api/**'
+      - 'api/**'
+      - 'docker-compose.yml'
+      - 'docker-compose-dev.yml'
       - '.github/workflows/api-ci.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
+    name: Build and Test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     defaults:
       run:
-        working-directory: ./apps/api
+        working-directory: ./api
 
     steps:
       - name: Checkout repository
@@ -31,9 +41,9 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: './api/.nvmrc'
           cache: 'npm'
-          cache-dependency-path: './apps/api/package-lock.json'
+          cache-dependency-path: './api/package-lock.json'
 
       - name: Install dependencies
         run: npm ci
@@ -51,14 +61,12 @@ jobs:
     name: Build and Push Docker Image
     needs: build-and-test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/developer')
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -80,10 +88,10 @@ jobs:
             type=sha,prefix=sha-
 
       - name: Build and push
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
-          context: ./apps/api
-          file: ./apps/api/Dockerfile
+          context: ./api
+          file: ./api/Dockerfile
           push: true
           platforms: linux/amd64
           tags: ${{ steps.meta.outputs.tags }}
@@ -96,6 +104,7 @@ jobs:
     name: Deploy to Hetzner VPS
     needs: push_to_registry
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
@@ -108,4 +117,4 @@ jobs:
           script: |
             cd /opt/applin
             docker compose pull api
-            docker compose up -d --remove-orphans api
+            docker compose up -d --remove-orphans --wait --wait-timeout 90 api

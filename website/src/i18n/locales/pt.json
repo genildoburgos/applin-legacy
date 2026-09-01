@@ -1,0 +1,2192 @@
+{
+  "header": {
+    "howItWorks": "Como funciona",
+    "example": "Exemplo",
+    "seeResult": "Ver resultado",
+    "faq": "Perguntas Frequentes",
+    "freeTemplate": "Template Grátis (Word)",
+    "cta": "Criar meu currículo grátis",
+    "logoSub": "currículos com IA",
+    "blog": "Blog",
+    "pricing": "Preços",
+    "ctaMobile": "Testar grátis",
+    "testimonials": "Depoimentos",
+    "homeLabel": "Página inicial",
+    "accountActions": "Navegação principal",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "help": "Ajuda",
+    "terms": "Termos",
+    "privacy": "Privacidade"
+  },
+  "floatingButton": {
+    "optimizeResume": "Otimizar currículo gratuitamente",
+    "tooltip": "Otimizar currículo",
+    "bubbleText": "Olá! Como podemos te ajudar hoje?"
+  },
+  "assistant": {
+    "title": "Orientador de currículo",
+    "status": "2 perguntas · menos de 1 minuto",
+    "botName": "Orientador Applin",
+    "userName": "Você",
+    "welcome": "Olá! Vou fazer duas perguntas rápidas para preparar a melhor análise para o seu currículo. Em qual situação você está agora?",
+    "quickOptionsLabel": "Selecione uma opção para começar:",
+    "followUpsLabel": "Refinar objetivo",
+    "typingLabel": "Applin está preparando a resposta",
+    "inputPlaceholder": "Ou descreva sua situação em uma frase",
+    "inputLabel": "Descreva sua situação em uma frase",
+    "disclaimerPrefix": "Usamos suas respostas apenas para personalizar esta experiência.",
+    "privacyLink": "Política de Privacidade",
+    "ctaSubtext": "Sem cadastro. Você verá o resultado antes de pagar.",
+    "progress": {
+      "objective": "Seu objetivo",
+      "context": "Seu contexto",
+      "start": "Começar análise"
+    },
+    "actions": {
+      "sendLabel": "Enviar mensagem",
+      "closeLabel": "Fechar assistente",
+      "backToSiteLabel": "Voltar para o site",
+      "openMenuLabel": "Abrir menu",
+      "menuBackLabel": "Voltar para a conversa",
+      "startNewConversation": "Começar nova conversa",
+      "restart": "Recomeçar",
+      "restartLabel": "Recomeçar orientação",
+      "restartConfirm": "Recomeçar a orientação?"
+    },
+    "errors": {
+      "unrecognizedText": "Ainda não consegui identificar sua situação. Você pode escolher uma das opções abaixo ou seguir com uma análise geral."
+    },
+    "options": {
+      "estagio": {
+        "label": "🎓 Busco estágio",
+        "botReply": "Vamos considerar projetos acadêmicos, cursos e competências, mesmo que você ainda não tenha experiência formal."
+      },
+      "primeiro-emprego": {
+        "label": "💼 Busco meu primeiro emprego",
+        "botReply": "Vamos organizar cursos, habilidades, trabalhos informais e outras experiências que mostrem seu potencial."
+      },
+      "transicao": {
+        "label": "🔄 Quero mudar de área",
+        "botReply": "Vamos destacar competências transferíveis e conectar sua experiência anterior aos requisitos da nova área."
+      },
+      "programador": {
+        "label": "💻 Procuro vaga em tecnologia",
+        "botReply": "Vamos organizar sua stack, projetos e experiências usando a linguagem da vaga, sem inventar tecnologias ou resultados."
+      },
+      "gupy": {
+        "label": "🎯 Quero preparar meu currículo para a Gupy",
+        "botReply": "Vamos comparar seu currículo com a vaga e identificar palavras-chave e estruturas que podem melhorar a leitura na triagem."
+      },
+      "geral": {
+        "label": "✨ Quero uma análise geral",
+        "botReply": "Vamos comparar seu currículo com uma vaga específica e mostrar os principais pontos de alinhamento e melhoria."
+      }
+    },
+    "questions": {
+      "estagio": {
+        "experience": "Qual situação mais se parece com a sua?"
+      },
+      "primeiro-emprego": {
+        "situation": "Qual é o seu foco no momento?"
+      },
+      "transicao": {
+        "focus": "No que você deseja focar na adaptação?"
+      },
+      "programador": {
+        "focus": "Qual área ou stack do seu currículo precisa de mais atenção?"
+      },
+      "gupy": {
+        "focus": "Qual é a sua principal preocupação com a triagem da Gupy/ATS?"
+      },
+      "geral": {
+        "focus": "Como deseja guiar a otimização geral?"
+      }
+    },
+    "answers": {
+      "estagio": {
+        "noFormalExperience": "Ainda não tenho experiência formal",
+        "academicProjects": "Quero destacar projetos da faculdade",
+        "someExperience": "Já tenho alguma experiência"
+      },
+      "primeiro-emprego": {
+        "noExperience": "Nunca trabalhei antes",
+        "apprentice": "Busco jovem aprendiz"
+      },
+      "transicao": {
+        "transferableSkills": "Quero destacar habilidades transferíveis",
+        "noExperienceNewField": "Não tenho experiência na nova área"
+      },
+      "programador": {
+        "stack": "Preciso destacar minha stack",
+        "projects": "Tenho projetos, pouca experiência",
+        "junior": "Sou júnior ou entrada"
+      },
+      "gupy": {
+        "parser": "Meu currículo pode quebrar no parser",
+        "keywords": "Quero acertar as palavras-chave",
+        "score": "Quero entender meu alinhamento ATS"
+      },
+      "geral": {
+        "specificJob": "Tenho uma vaga específica",
+        "format": "Quero focar na estrutura/formato"
+      }
+    },
+    "recommendations": {
+      "estagio": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Preparar meu currículo para estágio"
+      },
+      "primeiro-emprego": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Preparar meu primeiro currículo"
+      },
+      "transicao": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Adaptar meu currículo para a nova área"
+      },
+      "programador": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Preparar meu currículo para a vaga"
+      },
+      "gupy": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Comparar meu currículo com a vaga"
+      },
+      "geral": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Analisar meu currículo gratuitamente"
+      }
+    },
+    "canvas": {
+      "bannerTitle": {
+        "estagio": "Jornada personalizada: Estágio 🎓",
+        "primeiro-emprego": "Jornada personalizada: Primeiro Emprego 💼",
+        "transicao": "Jornada personalizada: Transição de Carreira 🔄",
+        "programador": "Jornada personalizada: Programador / TI 💻",
+        "gupy": "Jornada personalizada: Match com a Gupy / ATS 🎯",
+        "geral": "Jornada personalizada: Otimização Geral 🌐"
+      },
+      "bannerSubtitle": {
+        "estagio": {
+          "no-formal-experience": "Preparado para destacar projetos acadêmicos, cursos e competências mesmo sem experiência formal.",
+          "academic-projects": "Focado em valorizar seus projetos da faculdade, monitorias e atividades extracurriculares.",
+          "some-experience": "Ajustado para destacar suas experiências iniciais e integrá-las aos seus objetivos acadêmicos."
+        },
+        "primeiro-emprego": {
+          "no-experience": "Focado em vender seu potencial com clareza: habilidades, voluntariado e objetivos.",
+          "apprentice": "Adaptado para vagas de jovem aprendiz, destacando disponibilidade, cursos e escolaridade."
+        },
+        "transicao": {
+          "transferable-skills": "Configurado para identificar e traduzir suas competências transferíveis de forma estratégica.",
+          "no-experience-new-field": "Ideal para conectar seus cursos e resultados anteriores aos requisitos da nova vaga."
+        },
+        "programador": {
+          "stack": "Pronto para destacar sua stack tecnológica, linguagens de programação e ferramentas essenciais.",
+          "projects": "Ajustado para transformar seus projetos pessoais, freelas ou acadêmicos em forte evidência técnica.",
+          "junior": "Perfeito para destacar seus fundamentos e projetos na linguagem ideal para recrutadores e robôs."
+        },
+        "gupy": {
+          "parser": "Preparado para evitar tabelas e colunas complexas que dificultam a leitura automática.",
+          "keywords": "Pronto para otimizar suas palavras-chave estratégicas no resumo, competências e experiências.",
+          "score": "Preparado para avaliar o alinhamento com a descrição da vaga e apontar melhorias."
+        },
+        "geral": {
+          "specific-job": "Preparado para fazer uma comparação profunda com os requisitos da sua vaga específica.",
+          "format": "Ajustado para focar na melhor estrutura, layout e legibilidade para recrutadores."
+        }
+      }
+    }
+  },
+  "miniChat": {
+    "title": "Orientador de currículo",
+    "status": "2 perguntas · menos de 1 minuto",
+    "botName": "Orientador Applin",
+    "userName": "Você",
+    "welcome": "Olá! Vou fazer duas perguntas rápidas para preparar a melhor análise para o seu currículo. Em qual situação você está agora?",
+    "quickOptionsLabel": "Selecione uma opção para começar:",
+    "followUpsLabel": "Refinar objetivo",
+    "typingLabel": "Applin está preparando a resposta",
+    "inputPlaceholder": "Ou descreva sua situação em uma frase",
+    "inputLabel": "Descreva sua situação em uma frase",
+    "sendLabel": "Enviar mensagem",
+    "closeLabel": "Fechar assistente",
+    "freeTextReply": "Vamos comparar seu currículo com uma vaga específica e mostrar os principais pontos de alinhamento e melhoria.",
+    "freeTextAction": "Analisar meu currículo gratuitamente",
+    "disclaimerPrefix": "Usamos suas respostas apenas para personalizar esta experiência.",
+    "privacyLink": "Política de Privacidade",
+    "options": {
+      "estagio": {
+        "label": "🎓 Conseguir um Estágio",
+        "botReply": "Excelente escolha! Preparei uma versão especial do nosso Canvas de Otimização adaptada para currículos de estágio e projetos acadêmicos. Vamos começar a análise?",
+        "actionLabel": "Começar Otimização Grátis"
+      },
+      "primeiro-emprego": {
+        "label": "💼 Meu Primeiro Emprego",
+        "botReply": "Ótimo! Preparei um Canvas adaptado para quem busca o primeiro emprego profissional ou jovem aprendiz, focando em cursos e potencial técnico. Vamos lá?",
+        "actionLabel": "Otimizar Primeiro Currículo"
+      },
+      "transicao": {
+        "label": "🔄 Mudar de Área / Carreira",
+        "botReply": "Perfeito! A IA irá identificar suas competências transferíveis e adaptar suas experiências para a nova área desejada. Vamos começar?",
+        "actionLabel": "Adaptar Currículo com IA"
+      },
+      "programador": {
+        "label": "💻 Vaga em Programação / TI",
+        "botReply": "Show! O Canvas para programador e TI destaca suas stacks, ferramentas e projetos práticos na linguagem que os robôs do RH buscam. Pronto para dar match?",
+        "actionLabel": "Otimizar Perfil Tech"
+      },
+      "gupy": {
+        "label": "🎯 Quero preparar meu currículo para a Gupy",
+        "botReply": "Vamos comparar seu currículo com a vaga e identificar palavras-chave e estruturas que podem melhorar a leitura na triagem.",
+        "actionLabel": "Comparar meu currículo com a vaga"
+      },
+      "geral": {
+        "label": "🌐 Otimizar Currículo Geral",
+        "botReply": "Maravilha! Nosso Canvas principal de IA e score ATS está pronto para otimizar seu perfil para qualquer vaga. Vamos começar?",
+        "actionLabel": "Analisar Currículo Grátis"
+      }
+    },
+    "followUps": {
+      "gupy-parser": {
+        "label": "Meu currículo pode quebrar no parser",
+        "botReply": "Esse é um risco real em Gupy e outros ATS. O ideal é remover tabelas, colunas complexas, ícones decorativos e blocos visuais que confundem a leitura automática. No Canvas, a IA reorganiza o conteúdo em estrutura linear e pronta para PDF/DOCX.",
+        "actionLabel": "Corrigir formato para Gupy"
+      },
+      "gupy-keywords": {
+        "label": "Quero acertar as palavras-chave",
+        "botReply": "Para Gupy/ATS, palavras-chave precisam aparecer no lugar certo: resumo, competências e experiências relacionadas à vaga. O Canvas compara seu currículo com a descrição da vaga e adapta o texto sem inventar informação.",
+        "actionLabel": "Encontrar keywords da vaga"
+      },
+      "gupy-score": {
+        "label": "Quero entender meu alinhamento ATS",
+        "botReply": "Bom foco. A análise compara seu currículo com a vaga, mostra pontos de alinhamento e aponta onde a estrutura pode dificultar a triagem.",
+        "actionLabel": "Ver minha análise ATS grátis"
+      },
+      "programador-stack": {
+        "label": "Preciso destacar minha stack",
+        "botReply": "Para vagas tech, stacks e ferramentas devem aparecer de forma escaneável e conectadas aos projetos ou experiências. A IA ajuda a priorizar tecnologias relevantes para a vaga e reduzir ruído no currículo.",
+        "actionLabel": "Otimizar stack para a vaga"
+      },
+      "programador-projetos": {
+        "label": "Tenho projetos, pouca experiência",
+        "botReply": "Projetos podem virar evidência forte quando mostram problema resolvido, tecnologia usada e resultado. O Canvas transforma projetos acadêmicos, pessoais ou freelas em bullets claros para recrutadores e ATS.",
+        "actionLabel": "Valorizar meus projetos"
+      },
+      "programador-junior": {
+        "label": "Sou júnior ou entrada",
+        "botReply": "Para perfil júnior, o currículo precisa vender potencial com clareza: fundamentos, projetos, cursos, GitHub e aprendizado prático. A IA ajusta o texto para mostrar evolução sem exagerar senioridade.",
+        "actionLabel": "Otimizar perfil júnior"
+      },
+      "estagio-sem-experiencia": {
+        "label": "Não tenho experiência formal",
+        "botReply": "Sem experiência formal, o caminho é destacar projetos, cursos, monitorias, voluntariado e atividades acadêmicas com linguagem profissional. O Canvas organiza isso como evidências reais de potencial.",
+        "actionLabel": "Montar currículo de estágio"
+      },
+      "estagio-projetos": {
+        "label": "Quero usar projetos da faculdade",
+        "botReply": "Projetos acadêmicos funcionam muito bem quando mostram contexto, sua responsabilidade, ferramentas usadas e aprendizado aplicado. A IA reescreve isso em formato mais próximo do que recrutadores esperam.",
+        "actionLabel": "Transformar projetos em experiência"
+      },
+      "primeiro-emprego-sem-experiencia": {
+        "label": "Nunca trabalhei antes",
+        "botReply": "Nesse caso, o currículo deve destacar cursos, habilidades comportamentais, atividades, projetos e disponibilidade com clareza. A IA ajuda a construir uma narrativa profissional sem inventar histórico.",
+        "actionLabel": "Criar meu primeiro currículo"
+      },
+      "primeiro-emprego-aprendiz": {
+        "label": "Busco jovem aprendiz",
+        "botReply": "Para jovem aprendiz, clareza e organização contam muito: escolaridade, cursos, disponibilidade, comunicação e responsabilidade. O Canvas monta uma versão objetiva para vagas de entrada.",
+        "actionLabel": "Otimizar para jovem aprendiz"
+      },
+      "transicao-transferiveis": {
+        "label": "Quero mostrar habilidades transferíveis",
+        "botReply": "Em transição de carreira, o segredo é traduzir conquistas antigas para a linguagem da nova área. A IA identifica habilidades transferíveis e reposiciona sua experiência para a vaga-alvo.",
+        "actionLabel": "Mapear habilidades transferíveis"
+      },
+      "transicao-sem-experiencia": {
+        "label": "Não tenho experiência na nova área",
+        "botReply": "Você pode competir melhor quando conecta cursos, projetos, resultados anteriores e competências transferíveis aos requisitos da vaga. O Canvas ajuda a fazer essa ponte de forma honesta e ATS-friendly.",
+        "actionLabel": "Adaptar currículo para nova área"
+      },
+      "geral-vaga-especifica": {
+        "label": "Tenho uma vaga específica",
+        "botReply": "Perfeito. O melhor resultado vem quando você cola a descrição da vaga: a IA encontra requisitos, keywords e lacunas, depois adapta seu currículo para aquela oportunidade.",
+        "actionLabel": "Analisar com a vaga"
+      },
+      "geral-formato": {
+        "label": "Quero melhorar o formato",
+        "botReply": "Formato limpo ajuda recrutadores e sistemas ATS. O Canvas gera uma versão organizada, sem elementos que atrapalham a leitura automática, e entrega PDF + DOCX após o desbloqueio.",
+        "actionLabel": "Melhorar formato do currículo"
+      }
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "Transforme sua experiência em um currículo profissional para a vaga que você quer",
+      "titlePrefix": "Transforme sua",
+      "titleHighlight": "experiência em um currículo profissional",
+      "titleSuffix": "para a vaga que você quer",
+      "subtitle": "Não importa se você trabalhou com carteira assinada, por conta própria ou fazendo serviços. O Applin ajuda a organizar sua experiência, melhorar seu currículo e direcioná-lo para a vaga — sem precisar saber usar Canva ou inteligência artificial."
+    }
+  },
+  "hero": {
+    "badge": "Tecnologia com IA nos bastidores.",
+    "title": "Seu currículo está sendo eliminado <br/>antes de qualquer entrevista",
+    "titleHighlight": "antes de qualquer entrevista",
+    "subtitle": "Cole seu currículo e a descrição da vaga. Em 2 minutos a IA adapta o texto, prioriza suas experiências mais relevantes e entrega o PDF — <0>sem Canva, sem reformatar</0>.",
+    "cta": "Criar meu currículo grátis",
+    "subCta": "Comece grátis e veja seu resultado antes de decidir baixar.",
+    "seeExample": "Ver exemplo",
+    "seeHowItWorks": "Ver como funciona",
+    "analyzedResumes": "currículos analisados",
+    "poweredBy": "Otimização orientada por IA",
+    "microproof": "Já tenho currículo · Meu currículo está antigo · Meu currículo está incompleto",
+    "socialProof": "Histórias reais de quem já usou o Applin",
+    "aiBehindScenes": "Tecnologia com IA nos bastidores.",
+    "jobAnalyzed": "Vaga analisada",
+    "compatibilityIncreased": "Compatibilidade aumentada para esta oportunidade",
+    "keywordsIdentified": "Palavras-chave da vaga identificadas",
+    "experiencesPrioritized": "Experiências mais relevantes priorizadas",
+    "summaryAdjusted": "Resumo profissional ajustado",
+    "readyToDownload": "Pronto para revisar e baixar",
+    "adaptedResume": "Currículo adaptado",
+    "readyToReview": "Pronto para revisar e enviar",
+    "atsScore": "ATS Score",
+    "readyInMinutes": "Pronto em menos de 2 minutos",
+    "priceMicrocopy": "Análise gratuita + PDF + DOCX por {{price}} — sem assinatura.",
+    "seeBeforeAfter": "Ver currículo antes e depois"
+  },
+  "socialProof": {
+    "label": "Currículo organizado para você se candidatar nas principais plataformas de emprego",
+    "supportingText": "Estrutura simples, profissional e fácil de ler por recrutadores e sistemas de seleção."
+  },
+  "comoFunciona": {
+    "sectionTitle": "Como funciona",
+    "sectionSubtitle": "Em 4 passos simples",
+    "step1Title": "Conte qual trabalho você procura",
+    "step1Desc": "Escolha a profissão ou vaga que você quer conseguir.",
+    "step2Title": "Mostre sua experiência",
+    "step2Desc": "Envie o currículo que você tem hoje — mesmo antigo ou incompleto.",
+    "step3Title": "O Applin organiza tudo",
+    "step3Desc": "A tecnologia organiza suas experiências e adapta o currículo, sem inventar informações.",
+    "step4Title": "Confira antes de decidir",
+    "step4Desc": "Revise o resultado e escolha como quer continuar.",
+    "mock1Filename": "curriculo_antigo.pdf",
+    "mock1Status": "Concluído",
+    "mock2Label": "Vaga de Interesse",
+    "mock2Title": "Título da Vaga ou Cargo",
+    "mock2Tag1": "Habilidades",
+    "mock2Tag2": "Requisitos",
+    "mock2Tag3": "Palavras-chave",
+    "mock3Label1": "Score Inicial",
+    "mock3Label2": "ATS Otimizado",
+    "mock4Filename": "curriculo_final.pdf",
+    "mock4Status": "PDF Pronto",
+    "mock4Btn": "Baixar"
+  },
+  "audience": {
+    "headline": "Sua experiência conta — mesmo que seu currículo ainda não mostre isso",
+    "headlinePrefix": "Pouca experiência?",
+    "headlineHighlight": "Sem problema.",
+    "description": "O Applin ajuda diferentes histórias profissionais a se transformarem em um currículo claro e profissional.",
+    "closingPhrase": "Apresente suas conquistas reais da melhor forma.",
+    "profiles": {
+      "selfEmployed": { "title": "Trabalhou por conta própria", "desc": "Eletricista, mecânico, pedreiro, manicure, técnico, vendedor ou outro profissional autônomo pode transformar serviços realizados em experiência profissional." },
+      "informal": { "title": "Fez bicos ou trabalhos informais", "desc": "Mostre responsabilidades, atividades e habilidades que você realmente desenvolveu, mesmo sem emprego com carteira assinada." },
+      "longCareer": { "title": "Tem muitos anos de experiência", "desc": "Um currículo com 15, 20 ou 30 anos de trajetória pode priorizar o que importa para a vaga atual." },
+      "returnToWork": { "title": "Quer voltar ao mercado", "desc": "Organize sua trajetória e crie um currículo atualizado para voltar a se candidatar." },
+      "students": {
+        "title": "Estagiários e Juniores",
+        "desc": "Transforme projetos de faculdade, cursos e trabalhos acadêmicos em experiências relevantes para o mercado."
+      },
+      "firstJob": {
+        "title": "Primeiro emprego",
+        "desc": "Organize suas vivências para comunicar alto potencial, responsabilidade e muita vontade de aprender."
+      },
+      "transition": {
+        "title": "Transição de carreira",
+        "desc": "Destaque suas habilidades transferíveis e conecte seu passado com as exigências da nova área profissional."
+      }
+    }
+  },
+  "experienceSeo": {
+    "title": "Trabalho informal, autônomo e muita experiência também podem entrar no currículo",
+    "intro": "Muita gente acredita que só emprego com carteira assinada conta como experiência profissional. Não é assim. Serviços por conta própria, bicos, trabalhos informais e anos de atuação em uma profissão podem mostrar conhecimentos importantes — desde que sejam apresentados com clareza e sem fingir vínculos que não existiram.",
+    "informalTitle": "Como colocar trabalho informal no currículo?",
+    "informalBody": "Descreva o que realmente aconteceu: tipo de serviço, período aproximado, responsabilidades, habilidades utilizadas e contexto. Não invente empresa, cargo formal ou datas.",
+    "informalLink": "Ver guia sobre trabalho informal no currículo",
+    "selfEmployedTitle": "Como colocar trabalho autônomo no currículo?",
+    "selfEmployedBody": "Quem trabalhou por conta própria pode apresentar essa atuação como experiência profissional. Informe a função, os serviços prestados, o período e as responsabilidades reais.",
+    "selfEmployedLink": "Ver guia sobre trabalho autônomo no currículo",
+    "longCareerTitle": "E se eu tiver muitos anos de experiência?",
+    "longCareerBody": "O objetivo não é colocar toda a sua vida profissional no documento. Priorize experiências e conhecimentos que ajudam a explicar por que você combina com a vaga atual.",
+    "longCareerLink": "Como resumir muita experiência no currículo",
+    "oldResumeTitle": "E se meu currículo estiver antigo ou incompleto?",
+    "oldResumeBody": "Você pode começar pelo currículo que já tem hoje. O Applin ajuda a reorganizar as informações e adaptar o conteúdo para uma nova oportunidade.",
+    "oldResumeLink": "Ver guia para voltar ao mercado"
+  },
+  "professionGuides": {
+    "title": "Guias de currículo para diferentes profissões",
+    "description": "Cada profissão precisa destacar experiências e habilidades diferentes. Veja exemplos práticos e use o Applin para adaptar sua própria trajetória.",
+    "electrician": "Currículo para eletricista",
+    "generalServices": "Currículo para serviços gerais",
+    "driver": "Currículo para motorista",
+    "administrativeAssistant": "Currículo para auxiliar administrativo",
+    "allGuides": "Ver todos os guias →"
+  },
+  "ctaFinal": {
+    "headline": "Teste grátis.",
+    "headlineHighlight": "Pague só se gostar.",
+    "description": "Sem cadastro, sem assinatura. Veja o resultado antes de pagar.",
+    "cta": "Criar meu currículo grátis",
+    "supportingText": "Preview e análise gratuitos. Apenas {{price}} para liberar PDF + DOCX no seu e-mail."
+  },
+  "faq": {
+    "title": "Perguntas",
+    "titleHighlight": "frequentes",
+    "subtitle": "Respostas rápidas sobre como funciona e o que está incluso.",
+    "q1": "É de graça para testar o Applin?",
+    "a1": "Sim! A análise completa e a otimização por IA são gratuitas. Você vê a prévia com o Score ATS na tela antes de decidir.",
+    "q2": "Quais formatos de arquivo eu recebo?",
+    "a2": "Você recebe a versão final em PDF (gerado com estrutura semântica limpa para passar nos scanners ATS) e em DOCX (Word), permitindo que você faça qualquer edição manual futura se desejar.",
+    "q3": "Posso editar as informações antes de baixar?",
+    "a3": "Sim! Você tem total controle sobre os dados. Na tela de visualização (preview) do Score ATS, você pode revisar todas as informações extraídas pela IA e fazer qualquer alteração ou ajuste fino que desejar antes de finalizar o download.",
+    "q4": "O currículo gerado é compatível com a Gupy, Kenoby e outros sistemas (ATS)?",
+    "a4": "O resultado usa uma estrutura simples e profissional, adequada para ser lida por recrutadores e sistemas de seleção. A compatibilidade pode variar conforme a plataforma e a vaga.",
+    "q5": "Meus dados estão protegidos?",
+    "a5": "Sim. Seus dados são confidenciais e utilizados estritamente para analisar e otimizar o seu currículo. Não compartilhamos nem vendemos suas informações com terceiros, mantendo sua privacidade garantida.",
+    "q6": "O que é ATS?",
+    "a6": "ATS significa sistema de acompanhamento de candidatos. Algumas empresas usam esse tipo de software para organizar candidaturas e analisar informações do currículo antes ou durante a avaliação humana.",
+    "q7": "Quanto custa para desbloquear o meu currículo?",
+    "a7": "Há opções de download com pagamento único, sem mensalidade. Você pode começar no Canvas e decidir no fluxo quando quiser baixar o PDF ou a versão editável.",
+    "q8": "O conteúdo gerado é genérico ou é feito para a minha vaga específica?",
+    "a8": "O Applin compara a descrição da vaga com as informações fornecidas e mostra quais experiências podem receber mais destaque. O texto continua baseado na sua trajetória real.",
+    "q9": "Recrutadores ou sistemas de ATS conseguem identificar que usei IA?",
+    "a9": "O Applin não promete como cada empresa ou sistema tratará um texto criado com apoio de IA. Ele trabalha com as informações fornecidas e não inventa empregos, cursos, empresas, datas, resultados ou números.",
+    "q10": "Preciso assinar algum plano mensal?",
+    "q13": "Preciso saber usar inteligência artificial?",
+    "a13": "Não. Você responde perguntas simples e envia as informações que já possui. A inteligência artificial faz a parte técnica nos bastidores.",
+    "q14": "Preciso saber usar Word ou Canva?",
+    "a14": "Não. O Applin organiza o conteúdo e a apresentação. Você não precisa montar o currículo manualmente no Canva ou formatar tudo no Word para começar.",
+    "q15": "Posso usar o mesmo currículo em outra vaga?",
+    "a15": "Pode, mas adaptar o conteúdo para cada oportunidade ajuda a destacar a experiência mais relacionada à vaga atual.",
+    "a10": "Não. A Applin funciona no modelo pay-per-use: você paga __PRICE_BRL_COMMA__ por currículo desbloqueado, apenas quando quiser. Sem assinatura ou cobrança recorrente. Você tem controle total — usa quando precisar e só gasta o que decide gastar.",
+    "q11": "Se eu não gostar do resultado, tem reembolso ou nova tentativa?",
+    "a11": "Sim. Se o currículo gerado não atender às suas expectativas, entre em contato pelo suporte dentro de 7 dias e avaliamos caso a caso. Nossa prioridade é que você saia com um currículo melhor do que o que tinha — não apenas com um arquivo. Se necessário, refazemos a análise com ajustes.",
+    "q12": "Posso usar o mesmo currículo desbloqueado para me candidatar a outras vagas?",
+    "a12": "Tecnicamente sim, mas não recomendamos — e há uma razão estratégica para isso. Cada currículo gerado pela Applin é calibrado para os requisitos e as keywords daquela vaga específica. Usar o mesmo arquivo para uma vaga diferente significa perder o alinhamento semântico que faz a diferença no ranking do ATS. Para maximizar suas chances em cada candidatura, gere uma versão nova para cada oportunidade relevante.",
+    "variant": {
+      "estagio": {
+        "q0": "Funciona sem experiência profissional?",
+        "a0": "Sim. A Applin transforma projetos acadêmicos, trabalhos voluntários, cursos e atividades extracurriculares em bullet points profissionais que mostram seu potencial para a vaga de estágio.",
+        "q1": "Posso usar projetos da faculdade?",
+        "a1": "Com certeza. Projetos acadêmicos, TCCs, iniciação científica e até trabalhos relevantes de disciplinas podem ser formatados como experiência relevante para vagas de estágio."
+      },
+      "junior": {
+        "q0": "Funciona para quem só tem projetos pessoais?",
+        "a0": "Sim. A IA sabe formatar projetos pessoais, contribuições open source e freelances como experiência técnica relevante — usando a linguagem que tech recruiters esperam ver."
+      },
+      "gupy": {
+        "q0": "A Applin funciona especificamente para a Gupy?",
+        "a0": "Sim. A Applin gera um currículo com text limpo, livre de tabelas, imagens ou colunas complexas que costumam travar os parsers da Gupy e Kenoby. A IA também mapeia as palavras-chave exatas da descrição da vaga."
+      },
+      "tech": {
+        "q0": "Qual modelo de IA é usado?",
+        "a0": "A engine usa Google Gemini para extração semântica de keywords, classificação de requisitos e reescrita contextual. O scoring é proprietário e combina keyword match, cobertura de seções e relevância semântica."
+      },
+      "primeiro-emprego": {
+        "q0": "Como a IA ajuda se eu nunca trabalhei antes?",
+        "a0": "A Applin destaca seus projetos escolares, cursos, voluntariados e competências técnicas e comportamentais relevantes, organizando-os em um formato profissional que valoriza seu potencial para vagas de entrada.",
+        "q1": "Como a IA descobre as palavras-chave da vaga?",
+        "a1": "Ela analisa detalhadamente a descrição da vaga fornecida e extrai os termos técnicos e competências mais importantes, correlacionando-os diretamente com as atividades que você já realizou nos seus estudos."
+      },
+      "transicao": {
+        "q0": "Como a IA ajuda se eu não tenho experiência na nova área?",
+        "a0": "Ela analisa sua trajetória e destaca suas competências transferíveis (como liderança, organização e projetos) e reformula as descrições dos seus cargos antigos usando termos que façam sentido para o novo setor.",
+        "q1": "O robô de triagem (ATS) vai me descartar pelo meu histórico antigo?",
+        "a1": "Não, pois a IA traduz o vocabulário técnico antigo para a terminologia atualizada da sua nova profissão, alinhando suas conquistas anteriores aos requisitos exigidos no novo mercado."
+      },
+      "ingles": {
+        "q0": "O currículo em inglês é apenas traduzido literalmente?",
+        "a0": "Não. A IA faz uma adaptação técnica profunda de cargos e realizações para termos corporativos nativos (action verbs) comuns no mercado internacional, além de ajustar todo o formato ao padrão exigido fora do Brasil.",
+        "q1": "O currículo segue as normas de contratação de países como EUA e UK?",
+        "a1": "Sim. O formato gerado remove campos pessoais que violam as regras de compliance e discriminação internacionais (como foto, estado civil, idade ou gênero), evitando descarte automático pelas empresas estrangeiras."
+      }
+    }
+  },
+  "canvas": {
+    "preOfferTitle": "Tudo pronto. Como você quer receber seu currículo?",
+    "preOfferSubtitle": "Você pode ver o resultado gratuitamente antes de decidir.",
+    "preOfferComplete": "Currículo completo",
+    "preOfferCompleteItems": "PDF, DOCX e relatório completo",
+    "preOfferPdf": "Somente currículo em PDF",
+    "preOfferPdfItems": "Currículo otimizado e pronto para enviar. Sem Word e sem relatório detalhado.",
+    "preOfferFree": "Continuar gratuitamente",
+    "preOfferFreeItems": "Veja seu currículo otimizado e sua nota de compatibilidade antes de decidir.",
+    "preOfferBack": "Voltar para a revisão",
+    "step1MainTitle": "Comece enviando seu currículo atual",
+    "step1Support": "Mesmo que esteja desatualizado ou precise de melhorias, tudo bem. Ele será a base da nova versão.",
+    "step1Auxiliary": "PDF ou DOCX, até 5 MB.",
+    "step2MainTitle": "Agora, adicione a vaga desejada",
+    "step2Support": "Cole a descrição completa da vaga para comparar os requisitos.",
+    "stepLanguageTitle": "Em qual idioma deve ficar seu currículo?",
+    "stepLanguageSubtitle": "Escolha o idioma final da versão otimizada.",
+    "stepTemplateTitle": "Escolha o modelo visual",
+    "stepTemplateSubtitle": "Selecione o layout que melhor representa você.",
+    "stepEmailTitle": "Onde podemos enviar seu currículo?",
+    "stepEmailSubtitle": "Use seu melhor e-mail para receber e recuperar seu resultado.",
+    "stepReviewTitle": "Revise suas escolhas",
+    "stepReviewSubtitle": "Confira os dados antes de iniciar a análise.",
+    "noJobYet": "Ainda não tenho uma vaga",
+    "review": {
+      "languageLabel": "Idioma",
+      "templateLabel": "Modelo",
+      "resumeLabel": "Currículo",
+      "jobLabel": "Vaga",
+      "emailLabel": "E-mail",
+      "generationLabel": "Modo de geração",
+      "edit": "Editar",
+      "pastedText": "Texto colado",
+      "notProvided": "Não informado",
+      "jobReady": "A descrição da vaga será usada para adaptar seu currículo.",
+      "languages": { "pt": "Português", "en": "English", "es": "Español" },
+      "jobModes": { "text": "Texto colado", "ocr": "Imagem com OCR", "example": "Vaga de exemplo" },
+      "generationModes": { "fast": "Expressa", "deep": "Profunda" }
+    },
+    "step2Cta": "Analisar meu currículo",
+    "step2CtaAuxiliary": "Prévia e análise grátis. Pague apenas para baixar.",
+    "emailAuxiliary": "Usamos seu e-mail para recuperar e enviar sua análise. Nenhuma conta será criada.",
+    "continueBtn": "Continuar",
+    "continueToJob": "Continuar para vaga",
+    "backBtn": "Voltar",
+    "backToResume": "Voltar ao currículo",
+    "resultMainTitle": "Seu currículo foi adaptado para esta vaga",
+    "resultStaticSummary": "A Applin reorganizou suas experiências e destacou competências relevantes para esta vaga, sem inventar informações.",
+    "resultSecondaryCtaTitle": "Seu currículo otimizado está pronto",
+    "resultSecondaryCtaText": "Desbloqueie o PDF profissional, o DOCX editável e todos os detalhes da análise.",
+    "resultSecondaryCtaBtn": "Desbloquear tudo por",
+    "scrollForMore": "Role ou clique para ver mais",
+    "downloadBtnDesc": "Desbloquear PDF, DOCX e relatório",
+    "fullReportAuxiliary": "Veja os pontos fortes, falhas críticas e recomendações específicas para esta candidatura.",
+    "resumeSectionTitle": "Currículo otimizado",
+    "resumeSectionSubtitle": "Revise a prévia da versão adaptada para esta vaga.",
+    "reportSectionTitle": "Relatório de compatibilidade",
+    "reportSectionSubtitle": "Veja o que mudou no currículo e os detalhes que ajudam a entender seu alinhamento com a vaga.",
+    "errorJobTooShort": "Adicione pelo menos {{min}} caracteres da descrição da vaga. Faltam {{remaining}} caracteres.",
+    "instructionsTitle": "Tenha em mãos seu currículo e uma vaga. Leva cerca de 2 minutos.",
+    "instructionsBody": "Você pode usar PDF, Word ou texto. Para a vaga, cole a descrição, envie um print ou teste com um exemplo.",
+    "download": "Baixar",
+    "expand": "Expandir",
+    "pageTitle": "Descubra o Score ATS do seu currículo",
+    "pageSubtitle": "Envie seu currículo e a vaga desejada.",
+    "emailLabel": "Seu e-mail",
+    "emailPlaceholder": "seu@email.com",
+    "emailExplanation": "Usado apenas para enviar e recuperar sua análise. Nenhuma conta será criada.",
+    "privacyConsent": "Ao gerar, você concorda com a nossa",
+    "privacyLink": "política de privacidade",
+    "generateBtn": "Ver minha análise ATS grátis",
+    "ctaMissingCv": "Ver minha Análise e Score ATS",
+    "ctaMissingJob": "Ver minha Análise e Score ATS",
+    "ctaMissingEmail": "Ver minha Análise e Score ATS",
+    "ctaReady": "Ver minha Análise e Score ATS",
+    "ctaSubtext": "Preview e análise gratuitos. Você só paga se quiser baixar o PDF e o DOCX.",
+    "step1Title": "Seu currículo",
+    "step2Title": "Descrição da vaga",
+    "step3Title": "3. Onde você quer receber sua análise?",
+    "jobExampleHint": "Não encontrou uma vaga? Use um exemplo para conhecer a análise",
+    "stepCv": "1 Currículo",
+    "stepCvDone": "1 Currículo",
+    "stepJob": "2 Vaga",
+    "stepAnalysis": "3 Resultado",
+    "footerPrivacy": "Privacidade",
+    "footerTerms": "Termos",
+    "footerHelp": "Ajuda",
+    "footerCopyright": "© 2026 Applin",
+    "mockConfirmTitle": "Vaga de exemplo",
+    "mockConfirmText": "Você está usando uma vaga de exemplo. Deseja continuar ou colar a vaga real?",
+    "mockConfirmEdit": "Colar vaga real",
+    "mockConfirmContinue": "Continuar com exemplo",
+    "exampleJobsTitle": "Escolha uma vaga de exemplo",
+    "exampleJobsDesc": "Selecione para preencher automaticamente o campo de vaga.",
+    "exampleJobsSearch": "Buscar profissão...",
+    "exampleJobsEmpty": "Nenhuma profissão encontrada.",
+    "mockAnalysisBadge": "Análise de exemplo",
+    "generating": "Analisando currículo...",
+    "discreetHelper": "Sem cadastro ou cartão de crédito",
+    "deliveryHelper": "Entregue no seu e-mail em segundos",
+    "deliveryAndGuarantee": "Entrega imediata por e-mail · Garantia de 7 dias",
+    "noSignup": "Sem cadastro",
+    "fastResult": "Resultado em poucos segundos",
+    "payOnlyIfWant": "Pague apenas se quiser",
+    "sessionExpired": "Sua sessão expirou",
+    "sessionExpiredDesc": "Gere novamente seu currículo — leva cerca de 2 minutos.",
+    "regenerate": "Gerar novamente",
+    "generateNew": "Gerar novo",
+    "newVersion": "Gerar nova versão",
+    "continueWhereLeft": "Continue de onde parou",
+    "resumeRecovered": "Currículo recuperado",
+    "dataSavedAuto": "Seus dados foram salvos automaticamente",
+    "compatibility": "Compatibilidade ATS",
+    "strongForJob": "Bom alinhamento com esta vaga",
+    "goodFit": "Há espaço para melhorar a compatibilidade",
+    "needsAdjustments": "Seu currículo ainda precisa de ajustes para esta vaga",
+    "whatImproved": "O que foi melhorado",
+    "blockedImprovements": "+{{count}} melhoria disponível",
+    "blockedImprovements_plural": "+{{count}} melhorias disponíveis",
+    "keywordsIncorporated": "Palavras-chave incorporadas",
+    "blockedKeywords": "+{{count}} bloqueadas",
+    "keywordsInReport": "{{count}} palavras-chave no relatório completo",
+    "fullReport": "Relatório completo",
+    "blockedReport": "{{count}} melhorias desbloqueadas na versão completa",
+    "alignedPercent": "Seu currículo está {{score}}% alinhado com a vaga",
+    "downloadDesc": "Baixe a versão final em PDF e Word, com o relatório completo.",
+    "downloadBtn": "Baixar PDF, DOCX e Relatório",
+    "unlockCompleteResume": "Desbloquear currículo completo",
+    "unlockCompleteResumeItems": "PDF + DOCX + relatório ATS",
+    "promoFrom": "de",
+    "promoTo": "por",
+    "downloadBtnShort": "Baixar PDF + DOCX",
+    "preparingPayment": "Preparando pagamento...",
+    "processingCoupon": "Processando cupom...",
+    "generateWithCoupon": "Gerar com cupom — Grátis",
+    "hasCoupon": "Tenho um cupom",
+    "couponPlaceholder": "CÓDIGO DO CUPOM",
+    "couponInvalid": "Cupom inválido ou erro ao processar.",
+    "securePayment": "Pagamento seguro via",
+    "pixOrCard": "Pix ou Cartão",
+    "pix": "Pix",
+    "creditCard": "Cartão de Crédito",
+    "singlePayment": "pagamento único",
+    "lifetimeAccess": "Acesso vitalício",
+    "guarantee7days": "Garantia de 7 dias",
+    "visible": "VISÍVEL",
+    "unlockToSeeDetails": "Desbloqueie para ver os detalhes",
+    "blockedStrengths": "{{count}} ponto forte que diferencia seu perfil",
+    "blockedStrengths_plural": "{{count}} pontos fortes que diferenciam seu perfil",
+    "blockedStrengths_other": "{{count}} pontos fortes que diferenciam seu perfil",
+    "blockedAttentionPoints": "{{count}} falha crítica que pode reprovar seu currículo",
+    "blockedAttentionPoints_plural": "{{count}} falhas críticas que podem reprovar seu currículo",
+    "blockedAttentionPoints_other": "{{count}} falhas críticas que podem reprovar seu currículo",
+    "blockedRecommendations": "{{count}} recomendação personalizada para esta vaga",
+    "blockedRecommendations_plural": "{{count}} recomendações personalizadas para esta vaga",
+    "blockedRecommendations_other": "{{count}} recomendações personalizadas para esta vaga",
+    "blockedTerms": "{{count}} termo obrigatório que a vaga exige",
+    "blockedTerms_plural": "{{count}} termos obrigatórios que a vaga exige",
+    "blockedTerms_other": "{{count}} termos obrigatórios que a vaga exige",
+    "discardAndRestart": "Descartar e começar do zero",
+    "checkoutFooterHelper": "Entrega imediata por e-mail · Garantia de 7 dias · Pagamento seguro",
+    "downloadDescLong": "Baixe a versão final em PDF e Word, com o relatório completo de melhorias aplicadas.",
+    "discardConfirm": "Tem certeza? Isso descartará o currículo gerado e você precisará gerar um novo.",
+    "pendingOrder": "Você tem um pedido em andamento",
+    "pendingOrderDesc": "Clique para ver o status e baixar seus arquivos.",
+    "viewOrder": "Ver pedido",
+    "paymentConfirmed": "Pagamento confirmado!",
+    "paymentConfirmedDesc": "Seu currículo otimizado em PDF, a versão em Word e o relatório ATS completo foram enviados para:",
+    "checkInbox": "Verifique sua caixa de entrada (e spam) nos próximos minutos.",
+    "understood": "Entendi",
+    "recoveringSession": "Recuperando sua Sessão...",
+    "recoveringSessionDesc": "Aguarde enquanto carregamos os dados do seu currículo otimizado com segurança.",
+    "errorInvalidEmail": "Informe um e-mail válido para receber sua análise.",
+    "errorNoJob": "Cole a descrição da vaga que deseja conquistar.",
+    "errorNoResume": "Envie seu currículo (arquivo ou texto) para continuar.",
+    "errorGeneric": "Falha ao gerar currículo otimizado. Tente novamente.",
+    "errorPrepareRedirect": "Erro ao preparar os dados para o redirecionamento. Tente novamente.",
+    "errorFileRead": "Não foi possível ler o arquivo do currículo restaurado. Por favor, envie ou selecione o arquivo novamente.",
+    "errorLoadRecovery": "Não foi possível carregar o currículo de recuperação. O link pode ser inválido ou expirado.",
+    "errorFileTooLarge": "O currículo deve ter no máximo 5MB.",
+    "errorInvalidFileFormat": "Formato inválido. Envie PDF, DOCX, PNG ou JPG.",
+    "errorResumeOcrTooShort": "Não conseguimos ler informações suficientes desta imagem. Envie uma imagem mais nítida ou use PDF/DOCX.",
+    "errorThrottle": "Você atingiu o limite de 3 análises por hora. Tente novamente mais tarde ou fale conosco no WhatsApp.",
+    "errorTimeout": "A geração demorou muito para responder. Você pode tentar novamente ou pedir ajuda pelo WhatsApp.",
+    "errorTimeoutHighDemand": "A geração está demorando mais do que o esperado devido à alta demanda em nossos servidores.",
+    "tryAgain": "Tentar novamente",
+    "whatsappHelp": "Fale conosco no WhatsApp",
+    "errorGenericTitle": "Ocorreu um erro",
+    "backToForm": "Voltar ao formulário",
+    "noKeywordsFound": "Nenhuma palavra-chave identificada.",
+    "jobUsed": "Vaga usada na otimização",
+    "customizeSettings": "Personalizar modelo e idioma",
+    "language": "Idioma",
+    "resumeLanguage": "Idioma do currículo",
+    "detectedLanguage": "Currículo em {{language}} ·",
+    "changeLanguage": "Alterar idioma",
+    "template": "Modelo",
+    "alreadyHadScore": "Você já estava a <0>{{score}}%</0> de compatibilidade.",
+    "strengthsCount": "{{count}} ponto forte",
+    "strengthsCount_plural": "{{count}} pontos fortes",
+    "strengthsCount_other": "{{count}} pontos fortes",
+    "attentionPointsCount": "{{count}} falha crítica",
+    "attentionPointsCount_plural": "{{count}} falhas críticas",
+    "attentionPointsCount_other": "{{count}} falhas críticas",
+    "recommendationsCount": "{{count}} recomendação",
+    "recommendationsCount_plural": "{{count}} recomendações",
+    "recommendationsCount_other": "{{count}} recomendações",
+    "termsCount": "{{count}} termo",
+    "termsCount_plural": "{{count}} termos",
+    "termsCount_other": "{{count}} termos",
+    "reviewResume": "Revisar Currículo",
+    "applyChanges": "Aplicar Alterações",
+    "close": "Fechar",
+    "processingAnalysis": "Processando análise...",
+    "errorSaveServer": "Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.",
+    "languageModalTitle": "Idioma do currículo",
+    "languageModalDesc": "Escolha o idioma em que seu currículo será gerado.",
+    "langDescPt": "Currículo gerado em português brasileiro",
+    "langDescEn": "Currículo gerado em inglês americano",
+    "langDescEs": "Currículo gerado em espanhol",
+    "templateModalTitle": "Escolha o modelo",
+    "templateModalDesc": "Selecione o layout do seu currículo. Você pode trocar depois na tela de edição.",
+    "templatePreviewAlt": "Preview do template {{name}}",
+    "confirmTemplate": "Confirmar modelo",
+    "template_harvard": "Harvard",
+    "template_minimalist": "Minimalista",
+    "template_professional": "Profissional",
+    "template_linkedin": "LinkedIn",
+    "template_modern": "Moderno",
+    "edit": "Editar",
+    "job": "Vaga",
+    "jobOptimized": "Vaga Otimizada",
+    "jobUsedDescription": "Esta foi a descrição da vaga usada para otimizar seu currículo.",
+    "previewResume": "Ver prévia do currículo",
+    "expandPreview": "Expandir preview",
+    "expandPreviewFull": "Expandir preview em tela cheia",
+    "closeExpandedPreview": "Fechar preview expandido",
+    "fullscreenPreviewDesc": "Preview em tela cheia do currículo gerado. Use os controles de zoom para ajustar a visualização.",
+    "zoomOut": "Diminuir zoom",
+    "zoomIn": "Aumentar zoom",
+    "rendering": "Renderizando",
+    "jobUsedTooltip": "Ver vaga usada na otimização",
+    "saveAndClose": "Salvar e Fechar",
+    "editResumeTitle": "Editar Currículo",
+    "saveHint": "As alterações serão refletidas no preview após salvar.",
+    "pages": "{{count}} página",
+    "pages_plural": "{{count}} páginas",
+    "personas": {
+      "estagio": {
+        "title": "Seu currículo pronto para o estágio",
+        "subtitle": "Envie seu currículo atual. Mesmo que precise de melhorias, ele será a base da versão adaptada para oportunidades de estágio."
+      },
+      "primeiro-emprego": {
+        "title": "Seu primeiro emprego começa aqui",
+        "subtitle": "Envie o currículo que você tem hoje. Projetos, cursos e experiências informais também ajudam a criar uma versão para vagas de entrada."
+      },
+      "programador": {
+        "title": "Currículo de dev que passa no ATS",
+        "subtitle": "Envie seu currículo atual de tecnologia. Mesmo incompleto, ele será a base para adaptar stacks, projetos e experiências à vaga."
+      },
+      "transicao": {
+        "title": "Sua transição de carreira no currículo",
+        "subtitle": "Envie seu currículo atual. Suas experiências anteriores serão a base para construir uma versão alinhada à nova área."
+      },
+      "design": {
+        "title": "Portfólio e currículo? A IA cuida do texto",
+        "subtitle": "Envie seu currículo atual de design. Mesmo que ele dependa muito do portfólio, o texto será a base da nova versão."
+      },
+      "motorista": {
+        "title": "Currículo profissional para motoristas",
+        "subtitle": "Envie seu currículo atual. Experiência em rotas, entregas, categorias e segurança será a base da versão adaptada."
+      },
+      "ingles": {
+        "title": "Currículo em inglês para vagas internacionais",
+        "subtitle": "Envie seu currículo atual. Mesmo em português, ele será a base para preparar uma versão adequada a vagas em inglês."
+      },
+      "gupy": {
+        "title": "Currículo otimizado para Gupy e ATS",
+        "subtitle": "Envie seu currículo atual. Mesmo que já tenha sido reprovado antes, ele será a base para uma versão mais legível para ATS."
+      },
+      "vendas": {
+        "title": "Currículo que converte para vagas de vendas",
+        "subtitle": "Envie seu currículo atual. Metas, carteira, CRM e experiências comerciais serão a base da versão adaptada."
+      },
+      "rh": {
+        "title": "Currículo de RH que fala a língua dos recrutadores",
+        "subtitle": "Envie seu currículo atual de RH. Rotinas, indicadores e processos seletivos serão a base da versão adaptada."
+      },
+      "marketing": {
+        "title": "Currículo de marketing pronto para o mercado",
+        "subtitle": "Envie seu currículo atual. Campanhas, métricas, canais e projetos serão a base da versão adaptada para marketing."
+      },
+      "engenharia": {
+        "title": "Currículo de engenheiro otimizado para ATS",
+        "subtitle": "Envie seu currículo atual. Projetos, obras, ferramentas e responsabilidades técnicas serão a base da nova versão."
+      },
+      "saude": {
+        "title": "Currículo para profissionais de saúde",
+        "subtitle": "Envie seu currículo atual. Atendimentos, especialidades, plantões e formações serão a base da versão adaptada."
+      },
+      "administrativo": {
+        "title": "Currículo administrativo que abre portas",
+        "subtitle": "Envie seu currículo atual. Rotinas, sistemas, documentos e organização serão a base da versão para vagas administrativas."
+      },
+      "juridico": {
+        "title": "Currículo jurídico que impressiona",
+        "subtitle": "Envie seu currículo atual. Áreas de atuação, peças, contratos e experiências jurídicas serão a base da nova versão."
+      },
+      "educacao": {
+        "title": "Currículo para professores e educadores",
+        "subtitle": "Envie seu currículo atual. Aulas, projetos, metodologias e formações serão a base da versão adaptada para educação."
+      },
+      "logistica": {
+        "title": "Currículo de logística pronto para a seleção",
+        "subtitle": "Envie seu currículo atual. Estoque, transporte, indicadores e operações serão a base da versão adaptada para logística."
+      },
+      "concurso": {
+        "title": "Currículo para concursos e processos públicos",
+        "subtitle": "Envie seu currículo atual. Formação, certificações e experiência serão a base da versão para processos públicos."
+      },
+      "financeiro": {
+        "title": "Currículo financeiro que passa nos filtros",
+        "subtitle": "Envie seu currículo atual. Finanças, contabilidade, controladoria e sistemas serão a base da versão adaptada."
+      },
+      "ti": {
+        "title": "Currículo de TI que chega nas entrevistas",
+        "subtitle": "Envie seu currículo atual de TI. Tecnologias, suporte, infraestrutura ou projetos serão a base da versão adaptada."
+      },
+      "gastronomia": {
+        "title": "Currículo para gastronomia e hotelaria",
+        "subtitle": "Envie seu currículo atual. Cozinha, atendimento, hotelaria e operações serão a base da versão adaptada."
+      },
+      "autonomo": {
+        "title": "Currículo de autônomo para o mercado CLT",
+        "subtitle": "Envie seu currículo atual. Projetos, clientes e entregas como autônomo serão a base da versão para vagas CLT."
+      },
+      "linkedin": {
+        "title": "Currículo otimizado para vagas no LinkedIn",
+        "subtitle": "Envie seu currículo atual. Ele será a base para uma versão mais alinhada às vagas encontradas no LinkedIn."
+      }
+    },
+    "continueConsent": "Ao continuar, você concorda com a nossa",
+    "errorJobRemaining": "Adicione mais {{remaining}} caracteres para continuar.",
+    "preGenerationNotice": "A análise e a prévia são grátis. Se gostar, desbloqueie a versão final a partir de R$ 9,90. Sem assinatura.",
+    "directCheckoutIntro": "Seu currículo ATS está pronto. Baixe agora o PDF + DOCX editável com o relatório completo de compatibilidade.",
+    "unlockCompleteResumePrice": "Baixar PDF + DOCX + relatório — {{price}}",
+    "pdfOnlyDownsellCta": "Só quero o PDF por {{price}}",
+    "pdfOnlyDownsellDisclaimer": "Sem DOCX editável e sem relatório ATS detalhado.",
+    "completeCheckoutHelper": "PDF + DOCX + relatório ATS completo.",
+    "removeCoupon": "Remover cupom",
+    "editorTabBasic": "Dados iniciais",
+    "editorTabExperience": "Experiência",
+    "editorTabEducation": "Formação",
+    "editorTabSkills": "Competências",
+    "editorTabProjects": "Projetos",
+    "editorTabLanguages": "Idiomas",
+    "editorTabCertifications": "Certificações",
+    "editorLockedMessage": "Desbloqueie a edição completa para personalizar experiências, competências e todas as outras seções do currículo.",
+    "unlockFullEditingCta": "Desbloquear edição completa — {{price}}"
+  },
+  "generating": {
+    "step1": "Extraindo dados do currículo",
+    "step2": "Mapeando requisitos da vaga",
+    "step3": "Otimizando para sistemas ATS",
+    "step4": "Adaptando linguagem e métricas",
+    "step5": "Finalizando currículo otimizado",
+    "takingLong": "Está demorando um pouco mais que o normal, mas ainda processando...",
+    "calibrating": "Estamos analisando seu currículo e os requisitos da vaga.",
+    "stepCounter": "Passo {{current}} de {{total}}",
+    "loadingTitle": "Processando sua análise",
+    "loadingSubtitle": "Mapeando requisitos, ajustando palavras-chave e otimizando seu currículo para a vaga...",
+    "timeWarning": "Isso pode levar até 1 minuto. Não feche esta página.",
+    "contextualTip": "Você poderá revisar e editar as informações ao final.",
+    "resumeCompletenessTip": "Dica: quanto mais completo seu currículo, melhor será a análise e as recomendações."
+  },
+  "form": {
+    "collapseField": "Recolher campo",
+    "expandField": "Expandir campo",
+    "currentResume": "Qual é o seu currículo atual?",
+    "file": "Arquivo",
+    "text": "Colar texto",
+    "pasteResume": "Cole o texto do seu currículo atual...",
+    "dragOrClick": "Arraste ou clique para enviar",
+    "fileFormat": "PDF, DOCX, PNG ou JPG, até 5 MB",
+    "ready": "Pronto",
+    "targetJob": "Qual vaga você quer conquistar?",
+    "useExample": "Usar vaga de exemplo",
+    "exampleJobBadge": "Usando vaga de exemplo: {{title}} · {{company}}",
+    "jobPlaceholder": "Cole aqui a descrição completa da vaga, incluindo responsabilidades e requisitos.",
+    "minChars": "Mínimo de {{min}} caracteres para uma boa otimização.",
+    "exampleModalTitle": "Escolher vaga de exemplo",
+    "exampleModalDescription": "Selecione uma das vagas abaixo de acordo com a sua área para testar a otimização do seu currículo.",
+    "exampleModalSearch": "Buscar vagas...",
+    "exampleModalUseJob": "Usar esta vaga",
+    "exampleModalBack": "Voltar",
+    "exampleModalNoJobs": "Nenhuma vaga encontrada para esta busca.",
+    "jobPrint": "Enviar print",
+    "ocrExtracting": "Extraindo texto da imagem...",
+    "ocrSuccess": "Texto identificado e preenchido automaticamente.",
+    "ocrTooShort": "Texto insuficiente identificado na imagem. Tente uma imagem mais clara ou digite manualmente.",
+    "ocrConfirmOverwrite": "Você já alterou o texto da vaga. Deseja sobrescrever com a nova extração?",
+    "ocrInvalidFormat": "Formato inválido. Envie uma imagem PNG, JPG, JPEG ou WEBP.",
+    "ocrPastePre": "ou",
+    "ocrPastePost": "para colar o print",
+    "ocrSupportedFormats": "Formatos suportados: PNG, JPG, JPEG, WEBP",
+    "ocrTapToUpload": "Toque para enviar a imagem da vaga",
+    "addJobPrint": "Adicionar print da vaga"
+  },
+  "order": {
+    "paymentApproved": "Pagamento Aprovado!",
+    "orderLabel": "Pedido",
+    "highCompatibility": "Alta compatibilidade",
+    "goodAdherence": "Boa aderência",
+    "moderateAdherence": "Aderência moderada",
+    "scoreDescription": "Score calculado pela IA comparando seu currículo com os requisitos da vaga.",
+    "jobCompatibility": "Compatibilidade com a vaga",
+    "whatImproved": "O que foi melhorado",
+    "profileStrengths": "Pontos fortes do perfil",
+    "attentionPoints": "Pontos de atenção",
+    "recommendations": "Recomendações",
+    "atsReport": "Relatório de Análise ATS",
+    "editableResume": "Currículo editável",
+    "reportUnavailable": "Relatório ATS não disponível para este pedido.",
+    "yourFiles": "Seus arquivos",
+    "resumeReady": "Seu currículo otimizado está pronto!",
+    "downloadNow": "Baixe o PDF e o DOCX editável para candidatar agora.",
+    "downloadPdf": "Baixar Currículo (PDF)",
+    "downloadDocx": "Baixar Currículo (DOCX)",
+    "regenerateError": "Suas alterações foram salvas, mas não conseguimos atualizar os arquivos de download agora. Tente salvar novamente em instantes.",
+    "linksExpire": "Os links expiram em 7 dias por motivos de segurança.",
+    "emailCopy": "Cópia enviada por e-mail",
+    "emailCopyDesc": "Enviamos também uma cópia dos arquivos e o Relatório ATS para o seu e-mail.",
+    "anotherJob": "Candidatando para outra vaga?",
+    "anotherJobDesc": "Gere uma nova versão otimizada para a próxima oportunidade.",
+    "newVersion": "Gerar nova versão",
+    "backHome": "Voltar para a página inicial",
+    "loading": "Carregando pedido...",
+    "awaitingPayment": "Aguardando Pagamento",
+    "paymentFailed": "Pagamento não confirmado",
+    "processing": "Estamos processando seu pagamento via Pix ou Cartão. Isso geralmente leva alguns segundos.",
+    "analysisDelay": "Pagamento em análise — Pix e cartão podem levar alguns minutos. Não feche esta página.",
+    "payNow": "Pagar agora",
+    "needHelp": "Precisa de ajuda? Fale conosco no WhatsApp",
+    "autoUpdating": "Atualizando status automaticamente...",
+    "emailNotice": "Assim que confirmado, enviaremos os arquivos para o seu e-mail — mesmo que você feche esta página.",
+    "creditsAdded": "Seus créditos foram adicionados com sucesso à sua conta.",
+    "accessApp": "Acessar o Aplicativo",
+    "generatingFiles": "Gerando arquivos",
+    "paymentConfirmedGenerating": "Pagamento confirmado! Estamos gerando seu currículo agora...",
+    "paymentFailedDesc": "Não conseguimos confirmar seu pagamento. Se você já pagou, aguarde alguns minutos — a confirmação pode demorar.",
+    "retryPayment": "Tentar pagamento novamente",
+    "checkAgain": "Verificar novamente",
+    "backAndRetry": "Voltar e tentar novamente",
+    "persistError": "Se o problema persistir, entre em contato com nosso suporte.",
+    "orderNotFound": "Pedido não encontrado",
+    "notFoundDesc": "Não encontramos este pedido no nosso sistema. Verifique o link ou tente novamente.",
+    "checkoutExpired": "Checkout expirado",
+    "checkoutExpiredDesc": "Este checkout expirou ou usa um preço antigo. Crie um novo checkout para continuar com o valor atual.",
+    "createNewCheckout": "Criar novo checkout",
+    "paymentMismatch": "Pagamento requer verificação",
+    "paymentMismatchDesc": "O pagamento recebido diverge dos dados do pedido. Nenhum arquivo foi liberado. Fale com o suporte para verificarmos o pagamento.",
+    "contactSupport": "Falar com o suporte"
+  },
+  "footer": {
+    "ctaTitle": "Pronto para conquistar mais entrevistas?",
+    "ctaDesc": "Descubra sua Nota de Compatibilidade em ~2 minutos e receba uma versão otimizada por IA para a vaga desejada.",
+    "optimizedAts": "Otimizado para ATS",
+    "ai": "Inteligência Artificial",
+    "secure": "Seguro e privado",
+    "resumesCreated": "+167 currículos analisados",
+    "ctaBtn": "Analisar meu currículo gratuitamente",
+    "noCreditCard": "Sem cartão de crédito · Pronto em 2 minutos",
+    "tagline": "Currículos otimizados por IA para conquistar mais entrevistas.",
+    "rights": "© 2026 Applin. Todos os direitos reservados.",
+    "refund": "Reembolso garantido · Suporte via e-mail",
+    "product": "Produto",
+    "createResume": "Criar currículo",
+    "freeTemplate": "Template Grátis",
+    "models": "Modelos",
+    "pricing": "Preços",
+    "support": "Suporte",
+    "helpCenter": "Central de Ajuda",
+    "emailSupport": "E-mail de suporte",
+    "legal": "Legal",
+    "terms": "Termos de Uso",
+    "privacy": "Política de Privacidade",
+    "refundPolicy": "Política de Reembolso",
+    "social": "Redes Sociais",
+    "blog": "Blog"
+  },
+  "skeleton": {
+    "experience": "Experiência",
+    "skills": "Competências",
+    "fileLoaded": "Arquivo carregado",
+    "placeholder": "A prévia do seu currículo atual aparecerá aqui.",
+    "currentResumePreview": "Prévia do seu currículo atual",
+    "keywordsLegend": "Palavras-chave identificadas na vaga",
+    "placeholderSecondary": "a versão otimizada será gerada na próxima etapa",
+    "valueTitle": "Sua análise será gerada em poucos passos",
+    "benefit1": "Nota de compatibilidade com a vaga",
+    "benefit2": "Palavras-chave encontradas e ausentes",
+    "benefit3": "Nova versão do currículo para revisar",
+    "benefit4": "Preview gratuito antes de decidir pela compra"
+  },
+  "beforeAfter": {
+    "titlePrefix": "Genérico vs.",
+    "titleHighlight": "adaptado",
+    "subtitle": "Veja como a mesma experiência muda quando alinhada à vaga.",
+    "beforeLabel": "ANTES - Genérico",
+    "afterLabel": "DEPOIS - Adaptado para a vaga",
+    "beforeBullet1": "Fazia serviços elétricos em casas.",
+    "beforeBullet2": "Trabalhei fazendo bicos de venda.",
+    "beforeBullet3": "Cuidava de uma senhora.",
+    "afterBullet1": "Eletricista autônomo — realização de instalações e manutenções elétricas residenciais, identificação de falhas, troca de componentes e atendimento direto aos clientes.",
+    "afterBullet2": "Atuação em vendas informais com atendimento ao cliente, apresentação de produtos, negociação de valores e apoio no fechamento das vendas.",
+    "afterBullet3": "Experiência em cuidados de pessoa idosa, com apoio na rotina diária, acompanhamento em compromissos e auxílio na organização de atividades conforme orientações da família.",
+    "footnotePrefix": "Nota:",
+    "footnoteText": "O Applin não inventa empregos, cursos ou resultados. Ele ajuda a escrever profissionalmente aquilo que você realmente fez.",
+    "cta": "Criar meu currículo grátis"
+  },
+  "testimonials": {
+    "titlePrefix": "Quem adaptou,",
+    "titleHighlight": "aplicou melhor.",
+    "subtitle": "Histórias de quem usou a Applin para a próxima candidatura.",
+    "dimas": {
+      "role": "Desenvolvedor backend",
+      "context": "Desenvolvedor Backend",
+      "text": "Em vagas de engenharia, cada descrição pede um stack diferente. Com a Applin, **consegui ajustar o currículo por vaga sem reescrever tudo do zero.**"
+    },
+    "gabriel": {
+      "role": "Desenvolvedor de software",
+      "context": "Desenvolvedor de Software",
+      "text": "Para meu primeiro estágio, eu não sabia o que destacar. **A Applin organizou cursos, projetos e atividades acadêmicas em um currículo mais claro e profissional.**"
+    },
+    "genildo": {
+      "role": "Criador do Applin",
+      "context": "Criador do Applin",
+      "text": "Eu criei o Applin porque estava cansado de reescrever meu próprio currículo pra cada vaga diferente. Hoje uso a mesma ferramenta que construí em toda candidatura minha."
+    },
+    "mariana": {
+      "role": "Profissional em transição",
+      "context": "Transição de Carreira",
+      "text": "Tentando mudar de área, meu currículo não chamava atenção. Com o Applin, consegui **mostrar o que já sabia do jeito que a nova área pedia**. Logo fui chamada pra entrevista!"
+    },
+    "paula": {
+      "role": "Engenheira de alimentos",
+      "context": "Engenheira de Alimentos",
+      "text": "Na transição de carreira, meu currículo era muito genérico. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas."
+    },
+    "vitor": {
+      "role": "Estagiário de engenharia de dados",
+      "context": "Estagiário de Engenharia de Dados",
+      "text": "Apliquei para uma vaga de dados. Fiquei surpreso que eu tinha os termos importantes da descrição. **A Applin mostrou o que priorizar no resumo e nas experiências.**"
+    },
+    "camila": {
+      "role": "Assistente administrativo",
+      "context": "Assistente Administrativo",
+      "text": "Cansada de reprovações automáticas na Gupy, usei o Applin para **ajustar as palavras-chave que o sistema procurava**. Passei na triagem e me ligaram pra entrevista!"
+    }
+  },
+  "improvements": {
+    "titlePrefix": "O que o Applin",
+    "titleHighlight": "melhora no seu currículo",
+    "subtitle": "O Applin estrutura suas informações reais para criar uma versão clara, objetiva e direcionada para a vaga escolhida.",
+    "cta": "Criar meu currículo grátis",
+    "features": {
+      "organize": { "title": "Organiza sua experiência", "desc": "Transforma informações soltas em uma trajetória profissional fácil de entender." },
+      "write": { "title": "Ajuda a escrever melhor", "desc": "Melhora a forma de apresentar atividades, responsabilidades e conhecimentos sem inventar informações." },
+      "adapt": { "title": "Adapta para a vaga", "desc": "Identifica quais partes da sua experiência merecem mais destaque naquela candidatura." },
+      "presentation": { "title": "Cria uma apresentação profissional", "desc": "Você não precisa montar layout no Canva nem quebrar a cabeça formatando tudo no Word." },
+      "compatibility": { "title": "Analisa a compatibilidade", "desc": "Compara currículo e vaga e mostra pontos que podem ser fortalecidos." },
+      "templates": {
+        "title": "Modelos profissionais organizados",
+        "desc": "Você recebe um layout estruturado e diagramado profissionalmente, pronto para capturar a atenção."
+      },
+      "ai": {
+        "title": "IA com Google Gemini™",
+        "desc": "IA avançada personalizando seu currículo especificamente para as exigências da vaga escolhida."
+      },
+      "speed": {
+        "title": "Pronto em 2 minutos",
+        "desc": "Esqueça as horas que você passaria brigando com a formatação no Canva ou no Word."
+      },
+      "ats": {
+        "title": "Relatório de Compatibilidade ATS",
+        "desc": "Descubra seu score de aderência imediato — algo que ferramentas comuns não oferecem."
+      },
+      "noRiskAi": {
+        "title": "Sem risco de ser descartado por usar IA",
+        "desc": "Nenhum ATS sinaliza texto gerado por IA. O motivo real de descarte é falta de aderência à vaga — não o uso da ferramenta."
+      }
+    }
+  },
+  "mockResume": {
+    "name": "Carlos Oliveira",
+    "title": "Eletricista de Manutenção",
+    "contact": "São Paulo, SP | ana@email.com | linkedin.com/in/anamartins",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Profissional com experiência em <0>atendimento ao cliente</0> e organização de documentos. Perfil orientado a <1>comunicação clara</1> e <2>controle de processos</2> administrativos.",
+    "experienceTitle": "Experiência",
+    "jobTitle": "Auxiliar Administrativo",
+    "jobPeriod": "2022 – Atual",
+    "jobCompany": "Empresa Exemplo · São Paulo",
+    "bullet1": "Organizou documentos e informações internas, facilitando o acompanhamento das demandas da equipe.",
+    "bullet2": "Prestou suporte ao atendimento de clientes, mantendo clareza e agilidade na comunicação.",
+    "bullet3": "Apoiou o controle de planilhas, prazos e processos administrativos da área.",
+    "educationTitle": "Formação",
+    "educationDegree": "Administração",
+    "educationPeriod": "2021 – 2025",
+    "educationInstitution": "Universidade Exemplo",
+    "skillsTitle": "Competências",
+    "skills": [
+      "Organização",
+      "Atendimento",
+      "Comunicação",
+      "Controle de prazos",
+      "Planilhas",
+      "Trabalho em equipe"
+    ],
+    "adapted": "Currículo adaptado",
+    "ready": "Pronto para revisar e enviar"
+  },
+  "mockResume_junior": {
+    "name": "Lucas Silva",
+    "title": "Desenvolvedor Frontend Júnior",
+    "contact": "São Paulo, SP | lucas@email.com | github.com/lucassilva",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Desenvolvedor Frontend Júnior focado em criar <0>interfaces responsivas</0> e otimização de performance. Experiência prática com <1>JavaScript</1> e controle de versão <2>Git</2>.",
+    "experienceTitle": "Experiência",
+    "jobTitle": "Desenvolvedor Frontend Júnior",
+    "jobPeriod": "2023 – Atual",
+    "jobCompany": "Projetos e Freelancer",
+    "bullet1": "Desenvolveu 5 interfaces web responsivas utilizando HTML, CSS e JavaScript, reduzindo o tempo de carregamento em 25%.",
+    "bullet2": "Integrou APIs RESTful em aplicações web, garantindo a entrega de dados e melhorando a usabilidade em 15%.",
+    "bullet3": "Colaborou no controle de versão e deploy contínuo de projetos no GitHub com equipes de até 3 pessoas.",
+    "educationTitle": "Formação",
+    "educationDegree": "Análise e Desenvolvimento de Sistemas",
+    "educationPeriod": "2022 – 2025",
+    "educationInstitution": "Faculdade de Tecnologia Exemplo",
+    "skillsTitle": "Competências",
+    "skills": [
+      "JavaScript",
+      "HTML5 & CSS3",
+      "Git & GitHub",
+      "React.js",
+      "Tailwind CSS",
+      "Lógica de Programação"
+    ],
+    "adapted": "Currículo adaptado",
+    "ready": "Pronto para revisar e enviar"
+  },
+  "mockResume_estagio": {
+    "name": "Mariana Souza",
+    "title": "Estudante (Candidata a Estágio)",
+    "contact": "Rio de Janeiro, RJ | mariana@email.com",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Estudante de graduação dedicada em busca da primeira oportunidade de <0>estágio</0>. Perfil analítico com foco em <1>trabalho em equipe</1> e <2>resolução de problemas</2>.",
+    "experienceTitle": "Projetos e Atividades",
+    "jobTitle": "Projetos Acadêmicos e Extensão",
+    "jobPeriod": "2024 – Atual",
+    "jobCompany": "Universidade Federal Exemplo",
+    "bullet1": "Coordenou a organização de 2 eventos acadêmicos, gerenciando cronogramas e a comunicação com mais de 150 participantes.",
+    "bullet2": "Colaborou em grupo de estudos práticos na faculdade, auxiliando na elaboração de 4 relatórios de gestão.",
+    "bullet3": "Otimizou o arquivo de documentos do diretório acadêmico, reduzindo em 30% o tempo de busca por relatórios.",
+    "educationTitle": "Formação",
+    "educationDegree": "Administração de Empresas",
+    "educationPeriod": "2023 – 2027 (Previsão)",
+    "educationInstitution": "Universidade Federal Exemplo",
+    "skillsTitle": "Habilidades",
+    "skills": [
+      "Pacote Office",
+      "Organização",
+      "Trabalho em equipe",
+      "Resolução de problemas",
+      "Excel básico",
+      "Comunicação"
+    ],
+    "adapted": "Currículo adaptado",
+    "ready": "Pronto para revisar e enviar"
+  },
+  "mockResume_gupy": {
+    "name": "Ana Martins",
+    "title": "Assistente Administrativo",
+    "contact": "São Paulo, SP | ana@email.com | linkedin.com/in/anamartins",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Profissional focada em <0>suporte administrativo</0> e rotinas de escritório. Perfil organizado e orientado a <1>controle de prazos</1> e <2>organização de processos</2> internos.",
+    "experienceTitle": "Experiência",
+    "jobTitle": "Auxiliar Administrativo",
+    "jobPeriod": "2022 – Atual",
+    "jobCompany": "Empresa Exemplo · São Paulo",
+    "bullet1": "Organizou mais de 2.000 documentos e arquivos internos, reduzindo o tempo de acesso da equipe em 20%.",
+    "bullet2": "Prestou suporte no atendimento a clientes e fornecedores, mantendo o nível de satisfação em 95%.",
+    "bullet3": "Controlou planilhas de prazos e fluxo de caixa, eliminando atrasos em 100% dos processos administrativos semanais.",
+    "educationTitle": "Formação",
+    "educationDegree": "Administração / Relações Públicas",
+    "educationPeriod": "2018 – 2022",
+    "educationInstitution": "Universidade Exemplo",
+    "skillsTitle": "Competências",
+    "skills": [
+      "Organização",
+      "Atendimento",
+      "Planilhas (Excel)",
+      "Controle de prazos",
+      "Comunicação",
+      "Rotinas de escritório"
+    ],
+    "adapted": "Currículo otimizado",
+    "ready": "Pronto para vencer o ATS"
+  },
+  "mockResume_transicao": {
+    "name": "Marina Vieira",
+    "title": "Analista de Operações",
+    "contact": "Belo Horizonte, MG | marina@email.com",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Profissional em transição de carreira com foco em <0>otimização de processos</0> e atendimento. Perfil organizado, focado em <1>gestão de rotinas</1> e <2>resolução de problemas</2>.",
+    "experienceTitle": "Experiência",
+    "jobTitle": "Supervisora de Atendimento",
+    "jobPeriod": "2021 – 2024",
+    "jobCompany": "Rede Varejista Exemplo · Belo Horizonte",
+    "bullet1": "Liderou equipe de 8 pessoas no setor de atendimento, reduzindo o tempo de resolução de reclamações em 20%.",
+    "bullet2": "Coordenou o cronograma e a rotina semanal de escalas, garantindo 100% de cobertura nos horários de maior fluxo.",
+    "bullet3": "Implementou planilha de controle de feedback de clientes, melhorando o índice de satisfação interna em 15%.",
+    "educationTitle": "Formação",
+    "educationDegree": "Graduação em Administração de Empresas",
+    "educationPeriod": "2017 – 2021",
+    "educationInstitution": "Faculdade Exemplo",
+    "skillsTitle": "Competências",
+    "skills": [
+      "Organização",
+      "Liderança de equipes",
+      "Gestão de processos",
+      "Planilhas (Excel)",
+      "Resolução de problemas",
+      "Comunicação clara"
+    ],
+    "adapted": "Currículo adaptado",
+    "ready": "Pronto para revisar e enviar"
+  },
+  "mockResume_primeiro_emprego": {
+    "name": "Mariana Souza",
+    "title": "Auxiliar Administrativo",
+    "contact": "Rio de Janeiro, RJ | mariana@email.com",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Estudante em busca do primeiro emprego, focada em <0>suporte de escritório</0> e atendimento. Perfil proativo com facilidade em <1>trabalho em equipe</1> e <2>aprendizado rápido</2>.",
+    "experienceTitle": "Projetos e Voluntariado",
+    "jobTitle": "Organização de Projetos Escolares",
+    "jobPeriod": "2024 – Atual",
+    "jobCompany": "Colégio Exemplo · Rio de Janeiro",
+    "bullet1": "Coordenou a organização de 2 eventos beneficentes, liderando uma equipe de 6 alunos e atendendo mais de 200 visitantes.",
+    "bullet2": "Apoiou o controle de inventário de livros da biblioteca acadêmica, organizando mais de 1.500 volumes no sistema.",
+    "bullet3": "Desenvolveu apresentações e relatórios de destaque em disciplinas de gestão, obtendo nota máxima em 4 projetos em grupo.",
+    "educationTitle": "Formação",
+    "educationDegree": "Ensino Médio Cursando",
+    "educationPeriod": "2023 – 2025",
+    "educationInstitution": "Colégio Exemplo",
+    "skillsTitle": "Habilidades",
+    "skills": [
+      "Pacote Office",
+      "Organização de arquivos",
+      "Atendimento",
+      "Trabalho em grupo",
+      "Comunicação",
+      "Aprendizado rápido"
+    ],
+    "adapted": "Currículo adaptado",
+    "ready": "Pronto para revisar e enviar"
+  },
+  "mockResume_ingles": {
+    "name": "Lucas Silva",
+    "title": "Junior Software Engineer",
+    "contact": "São Paulo, SP | lucas@email.com | github.com/lucassilva",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Junior Software Engineer focused on <0>responsive interfaces</0> and performance optimization. Hands-on experience with <1>JavaScript</1> and <2>Git</2> version control.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Junior Frontend Developer",
+    "jobPeriod": "2023 – Present",
+    "jobCompany": "Tech Solutions Corp · São Paulo",
+    "bullet1": "Developed 5 responsive web interfaces using React.js and Tailwind CSS, improving load speeds by 25%.",
+    "bullet2": "Integrated RESTful APIs into 3 web applications, improving user data processing speeds by 15%.",
+    "bullet3": "Collaborated on code quality and version control using Git in project teams of up to 4 developers.",
+    "educationTitle": "Education",
+    "educationDegree": "A.S. in Systems Analysis and Development",
+    "educationPeriod": "2022 – 2025",
+    "educationInstitution": "Example Tech College",
+    "skillsTitle": "Skills",
+    "skills": [
+      "JavaScript",
+      "HTML5 & CSS3",
+      "Git & GitHub",
+      "React.js",
+      "Tailwind CSS",
+      "Problem Solving"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "termos": {
+    "pageTitle": "Termos de Uso | Applin",
+    "pageDescription": "Termos e condições para uso da plataforma Applin.",
+    "title": "Termos de Uso",
+    "lastUpdated": "Última atualização: 28 de abril de 2026",
+    "s1Title": "1. Aceitação",
+    "s1Text": "Ao utilizar o Applin, você concorda com estes termos e com as políticas aplicáveis da plataforma.",
+    "s2Title": "2. Uso permitido",
+    "s2Text": "Você deve usar o serviço de forma lícita, sem violar direitos de terceiros ou comprometer a segurança da aplicação.",
+    "s3Title": "3. Conta e acesso",
+    "s3Text": "Você é responsável pelas informações da conta e pela confidencialidade das credenciais de acesso.",
+    "s4Title": "4. Limites e disponibilidade",
+    "s4Text": "A plataforma pode evoluir, ter manutenções e limites operacionais sem aviso prévio para preservar estabilidade e qualidade do serviço.",
+    "s5Title": "5. Contato",
+    "s5Text": "Para questões sobre estes termos, envie e-mail para"
+  },
+  "privacidade": {
+    "pageTitle": "Política de Privacidade | Applin",
+    "pageDescription": "Saiba como o Applin coleta, usa e protege seus dados.",
+    "title": "Política de Privacidade",
+    "lastUpdated": "Última atualização: 28 de abril de 2026",
+    "s1Title": "1. Coleta de dados",
+    "s1Text": "Coletamos dados informados por você durante o uso da plataforma, como dados de conta, currículo e preferências de uso.",
+    "s2Title": "2. Uso das informações e Comunicação",
+    "s2Intro": "Usamos esses dados para autenticação, geração de currículos, melhoria da experiência e suporte técnico. Ao utilizar o Applin, você concorda com o envio de e-mails nas seguintes categorias:",
+    "s2Li1Strong": "Transacionais:",
+    "s2Li1": "Entrega dos arquivos gerados (PDF/DOCX) e atualizações sobre o seu pedido.",
+    "s2Li2Strong": "Marketing e Recuperação:",
+    "s2Li2": "E-mails informativos sobre a análise do currículo, com descadastro (opt-out) garantido a qualquer momento.",
+    "s2Li3Strong": "Pós-compra e Qualidade:",
+    "s2Li3": "Pesquisa de satisfação (NPS), feedbacks e reengajamento para novas vagas.",
+    "s3Title": "3. Compartilhamento",
+    "s3Text": "Não vendemos seus dados pessoais. Compartilhamentos ocorrem apenas quando necessários para operação do serviço ou obrigação legal.",
+    "s4Title": "4. Segurança",
+    "s4Text": "Aplicamos medidas técnicas e organizacionais para proteger suas informações contra acessos não autorizados e uso indevido.",
+    "s5Title": "5. Contato",
+    "s5Text": "Para dúvidas sobre privacidade, entre em contato pelo e-mail"
+  },
+  "reembolso": {
+    "pageTitle": "Política de Reembolso | Applin",
+    "pageDescription": "Conheça a política de reembolso do Applin. Garantia incondicional de 7 dias para todas as compras de otimização de currículo.",
+    "title": "Política de Reembolso",
+    "lastUpdated": "Última atualização: 4 de julho de 2026",
+    "bannerTitle": "Garantia incondicional de 7 dias",
+    "bannerText": "Se o currículo gerado ou a análise de compatibilidade não atenderem às suas expectativas, você pode solicitar o reembolso total do valor pago dentro de 7 dias corridos após a compra. Sem burocracia.",
+    "s1Title": "1. Nossa garantia",
+    "s1TextPre": "O Applin oferece uma garantia incondicional de",
+    "s1TextStrong": "7 dias corridos",
+    "s1TextPost": "a partir da data da compra da otimização. Se por qualquer motivo o serviço não atender às suas expectativas ou não funcionar como esperado, você tem o direito de solicitar a devolução integral do valor pago.",
+    "s2Title": "2. Como solicitar o reembolso",
+    "s2TextPre": "Para solicitar seu reembolso, basta enviar um e-mail para",
+    "s2TextPost": "informando o e-mail utilizado na compra e, se possível, o ID da transação ou o comprovante do pagamento. Responderemos em até 24 horas úteis.",
+    "s3Title": "3. Prazo de processamento",
+    "s3TextPre": "Após a aprovação do reembolso, o valor será processado e devolvido em até",
+    "s3TextStrong": "5 dias úteis",
+    "s3TextPost": ". O estorno será efetuado diretamente na mesma forma de pagamento utilizada na compra (Pix ou Cartão de Crédito).",
+    "s4Title": "4. Casos não cobertos",
+    "s4TextPre": "Esta política não cobre casos de uso indevido da plataforma, violação dos",
+    "s4TextLink": "Termos de Uso",
+    "s4TextPost": ", ou tentativas comprovadas de fraude. Nos reservamos o direito de recusar pedidos que configurem abuso do benefício.",
+    "s5Title": "5. Contato e dúvidas",
+    "s5Text": "Para qualquer outra questão sobre reembolso ou cobrança, entre em contato diretamente pelo e-mail"
+  },
+  "ajuda": {
+    "pageTitle": "Central de Ajuda | Applin",
+    "pageDescription": "Ajuda rápida para usar o Applin e tirar dúvidas frequentes.",
+    "title": "Central de Ajuda",
+    "subtitle": "Tire suas dúvidas rápidas sobre como funciona o otimizador ATS da Applin, liberação de arquivos e termos.",
+    "stillNeedHelp": "Ainda com dúvidas?",
+    "stillNeedHelpText": "Não encontrou a resposta para a sua dúvida? Fale diretamente com o nosso suporte técnico pelo e-mail",
+    "replyTime": ". Respondemos em até 24 horas úteis. Se preferir, volte para",
+    "canvasLink": "iniciar no canvas",
+    "faq": [
+      {
+        "question": "O que é a Applin e como ela funciona?",
+        "answer": "A Applin é um otimizador inteligente de currículos para sistemas de triagem automática (ATS - como Gupy, Kenoby, etc.). O sistema analisa o texto do seu currículo e a descrição da vaga alvo, identificando as palavras-chave necessárias e reestruturando o conteúdo em menos de 2 minutos para aumentar sua compatibilidade, sem alterar sua trajetória real."
+      },
+      {
+        "question": "Preciso criar uma senha ou conta para usar?",
+        "answer": "Não. Para remover burocracias, criamos um sistema sem senha baseado no seu e-mail. Quando você inicia uma otimização, geramos uma chave de acesso segura enviada diretamente por e-mail. Assim, você pode retornar e editar seu currículo quando quiser sem precisar memorizar senhas."
+      },
+      {
+        "question": "Por que parte do relatório e da análise aparece borrada?",
+        "answer": "A avaliação inicial do score de alinhamento e a prévia do currículo são gratuitas. As informações aprofundadas (como a lista de palavras-chave ausentes, correções sugeridas por seção e o download dos arquivos em PDF e DOCX editável) fazem parte do nosso pacote de liberação única (__PRICE_BRL_COMMA__), que é cobrado de forma única, sem assinaturas mensais."
+      },
+      {
+        "question": "Como faço para baixar os arquivos após o pagamento?",
+        "answer": "A liberação é automática e acontece segundos após a confirmação do pagamento (via Pix ou Cartão) processado pelo Mercado Pago. Você poderá fazer o download diretamente na página do pedido e também receberá uma cópia dos links de download direto em seu e-mail cadastrado."
+      },
+      {
+        "question": "Os links de download expiram?",
+        "answer": "Sim. Por questões de segurança dos seus dados pessoais, os links de download do seu currículo otimizado (PDF e DOCX) expiram em 7 dias após a compra. Se precisar reaver os arquivos após esse prazo, envie uma mensagem para o nosso suporte."
+      },
+      {
+        "question": "Posso adaptar o mesmo currículo para mais de uma vaga?",
+        "answer": "Os sistemas ATS buscam termos muito específicos para cada posição. Um currículo com score 90% para 'Analista de Marketing' pode pontuar apenas 45% para 'Growth Hacker', mesmo na mesma empresa. O ideal é calibrar e gerar um arquivo customizado para cada vaga que você for se candidatar. Você pode iniciar uma nova adaptação a qualquer momento na nossa página inicial."
+      },
+      {
+        "question": "Como funciona a garantia e política de reembolso?",
+        "answer": "Temos uma política de garantia incondicional de 7 dias. Se o currículo gerado ou a análise de compatibilidade não atenderem às suas expectativas, basta enviar um e-mail para suporte@applin.com.br solicitando o reembolso. O estorno é realizado de forma integral e sem burocracia na mesma forma de pagamento original."
+      }
+    ]
+  },
+  "templateGratis": {
+    "pageTitle": "Template de Currículo Grátis Otimizado para ATS | Applin",
+    "pageDescription": "Baixe grátis o modelo de currículo que os robôs de RH (ATS) conseguem ler. Formato Word editável, estrutura simples e fontes otimizadas para triagem automática.",
+    "ogTitle": "Template de Currículo Grátis Otimizado para ATS | Applin",
+    "ogDescription": "Esqueça os modelos bonitos do Canva. 70% dos currículos são descartados por formatação. Baixe o template ATS-safe grátis.",
+    "viewAllTemplates": "Ver todos os modelos"
+  },
+  "pricing": {
+    "titlePrefix": "Sem assinatura.",
+    "titleHighlight": "Pague só se gostar.",
+    "subtitle": "Teste grátis, veja o resultado e só pague quando quiser baixar.",
+    "badge": "Pagamento Único",
+    "freePlanTitle": "Etapa 1 — Gratuito",
+    "freePlanSubtitle": "100% gratuito para testar",
+    "freePlanPrice": "R$ 0",
+    "freeCta": "Testar gratuitamente →",
+    "pdfPlanTitle": "PDF",
+    "pdfPlanSubtitle": "Currículo profissional em PDF para enviar às vagas.",
+    "pdfCta": "Criar e baixar PDF",
+    "pdfFeature1": "Currículo organizado e pronto para enviar",
+    "pdfFeature2": "Download em PDF",
+    "completePlanTitle": "Completo",
+    "completePlanSubtitle": "PDF + versão editável + recursos completos do fluxo atual.",
+    "completeCta": "Quero currículo completo",
+    "completeFeature1": "PDF para enviar às vagas",
+    "completeFeature2": "Versão editável em DOCX",
+    "completeFeature3": "Análise de compatibilidade com a vaga",
+    "freeFeature1": "Carregamento de currículo e descrição da vaga",
+    "freeFeature2": "Otimização completa por inteligência artificial",
+    "freeFeature3": "Visualização do preview em tempo real (Template Harvard)",
+    "freeFeature4": "Análise de score ATS básico",
+    "planTitle": "Etapa 2 — Download Completo",
+    "planSubtitle": "Pagamento único por currículo",
+    "cta": "Começar otimização →",
+    "investmentText": "{{price}} não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em um dia já economiza semanas de busca.",
+    "feature1": "Tudo do plano gratuito",
+    "feature2": "Download do PDF oficial em alta resolução",
+    "feature3": "Download da versão DOCX editável (Word)",
+    "feature4": "Relatório detalhado de Score ATS e palavras-chave",
+    "feature5": "Entrega rápida direto no seu e-mail",
+    "guarantee": "Garantia de <0>7 dias</0> — reembolso integral sem perguntas",
+    "support": "Suporte humano rápido via <0>WhatsApp ou e-mail</0>",
+    "secure": "<0>Pagamento único e seguro</0> — sem assinatura ou cobrança automática."
+  },
+  "value": {
+    "badge": "Como funciona o pagamento",
+    "titlePrefix": "Sem assinatura.",
+    "titleHighlight": "Pague só se gostar.",
+    "subtitle": "O modelo mais simples possível: você testa de graça e só paga quando quiser baixar.",
+    "footerNote": "Cada geração é independente. Você pode gerar um currículo para cada vaga que quiser.",
+    "pillar1": {
+      "tag": "Grátis",
+      "title": "Veja antes de pagar",
+      "description": "Cole sua vaga, envie seu currículo e receba a versão otimizada com o score ATS completo — tudo sem gastar nada. Você só decide depois de ver o resultado.",
+      "highlight": "Sem cartão. Sem cadastro."
+    },
+    "pillar2": {
+      "tag": "Pagamento único",
+      "title": "{{price}} por currículo",
+      "description": "Gostou do resultado? Desbloqueie o download com um pagamento único via Pix ou cartão. Sem assinatura mensal, sem renovação automática, sem surpresas.",
+      "highlight": "Sem mensalidade. Sem compromisso."
+    },
+    "pillar3": {
+      "tag": "Entrega imediata",
+      "title": "PDF + DOCX no seu e-mail",
+      "description": "Confirmado o pagamento, o currículo profissional em PDF e a versão editável em Word são enviados diretamente para o seu e-mail em minutos.",
+      "highlight": "Sem espera. Sem área de membros."
+    }
+  },
+  "capture": {
+    "badge": "Template Otimizado ATS",
+    "title": "Garanta o seu modelo pronto para preencher",
+    "description": "Insira seus dados abaixo para receber o template em formato DOCX editável diretamente em seu e-mail e WhatsApp.",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "Seu melhor e-mail",
+    "phoneLabel": "WhatsApp",
+    "phonePlaceholder": "(11) 99999-9999",
+    "submit": "Baixar Template Grátis",
+    "submitting": "Enviando...",
+    "trustLine": "Seus dados estão protegidos. Não enviamos spam.",
+    "modalTitle": "Baixar Template Grátis",
+    "modalDescription": "Preencha seus dados para receber o modelo de currículo otimizado direto no seu e-mail e WhatsApp.",
+    "modalEmailPlaceholder": "nome@exemplo.com",
+    "modalSubmitting": "Enviando template...",
+    "modalSubmit": "Enviar e Baixar Template"
+  },
+  "dor": {
+    "default": {
+      "headlinePrefix": "Por que você",
+      "headlineHighlight": "não é chamado?",
+      "headline": "Por que você não é chamado?",
+      "description": "O robô de triagem (ATS) descarta seu perfil <0>antes de chegar ao recrutador</0>.",
+      "closingPhrase": "Adapte seu currículo para falar a mesma língua da vaga.",
+      "pains": [
+        {
+          "title": "O filtro do robô do RH",
+          "description": "Sistemas de triagem descartam automaticamente currículos genéricos que não têm aderência imediata com a descrição da vaga."
+        },
+        {
+          "title": "Vagas iguais pedem termos diferentes",
+          "description": "Duas vagas com o exato mesmo cargo podem exigir ferramentas e palavras-chave completamente distintas. O genérico não serve."
+        },
+        {
+          "title": "O recrutador decide em 6 segundos",
+          "description": "Quando o currículo finalmente chega ao recrutador humano, ele decide em apenas 6 segundos se você serve ou não para a vaga."
+        }
+      ]
+    },
+    "facebook": {
+      "headlinePrefix": "Por que você",
+      "headlineHighlight": "não é chamado para entrevistas?",
+      "description": "Seu currículo atual pode não estar comunicando o que a empresa precisa ouvir para te contratar.",
+      "closingPhrase": "A boa notícia: adaptar leva menos de 3 minutos.",
+      "pains": [
+        {
+          "title": "Currículos genéricos são ignorados",
+          "description": "Empresas recebem centenas de candidaturas iguais. Sem personalização, você vira mais um na pilha."
+        },
+        {
+          "title": "Robôs filtram antes do RH ler",
+          "description": "A maioria das empresas usa sistemas automáticos (ATS) que descartam currículos sem as palavras-chave certas."
+        },
+        {
+          "title": "Você pode resolver isso agora",
+          "description": "Adaptar seu currículo para cada vaga é o passo mais simples para sair da invisibilidade — e demora minutos."
+        }
+      ]
+    },
+    "instagram": {
+      "headlinePrefix": "Seu currículo pode estar",
+      "headlineHighlight": "travando entrevistas.",
+      "description": "Se ele não fala a linguagem da vaga, palavras-chave e resultados relevantes ficam invisíveis para o recrutador — e para o sistema ATS.",
+      "closingPhrase": "Ele foi escrito para esta vaga ou só reaproveitado?",
+      "pains": [
+        {
+          "title": "Cada vaga procura coisas diferentes",
+          "description": "Duas vagas com o mesmo cargo podem pedir ferramentas, habilidades e responsabilidades completamente diferentes."
+        },
+        {
+          "title": "O ATS procura sinais de compatibilidade",
+          "description": "Sistemas de triagem podem analisar palavras-chave, estrutura e aderência entre seu currículo e a descrição da vaga."
+        },
+        {
+          "title": "O recrutador decide rápido",
+          "description": "Um currículo adaptado ajuda o recrutador a entender em poucos segundos por que você combina com aquela oportunidade."
+        }
+      ]
+    },
+    "whatsapp": {
+      "headlinePrefix": "Pare de enviar o mesmo currículo",
+      "headlineHighlight": "para todas as vagas.",
+      "description": "Quando você reaproveita o mesmo arquivo, deixa de mostrar a aderência que o recrutador espera ver naquela oportunidade.",
+      "closingPhrase": "Cada vaga compartilhada merece uma versão adaptada.",
+      "pains": [
+        {
+          "title": "O contexto da vaga se perde",
+          "description": "Mensagens em grupos e conversas chegam rápido, mas o currículo genérico não responde aos requisitos específicos anunciados."
+        },
+        {
+          "title": "Competências certas ficam escondidas",
+          "description": "Você pode ter experiência compatível, mas ela precisa aparecer com as palavras usadas pela empresa."
+        },
+        {
+          "title": "Velocidade sem adaptação custa entrevistas",
+          "description": "Enviar rápido ajuda, mas enviar um currículo alinhado aumenta a chance de ser entendido na primeira leitura."
+        }
+      ]
+    },
+    "google": {
+      "headlinePrefix": "Seu currículo precisa",
+      "headlineHighlight": "vencer os filtros ATS.",
+      "description": "Quem busca vagas no Google compete com muitos candidatos. Se o currículo não usa os termos certos, o sistema pode te descartar antes da entrevista.",
+      "closingPhrase": "Otimize para a vaga antes de enviar a candidatura.",
+      "pains": [
+        {
+          "title": "Busca alta, concorrência alta",
+          "description": "Vagas encontradas no Google costumam receber muitos candidatos em pouco tempo."
+        },
+        {
+          "title": "O ATS procura palavras-chave",
+          "description": "Sistemas de triagem comparam seu currículo com a descrição da vaga e priorizam sinais de aderência."
+        },
+        {
+          "title": "Currículo genérico perde força",
+          "description": "Mesmo uma boa experiência pode parecer fraca quando não está conectada aos requisitos daquela oportunidade."
+        }
+      ]
+    },
+    "linkedin": {
+      "headlinePrefix": "Por que suas candidaturas no LinkedIn",
+      "headlineHighlight": "não geram retorno?",
+      "description": "A vaga existe, seu perfil é compatível, mas o ATS não consegue mapear a aderência — porque seu currículo foi escrito para outra vaga.",
+      "closingPhrase": "Cada vaga do LinkedIn merece um currículo dedicado.",
+      "pains": [
+        {
+          "title": "O LinkedIn facilita aplicar — mas não garante ser visto",
+          "description": "O 'Candidatura Simplificada' incentiva volume, mas empresas usam ATS para filtrar quem realmente se encaixa."
+        },
+        {
+          "title": "Keywords mudam de vaga para vaga",
+          "description": "Mesmo cargos iguais em empresas diferentes pedem termos, ferramentas e competências distintas."
+        },
+        {
+          "title": "O recrutador vê dezenas de perfis similares",
+          "description": "Seu currículo precisa evidenciar aderência específica logo nos primeiros segundos de leitura."
+        }
+      ]
+    },
+    "template-gratis": {
+      "headlinePrefix": "Modelos bonitos podem",
+      "headlineHighlight": "atrapalhar sua candidatura.",
+      "description": "Layouts com colunas, ícones e excesso de design podem dificultar a leitura dos robôs de RH. O primeiro passo é usar uma estrutura simples e legível.",
+      "closingPhrase": "Comece com um modelo limpo antes de otimizar o conteúdo.",
+      "pains": [
+        {
+          "title": "Design demais quebra a leitura",
+          "description": "Alguns sistemas ATS não extraem bem informações de tabelas, colunas, imagens e elementos visuais."
+        },
+        {
+          "title": "Campos importantes ficam invisíveis",
+          "description": "Experiência, formação e competências precisam estar em uma ordem previsível para o parser entender."
+        },
+        {
+          "title": "Template é só o começo",
+          "description": "Um formato limpo ajuda, mas adaptar o conteúdo para cada vaga continua sendo o que aumenta a aderência."
+        }
+      ]
+    },
+    "reddit": {
+      "headlinePrefix": "O principal vilão das candidaturas",
+      "headlineHighlight": "é a formatação.",
+      "description": "Seu CV pode ser excelente e ainda ser filtrado se o parser do ATS não conseguir extrair os campos corretamente.",
+      "closingPhrase": "Fix rápido: keyword alignment + formato clean.",
+      "pains": [
+        {
+          "title": "A leitura dos robôs é simples",
+          "description": "A maioria dos sistemas usa regex e heurísticas simples. Layouts complexos, colunas e ícones quebram a extração."
+        },
+        {
+          "title": "Sem palavras-chave, sem entrevista",
+          "description": "Se a JD pede 'Python' e seu CV diz 'desenvolvimento em linguagem interpretada', o match não acontece."
+        },
+        {
+          "title": "Candidatos menos experientes passam na frente",
+          "description": "Quem otimiza keywords e formato passa na frente — mesmo com menos experiência real que você."
+        }
+      ]
+    },
+    "gupy": {
+      "headlinePrefix": "A triagem da Gupy segue",
+      "headlineHighlight": "critérios algorítmicos.",
+      "description": "O match que você vê no painel é calculado por NLP. Se seu currículo não usa os mesmos termos da vaga, o score cai — independente da sua experiência.",
+      "closingPhrase": "Passe na triagem alinhando as palavras-chave certas.",
+      "pains": [
+        {
+          "title": "Score baixo te deixa no fim da fila",
+          "description": "A Gupy ordena candidatos por aderência. Com 40-50% de match, você está no final da fila do recrutador."
+        },
+        {
+          "title": "Cada vaga tem um vocabulário diferente",
+          "description": "Mesmo empresas do mesmo setor descrevem requisitos de formas distintas. Copiar o mesmo CV não funciona."
+        },
+        {
+          "title": "Formatos complexos quebram o sistema",
+          "description": "Tabelas, imagens e layouts do Canva confundem o parser da Gupy. Você perde pontos antes mesmo da análise de conteúdo."
+        }
+      ]
+    },
+    "junior": {
+      "headlinePrefix": "A bolha Junior é real,",
+      "headlineHighlight": "mas você pode superá-la.",
+      "description": "Empresas pedem 'experiência' até para vagas iniciais. O segredo é mostrar que você domina a stack — usando a linguagem exata que o tech recruiter procura.",
+      "closingPhrase": "A diferença entre ser chamado ou não está na forma como você apresenta o que já sabe.",
+      "pains": [
+        {
+          "title": "Vagas Junior pedem Senior",
+          "description": "A descrição parece impossível, mas o recrutador sabe que nem tudo é obrigatório. O truque é mostrar alinhamento parcial bem formatado."
+        },
+        {
+          "title": "Portfólio não substitui currículo",
+          "description": "O ATS não lê seu GitHub. Se as keywords da stack não estiverem no CV, você é filtrado antes de alguém ver seus projetos."
+        },
+        {
+          "title": "O currículo genérico perde espaço",
+          "description": "Outros candidatos estão adaptando o CV para cada vaga. Se você envia o mesmo para todas, perde na triagem."
+        }
+      ]
+    },
+    "estagio": {
+      "headlinePrefix": "O primeiro passo",
+      "headlineHighlight": "é o mais difícil.",
+      "description": "Sem experiência profissional prévia, seu currículo concorre com dezenas de perfis genéricos. A IA ajuda a mudar o jogo.",
+      "closingPhrase": "Destaque seu potencial e passe no robô do RH.",
+      "pains": [
+        {
+          "title": "Sem carteira assinada",
+          "description": "Parece impossível competir sem ter experiência anterior, mas recrutadores avaliam muito o seu potencial técnico e acadêmico."
+        },
+        {
+          "title": "Projetos da faculdade passam despercebidos",
+          "description": "Trabalhos da faculdade, cursos e voluntariados têm grande valor, mas se não forem descritos como realizações, o ATS os ignora."
+        },
+        {
+          "title": "Enviar o mesmo currículo para tudo",
+          "description": "Tentar atirar para todos os lados com um currículo geral faz você ser descartado na primeira triagem."
+        }
+      ]
+    },
+    "primeiro-emprego": {
+      "headlinePrefix": "O primeiro passo",
+      "headlineHighlight": "é o mais difícil.",
+      "description": "Sem experiência profissional prévia, seu currículo concorre com dezenas de perfis genéricos. A IA ajuda a mudar o jogo.",
+      "closingPhrase": "Destaque seu potencial e passe no robô do RH.",
+      "pains": [
+        {
+          "title": "Sem carteira assinada",
+          "description": "Parece impossível competir sem ter experiência anterior, mas recrutadores avaliam muito o seu potencial técnico e acadêmico."
+        },
+        {
+          "title": "Projetos escolares passam despercebidos",
+          "description": "Trabalhos escolares, cursos e voluntariados têm grande valor, mas se não forem descritos como realizações, o ATS os ignora."
+        },
+        {
+          "title": "Enviar o mesmo currículo para tudo",
+          "description": "Tentar atirar para todos os lados com um currículo geral faz você ser descartado na primeira triagem."
+        }
+      ]
+    },
+    "transicao": {
+      "headlinePrefix": "Mudar de área",
+      "headlineHighlight": "exige estratégia.",
+      "description": "O robô de triagem não lê intenções, apenas palavras-chave. Se seu currículo só fala da área antiga, você é descartado.",
+      "closingPhrase": "Traduza seu histórico e seja notado na nova área.",
+      "pains": [
+        {
+          "title": "Histórico desconectado",
+          "description": "Suas realizações antigas usam termos da outra profissão, fazendo o ATS dar um score baixo para a nova vaga desejada."
+        },
+        {
+          "title": "Habilidades ocultas",
+          "description": "Você possui competências que servem perfeitamente na nova área, mas elas ficam escondidas sob termos técnicos do setor antigo."
+        },
+        {
+          "title": "A barreira da triagem",
+          "description": "Sem adaptar o vocabulário das experiências anteriores, o recrutador assume que você não tem o perfil ideal."
+        }
+      ]
+    },
+    "ingles": {
+      "headlinePrefix": "O mercado global",
+      "headlineHighlight": "é altamente competitivo.",
+      "description": "Candidatar-se para vagas internacionais ou multinacionais usando tradução literal ou formatos locais causa descarte automático.",
+      "closingPhrase": "Adapte seu currículo ao padrão internacional e ganhe em dólar.",
+      "pains": [
+        {
+          "title": "Tradução literal de cargos",
+          "description": "Termos traduzidos ao pé da letra não batem com o que as ferramentas de busca (ATS) estrangeiras procuram."
+        },
+        {
+          "title": "Erros de compliance",
+          "description": "Incluir dados pessoais como foto, idade, estado civil ou gênero viola leis trabalhistas nos EUA/Reino Unido, gerando descarte imediato."
+        },
+        {
+          "title": "Falta de termos de negócios",
+          "description": "O currículo internacional exige terminologia corporativa nativa (action verbs) para demonstrar fluência e impacto real."
+        }
+      ]
+    }
+  },
+  "landingPages": {
+    "instagram": {
+      "hero": {
+        "badge": "Viu no Instagram?",
+        "headline": "Seu currículo pode estar <br/>travando suas entrevistas.",
+        "subheadline": "Cole a vaga, envie seu currículo e a IA adapta tudo em menos de 3 minutos — com score ATS, palavras-chave e PDF profissional. <0>Grátis para testar</0>.",
+        "ctaLabel": "Testar grátis agora",
+        "trustLine": "Preview e análise gratuitos. Pague apenas __PRICE_BRL_COMMA__ se gostar.",
+        "bullets": [
+          "Score ATS grátis antes de pagar",
+          "Sem cadastro ou senha",
+          "PDF + DOCX no seu e-mail"
+        ]
+      }
+    },
+    "whatsapp": {
+      "hero": {
+        "badge": "Te mandaram essa dica?",
+        "headline": "Currículo pronto para essa vaga. <br/>Sem cadastro.",
+        "subheadline": "Envie seu currículo, cole a descrição da vaga e receba uma versão adaptada antes de fechar o WhatsApp. <0>Veja o resultado antes de pagar</0> qualquer coisa.",
+        "ctaLabel": "Adaptar meu currículo",
+        "trustLine": "Resultado em minutos. __PRICE_BRL_COMMA__ para baixar PDF + DOCX.",
+        "bullets": [
+          "Resultado antes de sair do WhatsApp",
+          "Pague só se gostar do resultado",
+          "Sem assinatura ou mensalidade"
+        ]
+      }
+    },
+    "google": {
+      "hero": {
+        "badge": "Currículo otimizado para ATS",
+        "headline": "Score ATS grátis. <br/>Download por __PRICE_BRL_COMMA__.",
+        "subheadline": "A IA analisa a vaga, identifica palavras-chave críticas e adapta seu currículo para passar na triagem automática (ATS). <0>Veja o score completo antes de pagar</0>.",
+        "ctaLabel": "Ver meu Score ATS grátis",
+        "trustLine": "Preview 100% gratuito. Pague __PRICE_BRL_COMMA__ apenas para baixar.",
+        "bullets": [
+          "Score ATS com detalhes completos",
+          "Pagamento único, sem assinatura",
+          "Entrega por e-mail em minutos"
+        ]
+      }
+    },
+    "facebook": {
+      "hero": {
+        "badge": "Garantia Incondicional",
+        "headline": "Currículo aprovado ou seu dinheiro de volta. <br/>Simples assim.",
+        "subheadline": "Nossa IA reescreve seu currículo para a vaga exata que você quer. Teste grátis, veja o resultado e <0>pague só se gostar</0>. Não gostou? Reembolso integral em 7 dias.",
+        "ctaLabel": "Refazer meu currículo agora",
+        "trustLine": "Satisfação garantida ou estorno completo. Apenas __PRICE_BRL_COMMA__.",
+        "bullets": [
+          "Garantia incondicional de 7 dias",
+          "Pagamento seguro via Mercado Pago",
+          "Sem assinaturas ou surpresas"
+        ]
+      }
+    },
+    "reddit": {
+      "hero": {
+        "badge": "ATS Keyword Matching",
+        "headline": "Seu CV bom está sendo filtrado por um regex ruim. <br/>Conserte isso.",
+        "subheadline": "Suba o PDF, cole a Job Description e a engine injeta as keywords com contexto semântico correto. <0>Preview grátis, sem login</0>.",
+        "ctaLabel": "Testar a engine",
+        "trustLine": "Sem bullshit. Preview de graça, __PRICE_BRL_COMMA__ no download.",
+        "bullets": [
+          "Keyword extraction da JD via LLM",
+          "Preview HTML imediato sem login",
+          "Output limpo em PDF e DOCX"
+        ]
+      }
+    },
+    "linkedin": {
+      "hero": {
+        "badge": "Viu essa vaga no LinkedIn?",
+        "headline": "Você vê ótimas vagas no LinkedIn. <br/>Mas o ATS não vê você.",
+        "subheadline": "Cole a vaga, envie seu CV e veja exatamente por que você não passa na triagem — com score ATS detalhado e <0>reescrita automática</0>.",
+        "ctaLabel": "Analisar meu currículo grátis",
+        "trustLine": "Preview gratuito. Pague apenas __PRICE_BRL_COMMA__ para baixar PDF + DOCX.",
+        "bullets": [
+          "Score ATS: veja onde perde pontos",
+          "Reescrita baseada nas keywords da vaga",
+          "Pagamento único só se decidir baixar"
+        ]
+      }
+    },
+    "estagio": {
+      "hero": {
+        "badge": "Oportunidade: Estágio",
+        "headline": "Sem experiência? <br/>Destaque seu potencial no currículo.",
+        "subheadline": "Nossa IA sabe exatamente como traduzir projetos acadêmicos e habilidades comportamentais na linguagem que o RH procura para <0>vagas de estágio e trainee</0>.",
+        "ctaLabel": "Criar currículo de estágio",
+        "trustLine": "Otimize e veja o resultado de graça. Pague apenas __PRICE_BRL_COMMA__ para baixar.",
+        "bullets": [
+          "Foco em habilidades e potencial",
+          "Realce de projetos da faculdade",
+          "Sem necessidade de experiência prévia"
+        ]
+      }
+    },
+    "junior": {
+      "hero": {
+        "badge": "Vagas Junior e Pleno",
+        "headline": "O currículo tech ideal para <br/>furar a bolha Junior.",
+        "subheadline": "Destacar as stacks corretas é o que te separa da entrevista técnica. A IA adapta seu perfil exatamente para as <0>exigências da stack</0> da vaga desejada.",
+        "ctaLabel": "Otimizar perfil tech",
+        "trustLine": "Veja seu ATS Score gratuitamente. Faça o download por apenas __PRICE_BRL_COMMA__.",
+        "bullets": [
+          "Ajuste fino de Hard e Soft Skills",
+          "Score ATS detalhado por tecnologia",
+          "Formatação aprovada por tech recruiters"
+        ]
+      }
+    },
+    "gupy": {
+      "hero": {
+        "badge": "Vagas Gupy / InfoJobs / LinkedIn",
+        "headline": "Passe na triagem da Gupy <br/>sem depender da sorte.",
+        "subheadline": "O segredo da Gupy é o mapeamento exato de palavras-chave. Nossa IA analisa a descrição da vaga e reescreve suas experiências para <0>dar match na inteligência artificial</0> do RH.",
+        "ctaLabel": "Aumentar meu Match na Gupy",
+        "trustLine": "Teste o match gratuitamente. Baixe o PDF final por só __PRICE_BRL_COMMA__.",
+        "bullets": [
+          "Aumento drástico de Match/Aderência",
+          "Injeção inteligente de palavras-chave",
+          "Modelo sem formatações que quebram o parser"
+        ]
+      }
+    },
+    "tech": {
+      "hero": {
+        "badge": "Como funciona por dentro",
+        "headline": "ATS Score Engine: como a IA calcula <br/>a aderência do seu currículo à vaga.",
+        "subheadline": "Extração de keywords via NLP, matching semântico e reescrita contextual. Veja o score em tempo real — <0>sem cadastro, sem paywall no preview</0>.",
+        "ctaLabel": "Testar a engine agora",
+        "trustLine": "Open preview. Pagamento único de __PRICE_BRL_COMMA__ apenas no download.",
+        "bullets": [
+          "Keyword extraction da Job Description via LLM",
+          "Score de aderência com breakdown por seção",
+          "Output em PDF ATS-safe + DOCX editável"
+        ]
+      }
+    },
+    "template-gratis": {
+      "hero": {
+        "badge": "Download Gratuito",
+        "headline": "O Modelo de Currículo que a Inteligência Artificial da Gupy <br/>consegue ler.",
+        "subheadline": "Esqueça os modelos bonitinhos do Canva. 70% dos currículos são descartados porque os robôs de RH não conseguem extrair o texto. Baixe o template em Word <0>otimizado para sistemas ATS</0>.",
+        "ctaLabel": "Baixar Template Grátis",
+        "trustLine": "100% Gratuito. Sem spam.",
+        "bullets": [
+          "Estrutura em colunas simples",
+          "Fontes otimizadas para leitura de máquina",
+          "Formato DOCX editável"
+        ]
+      }
+    },
+    "template-gratis-obrigado": {
+      "hero": {
+        "badge": "Sucesso!",
+        "headline": "O template já está <br/>no seu e-mail.",
+        "subheadline": "Agora você tem a estrutura certa. Mas o verdadeiro segredo para passar na triagem é usar as palavras-chave exatas da vaga que você quer. Nossa IA pode fazer isso por você <0>em 3 minutos</0>.",
+        "ctaLabel": "Otimizar meu currículo com IA agora",
+        "trustLine": "Preview e Score ATS gratuitos. Pague apenas __PRICE_BRL_COMMA__ se gostar.",
+        "bullets": [
+          "Análise da Job Description vs Seu CV",
+          "Injeção inteligente de palavras-chave",
+          "Preview instantâneo sem cadastro"
+        ]
+      }
+    },
+    "transicao": {
+      "hero": {
+        "badge": "Mudança de Rumo",
+        "headline": "Mude de carreira <br/>sem começar do zero.",
+        "subheadline": "Nossa IA identifica suas habilidades transferíveis e adapta seu histórico para a linguagem do novo cargo desejado. Mostre seu potencial para o ATS e <0>garanta entrevistas na nova área</0>.",
+        "ctaLabel": "Adaptar meu currículo para nova área",
+        "trustLine": "Veja seu Match de graça. Pague apenas __PRICE_BRL_COMMA__ para baixar.",
+        "bullets": [
+          "Destaque de soft e hard skills transferíveis",
+          "Reescrita focada na linguagem do cargo-alvo",
+          "Score ATS grátis para a nova vaga"
+        ]
+      }
+    },
+    "ingles": {
+      "hero": {
+        "badge": "Vagas Globais",
+        "headline": "Adapte seu currículo <br/>para o padrão internacional.",
+        "subheadline": "A IA traduz suas experiências para o inglês técnico de negócios, ajusta o formato para os <0>padrões internacionais de compliance</0> (US/UK) e injeta as palavras-chave da vaga em dólar ou euro.",
+        "ctaLabel": "Criar meu currículo em Inglês",
+        "trustLine": "Tradução e preview gratuitos. Pague apenas __PRICE_BRL_COMMA__ para baixar.",
+        "bullets": [
+          "Tradução profissional para Inglês de negócios",
+          "Layout livre de campos proibidos internacionalmente",
+          "Score ATS alinhado a sistemas estrangeiros"
+        ]
+      }
+    },
+    "primeiro-emprego": {
+      "hero": {
+        "badge": "Início de Carreira",
+        "headline": "Sem experiência? <br/>Transforme seu potencial em currículo.",
+        "subheadline": "A IA do Applin traduz projetos de faculdade, cursos, voluntariados e sua formação acadêmica na linguagem profissional que os recrutadores e o ATS exigem para <0>vagas de entrada</0>.",
+        "ctaLabel": "Criar meu primeiro currículo profissional",
+        "trustLine": "Crie de graça. Pague apenas __PRICE_BRL_COMMA__ se gostar do resultado.",
+        "bullets": [
+          "Foco em habilidades e projetos práticos",
+          "Substituição de falta de XP por potencial e cursos",
+          "Modelo ATS-safe aprovado por recrutadores"
+        ]
+      }
+    }
+  },
+  "curriculoComIa": {
+    "title": "Currículo com IA para transformar sua experiência em uma candidatura mais profissional",
+    "titlePrefix": "Currículo com IA para",
+    "titleHighlight": "Currículo com IA",
+    "titleSuffix": " para transformar sua experiência em uma candidatura mais profissional",
+    "subtitle": "Envie o currículo que você tem hoje e informe a vaga. O Applin usa inteligência artificial para organizar suas experiências, melhorar o texto e destacar o que mais combina com a oportunidade — sem inventar informações.",
+    "ctaHelper": "Comece grátis e veja o resultado antes de decidir baixar."
+  },
+  "feedback": {
+    "actions": {
+      "backHome": "Voltar ao início",
+      "backToApplin": "Voltar para a Applin"
+    },
+    "loading": {
+      "form": "Carregando formulário...",
+      "registering": "Registrando seu feedback..."
+    },
+    "errors": {
+      "invalidCampaign": "ID de campanha inválido ou ausente.",
+      "simpleSubmit": "Não foi possível registrar seu feedback. Tente novamente mais tarde.",
+      "followUpSubmit": "Falha ao enviar feedback complementar.",
+      "testimonialRequired": "Por favor, escreva seu depoimento.",
+      "authorizationRequired": "Por favor, autorize o uso do depoimento.",
+      "testimonialSubmit": "Erro ao enviar depoimento."
+    },
+    "success": {
+      "title": "Muito obrigado!",
+      "description": "Seu feedback foi registrado e nos ajuda a aprimorar a inteligência de otimização de currículos da Applin continuamente."
+    },
+    "testimonial": {
+      "title": "Autorizar depoimento",
+      "description": "Gostaríamos muito de exibir seu feedback em nosso site para inspirar outros candidatos! Preencha as informações abaixo:",
+      "nameLabel": "Seu nome (opcional)",
+      "namePlaceholder": "Ex: Lucas Silva",
+      "roleLabel": "Cargo / área de atuação (opcional)",
+      "rolePlaceholder": "Ex: Desenvolvedor Frontend",
+      "linkedinLabel": "Link do LinkedIn (opcional)",
+      "linkedinPlaceholder": "linkedin.com/in/seu-perfil",
+      "commentLabel": "Depoimento curto *",
+      "commentPlaceholder": "Conte brevemente como o currículo otimizado te ajudou a passar na triagem ATS ou conseguir entrevistas...",
+      "authorizationLabel": "Autorizo o uso público do meu depoimento no site e redes sociais da Applin.",
+      "submit": "Enviar depoimento"
+    },
+    "followUp": {
+      "title": "O que mais ajudou?",
+      "description": "Ajude-nos a entender o principal diferencial. Qual aspecto da otimização mais te agradou?",
+      "reasons": {
+        "jobTailoring": "Currículo adaptado para a vaga",
+        "professionalPdf": "PDF profissional",
+        "detailedReport": "Análise/relatório detalhado",
+        "clearText": "Clareza do texto gerado",
+        "other": "Outro"
+      },
+      "otherLabel": "Especifique o motivo:",
+      "otherPlaceholder": "Ex: Facilidade de uso",
+      "submit": "Enviar feedback"
+    },
+    "nps": {
+      "title": "Avalie seu currículo",
+      "description": "O documento gerado pela Applin ficou melhor que o seu currículo original? Selecione uma opção abaixo:",
+      "options": {
+        "muchBetter": "🟢 Muito melhor",
+        "somewhatBetter": "🟡 Um pouco melhor",
+        "equal": "⚪ Igual",
+        "worse": "🔴 Pior"
+      }
+    },
+    "empty": {
+      "title": "Feedback Applin",
+      "description": "Nenhum comando ou resposta encontrado. Acesse esta página a partir do link no seu e-mail de feedback Applin."
+    }
+  },
+  "metrics": {
+    "badge": "Resultados Validados no Mercado",
+    "titlePrefix": "Menos envio genérico. ",
+    "titleHighlight": "Mais chance de retorno.",
+    "description": "O Applin mostra o que ajustar para seu currículo passar melhor por sistemas de triagem e recrutadores.",
+    "afterTitle": "Depois de adaptar com o Applin:",
+    "bullets": {
+      "keywords": {
+        "bold": "Mais aderência à vaga",
+        "text": " com palavras-chave e resultados melhor distribuídos."
+      },
+      "readability": {
+        "bold": "Leitura mais rápida",
+        "text": " para recrutadores entenderem seu fit em poucos segundos."
+      },
+      "confidence": {
+        "bold": "Mais confiança para aplicar",
+        "text": " com currículo revisado e pronto para envio."
+      },
+      "honest": {
+        "bold": "Sem mentiras",
+        "text": " — destacamos as competências certas que você já possui."
+      }
+    },
+    "footnote": "Resultados variam por perfil e vaga, mas as otimizações seguem critérios usados em triagem e recrutamento.",
+    "cta": "Acelerar minha recolocação",
+    "chart1": {
+      "label": "Visualizações por Recrutadores",
+      "title": "Maior alcance",
+      "stat": "+3x",
+      "trend": "▲ Tendência de alta",
+      "trendSub": "após adaptar o currículo"
+    },
+    "chart2": {
+      "label": "Entrevistas Agendadas",
+      "title": "Mais convites",
+      "stat": "+2x",
+      "trend": "▲ Tendência de alta",
+      "trendSub": "com melhor aderência"
+    },
+    "weeks": {
+      "w1": "Sem. 1",
+      "w2": "Sem. 2",
+      "w3": "Sem. 3",
+      "w4": "Sem. 4",
+      "w5": "Sem. 5",
+      "w6": "Sem. 6"
+    }
+  },
+  "checklist": {
+    "titlePrefix": "Checklist ",
+    "titleHighlight": "antes de enviar",
+    "description": "Confirme se seu currículo está alinhado à vaga e legível para o robô do RH (ATS). Grátis para checar.",
+    "answerYes": "Sim",
+    "answerNo": "Não",
+    "progress": "{{answered}} de {{total}} respondidas",
+    "score": "Você respondeu {{yes}} de {{total}} com 'Sim'",
+    "items": [
+      "Meu currículo menciona as palavras-chave da vaga?",
+      "Minhas experiências estão alinhadas ao cargo?",
+      "Meu texto está claro e profissional?",
+      "Estou enviando uma versão específica para esta vaga?"
+    ],
+    "cta": "Criar meu currículo grátis",
+    "ctaDone": "Ver onde meu currículo perde pontos",
+    "ctaAllDone": "Ver meu Score ATS grátis",
+    "counter": "{{done}} de {{total}} verificados",
+    "result": {
+      "allYes": {
+        "headline": "Seu currículo parece estar bem preparado.",
+        "description": "Bom trabalho. Ainda assim, vale confirmar com a análise de IA — pequenos ajustes de linguagem podem fazer diferença na triagem automática."
+      },
+      "hasNo": {
+        "headline": "Seu currículo pode estar perdendo pontos no ATS.",
+        "description": "Cada 'não' é uma lacuna que o robô de triagem pode usar para descartar seu perfil. Vamos corrigir isso agora — leva menos de 2 minutos."
+      }
+    },
+    "resultSubCta": "Análise gratuita. Sem cadastro ou cartão."
+  },
+  "Clareza do Sumário": "Clareza do Sumário",
+  "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.": "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.",
+  "Otimização dos Bullets de Experiência": "Otimização dos Bullets de Experiência",
+  "Reformulação dos pontos de experiência com verbos de ação e foco em resultados verificáveis, melhorando a leitura e impacto.": "Reformulação dos pontos de experiência com verbos de ação e foco em resultados verificáveis, melhorando a leitura e impacto.",
+  "relatedGuides": {
+    "title": "Guias relacionados para melhorar seu currículo",
+    "description": "Continue pelos guias orgânicos do Applin e veja como adaptar seu currículo para diferentes contextos de candidatura.",
+    "homeTitle": "Guias de currículo para cada momento da sua carreira",
+    "homeTitlePrefix": "Guias de currículo para cada ",
+    "homeTitleHighlight": "momento da sua carreira",
+    "homeDescription": "Explore os principais guias do Applin para adaptar seu currículo com IA, ATS e contexto da vaga.",
+    "titleHighlight": "para melhorar seu currículo",
+    "titlePrefix": "Guias relacionados ",
+    "guides": {
+      "curriculo-com-ia": {
+        "label": "Currículo com IA",
+        "description": "Como adaptar seu currículo para cada vaga com inteligência artificial."
+      },
+      "curriculo-ats-gupy": {
+        "label": "Currículo para Gupy",
+        "description": "Estruture o currículo para passar melhor por filtros ATS da Gupy."
+      },
+      "curriculo-programador-junior": {
+        "label": "Currículo para programador júnior",
+        "description": "Mostre projetos, stack e potencial técnico para vagas de entrada."
+      },
+      "curriculo-para-estagio": {
+        "label": "Currículo para estágio",
+        "description": "Valorize cursos, projetos e habilidades mesmo sem experiência formal."
+      },
+      "curriculo-primeiro-emprego": {
+        "label": "Currículo para primeiro emprego",
+        "description": "Monte uma candidatura clara para jovem aprendiz e vagas iniciais."
+      },
+      "curriculo-transicao-de-carreira": {
+        "label": "Currículo para transição de carreira",
+        "description": "Reposicione experiências anteriores para uma nova área profissional."
+      },
+      "curriculo-em-ingles": {
+        "label": "Currículo em inglês",
+        "description": "Prepare seu CV para vagas remotas, multinacionais e processos globais."
+      }
+    }
+  }
+}

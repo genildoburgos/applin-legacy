@@ -6,8 +6,8 @@ O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currí
 ## Modelo de Negócios (Single-Checkout Transacional)
 O Applin opera em um modelo transacional puro por uso (**single-checkout**), reduzindo fricção ao máximo e evitando planos de assinatura ou mensalidades recorrentes:
 1.  **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via arquivo PDF/DOCX ou texto) e a descrição da vaga desejada. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto com um score básico de compatibilidade ATS.
-2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único configurável (`BILLING_MICRO_SAAS_PRICE`, valor atual R$ 19,00, para Brasil via Mercado Pago; `STRIPE_MICRO_SAAS_PRICE_USD` para Internacional via Stripe). O gateway é selecionado automaticamente pelo frontend via `useBillingRegion`.
-3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago (ou Stripe) valida a assinatura, renderiza o PDF (via Gotenberg), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
+2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único configurável (`BILLING_MICRO_SAAS_PRICE`, valor atual R$ 19,00, via Mercado Pago).
+3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura, renderiza o PDF (via Gotenberg), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
 
 ---
 
@@ -105,7 +105,6 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
       "resumeId": "resume_uuid",
       "publicEditToken": "token_secreto_de_edicao",
       "returnUrl": "/canvas",
-      "billingRegion": "BR",
       "utmSource": "google",
       "utmMedium": "cpc",
       "utmCampaign": "vaga_engenheiro",
@@ -113,7 +112,7 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
       "uiLanguage": "pt"
     }
     ```
-*   **Seleção de Gateway:** O frontend detecta a região via `useBillingRegion` (timezone/idioma) e envia `billingRegion: 'BR'` (Mercado Pago) ou `'US'` (Stripe). O backend roteia internamente.
+*   **Seleção de Gateway:** O checkout é processado exclusivamente via Mercado Pago.
 *   **Resposta (201):**
     ```json
     {
@@ -147,19 +146,11 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
     3. Upload ao bucket S3 privado.
     4. Geração de URLs pré-assinadas (7 dias).
     5. Envio do e-mail de entrega com PDF + DOCX + relatório ATS via Amazon SES.
-    6. Cancelamento da régua de recuperação de paywall.
-    7. Agendamento da régua pós-venda (5 e-mails).
-    8. Notificação no Telegram (bot de vendas).
+    6. Notificação no Telegram (bot de vendas).
 
-##### 6. Webhook de Confirmação de Pagamento — Stripe (Internacional)
-*   **Endpoint:** `POST /billing/stripe-webhook`
-*   **Header requerido:** `stripe-signature`
-*   **Segurança:** Validação de assinatura via `STRIPE_WEBHOOK_SECRET`. Bypass em dev via `SKIP_STRIPE_WEBHOOK_SECRET=1`.
-*   **Funcionamento:** Idêntico ao fluxo do Mercado Pago ao receber `checkout.session.completed` com `metadata.isMicroSaas === 'true'`.
-
-##### 7. Bypass por Cupom Administrativo
+##### 6. Bypass por Cupom Administrativo
 *   Enviando `couponCode` igual ao valor configurado explicitamente em `ADMIN_FREE_COUPON` no checkout, o pagamento é ignorado e a entrega é disparada diretamente (sem cobrança). Útil para testes e casos de suporte.
-*   O `orderId` retornado direciona para `/pedido/:orderId` normalmente.
+*   O `orderId` é usado apenas para rastreamento interno e entrega por e-mail; não há mais frontend operacional de acompanhamento.
 
 ---
 
@@ -225,7 +216,7 @@ O `/canvas` é a página central de conversão do Applin. Nela o usuário fornec
 [Formulário] → [Geração IA] → [Preview + Score ATS] → [Paywall] → [Checkout MP] → [Entrega por e-mail]
 ```
 
-O componente `CanvasFlow.tsx` (`apps/front/src/components/canvas/CanvasFlow.tsx`) orquestra todo o fluxo em uma única página SPA sem navegação entre rotas.
+O frontend operacional que orquestrava esse fluxo foi removido. A API mantém os componentes de billing e entrega necessários aos processos ainda ativos.
 
 ---
 
@@ -268,7 +259,6 @@ formData.append('consentGiven', 'true'); // LGPD
 3. **Extração (ExtractionAgentService):** Converte PDF/texto em JSON ATS estruturado.
 4. **Otimização e Análise Simultânea (OptimizationAgentService):** Adapta o JSON para a vaga-alvo e calcula `alignmentScore`, melhorias, pontos fortes/fracos simultaneamente em uma única chamada síncrona.
 5. **Persistência:** Salva currículo e análise diretamente no DynamoDB com `publicEditToken` único.
-6. **Agendamento de E-mails:** Agenda a régua de recuperação de paywall para o e-mail do candidato.
 
 #### Resposta
 ```typescript
@@ -327,9 +317,6 @@ interface CanvasPersistedState {
 #### sessionStorage (UTMs)
 Os parâmetros UTM são capturados no mount e persistidos no `sessionStorage` para o checkout (ver `docs/guia-parametros-utm.md`).
 
-#### Recuperação por Link de E-mail
-Nos e-mails de paywall recovery, o link contém `?resumeId=X&token=Y`. O Canvas detecta esses params e faz `GET /resumes/public/:id` com header `x-resume-edit-token` para restaurar a sessão completa.
-
 ---
 
 ### 6. Edição Pública (Sem Login)
@@ -363,14 +350,14 @@ Para maximizar a conversão no paywall transacional (R$ 19,00), o fluxo de check
 6. O navegador redireciona o usuário para o Mercado Pago (`window.location.href = initPoint`).
 
 #### Retorno do Pagamento
-Ao retornar do MP, o Canvas detecta `?payment_status=success|pending|failure` e redireciona para `/pedido/:orderId` para tracking limpo. O orderId é recuperado do `localStorage`.
+Após o retorno do Mercado Pago, a API redireciona para a raiz pública do `website`; o acompanhamento operacional não é mais feito por uma página Next.js dedicada.
 
 ---
 
 ### 8. Banner de Pedido Pendente
 
 Se o usuário retorna ao Canvas com um `orderId` no `localStorage` (pagamento em andamento), um banner fixo aparece no rodapé:
-- "Você tem um pedido em andamento" com link para `/pedido/:orderId`.
+- O estado do pedido é comunicado por e-mail e pelos registros operacionais da API.
 - Pode ser dispensado manualmente (remove do localStorage).
 
 ---
@@ -423,42 +410,11 @@ Segurança, Autenticação e Controle de Acesso
 
 ## Segurança, Autenticação e Controle de Acesso
 
-O Applin opera com um modelo de acesso **híbrido**: administradores usam JWT convencional, enquanto usuários anônimos (candidatos) operam via Shadow Profiles com tokens temporais. Este documento detalha todos os mecanismos de segurança implementados.
+O Applin opera com autenticação de sessão para usuários do aplicativo e tokens temporais para fluxos públicos. A consulta operacional é realizada diretamente no banco de dados ou na VPS, sem painel ou autenticação administrativa na API.
 
 ---
 
-### 1. Administrador (JWT Bearer)
-
-#### Autenticação
-- **Endpoint:** `POST /auth/admin/login`
-- **Credenciais:** `ADMIN_USERNAME` + `ADMIN_PASSWORD_HASH` (bcrypt) definidos no `.env`.
-- **Resposta:** JWT assinado com `{ sub: adminUsername, type: 'admin' }`.
-- **Expiração:** Configurável via `JWT_EXPIRES_IN` (padrão: **8 horas**).
-- **Secret:** `JWT_SECRET` (variável de ambiente obrigatória).
-
-#### Proteção de Rotas
-Todas as rotas `/admin/*` são protegidas pelo `AdminAuthGuard`:
-- Valida o JWT no header `Authorization: Bearer <token>`.
-- Verifica `type === 'admin'` no payload.
-- Retorna 401 se expirado ou inválido → frontend redireciona para `/admin/login?expired=true`.
-
-#### Rotas Protegidas
-```
-GET  /admin/transactions
-GET  /admin/candidates
-GET  /admin/candidates/stats
-GET  /admin/monitoring
-GET  /admin/monitoring/ai
-POST /admin/monitoring/ai/diagnostics
-GET  /admin/notifications/telegram/status
-POST /admin/notifications/telegram/test
-GET  /admin/notifications/events/recent
-GET  /admin/email-campaigns/stats
-```
-
----
-
-### 2. Shadow Profiles (Usuários Anônimos)
+### 1. Shadow Profiles (Usuários Anônimos)
 
 #### Conceito
 O Applin não exige cadastro nem login. Ao gerar um currículo, o sistema cria automaticamente um "Shadow Profile" no DynamoDB:
@@ -593,10 +549,6 @@ Apenas origens listadas podem fazer requisições à API.
 
 | Variável | Descrição |
 |----------|-----------|
-| `JWT_SECRET` | Secret para assinatura JWT do admin |
-| `JWT_EXPIRES_IN` | TTL do token admin (padrão: `8h`) |
-| `ADMIN_USERNAME` | Username do administrador |
-| `ADMIN_PASSWORD_HASH` | Hash bcrypt da senha admin |
 | `BILLING_WEBHOOK_SECRET` | Secret para validação HMAC do MP |
 | `BILLING_WEBHOOK_SKIP_SIGNATURE` | Bypass de assinatura (apenas dev) |
 | `CORS_ORIGINS` | Origens permitidas para CORS |
@@ -610,8 +562,6 @@ Apenas origens listadas podem fazer requisições à API.
 ┌─────────────────────────────────────────────────────┐
 │                    FRONTEND                          │
 ├─────────────────────────────────────────────────────┤
-│                                                     │
-│  /admin/*  ──── JWT Bearer ────── AdminAuthGuard    │
 │                                                     │
 │  /canvas   ──── x-resume-edit-token ── Token Match  │
 │                                                     │
@@ -634,7 +584,7 @@ Este documento descreve como o Applin interage com o Google Gemini. O foco do pr
 
 ### 1. Módulo de IA (`AiModule`)
 
-O módulo de IA (`apps/api/src/infrastructure/ai/ai.module.ts`) exporta três serviços (com a unificação e otimização do motor de análise):
+O módulo de IA (`api/src/infrastructure/ai/ai.module.ts`) exporta três serviços (com a unificação e otimização do motor de análise):
 
 | Serviço | Responsabilidade | Modelo Padrão |
 |---------|-----------------|---------------|
@@ -689,7 +639,7 @@ Para a operação `extract`:
 Modelos duplicados são automaticamente filtrados (deduplicação).
 
 #### Diagnóstico de Inicialização
-Quando a flag `AI_DIAGNOSTIC_ON_STARTUP=true` está ativada no `.env`, o serviço executa `runAccessDiagnostics('optimize')` no boot:
+O diagnóstico de acesso permanece disponível para execução explícita por operadores:
 1.  **`checkModelsList`:** Chama `listModels` em cada chave para validar acesso.
 2.  **`checkGenerateProbe`:** Simula uma geração básica para verificar se a chave consegue operar.
 3.  **Resultado:** Reporta status `ok` | `degraded` | `down` nos logs de boot com sumário de chaves operacionais.
@@ -787,7 +737,6 @@ Para otimizar o tempo de resposta geral e simplificar o fluxo de dados, o `Analy
 | `AI_MODEL_LIGHT` | `gemini-2.5-flash-lite` | Modelo leve (último recurso) |
 | `GEMINI_MODEL_EXTRACT` | `gemini-2.5-flash` | Modelo para extração |
 | `GEMINI_MODEL_OPTIMIZE` | `gemini-2.5-flash` | Modelo para otimização e análise |
-| `AI_DIAGNOSTIC_ON_STARTUP` | `false` | Executa diagnóstico no boot |
 | `RESUME_GENERATION_DEBUG` | `false` | Habilita logs detalhados de geração |
 | `RESUME_MAX_TEXT_LENGTH` | `20000` | Tamanho máximo do texto de entrada |
 
@@ -815,7 +764,7 @@ O valor central do Applin é transformar um JSON bruto e otimizado em um documen
 
 ### 1. O Serviço de Renderização (`GotenbergPdfService`)
 
-Localizado em `apps/api/src/infrastructure/renderer/services/gotenberg-pdf.service.ts`, este serviço é responsável por converter HTML em PDF e screenshots.
+Localizado em `api/src/infrastructure/renderer/services/gotenberg-pdf.service.ts`, este serviço é responsável por converter HTML em PDF e screenshots.
 
 #### Fluxo de Geração do PDF
 1.  A API recebe os dados otimizados do candidato (JSON ATS).
@@ -883,7 +832,7 @@ Na rota `/canvas`, quando o cliente faz o teste gratuito, ele recebe um preview 
 ### 4. Nuvem Privada (AWS S3) e Segurança de Entrega
 
 #### Upload
-O `S3Service` (`apps/api/src/infrastructure/aws/s3/s3.service.ts`) recebe os Buffers gerados pelo Gotenberg e faz upload direto para o bucket privado:
+O `S3Service` (`api/src/infrastructure/aws/s3/s3.service.ts`) recebe os Buffers gerados pelo Gotenberg e faz upload direto para o bucket privado:
 *   **Método:** `uploadBufferWithKey(buffer, key, contentType)` — envia o Buffer direto em memória para o S3 (sem persistir em disco na VPS).
 *   **Bucket:** Configurado via `PROVIDER_BUCKET` (ACL Private, sem acesso público).
 *   **Chaves de acesso:** `PROVIDER_ACCESS_KEY_ID`, `PROVIDER_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`.
@@ -966,7 +915,7 @@ Gerador de Documentos DOCX (Word)
 
 ## Gerador de Documentos DOCX (Word)
 
-O `DocxGeneratorService` (`apps/api/src/infrastructure/renderer/services/docx-generator.service.ts`) é responsável por converter o JSON ATS otimizado em um documento Word (.docx) profissional, compatível com parsers de ATS e visualmente coerente com o PDF gerado pelo Gotenberg.
+O `DocxGeneratorService` (`api/src/infrastructure/renderer/services/docx-generator.service.ts`) é responsável por converter o JSON ATS otimizado em um documento Word (.docx) profissional, compatível com parsers de ATS e visualmente coerente com o PDF gerado pelo Gotenberg.
 
 ---
 
@@ -1176,7 +1125,7 @@ Geração de Imagens de Marketing (Instagram/Social)
 
 ## Geração de Imagens de Marketing (Instagram/Social)
 
-O módulo de Marketing Images (`apps/api/src/core/marketing-images/`) permite gerar criativos visuais programaticamente para uso em redes sociais (Instagram, Stories, etc.) sem depender de ferramentas externas como Canva ou Figma.
+O módulo de Marketing Images (`api/src/core/marketing-images/`) permite gerar criativos visuais programaticamente para uso em redes sociais (Instagram, Stories, etc.) sem depender de ferramentas externas como Canva ou Figma.
 
 ---
 
@@ -1192,7 +1141,7 @@ O pipeline reutiliza a infraestrutura do Gotenberg (já disponível para PDFs) p
 
 ### 2. Serviço (`MarketingImagesService`)
 
-Localizado em `apps/api/src/core/marketing-images/marketing-images.service.ts`:
+Localizado em `api/src/core/marketing-images/marketing-images.service.ts`:
 
 ```typescript
 @Injectable()
@@ -1229,7 +1178,7 @@ O serviço usa **Handlebars** para compilar templates HTML com dados dinâmicos:
 
 #### Template Ativo
 ```
-apps/api/src/infrastructure/renderer/template-engine/templates/marketing-instagram.template.html
+api/src/infrastructure/renderer/template-engine/templates/marketing-instagram.template.html
 ```
 
 #### Compilação
