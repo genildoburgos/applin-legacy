@@ -12,6 +12,13 @@ on:
     paths:
       - "terraform/**"
       - ".github/workflows/terraform.yml"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Aplicar o plano após confirmar imports e revisão"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -68,13 +75,22 @@ jobs:
           echo "TF_VAR_table_resume_analyses=applin-resume-analyses-${environment}" >> "${GITHUB_ENV}"
           echo "TF_VAR_table_resume_extractions=applin-resume-extractions-${environment}" >> "${GITHUB_ENV}"
           echo "TF_VAR_table_transactions=applin-transactions-${environment}" >> "${GITHUB_ENV}"
-          echo "TF_VAR_table_candidate_profiles=applin-candidate-profiles-${environment}" >> "${GITHUB_ENV}"
           echo "TF_VAR_table_leads=applin-leads-${environment}" >> "${GITHUB_ENV}"
-          echo "TF_VAR_table_kits=applin-kits-${environment}" >> "${GITHUB_ENV}"
-          echo "TF_VAR_table_delivery_failures=applin-delivery-failures-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_services=applin-services-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_service_delivery_failures=applin-service-delivery-failures-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_billing_webhook_inbox=applin-billing-webhook-inbox-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_table_whatsapp_webhook_inbox=applin-whatsapp-webhook-inbox-${environment}" >> "${GITHUB_ENV}"
+          echo "TF_VAR_cv_bucket_stg_name=applin-cvs-private-stg-genildoburgos" >> "${GITHUB_ENV}"
+          echo "TF_VAR_enable_stg_bucket=false" >> "${GITHUB_ENV}"
+          echo "TF_VAR_enable_evolution_bucket=true" >> "${GITHUB_ENV}"
+          echo "TF_VAR_evolution_bucket_name=applin-evolution-media-private-${environment}-genildoburgos" >> "${GITHUB_ENV}"
+          echo "TF_VAR_evolution_media_retention_days=0" >> "${GITHUB_ENV}"
+          echo "TF_VAR_s3_kit_retention_days=30" >> "${GITHUB_ENV}"
           echo "TF_VAR_enable_dynamodb_pitr=false" >> "${GITHUB_ENV}"
           echo "TF_VAR_enable_s3_versioning=false" >> "${GITHUB_ENV}"
-          echo "TF_VAR_enable_public_s3_delivery=true" >> "${GITHUB_ENV}"
+          # Buckets são privados e consumidos por URLs presigned. A política
+          # pública conflita com o S3 Block Public Access da conta.
+          echo "TF_VAR_enable_public_s3_delivery=false" >> "${GITHUB_ENV}"
           echo "TF_VAR_s3_noncurrent_version_expiration_days=90" >> "${GITHUB_ENV}"
           echo "TF_STATE_KEY=${state_key}" >> "${GITHUB_ENV}"
 
@@ -87,6 +103,13 @@ jobs:
           terraform init -reconfigure -input=false \
             -backend-config="region=${AWS_REGION}" \
             -backend-config="key=${TF_STATE_KEY}"
+
+      - name: Report state identity
+        run: |
+          echo "Environment: ${TF_VAR_environment}"
+          echo "Backend: s3://gb-core-tfstate-1/${TF_STATE_KEY}"
+          terraform workspace show
+          terraform state list || true
 
       - name: Terraform validate
         run: terraform validate -no-color
@@ -152,5 +175,7 @@ jobs:
         run: exit 1
 
       - name: Terraform apply
-        if: github.event_name == 'push'
+        if: >-
+          (github.event_name == 'push' && github.ref == 'refs/heads/developer') ||
+          (github.event_name == 'workflow_dispatch' && inputs.apply == true)
         run: terraform apply -input=false -lock-timeout=5m -auto-approve tfplan

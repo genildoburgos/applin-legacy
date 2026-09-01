@@ -1,0 +1,106 @@
+name: Infrastructure Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docker-compose.yml"
+      - ".env.infrastructure"
+      - ".github/workflows/infra-deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: infrastructure-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  COMPOSE_ENV_FILE: .env.deploy
+  COMPOSE_PROJECT_NAME: applin
+
+jobs:
+  validate:
+    name: Validate production Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Compose syntax and interpolation
+        run: docker compose --env-file .env.deploy --env-file .env.infrastructure -f docker-compose.yml config --quiet
+
+      - name: Assert infrastructure images are pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -Eiq 'cloudflare/cloudflared:latest|docker-socket-proxy:latest|postgres:latest|redis:latest|gotenberg/gotenberg:latest|evoapicloud/evolution-api:latest|n8nio/n8n:latest' docker-compose.yml .env.deploy .env.infrastructure; then
+            echo 'An infrastructure image is still using the latest tag.' >&2
+            exit 1
+          fi
+
+  deploy:
+    name: Deploy support services to VPS
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Upload production Compose
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: docker-compose.yml,.env.infrastructure
+          target: /opt/applin
+          overwrite: true
+
+      - name: Update support services and verify health
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -eu
+            cd /opt/applin
+
+            test -f .env
+            test -f docker-compose.yml
+            test -f .env.infrastructure
+
+            compose='docker compose --env-file .env --env-file .env.infrastructure'
+            ${compose} config --quiet
+
+            # PostgreSQL e Redis são stateful: não fazer pull nem recreate nesta pipeline.
+            for dependency in postgres redis; do
+              container_id="$(${compose} ps -q "${dependency}")"
+              test -n "${container_id}"
+              test "$(docker inspect --format '{{.State.Status}}' "${container_id}")" = running
+            done
+
+            services="gotenberg docker-proxy tunnel evolution-api n8n-main n8n-work"
+            ${compose} pull ${services}
+            ${compose} up -d --no-deps --wait --wait-timeout 120 ${services}
+
+            for service in ${services}; do
+              container_id="$(${compose} ps -q "${service}")"
+              test -n "${container_id}"
+              test "$(docker inspect --format '{{.State.Status}}' "${container_id}")" = running
+            done
+
+            for service in gotenberg evolution-api n8n-main; do
+              container_id="$(${compose} ps -q "${service}")"
+              health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${container_id}")"
+              test "${health}" = healthy
+            done
+
+            ${compose} ps

@@ -84,17 +84,20 @@ services:
 
   gotenberg:
     <<: *service-defaults
-    image: gotenberg/gotenberg:8
+    image: "${GOTENBERG_IMAGE:-gotenberg/gotenberg:8.36.0}"
     expose:
       - 3000
     shm_size: 256m
     command: [gotenberg, --api-port=3000, --libreoffice-disable-routes, --pdfengines-disable-routes, --chromium-clear-cache, --chromium-clear-cookies, --chromium-disable-javascript=false]
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD-SHELL, curl -fsS http://127.0.0.1:3000/health]
     mem_limit: 1024m
     cpus: 1.0
 
   tunnel:
     <<: *service-defaults
-    image: cloudflare/cloudflared:latest
+    image: "${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:2026.8.3}"
     command: [tunnel, run]
     depends_on:
       api:
@@ -107,7 +110,7 @@ services:
 
   docker-proxy:
     <<: *service-defaults
-    image: tecnativa/docker-socket-proxy:latest
+    image: "${DOCKER_PROXY_IMAGE:-tecnativa/docker-socket-proxy:v0.5.0}"
     privileged: true
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -118,7 +121,7 @@ services:
 
   postgres:
     <<: *service-defaults
-    image: ${POSTGRES_IMAGE:-postgres:15}
+    image: "${POSTGRES_IMAGE:-postgres:15.19}"
     command:
       - postgres
       - -c
@@ -143,7 +146,7 @@ services:
 
   redis:
     <<: *service-defaults
-    image: ${REDIS_IMAGE:-redis:latest}
+    image: "${REDIS_IMAGE:-redis:7.4.11-alpine}"
     command: [redis-server, --port, "6379", --appendonly, "yes"]
     ports:
       - "6379:6379"
@@ -157,7 +160,7 @@ services:
 
   n8n-main:
     <<: *service-defaults
-    image: "${N8N_IMAGE:-n8nio/n8n:latest}"
+    image: "${N8N_IMAGE:-n8nio/n8n:2.38.1}"
     depends_on:
       postgres:
         condition: service_healthy
@@ -175,12 +178,18 @@ services:
       - "${N8N_PORT:-5678}:5678"
     volumes:
       - n8n_data:/home/node/.n8n
+    healthcheck:
+      <<: *healthcheck
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:5678,path:'/healthz',timeout:2000},res=>process.exit(res.statusCode===200?0:1));req.on('error',()=>process.exit(1));req.end();"
     mem_limit: 512m
     cpus: 0.5
 
   n8n-work:
     <<: *service-defaults
-    image: "${N8N_IMAGE:-n8nio/n8n:latest}"
+    image: "${N8N_IMAGE:-n8nio/n8n:2.38.1}"
     command: ["worker", "--concurrency=${N8N_WORKER_CONCURRENCY:-5}"]
     depends_on:
       postgres:
@@ -195,7 +204,7 @@ services:
 
   evolution-api:
     <<: *service-defaults
-    image: ${EVOLUTION_IMAGE:-evoapicloud/evolution-api:latest}
+    image: "${EVOLUTION_IMAGE:-evoapicloud/evolution-api:v2.3.7}"
     depends_on:
       postgres:
         condition: service_healthy

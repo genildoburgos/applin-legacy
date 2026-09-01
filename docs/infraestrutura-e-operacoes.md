@@ -34,12 +34,14 @@ A infraestrutura é definida pelas configurações orquestradas via `docker-comp
 |---|---------|--------|--------|
 | 1 | Frontend | `genildodocker/applin-front-seo:latest` ou build local | BFF e frontend Next.js |
 | 2 | API Core | `genildodocker/applin-api:latest` ou build local | Backend NestJS (Node 20 Alpine) |
-| 3 | Gotenberg | `gotenberg/gotenberg:8` | Chromium headless para renderização PDF |
-| 4 | Docker Proxy | `tecnativa/docker-socket-proxy:latest` | Proxy readonly do Docker socket |
-| 5 | Cloudflare Tunnel | `cloudflare/cloudflared:latest` | Túnel criptografado (substitui Nginx/SSL) |
-| 6 | PostgreSQL | `postgres:15` | Banco de dados compartilhado (reutilizável por API, n8n, Evolution) |
-| 7 | Redis | `redis:latest` | Cache compartilhado (reutilizável por API, n8n, Evolution) |
-| 8 | Evolution API | `evoapicloud/evolution-api:latest` | API WhatsApp (imagem oficial Evolution) |
+| 3 | Gotenberg | `gotenberg/gotenberg:8.36.0` | Chromium headless para renderização PDF |
+| 4 | Docker Proxy | `tecnativa/docker-socket-proxy:v0.5.0` | Proxy readonly do Docker socket |
+| 5 | Cloudflare Tunnel | `cloudflare/cloudflared:2026.8.3` | Túnel criptografado (substitui Nginx/SSL) |
+| 6 | PostgreSQL | `postgres:15.19` | Banco de dados compartilhado (reutilizável por API, n8n, Evolution) |
+| 7 | Redis | `redis:7.4.11-alpine` | Cache compartilhado (reutilizável por API, n8n, Evolution) |
+| 8 | Evolution API | `evoapicloud/evolution-api:v2.3.7` | API WhatsApp (imagem oficial Evolution) |
+| 9 | n8n-main | `n8nio/n8n:2.38.1` | Editor, webhooks e coordenação em Queue Mode |
+| 10 | n8n-work | `n8nio/n8n:2.38.1` | Workers assíncronos do n8n |
 
 #### Detalhes dos Serviços
 
@@ -64,17 +66,21 @@ Todos os serviços se comunicam exclusivamente pela rede bridge interna `interna
 
 ### 1.1 Serviços compartilhados (PostgreSQL e Redis) e Evolution API
 
-O PostgreSQL e o Redis são serviços de infraestrutura **genéricos e compartilhados**, propositalmente nomeados `postgres` e `redis` para serem reutilizados por múltiplos consumidores (a própria API do Applin, um futuro n8n, a Evolution API, etc.). A Evolution API usa a **imagem oficial** (`evoapicloud/evolution-api:latest`), sem recriar sua configuração interna; apenas a orquestração (Compose, rede, volumes e variáveis) foi adaptada ao padrão do Applin.
+O PostgreSQL e o Redis são serviços de infraestrutura **genéricos e compartilhados**, propositalmente nomeados `postgres` e `redis` para serem reutilizados por múltiplos consumidores (a própria API do Applin, o n8n, a Evolution API, etc.). As imagens de infraestrutura são fixadas por versão para evitar atualizações silenciosas; PostgreSQL e Redis permanecem na mesma major/minor atual.
 
 #### Serviços adicionados
 
 | Serviço | Imagem | Rede | Volume | Exposição |
 |---------|--------|------|--------|-----------|
-| `postgres` | `postgres:15` | `internal-net` | `postgres_data` → `/var/lib/postgresql/data` | interna em produção; `5432:5432` em dev |
-| `redis` | `redis:latest` | `internal-net` | `redis_data` → `/data` | interna em produção; `6379:6379` em dev |
-| `evolution-api` | `evoapicloud/evolution-api:latest` | `internal-net` | `evolution_instances` → `/evolution/instances` | interna (`expose: 8080`) em produção; `8080:8080` em dev |
+| `postgres` | `postgres:15.19` | `internal-net` | `postgres_data` → `/var/lib/postgresql/data` | interna em produção; `5432:5432` em dev |
+| `redis` | `redis:7.4.11-alpine` | `internal-net` | `redis_data` → `/data` | interna em produção; `6379:6379` em dev |
+| `evolution-api` | `evoapicloud/evolution-api:v2.3.7` | `internal-net` | `evolution_instances` → `/evolution/instances` | interna (`expose: 8080`) em produção; `8080:8080` em dev |
+| `n8n-main` | `n8nio/n8n:2.38.1` | `internal-net` | `n8n_data` → `/home/node/.n8n` | interna; publicada pelo Cloudflare Tunnel |
+| `n8n-work` | `n8nio/n8n:2.38.1` | `internal-net` | — | interna |
 
 - `evolution-api` só sobe após `postgres` e `redis` ficarem `service_healthy`.
+- `n8n-main` e `n8n-work` usam Queue Mode, Redis DB lógico `1` e schema PostgreSQL `n8n`.
+- A pipeline `.github/workflows/infra-deploy.yml` atualiza apenas serviços stateless/suporte; PostgreSQL e Redis não entram no pull automático.
 - Todos os serviços seguem os anchors `x-service-defaults` (init, restart, logging, `internal-net`) e `x-healthcheck` já usados pelo Applin, com `mem_limit`/`cpus` próprios.
 - Em produção os serviços **não** expõem portas ao host; o acesso externo deve passar pelo Cloudflare Tunnel. Em dev, as portas `5432`, `6379` e `8080` são publicadas para facilitar testes locais.
 
@@ -108,11 +114,11 @@ As variáveis vivem no mesmo `.env` da raiz (carregado via `env_file`), nas seç
 
 | Variável | Padrão | Descrição |
 |----------|--------|-----------|
-| `POSTGRES_IMAGE` | `postgres:15` | Imagem do PostgreSQL compartilhado |
+| `POSTGRES_IMAGE` | `postgres:15.19` | Imagem do PostgreSQL compartilhado |
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `app` / `app` / `change-me-postgres-password` | Credenciais iniciais do PostgreSQL compartilhado |
-| `REDIS_IMAGE` | `redis:latest` | Imagem do Redis compartilhado |
+| `REDIS_IMAGE` | `redis:7.4.11-alpine` | Imagem do Redis compartilhado |
 | `REDIS_URL` | `redis://redis:6379` | URL base do Redis compartilhado |
-| `EVOLUTION_IMAGE` | `evoapicloud/evolution-api:latest` | Imagem da Evolution API |
+| `EVOLUTION_IMAGE` | `evoapicloud/evolution-api:v2.3.7` | Imagem da Evolution API |
 | `DATABASE_CONNECTION_URI` | `postgresql://app:...@postgres:5432/app?schema=evolution` | Conexão da Evolution ao PostgreSQL compartilhado |
 | `CACHE_REDIS_URI` | `redis://redis:6379/6` | Conexão da Evolution ao Redis compartilhado |
 | `AUTHENTICATION_API_KEY` | `change-me-evolution-api-key` | API key global da Evolution (trocar em produção) |
@@ -176,8 +182,10 @@ CMD ["node", "dist/main"]
 
 | Arquivo | Ambiente | Descrição |
 |---------|----------|-----------|
-| `docker-compose-dev.yml` | Local (Testes) | Builda API, frontend e levanta Gotenberg, Tunnel, Proxy, serviços compartilhados (`postgres`, `redis`) e a Evolution API |
-| `docker-compose.yml` | Produção (VPS) | Puxa imagens do Docker Hub (`genildodocker/applin-api` e `genildodocker/applin-front-seo`), os serviços compartilhados (`postgres`, `redis`) e a Evolution API oficial |
+| `docker-compose-dev.yml` | Local (Testes) | Builda API, frontend e levanta Gotenberg, Tunnel, Proxy, PostgreSQL, Redis, Evolution API e n8n |
+| `docker-compose.yml` | Produção (VPS) | Puxa imagens do Docker Hub da aplicação e imagens versionadas de suporte/infraestrutura |
+| `.env.infrastructure` | Produção (VPS) | Pins não sensíveis das imagens gerenciadas pela pipeline; não contém segredos |
+| `.github/workflows/infra-deploy.yml` | Infraestrutura | Deploy manual/automático dos serviços de suporte com validação pós-deploy |
 | `api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
 | Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
@@ -194,14 +202,19 @@ docker compose -f docker-compose-dev.yml up -d --build
 ```
 Isto builda a API com as dependências Node locais e levanta os 4 serviços. O frontend se conecta em `localhost:3000`.
 
-#### B. Para Atualizar o Servidor de Produção (VPS)
-Sempre que uma nova build finalizar no Docker Hub (merge em `main`), entre no terminal da VPS e rode:
+#### B. Para Atualizar a Infraestrutura na VPS
+A pipeline independente (`.github/workflows/infra-deploy.yml`) é disparada por alterações no Compose de produção ou manualmente no GitHub Actions. Ela atualiza Gotenberg, Docker Proxy, Cloudflared, Evolution API e n8n, sem fazer `pull` ou `recreate` automático de PostgreSQL/Redis:
 ```bash
-docker compose pull && docker compose up -d
+docker compose --env-file .env --env-file .env.infrastructure config --quiet
+docker compose --env-file .env --env-file .env.infrastructure pull gotenberg docker-proxy tunnel evolution-api n8n-main n8n-work
+docker compose --env-file .env --env-file .env.infrastructure up -d --no-deps --wait --wait-timeout 120 gotenberg docker-proxy tunnel evolution-api n8n-main n8n-work
 ```
-O `pull` garante o download forçado da nova tag `latest`, enquanto o `up -d` reinicia os microserviços em background com downtime quase invisível.
+O workflow preserva o `.env` real e os volumes da VPS, valida as dependências stateful e confirma os health checks antes de concluir.
 
-#### C. Para Verificar Saúde dos Containers
+#### C. Para Atualizar API ou Frontend
+Os workflows de API e frontend continuam independentes e só respondem às respectivas pastas de código. Eles atualizam apenas o serviço correspondente.
+
+#### D. Para Verificar Saúde dos Containers
 ```bash
 docker compose ps
 docker compose logs -f api
@@ -215,11 +228,16 @@ docker compose logs -f api
 |----------|-------------|-----------|
 | `GOTENBERG_URL` | `http://localhost:3333` | URL interna do Gotenberg |
 | `GOTENBERG_TIMEOUT_MS` | `20000` | Timeout base para renderização PDF |
-| `GOTENBERG_IMAGE` | `gotenberg/gotenberg:8` | Imagem Docker do Gotenberg |
+| `GOTENBERG_IMAGE` | `gotenberg/gotenberg:8.36.0` | Imagem Docker do Gotenberg |
 | `TUNNEL_TOKEN` | — | Token do Cloudflare Tunnel |
-| `CLOUDFLARED_IMAGE` | `cloudflare/cloudflared:latest` | Imagem Docker do Cloudflared |
+| `CLOUDFLARED_IMAGE` | `cloudflare/cloudflared:2026.8.3` | Imagem Docker do Cloudflared |
 | `API_TAG` | `latest` | Tag da imagem da API no Docker Hub |
 | `DOCKER_PROXY_URL` | `http://docker-proxy:2375` | URL do proxy Docker socket |
+| `DOCKER_PROXY_IMAGE` | `tecnativa/docker-socket-proxy:v0.5.0` | Imagem do proxy Docker socket |
+| `POSTGRES_IMAGE` | `postgres:15.19` | Imagem PostgreSQL; sem upgrade major automático |
+| `REDIS_IMAGE` | `redis:7.4.11-alpine` | Imagem Redis; sem upgrade major automático |
+| `EVOLUTION_IMAGE` | `evoapicloud/evolution-api:v2.3.7` | Imagem versionada da Evolution API |
+| `N8N_IMAGE` | `n8nio/n8n:2.38.1` | Imagem versionada do n8n |
 
 #### Variáveis introduzidas pelo fluxo V2 seguro
 
