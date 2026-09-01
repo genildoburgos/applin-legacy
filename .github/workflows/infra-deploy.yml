@@ -7,6 +7,7 @@ on:
     paths:
       - "docker-compose.yml"
       - ".env.infrastructure"
+      - "database/**"
       - ".github/workflows/infra-deploy.yml"
   workflow_dispatch:
 
@@ -77,6 +78,16 @@ jobs:
           target: /opt/applin
           overwrite: true
 
+      - name: Upload database bootstrap and migrations
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: database
+          target: /opt/applin
+          overwrite: true
+
       - name: Update support services and verify health
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -88,7 +99,7 @@ jobs:
             set -eu
             cd /opt/applin
 
-            for required_file in .env docker-compose.yml .env.infrastructure; do
+            for required_file in .env docker-compose.yml .env.infrastructure database/scripts/migrate.sh database/migrations/0001-enable-extensions.sql database/migrations/0002-create-rag-tables.sql; do
               if [ ! -f "${required_file}" ]; then
                 echo "Arquivo obrigatório ausente: ${required_file}" >&2
                 exit 1
@@ -127,6 +138,13 @@ jobs:
                 exit 1
               fi
             done
+
+            echo '==> Aplicando migrations do banco'
+            if ! compose run --rm db-migrate; then
+              echo 'Falha ao aplicar migrations do banco' >&2
+              compose logs --tail=80 db-migrate || true
+              exit 1
+            fi
 
             services="gotenberg docker-proxy tunnel evolution-api n8n-main n8n-work"
             echo "==> Atualizando imagens: ${services}"
