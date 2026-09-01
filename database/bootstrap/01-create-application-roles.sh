@@ -10,16 +10,13 @@ psql "${psql_args[@]}" \
   --set n8n_password="$N8N_DB_POSTGRESDB_PASSWORD" \
   --set evolution_user="$EVOLUTION_DB_POSTGRESDB_USER" \
   --set evolution_password="$EVOLUTION_DB_POSTGRESDB_PASSWORD" <<'SQL'
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'n8n_user') THEN
-    EXECUTE format('CREATE ROLE %I LOGIN', :'n8n_user');
-  END IF;
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'evolution_user') THEN
-    EXECUTE format('CREATE ROLE %I LOGIN', :'evolution_user');
-  END IF;
-END
-$$;
+SELECT format('CREATE ROLE %I LOGIN', :'n8n_user')
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'n8n_user')
+\gexec
+
+SELECT format('CREATE ROLE %I LOGIN', :'evolution_user')
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'evolution_user')
+\gexec
 
 ALTER ROLE :"n8n_user" PASSWORD :'n8n_password';
 ALTER ROLE :"evolution_user" PASSWORD :'evolution_password';
