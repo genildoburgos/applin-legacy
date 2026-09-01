@@ -16,6 +16,7 @@ import { OperationalEventsModule } from './common/operational-events/operational
 import { HttpLoggingInterceptor } from './core/monitoring/http-logging.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { ServicesModule } from './core/services/services.module';
+import { AgentDemoModule } from './core/agent-demo/agent-demo.module';
 import { WhatsappModule } from './core/whatsapp/whatsapp.module';
 
 @Module({
@@ -40,6 +41,7 @@ import { WhatsappModule } from './core/whatsapp/whatsapp.module';
     HealthModule,
     MonitoringModule,
     OperationalEventsModule,
+    AgentDemoModule,
     WhatsappModule,
   ],
   providers: [
