@@ -14,7 +14,6 @@ import TestimonialsSection, { FounderStorySection } from "@/components/landing/T
 import CtaBreakSection from "@/components/landing/CtaBreakSection";
 import TrustSection from "@/components/landing/TrustSection";
 import BlogPreviewSection from "@/components/landing/BlogPreviewSection";
-import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 import type { FaqItem } from "@/components/landing/FaqSection";
 
 const INSTITUTIONAL_FAQ: FaqItem[] = [

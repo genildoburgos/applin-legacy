@@ -75,6 +75,12 @@ variable "table_billing_webhook_inbox" {
   default     = "applin-billing-webhook-inbox-dev"
 }
 
+variable "table_whatsapp_webhook_inbox" {
+  description = "Tabela durável de eventos recebidos do webhook do WhatsApp/Evolution"
+  type        = string
+  default     = "applin-whatsapp-webhook-inbox-dev"
+}
+
 variable "s3_kit_retention_days" {
   description = "Dias de retenção dos artefatos de kits"
   type        = number

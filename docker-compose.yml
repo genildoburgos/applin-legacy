@@ -43,6 +43,8 @@ services:
     depends_on:
       gotenberg:
         condition: service_started
+      redis:
+        condition: service_healthy
     expose:
       - 3000
     env_file: *env-file
@@ -114,7 +116,7 @@ services:
 
   redis:
     <<: *service-defaults
-    image: ${REDIS_IMAGE:-redis:latest}
+    image: ${REDIS_IMAGE:-redis:7.4-alpine}
     command: [redis-server, --port, "6379", --appendonly, "yes"]
     volumes:
       - redis_data:/data
