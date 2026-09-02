@@ -99,7 +99,7 @@ jobs:
             set -eu
             cd /opt/applin
 
-            for required_file in .env docker-compose.yml .env.infrastructure database/scripts/migrate.sh database/migrations/0001-enable-extensions.sql database/migrations/0002-create-rag-tables.sql; do
+            for required_file in .env docker-compose.yml .env.infrastructure database/bootstrap/01-create-application-roles.sh database/scripts/migrate.sh database/migrations/0001-enable-extensions.sql database/migrations/0002-create-rag-tables.sql; do
               if [ ! -f "${required_file}" ]; then
                 echo "Arquivo obrigatório ausente: ${required_file}" >&2
                 exit 1
@@ -146,7 +146,16 @@ jobs:
               exit 1
             fi
 
-            services="gotenberg docker-proxy tunnel evolution-api n8n-main n8n-work"
+            legacy_workers="$(docker ps -aq --filter 'label=com.docker.compose.project=applin' --filter 'label=com.docker.compose.service=n8n-work')"
+            if [ -n "${legacy_workers}" ]; then
+              echo '==> Removendo containers legados do n8n-work'
+              for legacy_worker in ${legacy_workers}; do
+                docker stop "${legacy_worker}" || true
+                docker rm "${legacy_worker}" || true
+              done
+            fi
+
+            services="gotenberg docker-proxy tunnel evolution-api n8n-main"
             echo "==> Atualizando imagens: ${services}"
             if ! compose pull ${services}; then
               echo 'Falha no pull das imagens de infraestrutura' >&2
