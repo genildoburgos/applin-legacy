@@ -15,7 +15,7 @@ export class EvolutionClientService implements WhatsappProvider {
     const instance = encodeURIComponent(input.instance);
     return this.request(`/message/sendText/${instance}`, {
       method: 'POST',
-      body: JSON.stringify({ number: input.number, textMessage: { text: input.text }, options: { delay: input.delay ?? 0 } }),
+      body: JSON.stringify({ number: input.number, text: input.text, delay: input.delay ?? 0 }),
     });
   }
 
