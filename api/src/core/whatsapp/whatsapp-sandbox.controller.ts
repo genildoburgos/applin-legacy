@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, NotFoundException, Post, Query, Res } from '@nestjs/common';
-import { ApiExcludeController } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiProduces, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { randomUUID } from 'node:crypto';
@@ -8,9 +8,10 @@ import { EvolutionWebhookNormalizer } from '../../infrastructure/whatsapp/evolut
 import { WhatsappFunnelService } from './whatsapp-funnel.service';
 import { WhatsappWebhookService } from './whatsapp-webhook.service';
 import { WhatsappSandboxIdentityDto, WhatsappSandboxMessageDto } from './dto/whatsapp-sandbox-message.dto';
+import { WhatsappSandboxSendResponseDto, WhatsappSandboxSessionResponseDto } from './dto/whatsapp-sandbox-response.dto';
 import { WHATSAPP_SANDBOX_HTML } from './whatsapp-sandbox.view';
 
-@ApiExcludeController()
+@ApiTags('whatsapp-sandbox')
 @Controller('whatsapp/sandbox')
 @SkipThrottle()
 export class WhatsappSandboxController {
@@ -22,12 +23,22 @@ export class WhatsappSandboxController {
   ) {}
 
   @Get()
+  @ApiOperation({ summary: 'Abrir a interface web de teste do WhatsApp' })
+  @ApiProduces('text/html')
+  @ApiResponse({ status: 200, description: 'Interface HTML do laboratório de WhatsApp.' })
+  @ApiResponse({ status: 404, description: 'Sandbox desabilitado ou indisponível neste ambiente.' })
   page(@Res() response: Response): void {
     this.assertEnabled();
     response.type('html').send(WHATSAPP_SANDBOX_HTML);
   }
 
   @Get('api/session')
+  @ApiOperation({ summary: 'Consultar a sessão atual do simulador' })
+  @ApiQuery({ name: 'instance', required: true, example: 'applin-homolog', description: 'Instância simulada da Evolution API.' })
+  @ApiQuery({ name: 'number', required: true, example: '5587999999999', description: 'Número do contato de teste.' })
+  @ApiResponse({ status: 200, description: 'Sessão e histórico da conversa.', type: WhatsappSandboxSessionResponseDto })
+  @ApiResponse({ status: 400, description: 'Instância ou número inválido.' })
+  @ApiResponse({ status: 404, description: 'Sandbox desabilitado.' })
   async session(@Query('instance') instance?: string, @Query('number') number?: string) {
     this.assertEnabled();
     const identity = this.identity(instance, number);
@@ -36,6 +47,11 @@ export class WhatsappSandboxController {
 
   @Post('api/session/clear')
   @HttpCode(200)
+  @ApiOperation({ summary: 'Limpar o histórico visual da sessão' })
+  @ApiBody({ type: WhatsappSandboxIdentityDto })
+  @ApiResponse({ status: 200, description: 'Histórico removido; o identificador da sessão é preservado.', type: WhatsappSandboxSessionResponseDto })
+  @ApiResponse({ status: 400, description: 'Instância ou número inválido.' })
+  @ApiResponse({ status: 404, description: 'Sandbox desabilitado.' })
   async clear(@Body() body: WhatsappSandboxIdentityDto) {
     this.assertEnabled();
     const identity = this.identity(body.instance, body.number);
@@ -44,6 +60,11 @@ export class WhatsappSandboxController {
 
   @Post('api/session/new')
   @HttpCode(200)
+  @ApiOperation({ summary: 'Iniciar uma nova sessão de teste' })
+  @ApiBody({ type: WhatsappSandboxIdentityDto })
+  @ApiResponse({ status: 200, description: 'Nova sessão criada e marcador de primeiro contato removido.', type: WhatsappSandboxSessionResponseDto })
+  @ApiResponse({ status: 400, description: 'Instância ou número inválido.' })
+  @ApiResponse({ status: 404, description: 'Sandbox desabilitado.' })
   async newSession(@Body() body: WhatsappSandboxIdentityDto) {
     this.assertEnabled();
     const identity = this.identity(body.instance, body.number);
@@ -53,6 +74,12 @@ export class WhatsappSandboxController {
 
   @Post('api/message')
   @HttpCode(200)
+  @ApiOperation({ summary: 'Enviar uma mensagem simulando um evento recebido pelo WhatsApp' })
+  @ApiBody({ type: WhatsappSandboxMessageDto })
+  @ApiResponse({ status: 200, description: 'Mensagem normalizada e processada pelo funil.', type: WhatsappSandboxSendResponseDto })
+  @ApiResponse({ status: 400, description: 'Mensagem, instância ou número inválido.' })
+  @ApiResponse({ status: 404, description: 'Sandbox desabilitado.' })
+  @ApiResponse({ status: 500, description: 'Falha ao persistir ou processar a mensagem.' })
   async message(@Body() body: WhatsappSandboxMessageDto) {
     this.assertEnabled();
     const identity = this.identity(body.instance, body.number);
