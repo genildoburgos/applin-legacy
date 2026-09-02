@@ -132,4 +132,4 @@ jobs:
               exit 1
             }
             docker compose pull api
-            docker compose up -d --wait --wait-timeout 90 api
+            docker compose up -d --remove-orphans --wait --wait-timeout 90 api

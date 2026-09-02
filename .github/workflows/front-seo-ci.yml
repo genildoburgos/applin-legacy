@@ -154,4 +154,4 @@ jobs:
               exit 1
             }
             docker compose pull front
-            docker compose up -d --wait --wait-timeout 90 front
+            docker compose up -d --remove-orphans --wait --wait-timeout 90 front
