@@ -1,0 +1,162 @@
+name: Pipeline Notifications
+
+on:
+  workflow_run:
+    workflows:
+      - API CI
+      - Front SEO CI
+      - Infrastructure Deploy
+      - Terraform Infrastructure
+      - Homolog Deploy
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  notify-email:
+    name: Notify operational result
+    if: >-
+      (github.event.workflow_run.conclusion == 'failure' &&
+      (github.event.workflow_run.head_branch == 'main' ||
+      (github.event.workflow_run.head_branch == 'developer' &&
+      (github.event.workflow_run.name == 'Homolog Deploy' ||
+      github.event.workflow_run.name == 'Terraform Infrastructure'))))
+      ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      ((github.event.workflow_run.name == 'API CI' &&
+      github.event.workflow_run.event == 'push') ||
+      (github.event.workflow_run.name == 'Front SEO CI' &&
+      github.event.workflow_run.event == 'push') ||
+      github.event.workflow_run.name == 'Infrastructure Deploy'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: ${{ secrets.AWS_REGION || 'us-east-2' }}
+      OPS_ALERT_EMAIL: ${{ secrets.OPS_ALERT_EMAIL }}
+      OPS_MAIL_FROM: ${{ secrets.OPS_MAIL_FROM }}
+    steps:
+      - name: Validate notification configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${AWS_ACCESS_KEY_ID:-}" || { echo 'Secret AWS_ACCESS_KEY_ID ausente.' >&2; exit 1; }
+          test -n "${AWS_SECRET_ACCESS_KEY:-}" || { echo 'Secret AWS_SECRET_ACCESS_KEY ausente.' >&2; exit 1; }
+          test -n "${OPS_ALERT_EMAIL:-}" || { echo 'Secret OPS_ALERT_EMAIL ausente.' >&2; exit 1; }
+          test -n "${OPS_MAIL_FROM:-}" || { echo 'Secret OPS_MAIL_FROM ausente.' >&2; exit 1; }
+
+      - name: Send SES notification
+        shell: bash
+        env:
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          ACTOR: ${{ github.event.workflow_run.actor.login }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${BRANCH}" == "main" ]]; then
+            ENVIRONMENT='produção'
+          else
+            ENVIRONMENT='homologação'
+          fi
+
+          if [[ "${CONCLUSION}" == 'success' ]]; then
+            ICON='✅'
+            RESULT='concluída com sucesso'
+          else
+            ICON='❌'
+            RESULT='falhou'
+          fi
+
+          SUBJECT="[Applin][${ENVIRONMENT}][${CONCLUSION}] ${WORKFLOW_NAME} #${RUN_NUMBER}"
+          BODY="${ICON} Pipeline ${RESULT}.
+
+          Workflow: ${WORKFLOW_NAME}
+          Ambiente: ${ENVIRONMENT}
+          Branch: ${BRANCH}
+          Commit: ${SHA}
+          Executor: ${ACTOR}
+          Execução: ${RUN_URL}
+
+          Esta mensagem contém somente o resultado da pipeline. Os logs completos permanecem no GitHub Actions."
+
+          payload_file="$(mktemp)"
+          trap 'rm -f "${payload_file}"' EXIT
+
+          jq -n \
+            --arg from "${OPS_MAIL_FROM}" \
+            --arg to "${OPS_ALERT_EMAIL}" \
+            --arg subject "${SUBJECT}" \
+            --arg body "${BODY}" \
+            '{
+              Source: $from,
+              Destination: { ToAddresses: [$to] },
+              Message: {
+                Subject: { Data: $subject, Charset: "UTF-8" },
+                Body: { Text: { Data: $body, Charset: "UTF-8" } }
+              }
+            }' > "${payload_file}"
+
+          aws ses send-email --cli-input-json "file://${payload_file}"
+
+  notify-pr:
+    name: Comment PR failure
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.name != 'Terraform Infrastructure' &&
+      github.event.workflow_run.pull_requests[0].number
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Update sticky failure comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const pullRequests = run.pull_requests || [];
+            const marker = `<!-- applin-ci-failure:${run.name} -->`;
+
+            for (const pullRequest of pullRequests) {
+              const { data: comments } = await github.rest.issues.listComments({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pullRequest.number,
+              });
+
+              const body = [
+                marker,
+                `### ❌ ${run.name} falhou`,
+                '',
+                `Commit: \`${run.head_sha.slice(0, 12)}\``,
+                `Branch: \`${run.head_branch}\``,
+                '',
+                `[Abrir execução no GitHub Actions](${run.html_url})`,
+              ].join('\n');
+
+              const existing = comments.find((comment) => comment.body?.includes(marker));
+
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: existing.id,
+                  body,
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: pullRequest.number,
+                  body,
+                });
+              }
+            }
