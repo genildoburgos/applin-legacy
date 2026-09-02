@@ -16,7 +16,7 @@ export class WhatsappWebhookService {
   ) {}
 
   async receive(webhook: NormalizedWhatsappWebhook, secret: string | undefined): Promise<WebhookResult> {
-    this.assertSecret(secret);
+    if (!this.shouldSkipSecretValidation()) this.assertSecret(secret);
     const status = webhook.message ? 'RECEIVED' : 'IGNORED';
     const now = Math.floor(Date.now() / 1000);
     try {
@@ -51,6 +51,9 @@ export class WhatsappWebhookService {
     if (!expected || !received) throw new Error('WHATSAPP_WEBHOOK_UNAUTHORIZED');
     const a = Buffer.from(expected); const b = Buffer.from(received);
     if (a.length !== b.length || !timingSafeEqual(a, b)) throw new Error('WHATSAPP_WEBHOOK_UNAUTHORIZED');
+  }
+  private shouldSkipSecretValidation(): boolean {
+    return (process.env.WHATSAPP_WEBHOOK_SKIP_AUTH ?? '').trim().toLowerCase() === 'true';
   }
   private tableName(): string { return process.env.TABLE_WHATSAPP_WEBHOOK_INBOX ?? 'applin-whatsapp-webhook-inbox-dev'; }
   private retentionSeconds(): number { const days = Number.parseInt(process.env.WHATSAPP_WEBHOOK_RETENTION_DAYS ?? '30', 10); return (Number.isFinite(days) && days > 0 ? days : 30) * 86400; }
