@@ -28,7 +28,7 @@ O ecossistema do Applin é 100% conteinerizado usando Docker. Isso garante que o
 
 ### 1. Topologia do Ambiente
 
-A infraestrutura é definida pelas configurações orquestradas via `docker-compose-dev.yml` no ambiente local de testes e `docker-compose.yml` na produção. Ambos os ambientes possuem serviços isolados interagindo numa rede de ponte fechada (`internal-net`):
+A infraestrutura é definida pelas configurações orquestradas via `homolog/docker-compose.yml` na homologação da VPS e `docker-compose.yml` na produção. Cada ambiente possui serviços isolados interagindo numa rede de ponte fechada (`internal-net`). A homologação não replica toda a infraestrutura de produção: usa somente os containers necessários para validar o frontend, a API, a geração de PDF, o cache e o acesso pelo Cloudflare Tunnel.
 
 | # | Serviço | Imagem | Função |
 |---|---------|--------|--------|
@@ -41,6 +41,10 @@ A infraestrutura é definida pelas configurações orquestradas via `docker-comp
 | 7 | Redis | `redis:7.4.11-alpine` | Cache compartilhado (reutilizável por API, n8n, Evolution) |
 | 8 | Evolution API | `evoapicloud/evolution-api:v2.3.7` | API WhatsApp (imagem oficial Evolution) |
 | 9 | n8n-main | `n8nio/n8n:2.38.1` | Editor, webhooks e execução dos workflows em modo single-main |
+
+Na homologação, a topologia é reduzida aos serviços `front`, `api`, `gotenberg`,
+`redis` e `tunnel`. Postgres, migrations, n8n, Evolution API e Docker Socket Proxy
+continuam disponíveis somente nos ambientes que precisam deles.
 
 #### Detalhes dos Serviços
 
@@ -180,7 +184,9 @@ CMD ["node", "dist/main"]
 
 | Arquivo | Ambiente | Descrição |
 |---------|----------|-----------|
-| `docker-compose-dev.yml` | Local (Testes) | Builda API, frontend e levanta Gotenberg, Tunnel, Proxy, PostgreSQL, Redis, Evolution API e n8n |
+| `homolog/docker-compose.yml` | Homologação (VPS) | Puxa imagens `dev`/`sha-*` e levanta apenas frontend, API, Gotenberg, Redis e Cloudflare Tunnel com limites de recursos |
+| `homolog/.env.example` | Homologação (VPS) | Modelo com tabelas DynamoDB e bucket S3 DEV; não contém credenciais reais |
+| `.github/workflows/homolog-deploy.yml` | Homologação | Publica imagens e atualiza `/opt/applin/homolog` a cada push em `develop`/`developer` |
 | `docker-compose.yml` | Produção (VPS) | Puxa imagens do Docker Hub da aplicação e imagens versionadas de suporte/infraestrutura |
 | `.env.infrastructure` | Produção (VPS) | Pins não sensíveis das imagens gerenciadas pela pipeline; não contém segredos |
 | `.github/workflows/infra-deploy.yml` | Infraestrutura | Deploy manual/automático dos serviços de suporte com validação pós-deploy |
@@ -193,12 +199,15 @@ CMD ["node", "dist/main"]
 ### 4. Comandos Práticos do Dia-a-Dia
 
 #### A. Para Desenvolver Localmente
-Para simular a arquitetura backend em sua própria máquina, execute (na raiz do projeto):
+O Compose Dev duplicado foi removido da raiz. Para desenvolvimento local, execute
+API e frontend diretamente com Node.js e mantenha as credenciais em arquivos `.env`
+fora do Git:
 ```bash
-cp .env.example .env
-docker compose -f docker-compose-dev.yml up -d --build
+cp api/.env.example api/.env
+cd api && npm ci && npm run start:dev
+
+cd website && npm ci && npm run dev
 ```
-Isto builda a API com as dependências Node locais e levanta os 4 serviços. O frontend se conecta em `localhost:3000`.
 
 #### B. Para Atualizar a Infraestrutura na VPS
 A pipeline independente (`.github/workflows/infra-deploy.yml`) é disparada por alterações no Compose de produção ou manualmente no GitHub Actions. Ela atualiza Gotenberg, Docker Proxy, Cloudflared, Evolution API e n8n, sem fazer `pull` ou `recreate` automático de PostgreSQL/Redis:
@@ -211,10 +220,25 @@ O workflow preserva o `.env` real e os volumes da VPS, valida as dependências s
 
 Os deploys de API e frontend em `main` também sincronizam automaticamente `docker-compose.yml`, `.env.infrastructure` e `database/` antes de atualizar o respectivo container. O `.env` da VPS não é versionado nem sobrescrito.
 
-#### C. Para Atualizar API ou Frontend
+#### C. Para Atualizar a Homologação
+
+O workflow `.github/workflows/homolog-deploy.yml` publica as imagens da branch de
+homologação com as tags `dev` e `sha-<commit>`. No servidor, o Compose é executado
+em `/opt/applin/homolog`; o deploy usa a tag SHA do próprio commit, enquanto `dev`
+fica disponível para execução manual. O `.env` é criado/atualizado a partir do
+secret protegido `HOMOLOG_ENV` e o arquivo `.env.example` é sempre exportado junto
+com o Compose.
+
+O ambiente usa intencionalmente as tabelas DynamoDB e o bucket S3 `dev` definidos em
+`homolog/.env.example`. Não aponte esse arquivo para recursos de produção. O
+Cloudflare Tunnel `applin-teste` encaminha `teste.applin.com.br` para `front:3000` e
+`api-teste.applin.com.br` para `api:3000`; não há portas de aplicação publicadas na
+VPS.
+
+#### D. Para Atualizar API ou Frontend
 Os workflows de API e frontend continuam independentes e só respondem às respectivas pastas de código. Eles atualizam apenas o serviço correspondente.
 
-#### D. Para Verificar Saúde dos Containers
+#### E. Para Verificar Saúde dos Containers
 ```bash
 docker compose ps
 docker compose logs -f api

@@ -53,8 +53,8 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 applin/
 ├── api/                    # Backend NestJS
 ├── website/                # Frontend Next.js
-├── docker-compose-dev.yml     # Desenvolvimento/testes (build local)
 ├── docker-compose.yml         # Produção (imagens Docker Hub)
+├── homolog/                    # Compose e env de homologação na VPS
 ├── terraform/                 # Infraestrutura AWS
 ├── docs/                             # Documentação técnica completa
 │   ├── arquitetura-e-produto.md      # Fluxos, endpoints, canvas, segurança, IA
@@ -81,19 +81,15 @@ applin/
 - Chave Google Gemini API
 - Token Mercado Pago
 
-### 1. Backend (API + Gotenberg + Cloudflare Tunnel)
+### 1. Backend (API)
 
 ```bash
-# Configure o .env baseando-se no .env.example
+# Configure o .env baseando-se no exemplo da API
 cp api/.env.example api/.env
-
-# Sobe a API compilando o código local (+ Gotenberg + Docker proxy + Cloudflared)
-cp .env.example .env
-docker compose -f docker-compose-dev.yml up -d --build
+cd api
+npm ci
+npm run start:dev
 ```
-
-As variáveis `NEXT_PUBLIC_*` usadas no build do frontend são lidas automaticamente
-do `.env` da raiz e repassadas como build args pelo Compose.
 
 API disponível em `http://localhost:3000` | Swagger em `http://localhost:3000/api`
 
@@ -122,6 +118,21 @@ Validação e deploy:
 - **API:** GitHub Actions em `.github/workflows/api-ci.yml`.
 - **Backend Docker:** branch `main` → tag `latest` (produção); branch `developer` → tag `dev` (staging).
 - **Website:** `.github/workflows/front-seo-ci.yml` valida e publica a imagem do site.
+
+## Deploy de Homologação (VPS)
+
+O workflow `.github/workflows/homolog-deploy.yml` é disparado a cada push em
+`develop` ou `developer` (a branch existente atualmente). Ele publica as imagens
+dev da API e do frontend no Docker Hub, envia `homolog/` para `/opt/applin/homolog`
+e sobe somente `front`, `api`, `gotenberg`, `redis` e o tunnel Cloudflare com limites
+de CPU/RAM. O tunnel publica `teste.applin.com.br` para o frontend e
+`api-teste.applin.com.br` para a API.
+
+Antes do primeiro push, crie o secret multiline `HOMOLOG_ENV` no GitHub copiando
+[`homolog/.env.example`](homolog/.env.example), preenchendo as credenciais e URLs
+de DEV. A pipeline preserva esse `.env` na pasta de homologação e nunca altera o
+`.env` da produção. Configure também `HOMOLOG_NEXT_PUBLIC_API_URL` como variável ou
+secret do repositório, pois essa URL é embutida no build do Next.js.
 
 ---
 
