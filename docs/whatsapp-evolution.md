@@ -40,6 +40,22 @@ https://<dominio-publico>/integrations/whatsapp/evolution/webhook
 
 O `EvolutionClientService` implementa a interface interna `WhatsappProvider`. O `WhatsappFunnelService` usa essa porta para enviar uma unica mensagem de apresentacao ao primeiro contato valido.
 
+## Laboratório de homologação
+
+Quando `WHATSAPP_SANDBOX_ENABLED=true` e o ambiente não é `production`, a API disponibiliza uma interface em:
+
+```text
+GET /whatsapp/sandbox
+```
+
+O laboratório simula o papel de um telefone: a mensagem digitada é transformada em um payload `MESSAGES_UPSERT` do Evolution e percorre o mesmo normalizador, inbox idempotente e funil usados pelo webhook real. A resposta enviada pelo `WhatsappProvider` é armazenada no Redis e exibida na conversa, sem chamar a Evolution e sem enviar WhatsApp para um número real.
+
+Use `WHATSAPP_FUNNEL_MODE=agent-demo` para exercitar o agente de suporte (`AgentDemoService`) em cada mensagem. O modo padrão `presentation` preserva o comportamento atual de apresentação no primeiro contato.
+
+O botão **Limpar conversa** apaga somente o histórico visual. **Nova sessão** cria outro `conversationId` e remove o marcador de primeiro contato do funil, permitindo testar novamente a entrada inicial.
+
+O sandbox é bloqueado automaticamente quando `NODE_ENV=production`. Na homologação, a configuração recomendada já fica em `homolog/.env.example`.
+
 ## Proxima etapa
 
 Substituir o disparo em memoria por um consumidor BullMQ/Redis para itens `RECEIVED`, com lease, retries e atualizacao dos estados. O webhook nao executa IA, pagamento ou logica comercial.
