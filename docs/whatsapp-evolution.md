@@ -32,7 +32,9 @@ Para um teste temporario do MVP, `WHATSAPP_WEBHOOK_SKIP_AUTH=true` permite receb
 webhooks sem o header de segredo. Nao mantenha essa flag ativada em producao: o
 endpoint ficara publico para qualquer cliente que consiga alcanca-lo.
 
-Dentro do Compose, a API chama o Evolution por `http://evolution-api:8080`. O webhook precisa usar um endereco publico roteado para a API:
+Na rede Docker externa `platform-net`, a API chama o Evolution por
+`http://evolution-api:8080`. O webhook precisa usar um endereco publico roteado
+para a API:
 
 ```text
 https://<dominio-publico>/integrations/whatsapp/evolution/webhook

@@ -107,13 +107,13 @@ jobs:
       - name: Checkout deployment manifests
         uses: actions/checkout@v4
 
-      - name: Sync production Compose and database migrations
+      - name: Sync production Compose
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          source: "docker-compose.yml,.env.infrastructure,database"
+          source: "docker-compose.yml,.env.infrastructure"
           target: /opt/applin
           overwrite: true
 
@@ -125,5 +125,11 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             cd /opt/applin
+            platform_network_name="$(sed -n 's/^PLATFORM_NETWORK_NAME=//p' .env | tail -n 1)"
+            platform_network_name="${platform_network_name:-platform-net}"
+            docker network inspect "${platform_network_name}" >/dev/null 2>&1 || {
+              echo "Rede da plataforma ausente: ${platform_network_name}. Suba o gb-core-platform antes do Applin." >&2
+              exit 1
+            }
             docker compose pull api
             docker compose up -d --wait --wait-timeout 90 api

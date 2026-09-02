@@ -53,9 +53,8 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 applin/
 ├── api/                    # Backend NestJS
 ├── website/                # Frontend Next.js
-├── docker-compose.yml         # Produção (imagens Docker Hub)
+├── docker-compose.yml         # Aplicação (API, frontend e suporte)
 ├── homolog/                    # Compose e env de homologação na VPS
-├── terraform/                 # Infraestrutura AWS
 ├── docs/                             # Documentação técnica completa
 │   ├── arquitetura-e-produto.md      # Fluxos, endpoints, canvas, segurança, IA
 │   ├── infraestrutura-e-operacoes.md # Docker, CI/CD, monitoramento, painel admin
@@ -68,6 +67,8 @@ applin/
 ├── AGENTS.md         # Instruções para agentes de IA (fonte de verdade técnica)
 └── CLAUDE.md         # Instruções para Claude (espelho do AGENTS.md)
 ```
+
+A infraestrutura AWS compartilhada é mantida no repositório separado `gb-core-platform`.
 
 ---
 
@@ -109,9 +110,10 @@ Frontend disponível em `http://localhost:3001`
 ## Deploy em Produção (VPS)
 
 ```bash
-# Força download da imagem mais recente e recria os containers
-docker compose pull
-docker compose up -d
+# A rede da plataforma deve existir para a API alcançar a Evolution externa.
+docker network inspect platform-net
+docker compose pull api front gotenberg docker-proxy redis tunnel
+docker compose up -d --wait --wait-timeout 180 gotenberg docker-proxy redis api front tunnel
 ```
 
 Validação e deploy:
@@ -124,9 +126,9 @@ Validação e deploy:
 O workflow `.github/workflows/homolog-deploy.yml` é disparado a cada push em
 `develop` ou `developer` (a branch existente atualmente). Ele publica as imagens
 dev da API e do frontend no Docker Hub, envia `homolog/` para `/opt/applin/homolog`
-e sobe somente `front`, `api`, `gotenberg`, `redis` e o tunnel Cloudflare com limites
-de CPU/RAM. O tunnel publica `teste.applin.com.br` para o frontend e
-`api-teste.applin.com.br` para a API.
+e sobe somente `front`, `api`, `gotenberg`, Redis e o túnel Cloudflare de homologação
+com limites de CPU/RAM. O acesso externo continua sendo responsabilidade do túnel
+configurado para `teste.applin.com.br` e `api-teste.applin.com.br`.
 
 Antes do primeiro push, crie o secret multiline `HOMOLOG_ENV` no GitHub copiando
 [`homolog/.env.example`](homolog/.env.example), preenchendo as credenciais e URLs
