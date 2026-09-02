@@ -87,6 +87,8 @@ terraform.tfvars
 terraform.tfvars.json
 *.tfplan
 *.tfplan.json
+tfplan
+tfplan.*
 
 # =========================
 # OS / editor files

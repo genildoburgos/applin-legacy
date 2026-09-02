@@ -7,6 +7,7 @@ on:
     paths:
       - "docker-compose.yml"
       - ".env.infrastructure"
+      - "database/**"
       - ".github/workflows/infra-deploy.yml"
   workflow_dispatch:
 
@@ -18,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  COMPOSE_ENV_FILE: .env.deploy
+  COMPOSE_ENV_FILE: .env
   COMPOSE_PROJECT_NAME: applin
 
 jobs:
@@ -31,14 +32,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare non-secret Compose environment
+        shell: bash
+        run: cp .env.example .env
+
       - name: Validate Compose syntax and interpolation
-        run: docker compose --env-file .env.deploy --env-file .env.infrastructure -f docker-compose.yml config --quiet
+        run: docker compose --env-file .env --env-file .env.infrastructure -f docker-compose.yml config --quiet
 
       - name: Assert infrastructure images are pinned
         shell: bash
         run: |
           set -euo pipefail
-          if grep -Eiq 'cloudflare/cloudflared:latest|docker-socket-proxy:latest|postgres:latest|redis:latest|gotenberg/gotenberg:latest|evoapicloud/evolution-api:latest|n8nio/n8n:latest' docker-compose.yml .env.deploy .env.infrastructure; then
+          if grep -Eiq 'cloudflare/cloudflared:latest|docker-socket-proxy:latest|postgres:latest|redis:latest|gotenberg/gotenberg:latest|evoapicloud/evolution-api:latest|n8nio/n8n:latest' docker-compose.yml .env .env.infrastructure; then
             echo 'An infrastructure image is still using the latest tag.' >&2
             exit 1
           fi
@@ -73,6 +78,16 @@ jobs:
           target: /opt/applin
           overwrite: true
 
+      - name: Upload database bootstrap and migrations
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: database
+          target: /opt/applin
+          overwrite: true
+
       - name: Update support services and verify health
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -84,7 +99,7 @@ jobs:
             set -eu
             cd /opt/applin
 
-            for required_file in .env docker-compose.yml .env.infrastructure; do
+            for required_file in .env docker-compose.yml .env.infrastructure database/bootstrap/01-create-application-roles.sh database/scripts/migrate.sh database/migrations/0001-enable-extensions.sql database/migrations/0002-create-rag-tables.sql; do
               if [ ! -f "${required_file}" ]; then
                 echo "Arquivo obrigatório ausente: ${required_file}" >&2
                 exit 1
@@ -124,7 +139,23 @@ jobs:
               fi
             done
 
-            services="gotenberg docker-proxy tunnel evolution-api n8n-main n8n-work"
+            echo '==> Aplicando migrations do banco'
+            if ! compose run --rm db-migrate; then
+              echo 'Falha ao aplicar migrations do banco' >&2
+              compose logs --tail=80 db-migrate || true
+              exit 1
+            fi
+
+            legacy_workers="$(docker ps -aq --filter 'label=com.docker.compose.project=applin' --filter 'label=com.docker.compose.service=n8n-work')"
+            if [ -n "${legacy_workers}" ]; then
+              echo '==> Removendo containers legados do n8n-work'
+              for legacy_worker in ${legacy_workers}; do
+                docker stop "${legacy_worker}" || true
+                docker rm "${legacy_worker}" || true
+              done
+            fi
+
+            services="gotenberg docker-proxy tunnel evolution-api n8n-main"
             echo "==> Atualizando imagens: ${services}"
             if ! compose pull ${services}; then
               echo 'Falha no pull das imagens de infraestrutura' >&2

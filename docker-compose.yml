@@ -25,14 +25,11 @@ x-n8n-environment: &n8n-environment
   DB_TYPE: postgresdb
   DB_POSTGRESDB_HOST: postgres
   DB_POSTGRESDB_PORT: 5432
-  DB_POSTGRESDB_DATABASE: ${N8N_DB_POSTGRESDB_DATABASE:-${POSTGRES_DB:-app}}
-  DB_POSTGRESDB_USER: ${N8N_DB_POSTGRESDB_USER:-${POSTGRES_USER:-app}}
-  DB_POSTGRESDB_PASSWORD: ${N8N_DB_POSTGRESDB_PASSWORD:-${POSTGRES_PASSWORD:-app}}
-  DB_POSTGRESDB_SCHEMA: ${N8N_DB_POSTGRESDB_SCHEMA:-n8n}
-  EXECUTIONS_MODE: queue
-  QUEUE_BULL_REDIS_HOST: redis
-  QUEUE_BULL_REDIS_PORT: 6379
-  QUEUE_BULL_REDIS_DB: ${N8N_REDIS_DB:-1}
+  DB_POSTGRESDB_DATABASE: ${N8N_DB_POSTGRESDB_DATABASE:-n8n}
+  DB_POSTGRESDB_USER: ${N8N_DB_POSTGRESDB_USER:-n8n_user}
+  DB_POSTGRESDB_PASSWORD: ${N8N_DB_POSTGRESDB_PASSWORD:-change-me-n8n-db-password}
+  DB_POSTGRESDB_SCHEMA: ${N8N_DB_POSTGRESDB_SCHEMA:-public}
+  EXECUTIONS_MODE: regular
   N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-change-me-n8n-encryption-key}
   N8N_RUNNERS_ENABLED: ${N8N_RUNNERS_ENABLED:-true}
   N8N_LOG_LEVEL: ${N8N_LOG_LEVEL:-info}
@@ -64,6 +61,8 @@ services:
         condition: service_started
       redis:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
     expose:
       - 3000
     env_file: *env-file
@@ -117,7 +116,7 @@ services:
 
   postgres:
     <<: *service-defaults
-    image: "${POSTGRES_IMAGE:-postgres:15.19}"
+    image: "${POSTGRES_IMAGE:-pgvector/pgvector:0.8.6-pg15-bookworm}"
     command:
       - postgres
       - -c
@@ -128,8 +127,15 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-app}
       POSTGRES_USER: ${POSTGRES_USER:-app}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+      N8N_DB_POSTGRESDB_DATABASE: ${N8N_DB_POSTGRESDB_DATABASE:-n8n}
+      N8N_DB_POSTGRESDB_USER: ${N8N_DB_POSTGRESDB_USER:-n8n_user}
+      N8N_DB_POSTGRESDB_PASSWORD: ${N8N_DB_POSTGRESDB_PASSWORD:-change-me-n8n-db-password}
+      EVOLUTION_DB_POSTGRESDB_DATABASE: ${EVOLUTION_DB_POSTGRESDB_DATABASE:-${POSTGRES_DB:-app}}
+      EVOLUTION_DB_POSTGRESDB_USER: ${EVOLUTION_DB_POSTGRESDB_USER:-evolution_user}
+      EVOLUTION_DB_POSTGRESDB_PASSWORD: ${EVOLUTION_DB_POSTGRESDB_PASSWORD:-change-me-evolution-db-password}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./database/bootstrap:/docker-entrypoint-initdb.d:ro
     healthcheck:
       <<: *healthcheck
       test:
@@ -137,6 +143,25 @@ services:
         - pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-app}
     mem_limit: 1024m
     cpus: 0.75
+
+  db-migrate:
+    image: "${POSTGRES_IMAGE:-pgvector/pgvector:0.8.6-pg15-bookworm}"
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-app}
+    volumes:
+      - ./database/migrations:/migrations:ro
+      - ./database/scripts/migrate.sh:/migrate.sh:ro
+    entrypoint: ["/bin/sh", "/migrate.sh"]
+    networks:
+      - internal-net
 
   redis:
     <<: *service-defaults
@@ -156,8 +181,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
     env_file: *env-file
     environment:
       <<: *n8n-environment
@@ -179,32 +204,21 @@ services:
     mem_limit: 768m
     cpus: 0.75
 
-  n8n-work:
-    <<: *service-defaults
-    image: "${N8N_IMAGE:-n8nio/n8n:2.38.1}"
-    command: ["worker", "--concurrency=${N8N_WORKER_CONCURRENCY:-3}"]
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    env_file: *env-file
-    environment:
-      <<: *n8n-environment
-    mem_limit: 1024m
-    cpus: 1.0
-
   evolution-api:
     <<: *service-defaults
     image: "${EVOLUTION_IMAGE:-evoapicloud/evolution-api:v2.3.7}"
     depends_on:
       postgres:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     expose:
       - 8080
     env_file: *env-file
+    environment:
+      DATABASE_CONNECTION_URI: postgresql://${EVOLUTION_DB_POSTGRESDB_USER:-evolution_user}:${EVOLUTION_DB_POSTGRESDB_PASSWORD:-change-me-evolution-db-password}@postgres:5432/${EVOLUTION_DB_POSTGRESDB_DATABASE:-${POSTGRES_DB:-app}}?schema=${EVOLUTION_DB_POSTGRESDB_SCHEMA:-evolution}
     volumes:
       - evolution_instances:/evolution/instances
     healthcheck:

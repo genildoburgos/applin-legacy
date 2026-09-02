@@ -37,11 +37,10 @@ A infraestrutura é definida pelas configurações orquestradas via `docker-comp
 | 3 | Gotenberg | `gotenberg/gotenberg:8.36.0` | Chromium headless para renderização PDF |
 | 4 | Docker Proxy | `tecnativa/docker-socket-proxy:v0.5.0` | Proxy readonly do Docker socket |
 | 5 | Cloudflare Tunnel | `cloudflare/cloudflared:2026.8.3` | Túnel criptografado (substitui Nginx/SSL) |
-| 6 | PostgreSQL | `postgres:15.19` | Banco de dados compartilhado (reutilizável por API, n8n, Evolution) |
+| 6 | PostgreSQL | `pgvector/pgvector:0.8.6-pg15-bookworm` | Banco de dados compartilhado (bancos dedicados para n8n e aplicações) |
 | 7 | Redis | `redis:7.4.11-alpine` | Cache compartilhado (reutilizável por API, n8n, Evolution) |
 | 8 | Evolution API | `evoapicloud/evolution-api:v2.3.7` | API WhatsApp (imagem oficial Evolution) |
-| 9 | n8n-main | `n8nio/n8n:2.38.1` | Editor, webhooks e coordenação em Queue Mode |
-| 10 | n8n-work | `n8nio/n8n:2.38.1` | Workers assíncronos do n8n |
+| 9 | n8n-main | `n8nio/n8n:2.38.1` | Editor, webhooks e execução dos workflows em modo single-main |
 
 #### Detalhes dos Serviços
 
@@ -72,21 +71,20 @@ O PostgreSQL e o Redis são serviços de infraestrutura **genéricos e compartil
 
 | Serviço | Imagem | Rede | Volume | Exposição |
 |---------|--------|------|--------|-----------|
-| `postgres` | `postgres:15.19` | `internal-net` | `postgres_data` → `/var/lib/postgresql/data` | interna em produção; `5432:5432` em dev |
+| `postgres` | `pgvector/pgvector:0.8.6-pg15-bookworm` | `internal-net` | `postgres_data` → `/var/lib/postgresql/data` | interna em produção; `5432:5432` em dev |
 | `redis` | `redis:7.4.11-alpine` | `internal-net` | `redis_data` → `/data` | interna em produção; `6379:6379` em dev |
 | `evolution-api` | `evoapicloud/evolution-api:v2.3.7` | `internal-net` | `evolution_instances` → `/evolution/instances` | interna (`expose: 8080`) em produção; `8080:8080` em dev |
 | `n8n-main` | `n8nio/n8n:2.38.1` | `internal-net` | `n8n_data` → `/home/node/.n8n` | interna; publicada pelo Cloudflare Tunnel |
-| `n8n-work` | `n8nio/n8n:2.38.1` | `internal-net` | — | interna |
 
 - `evolution-api` só sobe após `postgres` e `redis` ficarem `service_healthy`.
-- `n8n-main` e `n8n-work` usam Queue Mode, Redis DB lógico `1` e schema PostgreSQL `n8n`.
+- `n8n-main` usa execução regular/single-main no banco PostgreSQL dedicado `n8n`, com o schema `public`; o Redis compartilhado permanece disponível para a API e a Evolution API.
 - A pipeline `.github/workflows/infra-deploy.yml` atualiza apenas serviços stateless/suporte; PostgreSQL e Redis não entram no pull automático.
 - Todos os serviços seguem os anchors `x-service-defaults` (init, restart, logging, `internal-net`) e `x-healthcheck` já usados pelo Applin, com `mem_limit`/`cpus` próprios.
 - Em produção os serviços **não** expõem portas ao host; o acesso externo deve passar pelo Cloudflare Tunnel. Em dev, as portas `5432`, `6379` e `8080` são publicadas para facilitar testes locais.
 
 #### Reutilização por outros consumidores
 
-- **PostgreSQL:** use um banco/schema dedicado por consumidor no mesmo serviço `postgres`. A Evolution API, por exemplo, conecta usando `?schema=evolution`; um n8n pode usar um banco `n8n` próprio.
+- **PostgreSQL:** use um banco dedicado por consumidor no mesmo serviço `postgres`. A Evolution API usa o banco `app` com `?schema=evolution`; o n8n usa o banco `n8n` próprio com o schema `public`.
 - **Redis:** use um índice lógico (`/0`..`/15`) ou um `PREFIX_KEY` por consumidor. A Evolution API usa `redis://redis:6379/6` com prefixo `evolution`.
 
 #### Armazenamento de mídia (S3)
@@ -114,7 +112,7 @@ As variáveis vivem no mesmo `.env` da raiz (carregado via `env_file`), nas seç
 
 | Variável | Padrão | Descrição |
 |----------|--------|-----------|
-| `POSTGRES_IMAGE` | `postgres:15.19` | Imagem do PostgreSQL compartilhado |
+| `POSTGRES_IMAGE` | `pgvector/pgvector:0.8.6-pg15-bookworm` | Imagem do PostgreSQL compartilhado |
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `app` / `app` / `change-me-postgres-password` | Credenciais iniciais do PostgreSQL compartilhado |
 | `REDIS_IMAGE` | `redis:7.4.11-alpine` | Imagem do Redis compartilhado |
 | `REDIS_URL` | `redis://redis:6379` | URL base do Redis compartilhado |
@@ -206,10 +204,12 @@ Isto builda a API com as dependências Node locais e levanta os 4 serviços. O f
 A pipeline independente (`.github/workflows/infra-deploy.yml`) é disparada por alterações no Compose de produção ou manualmente no GitHub Actions. Ela atualiza Gotenberg, Docker Proxy, Cloudflared, Evolution API e n8n, sem fazer `pull` ou `recreate` automático de PostgreSQL/Redis:
 ```bash
 docker compose --env-file .env --env-file .env.infrastructure config --quiet
-docker compose --env-file .env --env-file .env.infrastructure pull gotenberg docker-proxy tunnel evolution-api n8n-main n8n-work
-docker compose --env-file .env --env-file .env.infrastructure up -d --no-deps --wait --wait-timeout 120 gotenberg docker-proxy tunnel evolution-api n8n-main n8n-work
+docker compose --env-file .env --env-file .env.infrastructure pull gotenberg docker-proxy tunnel evolution-api n8n-main
+docker compose --env-file .env --env-file .env.infrastructure up -d --no-deps --wait --wait-timeout 300 gotenberg docker-proxy tunnel evolution-api n8n-main
 ```
 O workflow preserva o `.env` real e os volumes da VPS, valida as dependências stateful e confirma os health checks antes de concluir.
+
+Os deploys de API e frontend em `main` também sincronizam automaticamente `docker-compose.yml`, `.env.infrastructure` e `database/` antes de atualizar o respectivo container. O `.env` da VPS não é versionado nem sobrescrito.
 
 #### C. Para Atualizar API ou Frontend
 Os workflows de API e frontend continuam independentes e só respondem às respectivas pastas de código. Eles atualizam apenas o serviço correspondente.
@@ -234,7 +234,7 @@ docker compose logs -f api
 | `API_TAG` | `latest` | Tag da imagem da API no Docker Hub |
 | `DOCKER_PROXY_URL` | `http://docker-proxy:2375` | URL do proxy Docker socket |
 | `DOCKER_PROXY_IMAGE` | `tecnativa/docker-socket-proxy:v0.5.0` | Imagem do proxy Docker socket |
-| `POSTGRES_IMAGE` | `postgres:15.19` | Imagem PostgreSQL; sem upgrade major automático |
+| `POSTGRES_IMAGE` | `pgvector/pgvector:0.8.6-pg15-bookworm` | Imagem PostgreSQL; sem upgrade major automático |
 | `REDIS_IMAGE` | `redis:7.4.11-alpine` | Imagem Redis; sem upgrade major automático |
 | `EVOLUTION_IMAGE` | `evoapicloud/evolution-api:v2.3.7` | Imagem versionada da Evolution API |
 | `N8N_IMAGE` | `n8nio/n8n:2.38.1` | Imagem versionada do n8n |
