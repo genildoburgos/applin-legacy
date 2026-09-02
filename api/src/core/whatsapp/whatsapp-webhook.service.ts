@@ -15,7 +15,7 @@ export class WhatsappWebhookService {
     private readonly funnel: WhatsappFunnelService,
   ) {}
 
-  async receive(webhook: NormalizedWhatsappWebhook, secret: string | undefined): Promise<WebhookResult> {
+  async receive(webhook: NormalizedWhatsappWebhook, secret: string | undefined, options?: { waitForProcessing?: boolean }): Promise<WebhookResult> {
     if (!this.shouldSkipSecretValidation()) this.assertSecret(secret);
     const status = webhook.message ? 'RECEIVED' : 'IGNORED';
     const now = Math.floor(Date.now() / 1000);
@@ -37,7 +37,8 @@ export class WhatsappWebhookService {
       this.logger.log(JSON.stringify({ event: 'WHATSAPP_WEBHOOK_RECEIVED', eventId: webhook.eventId, status }));
       if (webhook.message) {
         // TODO: substituir pelo enqueue em BullMQ/Redis quando o worker assíncrono for criado.
-        void this.funnel.process(webhook.message).catch((error: unknown) => this.logger.error(`Falha no funil WhatsApp: ${error instanceof Error ? error.message : 'unknown'}`));
+        const processing = this.funnel.process(webhook.message).catch((error: unknown) => this.logger.error(`Falha no funil WhatsApp: ${error instanceof Error ? error.message : 'unknown'}`));
+        if (options?.waitForProcessing) await processing;
       }
       return { accepted: true, duplicate: false, eventId: webhook.eventId };
     } catch (error) {

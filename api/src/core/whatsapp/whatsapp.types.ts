@@ -8,6 +8,8 @@ export interface IncomingWhatsappMessage {
   sender: string;
   pushName?: string;
   text: string;
+  /** Identificador opcional da conversa; preenchido pelo simulador e por futuros adaptadores. */
+  conversationId?: string;
   fromMe: false;
 }
 

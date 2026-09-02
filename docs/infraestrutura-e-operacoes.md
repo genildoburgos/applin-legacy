@@ -24,11 +24,11 @@ Guia de Infraestrutura, Deploy e CI/CD
 
 ## Guia de Infraestrutura, Deploy e CI/CD
 
-O ecossistema do Applin é 100% conteinerizado usando Docker. Isso garante que o motor backend (composto da API, Renderizador de PDF e Túnel de rede) rode exatamente do mesmo jeito na máquina do desenvolvedor e no servidor de produção (VPS).
+O ecossistema do Applin é conteinerizado usando Docker. Este repositório mantém o produto e seus serviços de suporte; a infraestrutura compartilhada é mantida no `gb-core-platform`.
 
 ### 1. Topologia do Ambiente
 
-A infraestrutura é definida pelas configurações orquestradas via `docker-compose-dev.yml` no ambiente local de testes e `docker-compose.yml` na produção. Ambos os ambientes possuem serviços isolados interagindo numa rede de ponte fechada (`internal-net`):
+A aplicação é definida por `docker-compose.yml` na produção e `homolog/docker-compose.yml` na homologação. Em produção, API e frontend também entram na rede externa `platform-net` para consumir a Evolution mantida pelo `gb-core-platform`.
 
 | # | Serviço | Imagem | Função |
 |---|---------|--------|--------|
@@ -36,11 +36,12 @@ A infraestrutura é definida pelas configurações orquestradas via `docker-comp
 | 2 | API Core | `genildodocker/applin-api:latest` ou build local | Backend NestJS (Node 20 Alpine) |
 | 3 | Gotenberg | `gotenberg/gotenberg:8.36.0` | Chromium headless para renderização PDF |
 | 4 | Docker Proxy | `tecnativa/docker-socket-proxy:v0.5.0` | Proxy readonly do Docker socket |
-| 5 | Cloudflare Tunnel | `cloudflare/cloudflared:2026.8.3` | Túnel criptografado (substitui Nginx/SSL) |
-| 6 | PostgreSQL | `pgvector/pgvector:0.8.6-pg15-bookworm` | Banco de dados compartilhado (bancos dedicados para n8n e aplicações) |
-| 7 | Redis | `redis:7.4.11-alpine` | Cache compartilhado (reutilizável por API, n8n, Evolution) |
-| 8 | Evolution API | `evoapicloud/evolution-api:v2.3.7` | API WhatsApp (imagem oficial Evolution) |
-| 9 | n8n-main | `n8nio/n8n:2.38.1` | Editor, webhooks e execução dos workflows em modo single-main |
+| 5 | Redis | `redis:7.4.11-alpine` | Cache e fila local do Applin |
+| 6 | Cloudflare Tunnel | `cloudflare/cloudflared:2026.8.3` | Entrada pública da API e do frontend |
+| 7 | Evolution API | `gb-core-platform` | Serviço WhatsApp externo, acessado pela rede `platform-net` |
+
+Na homologação, a topologia é reduzida aos serviços do produto e ao Redis isolado
+de teste. Os serviços compartilhados de produção não são duplicados neste Compose.
 
 #### Detalhes dos Serviços
 
@@ -51,7 +52,8 @@ A infraestrutura é definida pelas configurações orquestradas via `docker-comp
     - `--libreoffice-disable-routes` e `--pdfengines-disable-routes` — desativa rotas não utilizadas
     - Configurado com `256MB` de shared memory (`shm_size`) e limite de `512MB RAM` / `1.0 CPU`
 3.  **Docker Proxy (`docker-proxy`)**: Proxy readonly do Docker Socket (imagem `tecnativa/docker-socket-proxy`). Expõe apenas informações de containers (`CONTAINERS=1`). Permite que a API leia métricas de infraestrutura sem acesso direto ao socket. Limite de `48MB RAM` / `0.15 CPU`.
-4.  **Cloudflare Tunnel (`tunnel`)**: Em vez de expor portas (`80/443`) ou gerenciar SSL/Nginx na VPS, este container abre um túnel criptografado direto com a rede da Cloudflare, que atua como Firewall, Cache e CDN de borda. Depende do healthcheck da API para iniciar (`service_healthy`). Limite de `96MB RAM` / `0.25 CPU`.
+4.  **Redis (`redis`)**: cache/fila do Applin, com volume próprio e separado da infraestrutura compartilhada.
+5.  **Cloudflare Tunnel (`tunnel`)**: executado pelo Compose do Applin, usando `TUNNEL_TOKEN`. As rotas devem apontar para `front:3000` e `api:3000`.
 
 #### Escalabilidade e isolamento
 
@@ -59,74 +61,21 @@ Os serviços não definem `container_name`, permitindo criar réplicas com `dock
 
 #### Rede e Isolamento
 
-Todos os serviços se comunicam exclusivamente pela rede bridge interna `internal-net`. A API acessa o Gotenberg via hostname interno (`gotenberg:3000`) e o Docker Proxy via `docker-proxy:2375` (ou `applin-docker-proxy:2375` em produção). Nenhuma porta é exposta publicamente além do túnel Cloudflare.
+Os serviços do produto usam a rede bridge `internal-net`. API e frontend também entram na rede externa `platform-net`; a API acessa Gotenberg, Docker Proxy e Redis pela rede interna, e a Evolution pelo hostname da plataforma. Nenhuma porta é exposta publicamente.
 
 ---
 
-### 1.1 Serviços compartilhados (PostgreSQL e Redis) e Evolution API
+### 1.1 Dependências compartilhadas
 
-O PostgreSQL e o Redis são serviços de infraestrutura **genéricos e compartilhados**, propositalmente nomeados `postgres` e `redis` para serem reutilizados por múltiplos consumidores (a própria API do Applin, o n8n, a Evolution API, etc.). As imagens de infraestrutura são fixadas por versão para evitar atualizações silenciosas; PostgreSQL e Redis permanecem na mesma major/minor atual.
+PostgreSQL/pgvector, Evolution API, n8n e os serviços de plataforma são
+responsabilidade exclusiva do repositório `gb-core-platform`. O Applin mantém
+seu Redis local e consome somente a Evolution pela rede Docker externa
+`platform-net`, usando as variáveis de cliente `EVOLUTION_API_URL` e suas
+credenciais.
 
-#### Serviços adicionados
-
-| Serviço | Imagem | Rede | Volume | Exposição |
-|---------|--------|------|--------|-----------|
-| `postgres` | `pgvector/pgvector:0.8.6-pg15-bookworm` | `internal-net` | `postgres_data` → `/var/lib/postgresql/data` | interna em produção; `5432:5432` em dev |
-| `redis` | `redis:7.4.11-alpine` | `internal-net` | `redis_data` → `/data` | interna em produção; `6379:6379` em dev |
-| `evolution-api` | `evoapicloud/evolution-api:v2.3.7` | `internal-net` | `evolution_instances` → `/evolution/instances` | interna (`expose: 8080`) em produção; `8080:8080` em dev |
-| `n8n-main` | `n8nio/n8n:2.38.1` | `internal-net` | `n8n_data` → `/home/node/.n8n` | interna; publicada pelo Cloudflare Tunnel |
-
-- `evolution-api` só sobe após `postgres` e `redis` ficarem `service_healthy`.
-- `n8n-main` usa execução regular/single-main no banco PostgreSQL dedicado `n8n`, com o schema `public`; o Redis compartilhado permanece disponível para a API e a Evolution API.
-- A pipeline `.github/workflows/infra-deploy.yml` atualiza apenas serviços stateless/suporte; PostgreSQL e Redis não entram no pull automático.
-- Todos os serviços seguem os anchors `x-service-defaults` (init, restart, logging, `internal-net`) e `x-healthcheck` já usados pelo Applin, com `mem_limit`/`cpus` próprios.
-- Em produção os serviços **não** expõem portas ao host; o acesso externo deve passar pelo Cloudflare Tunnel. Em dev, as portas `5432`, `6379` e `8080` são publicadas para facilitar testes locais.
-
-#### Reutilização por outros consumidores
-
-- **PostgreSQL:** use um banco dedicado por consumidor no mesmo serviço `postgres`. A Evolution API usa o banco `app` com `?schema=evolution`; o n8n usa o banco `n8n` próprio com o schema `public`.
-- **Redis:** use um índice lógico (`/0`..`/15`) ou um `PREFIX_KEY` por consumidor. A Evolution API usa `redis://redis:6379/6` com prefixo `evolution`.
-
-#### Armazenamento de mídia (S3)
-
-A Evolution API armazena a mídia das mensagens do WhatsApp em um bucket S3 **privado e dedicado**, provisionado via Terraform (`terraform/s3.tf`, recurso `evolution_bucket`). O bucket:
-
-- É sempre privado (public access block total); o acesso ocorre pela própria Evolution via credenciais/URLs presigned, nunca por leitura pública.
-- Usa `BucketOwnerEnforced`, criptografia `AES256` e a mesma flag `enable_s3_versioning` dos demais buckets.
-- Tem lifecycle para abortar uploads multipart incompletos e, opcionalmente, expirar a mídia via `evolution_media_retention_days` (`0` = sem expiração).
-
-Variáveis Terraform relevantes: `enable_evolution_bucket` (default `true`), `evolution_bucket_name` e `evolution_media_retention_days`. Saídas: `evolution_bucket_name` e `evolution_bucket_arn`.
-
-No `.env`, a Evolution consome o bucket pelas variáveis oficiais `S3_*` (`S3_ENABLED`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_ENDPOINT`, `S3_PORT`, `S3_USE_SSL`, `S3_REGION`). Para AWS S3, o endpoint é `s3.<region>.amazonaws.com` com porta `443` e SSL habilitado.
-
-#### Hostnames internos
-
-Os consumidores alcançam as dependências pelos nomes de serviço na `internal-net`:
-
-- PostgreSQL: `postgres:5432`
-- Redis: `redis:6379`
-
-#### Variáveis de ambiente
-
-As variáveis vivem no mesmo `.env` da raiz (carregado via `env_file`), nas seções **Redis**, **PostgreSQL** e **Evolution Api** do `.env.example`. Os nomes das variáveis da Evolution seguem os oficiais; apenas os hosts apontam para os serviços genéricos do Compose.
-
-| Variável | Padrão | Descrição |
-|----------|--------|-----------|
-| `POSTGRES_IMAGE` | `pgvector/pgvector:0.8.6-pg15-bookworm` | Imagem do PostgreSQL compartilhado |
-| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `app` / `app` / `change-me-postgres-password` | Credenciais iniciais do PostgreSQL compartilhado |
-| `REDIS_IMAGE` | `redis:7.4.11-alpine` | Imagem do Redis compartilhado |
-| `REDIS_URL` | `redis://redis:6379` | URL base do Redis compartilhado |
-| `EVOLUTION_IMAGE` | `evoapicloud/evolution-api:v2.3.7` | Imagem da Evolution API |
-| `DATABASE_CONNECTION_URI` | `postgresql://app:...@postgres:5432/app?schema=evolution` | Conexão da Evolution ao PostgreSQL compartilhado |
-| `CACHE_REDIS_URI` | `redis://redis:6379/6` | Conexão da Evolution ao Redis compartilhado |
-| `AUTHENTICATION_API_KEY` | `change-me-evolution-api-key` | API key global da Evolution (trocar em produção) |
-| `SERVER_PORT` | `8080` | Porta interna da Evolution API |
-| `S3_ENABLED` | `true` | Habilita o armazenamento de mídia em S3 |
-| `S3_BUCKET` | `applin-evolution-media-private-dev-genildoburgos` | Bucket dedicado (output `evolution_bucket_name`) |
-| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | — | Credenciais IAM com acesso ao bucket da Evolution |
-| `S3_ENDPOINT` / `S3_PORT` / `S3_USE_SSL` / `S3_REGION` | `s3.us-east-2.amazonaws.com` / `443` / `true` / `us-east-2` | Endpoint AWS S3 |
-
-> **Segurança:** troque `AUTHENTICATION_API_KEY` e `POSTGRES_PASSWORD` por valores fortes antes de qualquer deploy (atualize também a senha embutida em `DATABASE_CONNECTION_URI`). Não versione os valores reais.
+O `gb-core-platform` deve estar ativo para criar a rede `platform-net` e fornecer a
+Evolution. Não recrie PostgreSQL, Evolution ou n8n a partir deste repositório e não
+copie migrations ou credenciais de infraestrutura para o Applin.
 
 ---
 
@@ -180,10 +129,11 @@ CMD ["node", "dist/main"]
 
 | Arquivo | Ambiente | Descrição |
 |---------|----------|-----------|
-| `docker-compose-dev.yml` | Local (Testes) | Builda API, frontend e levanta Gotenberg, Tunnel, Proxy, PostgreSQL, Redis, Evolution API e n8n |
-| `docker-compose.yml` | Produção (VPS) | Puxa imagens do Docker Hub da aplicação e imagens versionadas de suporte/infraestrutura |
-| `.env.infrastructure` | Produção (VPS) | Pins não sensíveis das imagens gerenciadas pela pipeline; não contém segredos |
-| `.github/workflows/infra-deploy.yml` | Infraestrutura | Deploy manual/automático dos serviços de suporte com validação pós-deploy |
+| `homolog/docker-compose.yml` | Homologação (VPS) | Puxa imagens `dev`/`sha-*` e levanta frontend, API, Gotenberg, Redis isolado e Cloudflare Tunnel |
+| `homolog/.env.example` | Homologação (VPS) | Modelo com tabelas DynamoDB e bucket S3 DEV; não contém credenciais reais |
+| `.github/workflows/homolog-deploy.yml` | Homologação | Publica imagens e atualiza `/opt/applin/homolog` a cada push em `develop`/`developer` |
+| `docker-compose.yml` | Produção (VPS) | Puxa as imagens do Applin e dos serviços de suporte do produto |
+| `.env.infrastructure` | Produção (VPS) | Pins não sensíveis do Gotenberg, Redis, Cloudflared e Docker Proxy |
 | `api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
 | Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
@@ -193,28 +143,41 @@ CMD ["node", "dist/main"]
 ### 4. Comandos Práticos do Dia-a-Dia
 
 #### A. Para Desenvolver Localmente
-Para simular a arquitetura backend em sua própria máquina, execute (na raiz do projeto):
+O Compose Dev duplicado foi removido da raiz. Para desenvolvimento local, execute
+API e frontend diretamente com Node.js e mantenha as credenciais em arquivos `.env`
+fora do Git:
 ```bash
-cp .env.example .env
-docker compose -f docker-compose-dev.yml up -d --build
+cp api/.env.example api/.env
+cd api && npm ci && npm run start:dev
+
+cd website && npm ci && npm run dev
 ```
-Isto builda a API com as dependências Node locais e levanta os 4 serviços. O frontend se conecta em `localhost:3000`.
 
-#### B. Para Atualizar a Infraestrutura na VPS
-A pipeline independente (`.github/workflows/infra-deploy.yml`) é disparada por alterações no Compose de produção ou manualmente no GitHub Actions. Ela atualiza Gotenberg, Docker Proxy, Cloudflared, Evolution API e n8n, sem fazer `pull` ou `recreate` automático de PostgreSQL/Redis:
-```bash
-docker compose --env-file .env --env-file .env.infrastructure config --quiet
-docker compose --env-file .env --env-file .env.infrastructure pull gotenberg docker-proxy tunnel evolution-api n8n-main
-docker compose --env-file .env --env-file .env.infrastructure up -d --no-deps --wait --wait-timeout 300 gotenberg docker-proxy tunnel evolution-api n8n-main
-```
-O workflow preserva o `.env` real e os volumes da VPS, valida as dependências stateful e confirma os health checks antes de concluir.
+#### B. Para atualizar a aplicação na VPS
+A infraestrutura compartilhada deve estar ativa pelo `gb-core-platform`, incluindo
+a rede externa `platform-net`. Os workflows de API e frontend sincronizam somente
+o Compose da aplicação e atualizam o respectivo container; o `.env` da VPS não é
+versionado nem sobrescrito.
 
-Os deploys de API e frontend em `main` também sincronizam automaticamente `docker-compose.yml`, `.env.infrastructure` e `database/` antes de atualizar o respectivo container. O `.env` da VPS não é versionado nem sobrescrito.
+#### C. Para Atualizar a Homologação
 
-#### C. Para Atualizar API ou Frontend
+O workflow `.github/workflows/homolog-deploy.yml` publica as imagens da branch de
+homologação com as tags `dev` e `sha-<commit>`. No servidor, o Compose é executado
+em `/opt/applin/homolog`; o deploy usa a tag SHA do próprio commit, enquanto `dev`
+fica disponível para execução manual. O `.env` é criado/atualizado a partir do
+secret protegido `HOMOLOG_ENV` e o arquivo `.env.example` é sempre exportado junto
+com o Compose.
+
+O ambiente usa intencionalmente as tabelas DynamoDB e o bucket S3 `dev` definidos em
+`homolog/.env.example`. Não aponte esse arquivo para recursos de produção. O
+Cloudflare Tunnel `applin-teste` encaminha `teste.applin.com.br` para `front:3000` e
+`api-teste.applin.com.br` para `api:3000`; não há portas de aplicação publicadas na
+VPS.
+
+#### D. Para Atualizar API ou Frontend
 Os workflows de API e frontend continuam independentes e só respondem às respectivas pastas de código. Eles atualizam apenas o serviço correspondente.
 
-#### D. Para Verificar Saúde dos Containers
+#### E. Para Verificar Saúde dos Containers
 ```bash
 docker compose ps
 docker compose logs -f api
@@ -229,15 +192,13 @@ docker compose logs -f api
 | `GOTENBERG_URL` | `http://localhost:3333` | URL interna do Gotenberg |
 | `GOTENBERG_TIMEOUT_MS` | `20000` | Timeout base para renderização PDF |
 | `GOTENBERG_IMAGE` | `gotenberg/gotenberg:8.36.0` | Imagem Docker do Gotenberg |
-| `TUNNEL_TOKEN` | — | Token do Cloudflare Tunnel |
-| `CLOUDFLARED_IMAGE` | `cloudflare/cloudflared:2026.8.3` | Imagem Docker do Cloudflared |
 | `API_TAG` | `latest` | Tag da imagem da API no Docker Hub |
 | `DOCKER_PROXY_URL` | `http://docker-proxy:2375` | URL do proxy Docker socket |
 | `DOCKER_PROXY_IMAGE` | `tecnativa/docker-socket-proxy:v0.5.0` | Imagem do proxy Docker socket |
-| `POSTGRES_IMAGE` | `pgvector/pgvector:0.8.6-pg15-bookworm` | Imagem PostgreSQL; sem upgrade major automático |
-| `REDIS_IMAGE` | `redis:7.4.11-alpine` | Imagem Redis; sem upgrade major automático |
-| `EVOLUTION_IMAGE` | `evoapicloud/evolution-api:v2.3.7` | Imagem versionada da Evolution API |
-| `N8N_IMAGE` | `n8nio/n8n:2.38.1` | Imagem versionada do n8n |
+| `PLATFORM_NETWORK_NAME` | `platform-net` | Rede Docker externa criada pelo gb-core-platform para a Evolution |
+| `TUNNEL_TOKEN` | — | Token do túnel Cloudflare do Applin |
+| `CLOUDFLARED_IMAGE` | `cloudflare/cloudflared:2026.8.3` | Imagem do túnel do Applin |
+| `REDIS_IMAGE` | `redis:7.4.11-alpine` | Imagem do Redis local do Applin |
 
 #### Variáveis introduzidas pelo fluxo V2 seguro
 
