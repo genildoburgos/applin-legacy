@@ -24,8 +24,13 @@ Os estados da inbox sao `RECEIVED`, `PROCESSING`, `PROCESSED`, `FAILED` e `IGNOR
 EVOLUTION_API_URL=http://evolution-api:8080
 EVOLUTION_API_KEY=<mesma chave configurada no Evolution>
 WHATSAPP_WEBHOOK_SECRET=<segredo diferente da API key>
+WHATSAPP_WEBHOOK_SKIP_AUTH=false
 TABLE_WHATSAPP_WEBHOOK_INBOX=applin-whatsapp-webhook-inbox-dev
 ```
+
+Para um teste temporario do MVP, `WHATSAPP_WEBHOOK_SKIP_AUTH=true` permite receber
+webhooks sem o header de segredo. Nao mantenha essa flag ativada em producao: o
+endpoint ficara publico para qualquer cliente que consiga alcanca-lo.
 
 Dentro do Compose, a API chama o Evolution por `http://evolution-api:8080`. O webhook precisa usar um endereco publico roteado para a API:
 
