@@ -110,8 +110,6 @@ Frontend disponível em `http://localhost:3001`
 ## Deploy em Produção (VPS)
 
 ```bash
-# A rede da plataforma deve existir para a API alcançar a Evolution externa.
-docker network inspect platform-net
 docker compose pull api front gotenberg docker-proxy redis tunnel
 docker compose up -d --wait --wait-timeout 180 gotenberg docker-proxy redis api front tunnel
 ```

@@ -28,7 +28,7 @@ O ecossistema do Applin é conteinerizado usando Docker. Este repositório mant�
 
 ### 1. Topologia do Ambiente
 
-A aplicação é definida por `docker-compose.yml` na produção e `homolog/docker-compose.yml` na homologação. Em produção, API e frontend também entram na rede externa `platform-net` para consumir a Evolution mantida pelo `gb-core-platform`.
+A aplicação é definida por `docker-compose.yml` na produção e `homolog/docker-compose.yml` na homologação. API, frontend, Redis, Gotenberg, Docker Proxy e o túnel compartilham apenas a rede interna do Compose.
 
 | # | Serviço | Imagem | Função |
 |---|---------|--------|--------|
@@ -38,7 +38,6 @@ A aplicação é definida por `docker-compose.yml` na produção e `homolog/dock
 | 4 | Docker Proxy | `tecnativa/docker-socket-proxy:v0.5.0` | Proxy readonly do Docker socket |
 | 5 | Redis | `redis:7.4.11-alpine` | Cache e fila local do Applin |
 | 6 | Cloudflare Tunnel | `cloudflare/cloudflared:2026.8.3` | Entrada pública da API e do frontend |
-| 7 | Evolution API | `gb-core-platform` | Serviço WhatsApp externo, acessado pela rede `platform-net` |
 
 Na homologação, a topologia é reduzida aos serviços do produto e ao Redis isolado
 de teste. Os serviços compartilhados de produção não são duplicados neste Compose.
@@ -61,20 +60,16 @@ Os serviços não definem `container_name`, permitindo criar réplicas com `dock
 
 #### Rede e Isolamento
 
-Os serviços do produto usam a rede bridge `internal-net`. API e frontend também entram na rede externa `platform-net`; a API acessa Gotenberg, Docker Proxy e Redis pela rede interna, e a Evolution pelo hostname da plataforma. Nenhuma porta é exposta publicamente.
+Os serviços do produto usam somente a rede bridge `internal-net`. Nenhuma porta de aplicação é exposta publicamente; o Cloudflare Tunnel fornece a entrada externa.
 
 ---
 
 ### 1.1 Dependências compartilhadas
 
-PostgreSQL/pgvector, Evolution API, n8n e os serviços de plataforma são
-responsabilidade exclusiva do repositório `gb-core-platform`. O Applin mantém
-seu Redis local e consome somente a Evolution pela rede Docker externa
-`platform-net`, usando as variáveis de cliente `EVOLUTION_API_URL` e suas
-credenciais.
-
-O `gb-core-platform` deve estar ativo para criar a rede `platform-net` e fornecer a
-Evolution. Não recrie PostgreSQL, Evolution ou n8n a partir deste repositório e não
+PostgreSQL/pgvector, Evolution API e n8n são responsabilidade exclusiva da
+infraestrutura de automação. O workflow do n8n em `n8n/suporte-whatsapp/` acessa
+esses serviços e chama a API Applin somente quando necessário. Não recrie
+PostgreSQL, Evolution ou n8n a partir deste repositório e não
 copie migrations ou credenciais de infraestrutura para o Applin.
 
 ---
@@ -154,8 +149,7 @@ cd website && npm ci && npm run dev
 ```
 
 #### B. Para atualizar a aplicação na VPS
-A infraestrutura compartilhada deve estar ativa pelo `gb-core-platform`, incluindo
-a rede externa `platform-net`. Os workflows de API e frontend sincronizam somente
+A infraestrutura compartilhada deve estar ativa pelo `gb-core-platform`. Os workflows de API e frontend sincronizam somente
 o Compose da aplicação e atualizam o respectivo container; o `.env` da VPS não é
 versionado nem sobrescrito.
 
@@ -195,7 +189,6 @@ docker compose logs -f api
 | `API_TAG` | `latest` | Tag da imagem da API no Docker Hub |
 | `DOCKER_PROXY_URL` | `http://docker-proxy:2375` | URL do proxy Docker socket |
 | `DOCKER_PROXY_IMAGE` | `tecnativa/docker-socket-proxy:v0.5.0` | Imagem do proxy Docker socket |
-| `PLATFORM_NETWORK_NAME` | `platform-net` | Rede Docker externa criada pelo gb-core-platform para a Evolution |
 | `TUNNEL_TOKEN` | — | Token do túnel Cloudflare do Applin |
 | `CLOUDFLARED_IMAGE` | `cloudflare/cloudflared:2026.8.3` | Imagem do túnel do Applin |
 | `REDIS_IMAGE` | `redis:7.4.11-alpine` | Imagem do Redis local do Applin |

@@ -10,7 +10,7 @@ O Compose é propositalmente enxuto. Ele mantém somente:
 - `redis`: cache local da API;
 - `tunnel`: Cloudflare Tunnel `applin-teste`.
 
-PostgreSQL, migrations, n8n, Evolution API e Docker Socket Proxy ficam fora da
+PostgreSQL, migrations, n8n e Evolution API ficam fora da
 homologação. A API usa DynamoDB e S3 DEV externos, configurados no `.env` da
 instalação. O tunnel encaminha `teste.applin.com.br` para `front:3000` e
 `api-teste.applin.com.br` para `api:3000`.

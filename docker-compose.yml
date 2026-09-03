@@ -26,7 +26,6 @@ services:
     <<: *service-defaults
     networks:
       - internal-net
-      - platform-net
     image: genildodocker/applin-front-seo:${FRONT_TAG:-latest}
     expose:
       - 3000
@@ -46,7 +45,6 @@ services:
     <<: *service-defaults
     networks:
       - internal-net
-      - platform-net
     image: genildodocker/applin-api:${API_TAG:-latest}
     depends_on:
       gotenberg:
@@ -126,6 +124,3 @@ volumes:
 networks:
   internal-net:
     driver: bridge
-  platform-net:
-    external: true
-    name: ${PLATFORM_NETWORK_NAME:-platform-net}
