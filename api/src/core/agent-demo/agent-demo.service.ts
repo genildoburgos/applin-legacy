@@ -16,10 +16,10 @@ export class AgentDemoService implements OnModuleInit {
     this.graph = buildAgentDemoGraph(this.ai);
   }
 
-  async ask(question: string, conversationId: string = randomUUID()): Promise<AgentResponseDto> {
+  async ask(question: string, conversationId: string = randomUUID(), channel: 'app' | 'whatsapp' | 'api' = 'app'): Promise<AgentResponseDto> {
     const initialState: AgentDemoState = {
       conversationId,
-      channel: 'app',
+      channel,
       question,
     };
     const finalState = await this.graph.invoke(initialState);
