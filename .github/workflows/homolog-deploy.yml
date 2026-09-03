@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: homolog-${{ github.ref_name }}
+  # develop e developer publicam no mesmo diretório/stack da VPS.
+  group: homolog-deploy
   cancel-in-progress: true
 
 permissions:
@@ -47,6 +48,23 @@ jobs:
           test -f homolog/docker-compose.yml
           test -f homolog/.env.example
           test -f homolog/.env.infrastructure
+
+      - name: Set up Node.js for API checks
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: './api/.nvmrc'
+          cache: npm
+          cache-dependency-path: './api/package-lock.json'
+
+      - name: Validate API before publishing homologation images
+        working-directory: ./api
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run lint
+          npm run build
+          npm test -- --runInBand
 
   publish:
     name: Publish dev images
@@ -171,10 +189,15 @@ jobs:
             compose config --quiet
 
             echo '==> Atualizando imagens da homologação'
-            compose pull api front gotenberg redis dynamodb tunnel
+            compose pull api dynamodb-init front gotenberg redis dynamodb tunnel
 
             echo '==> Subindo front, API, dependências mínimas e Cloudflare Tunnel'
-            compose up -d --remove-orphans --wait --wait-timeout 180
+            if ! compose up -d --remove-orphans --wait --wait-timeout 180; then
+              echo '==> Falha ao subir a homologação; últimos logs:' >&2
+              compose ps -a || true
+              compose logs --tail=120 dynamodb dynamodb-init api gotenberg redis front tunnel || true
+              exit 1
+            fi
 
             for service in dynamodb api front gotenberg redis tunnel; do
               container_id="$(compose ps -aq "${service}")"

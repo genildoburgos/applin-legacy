@@ -75,6 +75,12 @@ services:
       - 8000
     volumes:
       - dynamodb_data:/home/dynamodblocal/data
+    healthcheck:
+      test: [CMD-SHELL, curl -fsS http://127.0.0.1:8000/shell/ >/dev/null]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
     mem_limit: 384m
     cpus: 0.25
 
@@ -83,7 +89,7 @@ services:
     restart: "no"
     depends_on:
       dynamodb:
-        condition: service_started
+        condition: service_healthy
     env_file: *env-file
     environment:
       AWS_REGION: ${AWS_REGION:-us-east-2}

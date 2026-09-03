@@ -52,7 +52,7 @@ const sendWithRetry = async (command) => {
       return await client.send(command);
     } catch (error) {
       lastError = error;
-      if (attempt < 30) await sleep(2000);
+      if (attempt < 30) await sleep(1000);
     }
   }
   throw lastError;
@@ -70,6 +70,7 @@ const tables = [
 ];
 
 for (const definition of tables) {
+  const startedAt = Date.now();
   try {
     await sendWithRetry(new CreateTableCommand(definition));
     console.log(`Tabela criada: ${definition.TableName}`);
@@ -81,6 +82,7 @@ for (const definition of tables) {
     { client, maxWaitTime: 30, minDelay: 1, maxDelay: 2 },
     { TableName: definition.TableName },
   );
+  console.log(`Duração ${definition.TableName}: ${Date.now() - startedAt} ms`);
 }
 
 console.log(`DynamoDB Local provisionado: ${tables.length} tabelas`);

@@ -43,6 +43,10 @@ O volume `dynamodb_data` mantém os dados entre recriações. Para limpar os dad
 locais, remova os volumes com `docker compose down -v`; isso também remove o
 volume do Redis.
 
+O `dynamodb-init` só é iniciado depois que o endpoint HTTP do DynamoDB Local
+fica saudável. O provisionador é idempotente e registra a duração de cada
+tabela nos logs, permitindo distinguir cold start de lentidão no banco.
+
 ## Limites da VPS
 
 Os limites de memória do Compose somam aproximadamente `1,5 GiB`:
