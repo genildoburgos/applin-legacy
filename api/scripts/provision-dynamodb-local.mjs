@@ -77,7 +77,10 @@ for (const definition of tables) {
     if (!(error instanceof ResourceInUseException)) throw error;
     console.log(`Tabela já existe: ${definition.TableName}`);
   }
-  await waitUntilTableExists({ client, maxWaitTime: 60 }, { TableName: definition.TableName });
+  await waitUntilTableExists(
+    { client, maxWaitTime: 30, minDelay: 1, maxDelay: 2 },
+    { TableName: definition.TableName },
+  );
 }
 
 console.log(`DynamoDB Local provisionado: ${tables.length} tabelas`);
