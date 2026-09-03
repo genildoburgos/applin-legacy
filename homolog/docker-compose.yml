@@ -39,7 +39,7 @@ services:
         - CMD-SHELL
         - >-
           node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3000,path:'/api/health',timeout:2000},res=>process.exit(res.statusCode===200?0:1));req.on('error',()=>process.exit(1));req.end();"
-    mem_limit: 256m
+    mem_limit: 128m
     cpus: 0.35
 
   api:
@@ -50,6 +50,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      dynamodb-init:
+        condition: service_completed_successfully
     expose:
       - 3000
     env_file: *env-file
@@ -62,8 +64,37 @@ services:
         - CMD-SHELL
         - >-
           node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3000,path:'/health',timeout:2000},res=>process.exit(res.statusCode===200?0:1));req.on('error',()=>process.exit(1));req.end();"
-    mem_limit: 512m
+    mem_limit: 384m
     cpus: 0.6
+
+  dynamodb:
+    <<: *service-defaults
+    image: "${DYNAMODB_IMAGE:-amazon/dynamodb-local:latest}"
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-dbPath", "/home/dynamodblocal/data"]
+    expose:
+      - 8000
+    volumes:
+      - dynamodb_data:/home/dynamodblocal/data
+    mem_limit: 384m
+    cpus: 0.25
+
+  dynamodb-init:
+    image: "${API_IMAGE:-genildodocker/applin-api}:${API_TAG:-dev}"
+    restart: "no"
+    depends_on:
+      dynamodb:
+        condition: service_started
+    env_file: *env-file
+    environment:
+      AWS_REGION: ${AWS_REGION:-us-east-2}
+      PROVIDER_ACCESS_KEY_ID: ${PROVIDER_ACCESS_KEY_ID:-local}
+      PROVIDER_SECRET_ACCESS_KEY: ${PROVIDER_SECRET_ACCESS_KEY:-local}
+      DYNAMODB_ENDPOINT: ${DYNAMODB_ENDPOINT:-http://dynamodb:8000}
+    command: [node, scripts/provision-dynamodb-local.mjs]
+    mem_limit: 128m
+    cpus: 0.10
+    networks:
+      - internal-net
 
   gotenberg:
     <<: *service-defaults
@@ -82,8 +113,8 @@ services:
     healthcheck:
       <<: *healthcheck
       test: [CMD-SHELL, curl -fsS http://127.0.0.1:3000/health]
-    mem_limit: 768m
-    cpus: 0.75
+    mem_limit: 384m
+    cpus: 0.50
 
   redis:
     <<: *service-defaults
@@ -96,7 +127,7 @@ services:
     healthcheck:
       <<: *healthcheck
       test: [CMD, redis-cli, ping]
-    mem_limit: 96m
+    mem_limit: 64m
     cpus: 0.15
 
   tunnel:
@@ -111,11 +142,12 @@ services:
     env_file: *env-file
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
-    mem_limit: 96m
+    mem_limit: 64m
     cpus: 0.25
 
 volumes:
   redis_data:
+  dynamodb_data:
 
 networks:
   internal-net:

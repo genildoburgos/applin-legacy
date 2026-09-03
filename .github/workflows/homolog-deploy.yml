@@ -171,12 +171,12 @@ jobs:
             compose config --quiet
 
             echo '==> Atualizando imagens da homologação'
-            compose pull api front gotenberg redis tunnel
+            compose pull api front gotenberg redis dynamodb tunnel
 
             echo '==> Subindo front, API, dependências mínimas e Cloudflare Tunnel'
             compose up -d --remove-orphans --wait --wait-timeout 180
 
-            for service in api front gotenberg redis tunnel; do
+            for service in dynamodb api front gotenberg redis tunnel; do
               container_id="$(compose ps -aq "${service}")"
               if [ -z "${container_id}" ]; then
                 echo "Container ausente após deploy: ${service}" >&2
@@ -189,7 +189,7 @@ jobs:
                 compose logs --tail=80 "${service}" || true
                 exit 1
               fi
-              if [ "${service}" != "tunnel" ]; then
+              if [ "${service}" != "tunnel" ] && [ "${service}" != "dynamodb" ]; then
                 health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${container_id}")"
                 if [ "${health}" != healthy ]; then
                   echo "Health check falhou para ${service}: ${health}" >&2
@@ -198,5 +198,12 @@ jobs:
                 fi
               fi
             done
+
+            init_exit_code="$(compose ps -aq dynamodb-init | xargs -r docker inspect --format '{{.State.ExitCode}}')"
+            if [ "${init_exit_code}" != "0" ]; then
+              echo "Provisionamento do DynamoDB Local falhou: ${init_exit_code:-ausente}" >&2
+              compose logs --tail=80 dynamodb-init || true
+              exit 1
+            fi
 
             compose ps
