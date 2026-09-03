@@ -43,9 +43,10 @@ O volume `dynamodb_data` mantém os dados entre recriações. Para limpar os dad
 locais, remova os volumes com `docker compose down -v`; isso também remove o
 volume do Redis.
 
-O `dynamodb-init` só é iniciado depois que o endpoint HTTP do DynamoDB Local
-fica saudável. O provisionador é idempotente e registra a duração de cada
-tabela nos logs, permitindo distinguir cold start de lentidão no banco.
+O `dynamodb-init` é iniciado após o processo do DynamoDB Local subir e aguarda
+a API responder usando o SDK da AWS antes de provisionar as tabelas. O
+provisionador é idempotente e registra a duração de cada tabela nos logs,
+permitindo distinguir cold start de lentidão no banco.
 
 ## Limites da VPS
 

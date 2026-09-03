@@ -45,14 +45,15 @@ const required = (key) => {
 };
 
 const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const MAX_ATTEMPTS = 60;
 const sendWithRetry = async (command) => {
   let lastError;
-  for (let attempt = 1; attempt <= 30; attempt += 1) {
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     try {
       return await client.send(command);
     } catch (error) {
       lastError = error;
-      if (attempt < 30) await sleep(1000);
+      if (attempt < MAX_ATTEMPTS) await sleep(1000);
     }
   }
   throw lastError;
