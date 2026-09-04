@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["frases para experiência profissional", "verbos para currículo", "antes e depois currículo"],
       faq: [{ question: "Preciso usar verbos diferentes em todos os bullets?", answer: "Não. Prefira precisão a variedade artificial e use o verbo que descreve a tarefa." }, { question: "Quantos bullets usar?", answer: "Use os suficientes para explicar a experiência relevante, dando mais espaço ao trabalho recente ou próximo da vaga." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d568169b020d356bfac5b87",
-        priority: "A",
+        source: "internal",        priority: "A",
         primaryKeyword: "frases para experiência profissional no currículo",
         secondaryKeywords: ["como escrever experiência profissional", "verbos para currículo", "exemplos atividades currículo", "antes e depois currículo"],
         contentRole: "satellite",

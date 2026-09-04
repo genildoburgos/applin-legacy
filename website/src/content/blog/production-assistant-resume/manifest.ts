@@ -1,5 +1,4 @@
 import { defineBlogArticle } from "../types";
-import { createEsDraftTranslation } from "../internationalDraftRegistry";
 
 export const articleManifest = defineBlogArticle({
   articleId: "production-assistant-resume",
@@ -47,9 +46,7 @@ export const articleManifest = defineBlogArticle({
         },
       ],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d56812d80d4e3ee2bee2c32",
-        priority: "B",
+        source: "internal",        priority: "B",
         primaryKeyword: "currículo auxiliar de produção",
         secondaryKeywords: [
           "currículo produção industrial",
@@ -76,69 +73,6 @@ export const articleManifest = defineBlogArticle({
         },
       ],
     },
-    "es-ES": createEsDraftTranslation({
-      contentLoader: () => import("./es").then((module) => module.default),
-      slug: "curriculum-operario-produccion",
-      title: "Currículum de operario de producción",
-      description:
-        "Prepara un currículum de operario de producción con línea, maquinaria, inspección, turnos, calidad y seguridad.",
-      excerpt:
-        "Una guía práctica para describir experiencia de fábrica y manufactura sin inventar métricas ni responsabilidades.",
-      category: "Oficios y profesiones",
-      cluster: "profissoes-oficios",
-      primaryQuestion: "¿Cómo hacer un currículum de operario de producción?",
-      relatedArticleIds: ["simple-professional-resume"],
-      primaryKeyword: "currículum operario de producción",
-      secondaryKeywords: [
-        "CV operario fábrica",
-        "habilidades producción currículum",
-        "experiencia línea de producción",
-        "perfil operario industrial",
-      ],
-      priority: "B",
-      parentPillarId: "simple-professional-resume",
-      targetMarket: "LATAM",
-      notionPageId: "3a76ad1f9d56811eba7dc41626682d9e",
-      heroAnswer:
-        "Un currículum de operario de producción debe mostrar la línea o entorno, la maquinaria, la inspección, el embalaje, el abastecimiento, los turnos, la calidad y la seguridad que forman parte de tu experiencia.",
-      tags: ["currículum producción", "operario de producción", "industria"],
-      keyTakeaways: [
-        "Describe el entorno y la maquinaria real.",
-        "Diferencia calidad y seguridad.",
-        "Usa cifras solo cuando sean comprobables.",
-      ],
-      faq: [
-        {
-          question: "¿Qué debe destacar un operario?",
-          answer:
-            "Línea, equipos, tareas de producción, inspección, turnos, calidad y seguridad relevantes para la oferta.",
-        },
-        {
-          question: "¿Puedo poner una cifra de producción?",
-          answer:
-            "Solo si es verdadera, corresponde al periodo y puedes explicar su origen.",
-        },
-      ],
-      sources: [
-        {
-          title: "Ejemplos de currículum",
-          publisher: "LiveCareer España",
-          url: "https://www.livecareer.es/curriculum-vitae-ejemplos",
-          accessedAt: "2026-08-11",
-        },
-        {
-          title: "Consejos para redactar un currículum",
-          publisher: "CVwizard",
-          url: "https://www.cvwizard.com/es",
-          accessedAt: "2026-08-11",
-        },
-        {
-          title: "Mi CV Ideal",
-          publisher: "Mi CV Ideal España",
-          url: "https://www.micvideal.es/",
-          accessedAt: "2026-08-11",
-        },
-      ],
-    }),
+
   },
 });

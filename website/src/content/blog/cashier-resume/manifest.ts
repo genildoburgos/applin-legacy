@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["currículo operador de caixa", "currículo supermercado", "habilidades de caixa"],
       faq: [{ question: "Posso incluir experiência informal?", answer: "Sim, identificando a atividade e descrevendo tarefas reais." }, { question: "Preciso colocar foto?", answer: "Somente se a empresa pedir explicitamente." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d568132a2a3c8ecaaace05a",
-        priority: "B",
+        source: "internal",        priority: "B",
         primaryKeyword: "currículo operador de caixa",
         secondaryKeywords: ["objetivo operador de caixa", "habilidades caixa currículo", "experiência com fechamento de caixa", "currículo supermercado"],
         contentRole: "satellite",

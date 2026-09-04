@@ -22,9 +22,7 @@ export const articleManifest = defineBlogArticle({
       searchIntent: "informational",
       primaryQuestion: "Como fazer um currículo para motorista com CNH, EAR, cursos e rotas?",
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f-9d56-8117-a9f5-d5b07ede0b38",
-        priority: "A",
+        source: "internal",        priority: "A",
         primaryKeyword: "currículo para motorista",
         secondaryKeywords: [
           "objetivo currículo motorista",

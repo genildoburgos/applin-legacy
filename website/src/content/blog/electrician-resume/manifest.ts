@@ -1,6 +1,4 @@
 import { defineBlogArticle } from "../types";
-import { createEnDraftTranslation } from "../internationalDraftRegistry";
-import { createEsDraftTranslation } from "../internationalDraftRegistry";
 
 export const articleManifest = defineBlogArticle({
   articleId: "electrician-resume",
@@ -27,9 +25,7 @@ export const articleManifest = defineBlogArticle({
       primaryQuestion:
         "Como fazer um currículo para eletricista com serviços, NR-10 e manutenção?",
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f-9d56-8149-8871-f667a0e9839f",
-        priority: "A",
+        source: "internal",        priority: "A",
         primaryKeyword: "currículo para eletricista",
         secondaryKeywords: [
           "modelo de currículo eletricista",
@@ -133,143 +129,7 @@ export const articleManifest = defineBlogArticle({
         },
       ],
     },
-    "en-US": createEnDraftTranslation({
-      contentLoader: () => import("./en").then((module) => module.default),
-      slug: "electrician-resume",
-      title: "Electrician Resume Tailored to the Job Description",
-      description:
-        "Write an electrician resume that distinguishes installations, troubleshooting, maintenance, environments, tools, licences and safety training.",
-      excerpt:
-        "A practical guide for residential, commercial and industrial electricians adapting real experience to a target role.",
-      category: "Professions and trades",
-      cluster: "profissoes-oficios",
-      primaryQuestion: "How do you tailor an electrician resume?",
-      relatedArticleIds: ["simple-professional-resume"],
-      primaryKeyword: "electrician resume",
-      secondaryKeywords: [
-        "electrician resume examples",
-        "journeyman electrician resume",
-        "industrial electrician resume",
-        "electrician skills for resume",
-      ],
-      priority: "A",
-      parentPillarId: "simple-professional-resume",
-      targetMarket: "US",
-      notionPageId: "3a76ad1f9d5681a694c4f2b3820143c9",
-      heroAnswer:
-        "An electrician resume should distinguish installations, troubleshooting, maintenance and the environments where you worked. Name genuine licences or safety training, tools and systems, then tailor the experience to the target role without turning a familiar term into an unsupported claim.",
-      tags: ["electrician resume", "electrical maintenance", "skilled trades"],
-      keyTakeaways: [
-        "Separate residential, commercial and industrial evidence.",
-        "List credentials precisely and honestly.",
-        "Use technical terms inside real experience bullets.",
-      ],
-      faq: [
-        {
-          question: "What should an electrician resume highlight?",
-          answer:
-            "Highlight the work environment, installations, troubleshooting, maintenance, tools, safety practices and credentials that match the vacancy.",
-        },
-        {
-          question: "Should I list NR-10 on a US resume?",
-          answer:
-            "Use the credential's accurate local name and explain it when useful. Do not imply it is a local licence or equivalent unless that has been confirmed.",
-        },
-        {
-          question: "Can independent electrician work count?",
-          answer:
-            "Yes. Label it as self-employed or independent work and describe the real services, dates and environment.",
-        },
-      ],
-      sources: [
-        {
-          title: "Electrician Resume",
-          publisher: "Resume Genius",
-          url: "https://resumegenius.com/resume-samples/electrician-resume",
-          accessedAt: "2026-08-11",
-        },
-        {
-          title: "Blue-Collar Resume Tips",
-          publisher: "Indeed",
-          url: "https://www.indeed.com/career-advice/resumes-cover-letters/blue-collar-resume-tips",
-          accessedAt: "2026-08-11",
-        },
-        {
-          title: "Blue-Collar Worker Resume",
-          publisher: "Jobseeker",
-          url: "https://www.jobseeker.com/en/resume/examples/blue-collar-worker",
-          accessedAt: "2026-08-11",
-        },
-      ],
-    }),
-    "es-ES": createEsDraftTranslation({
-      contentLoader: () => import("./es").then((module) => module.default),
-      slug: "curriculum-electricista",
-      title:
-        "Currículum de electricista: instalaciones, mantenimiento y seguridad",
-      description:
-        "Crea un currículum de electricista con instalaciones, mantenimiento, diagnóstico, herramientas y credenciales adaptadas al país y a la oferta.",
-      excerpt:
-        "Guía práctica para presentar experiencia eléctrica residencial, comercial o industrial sin inventar licencias.",
-      category: "Oficios y profesiones",
-      cluster: "profissoes-oficios",
-      primaryQuestion: "¿Cómo hacer un currículum de electricista?",
-      relatedArticleIds: ["simple-professional-resume", "ats-resume-basics"],
-      primaryKeyword: "currículum electricista",
-      secondaryKeywords: [
-        "currículum electricista industrial",
-        "habilidades electricista CV",
-        "perfil profesional electricista",
-        "ejemplo CV electricista",
-      ],
-      priority: "A",
-      targetMarket: "LATAM",
-      notionPageId: "3a76ad1f9d5681a7a402c9d4a90b2cbc",
-      heroAnswer:
-        "Un currículum de electricista debe mostrar instalaciones, diagnóstico, mantenimiento, herramientas y credenciales verdaderas. Adapta la terminología y las licencias al país de la oferta: una norma local no debe presentarse como autorización universal.",
-      tags: ["currículum electricista", "mantenimiento eléctrico", "oficios"],
-      keyTakeaways: [
-        "Distingue el entorno de trabajo.",
-        "Explica tareas técnicas con hechos.",
-        "Verifica la equivalencia de licencias por país.",
-      ],
-      faq: [
-        {
-          question: "¿Qué debe destacar un electricista?",
-          answer:
-            "El entorno, las instalaciones, el mantenimiento, el diagnóstico, las herramientas y las credenciales relevantes para la oferta.",
-        },
-        {
-          question: "¿Debo incluir todas mis licencias?",
-          answer:
-            "Incluye las verdaderas y pertinentes, con su estado. No afirmes equivalencias que el país de destino no haya reconocido.",
-        },
-        {
-          question: "¿Puedo incluir trabajo independiente?",
-          answer:
-            "Sí, como actividad autónoma o independiente, con fechas, servicios y responsabilidades reales.",
-        },
-      ],
-      sources: [
-        {
-          title: "Currículum de electricista",
-          publisher: "CVapp México",
-          url: "https://cvapp.mx/ejemplos-de-curriculum/electricista",
-          accessedAt: "2026-08-11",
-        },
-        {
-          title: "Electricista industrial",
-          publisher: "Mi CV Ideal México",
-          url: "https://www.micvideal.mx/curriculum-vitae-ejemplos/electricista-industrial",
-          accessedAt: "2026-08-11",
-        },
-        {
-          title: "Guías de CV",
-          publisher: "LiveCareer España",
-          url: "https://www.livecareer.es/",
-          accessedAt: "2026-08-11",
-        },
-      ],
-    }),
+
+
   },
 });

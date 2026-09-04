@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["currículo cuidador de idosos", "experiência cuidador informal", "habilidades cuidador"],
       faq: [{ question: "Posso colocar experiência informal?", answer: "Sim, explicando o contexto e as tarefas sem revelar informações privadas." }, { question: "Preciso ter curso?", answer: "Informe a exigência da vaga e seus cursos reais; não crie certificações." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d56819f846cd6e5aa77677b",
-        priority: "B",
+        source: "internal",        priority: "B",
         primaryKeyword: "currículo cuidador de idosos",
         secondaryKeywords: ["objetivo cuidador de idosos", "habilidades cuidador currículo", "experiência cuidador informal", "referências cuidador idosos"],
         contentRole: "satellite",

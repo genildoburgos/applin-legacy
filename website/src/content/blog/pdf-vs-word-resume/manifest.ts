@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["currículo PDF ou Word", "currículo PDF ATS", "currículo DOCX"],
       faq: [{ question: "PDF é sempre melhor para ATS?", answer: "Não. Depende da plataforma, da instrução e de como o arquivo foi gerado; texto selecionável ajuda, mas não garante o mesmo resultado." }, { question: "Devo manter uma versão em Word?", answer: "Manter uma cópia editável ajuda nas atualizações, mas o formato enviado deve seguir a instrução da vaga." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d5681c79304edd50332395f",
-        priority: "A",
+        source: "internal",        priority: "A",
         primaryKeyword: "currículo em PDF ou Word",
         secondaryKeywords: ["qual formato enviar currículo", "currículo PDF ATS", "currículo Word DOCX", "como testar currículo PDF"],
         contentRole: "satellite",

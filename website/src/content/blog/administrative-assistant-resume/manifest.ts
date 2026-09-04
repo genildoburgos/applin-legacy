@@ -1,5 +1,4 @@
 import { defineBlogArticle } from "../types";
-import { createEsDraftTranslation } from "../internationalDraftRegistry";
 
 export const articleManifest = defineBlogArticle({
   articleId: "administrative-assistant-resume",
@@ -27,9 +26,7 @@ export const articleManifest = defineBlogArticle({
       primaryQuestion:
         "Como fazer um currículo para auxiliar administrativo com experiências e habilidades relevantes?",
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f-9d56-8160-a998-db0bc6bee4d1",
-        priority: "A",
+        source: "internal",        priority: "A",
         primaryKeyword: "currículo para auxiliar administrativo",
         secondaryKeywords: [
           "modelo currículo assistente administrativo",
@@ -124,72 +121,6 @@ export const articleManifest = defineBlogArticle({
         },
       ],
     },
-    "es-ES": createEsDraftTranslation({
-      contentLoader: () => import("./es").then((module) => module.default),
-      slug: "curriculum-auxiliar-administrativo",
-      title: "Currículum de auxiliar administrativo",
-      description:
-        "Crea un currículum de auxiliar administrativo con documentos, agenda, atención, hojas de cálculo, registros y sistemas reales.",
-      excerpt:
-        "Una guía para transformar tareas administrativas generales en evidencia clara y adaptada a la oferta.",
-      category: "Oficios y profesiones",
-      cluster: "profissoes-oficios",
-      primaryQuestion: "¿Cómo hacer un currículum de auxiliar administrativo?",
-      relatedArticleIds: ["simple-professional-resume", "ats-resume-basics"],
-      primaryKeyword: "currículum auxiliar administrativo",
-      secondaryKeywords: [
-        "CV administrativo ejemplo",
-        "habilidades auxiliar administrativo",
-        "perfil profesional administrativo",
-        "experiencia administrativa CV",
-      ],
-      priority: "B",
-      targetMarket: "ES",
-      notionPageId: "3a76ad1f9d568193b432c5a5ff462269",
-      heroAnswer:
-        "Un currículum de auxiliar administrativo debe convertir tareas cotidianas en evidencia: documentos, hojas de cálculo, agenda, atención, registros, facturación y sistemas realmente utilizados. Adapta el orden y conserva el nivel verdadero de responsabilidad.",
-      tags: [
-        "currículum administrativo",
-        "auxiliar administrativo",
-        "habilidades administrativas",
-      ],
-      keyTakeaways: [
-        "Define el tipo de puesto administrativo.",
-        "Describe documentos y procesos concretos.",
-        "Relaciona cada herramienta con una tarea real.",
-      ],
-      faq: [
-        {
-          question: "¿Qué habilidades incluir?",
-          answer:
-            "Incluye herramientas, documentos, agenda, atención y registros que realmente hayas utilizado y puedas explicar.",
-        },
-        {
-          question: "¿Puedo usar ‘administrativo’ como título?",
-          answer:
-            "Usa el título más próximo a tu experiencia y a la oferta, sin convertir una función de apoyo en una jefatura.",
-        },
-      ],
-      sources: [
-        {
-          title: "Currículum de auxiliar administrativo",
-          publisher: "Zety España",
-          url: "https://zety.es/blog/curriculum-auxiliar-administrativo",
-          accessedAt: "2026-08-11",
-        },
-        {
-          title: "Mi CV Ideal",
-          publisher: "Mi CV Ideal España",
-          url: "https://www.micvideal.es/",
-          accessedAt: "2026-08-11",
-        },
-        {
-          title: "Guías de CV",
-          publisher: "LiveCareer España",
-          url: "https://www.livecareer.es/",
-          accessedAt: "2026-08-11",
-        },
-      ],
-    }),
+
   },
 });

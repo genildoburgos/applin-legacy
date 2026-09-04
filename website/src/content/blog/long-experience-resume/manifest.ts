@@ -22,9 +22,7 @@ export const articleManifest = defineBlogArticle({
       searchIntent: "informational",
       primaryQuestion: "Como resumir muita experiência no currículo?",
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f-9d56-818f-a32f-f1fbe45ba810",
-        priority: "A",
+        source: "internal",        priority: "A",
         primaryKeyword: "como resumir muita experiência no currículo",
         secondaryKeywords: [
           "currículo com 20 anos de experiência",

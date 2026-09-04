@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["currículo mecânico de manutenção", "manutenção preventiva", "diagnóstico de falhas"],
       faq: [{ question: "Preciso saber elétrica?", answer: "Somente se a vaga e sua experiência incluírem esse trabalho; não presuma a competência pelo cargo." }, { question: "Como descrever experiência informal?", answer: "Identifique a atividade e explique equipamentos e tarefas reais sem inventar clientes ou volume." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d568145a34fde0557405747",
-        priority: "B",
+        source: "internal",        priority: "B",
         primaryKeyword: "currículo mecânico de manutenção",
         secondaryKeywords: ["currículo técnico manutenção", "habilidades mecânico currículo", "manutenção preventiva currículo", "diagnóstico de falhas currículo"],
         contentRole: "satellite",

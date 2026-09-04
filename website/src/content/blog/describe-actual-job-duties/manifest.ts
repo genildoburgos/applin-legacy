@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["atividades desenvolvidas currículo", "experiência profissional", "cargo genérico"],
       faq: [{ question: "Posso explicar um cargo registrado diferente da função?", answer: "Sim. Mantenha o cargo oficial e use os bullets para explicar as tarefas reais, sem inventar um novo título." }, { question: "Como falar disso em entrevista?", answer: "Explique o cargo, as tarefas executadas e o contexto em que cada responsabilidade aparecia." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d568191900ecf50e37a325e",
-        priority: "A",
+        source: "internal",        priority: "A",
         primaryKeyword: "como descrever atividades no currículo",
         secondaryKeywords: ["atividades desenvolvidas currículo", "descrição experiência profissional", "o que colocar na experiência", "cargo registrado diferente da função"],
         contentRole: "satellite",

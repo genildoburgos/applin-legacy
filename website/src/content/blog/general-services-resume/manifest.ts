@@ -22,9 +22,7 @@ export const articleManifest = defineBlogArticle({
       searchIntent: "informational",
       primaryQuestion: "Como fazer um currículo para serviços gerais com experiência em limpeza, conservação e apoio operacional?",
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f-9d56-8195-9a54-c4f3bcca2d04",
-        priority: "A",
+        source: "internal",        priority: "A",
         primaryKeyword: "currículo para serviços gerais",
         secondaryKeywords: [
           "currículo auxiliar de limpeza",

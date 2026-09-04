@@ -25,7 +25,7 @@ export type BlogCluster =
   | "retorno-mercado";
 export type BlogCommercialTarget =
   | "/servicos";
-export type BlogTargetMarket = "BR" | "US" | "CA" | "ES" | "LATAM" | "INTL";
-export type BlogEditorialSource = "legacy" | "notion";
+export type BlogTargetMarket = "BR";
+export type BlogEditorialSource = "internal" | "legacy";
 export type BlogEditorialPriority = "A" | "B" | "C";
 export type BlogContentRole = "pillar" | "satellite";

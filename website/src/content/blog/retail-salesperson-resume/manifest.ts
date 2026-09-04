@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["currículo vendedor de loja", "habilidades vendedor", "atendimento ao cliente"],
       faq: [{ question: "Posso falar de resultado sem número?", answer: "Sim, descreva escopo, frequência, processo ou mudança observável." }, { question: "Preciso colocar foto?", answer: "Somente quando houver pedido explícito." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d568185b696dfb46420c738",
-        priority: "B",
+        source: "internal",        priority: "B",
         primaryKeyword: "currículo vendedor de loja",
         secondaryKeywords: ["objetivo vendedor currículo", "habilidades vendedor de loja", "resultados de vendas currículo", "atendimento ao cliente currículo"],
         contentRole: "satellite",

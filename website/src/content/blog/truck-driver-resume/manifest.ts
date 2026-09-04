@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["currículo motorista de caminhão", "currículo caminhoneiro", "MOPP no currículo"],
       faq: [{ question: "Preciso colocar MOPP?", answer: "Somente se você concluiu o curso e ele conversa com a vaga." }, { question: "Posso informar disponibilidade?", answer: "Sim, desde que seja concreta para viagens, turnos ou região." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d56813f83a9df7ab6743504",
-        priority: "B",
+        source: "internal",        priority: "B",
         primaryKeyword: "currículo para motorista de caminhão",
         secondaryKeywords: ["currículo caminhoneiro", "MOPP no currículo", "motorista categoria E currículo", "experiência com cargas currículo"],
         contentRole: "satellite",

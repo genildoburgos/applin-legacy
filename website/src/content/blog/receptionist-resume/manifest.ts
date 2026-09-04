@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["currículo para recepcionista", "habilidades recepcionista", "atendimento"],
       faq: [{ question: "Preciso colocar foto?", answer: "Somente se a vaga pedir." }, { question: "Posso incluir WhatsApp como canal?", answer: "Sim, se você realmente atendia ou trocava informações por esse canal." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d5681708ccef54e15010c27",
-        priority: "B",
+        source: "internal",        priority: "B",
         primaryKeyword: "currículo para recepcionista",
         secondaryKeywords: ["objetivo recepcionista currículo", "habilidades recepcionista", "currículo recepcionista clínica", "experiência com atendimento currículo"],
         contentRole: "satellite",

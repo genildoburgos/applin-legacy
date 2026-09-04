@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["currículo para porteiro", "controlador de acesso", "experiência em portaria"],
       faq: [{ question: "Porteiro e controlador de acesso são o mesmo cargo?", answer: "Use o nome da vaga e explique as tarefas que realmente executou, sem atribuir uma função que não corresponde à experiência." }, { question: "Como escrever experiência informal?", answer: "Identifique o contexto e descreva as tarefas verdadeiras sem expor dados pessoais." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d56814eb49dd54ffbe9321b",
-        priority: "B",
+        source: "internal",        priority: "B",
         primaryKeyword: "currículo para porteiro",
         secondaryKeywords: ["currículo controlador de acesso", "objetivo profissional porteiro", "habilidades de porteiro", "experiência em portaria currículo"],
         contentRole: "satellite",

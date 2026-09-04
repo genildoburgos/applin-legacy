@@ -24,9 +24,7 @@ export const articleManifest = defineBlogArticle({
       tags: ["currículo eletricista industrial", "currículo eletricista predial", "manutenção elétrica"],
       faq: [{ question: "Preciso colocar NR-10?", answer: "Somente se você fez o curso; informe instituição e ano quando puder comprovar." }, { question: "Como incluir experiência informal?", answer: "Identifique a atuação autônoma e descreva serviços e ambiente sem inventar clientes ou quantidade." }],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d568163ab30ffa5d3e7b3c6",
-        priority: "B",
+        source: "internal",        priority: "B",
         primaryKeyword: "currículo eletricista industrial",
         secondaryKeywords: ["currículo eletricista predial", "habilidades eletricista industrial", "manutenção elétrica currículo", "objetivo eletricista industrial"],
         contentRole: "satellite",

@@ -22,9 +22,7 @@ export const articleManifest = defineBlogArticle({
       searchIntent: "informational",
       primaryQuestion: "Como colocar trabalho informal no currículo sem apresentar como emprego formal?",
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f-9d56-81ca-a919-f44b0a7f704e",
-        priority: "A",
+        source: "internal",        priority: "A",
         primaryKeyword: "como colocar trabalho informal no currículo",
         secondaryKeywords: [
           "bicos no currículo",
