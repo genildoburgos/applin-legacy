@@ -10,7 +10,6 @@ export interface ServiceCard {
   imageSrc?: string;
   imageAlt?: string;
 }
-
 /** Catálogo único usado pela landing page e pela página geral de serviços. */
 export const SERVICES: ServiceCard[] = [
   { id: "RESUME_OPTIMIZATION", title: "Revisão e otimização de currículo", priceInCents: 1900, howItWorks: "Você envia seu currículo e recebe uma versão mais clara, organizada e pronta para compartilhar.", rating: 4.9, reviewCount: 150, imageSrc: "/images/landing/candidates/profissional-administrativo-01.webp", imageAlt: "Profissional administrativa trabalhando no computador" },
@@ -37,75 +36,4 @@ export function getServicePriceInCents(service: ServiceCard): number {
   return Number.isFinite(configuredPrice) && configuredPrice > 0
     ? Math.round(configuredPrice * 100)
     : service.priceInCents;
-}
-
-export interface KitOption {
-  id: string;
-  title: string;
-  priceInCents: number;
-  description: string;
-  includes: string[];
-  standaloneTotalInCents: number;
-}
-
-/** Ofertas compostas alinhadas ao PLAN_CATALOG e ao KIT_DELIVERY_PLAN_MATRIX da API. */
-export const KIT_OPTIONS: KitOption[] = [
-  {
-    id: "CURRICULUM_PRO",
-    title: "Currículo Pro — PDF + Word",
-    priceInCents: 1900,
-    description: "Um currículo claro, organizado e entregue nos dois formatos que você mais usa.",
-    includes: ["Currículo otimizado em PDF", "Currículo em Word"],
-    standaloneTotalInCents: 1900,
-  },
-  {
-    id: "APPLICATION_KIT",
-    title: "Kit de candidatura",
-    priceInCents: 3700,
-    description: "Tudo o que você precisa para se candidatar a uma vaga.",
-    includes: [
-      "Currículo otimizado em PDF e Word",
-      "Currículo adaptado para a vaga em PDF e Word",
-      "Materiais de candidatura",
-      "Carta de apresentação",
-    ],
-    standaloneTotalInCents: 7200,
-  },
-  {
-    id: "INTERVIEW_KIT",
-    title: "Kit completo de candidatura e entrevista",
-    priceInCents: 6700,
-    description: "Candidatura completa e preparação para conversar com o recrutador.",
-    includes: [
-      "Tudo do Kit de candidatura",
-      "Materiais de candidatura com apresentação pessoal",
-      "Preparação para entrevista",
-    ],
-    standaloneTotalInCents: 11000,
-  },
-];
-
-const CONFIGURED_KIT_PRICES: Record<string, string | undefined> = {
-  CURRICULUM_PRO: process.env.NEXT_PUBLIC_SERVICE_CURRICULUM_PRO_PRICE_BRL,
-  APPLICATION_KIT: process.env.NEXT_PUBLIC_SERVICE_APPLICATION_KIT_PRICE_BRL,
-  INTERVIEW_KIT: process.env.NEXT_PUBLIC_SERVICE_INTERVIEW_KIT_PRICE_BRL,
-};
-
-export function getKitPrice(kit: KitOption): string {
-  const configuredPrice = Number(CONFIGURED_KIT_PRICES[kit.id]);
-  const priceInCents = Number.isFinite(configuredPrice) && configuredPrice > 0
-    ? Math.round(configuredPrice * 100)
-    : kit.priceInCents;
-
-  return formatCurrency(priceInCents / 100);
-}
-
-export function getKitSavings(kit: KitOption): string {
-  const configuredPrice = Number(CONFIGURED_KIT_PRICES[kit.id]);
-  const priceInCents = Number.isFinite(configuredPrice) && configuredPrice > 0
-    ? Math.round(configuredPrice * 100)
-    : kit.priceInCents;
-  const savingsInCents = Math.max(0, kit.standaloneTotalInCents - priceInCents);
-
-  return formatCurrency(savingsInCents / 100);
 }

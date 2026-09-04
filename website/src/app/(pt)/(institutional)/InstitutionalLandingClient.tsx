@@ -3,11 +3,8 @@
 import Footer from "@/components/layout/Footer";
 import RootHeader from "@/components/layout/RootHeader";
 import BeforeAfterComparison from "@/components/landing/BeforeAfterComparison";
-// import AudienceSection from "@/components/landing/AudienceSection";
-// import DorSection from "@/components/landing/DorSection";
 import FaqSection from "@/components/landing/FaqSection";
 import HeroSection from "@/components/landing/HeroSection";
-// import ImprovementsSection from "@/components/landing/ImprovementsSection";
 import ComoFuncionaSection from "@/components/landing/ComoFuncionaSection";
 import ServicesSection from "@/components/landing/ServicesSection";
 import TestimonialsSection from "@/components/landing/Testimonials";
@@ -95,9 +92,6 @@ export default function InstitutionalLandingClient() {
 
         <ServicesSection />
         <ComoFuncionaSection />
-        {/* <AudienceSection /> */}
-        {/* <DorSection /> */}
-        {/* <ImprovementsSection /> */}
         <BeforeAfterComparison />
         <TestimonialsSection audienceMode="worker-first" />
         <CtaBreakSection

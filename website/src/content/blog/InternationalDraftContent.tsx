@@ -1,6 +1,6 @@
 import { BlogChecklist, BlogExampleBox, BlogInlineLink } from "./BlogContentBlocks";
 
-export interface EnDraftSection {
+interface EnDraftSection {
   heading: string;
   paragraphs: readonly string[];
   checklist?: readonly string[];
@@ -44,7 +44,7 @@ export function EnDraftContent({ answer, sections, relatedHref, relatedLabel }: 
   );
 }
 
-export interface EsDraftSection {
+interface EsDraftSection {
   heading: string;
   paragraphs: readonly string[];
   checklist?: readonly string[];

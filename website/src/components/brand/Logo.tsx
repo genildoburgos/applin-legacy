@@ -65,20 +65,6 @@ const LogoBadge = () => {
   );
 };
 
-export function LogoIcon({ className, style, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 40 40"
-      xmlns="http://www.w3.org/2000/svg"
-      className={cn('size-10', className)}
-      style={style}
-      {...props}
-    >
-      <LogoBadge />
-    </svg>
-  );
-}
-
 export function Logo({ className, ...props }: LogoProps) {
   return (
     <svg

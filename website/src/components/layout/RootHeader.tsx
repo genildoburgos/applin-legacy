@@ -62,8 +62,6 @@ function ServicesHeaderCTA({ className, onClick }: { className?: string; onClick
 }
 
 interface RootHeaderProps {
-  /** Kept for backward compat — does not affect the new fixed nav. */
-  activeSections?: string[];
   /** Selects the navigation/features that belong to the page context. */
   variant?: "landing" | "blog";
 }
@@ -194,8 +192,6 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
           </div>
         </div>
 
-        {/* ─── Bottom Nav (Desktop — secondary underline style like InfoMoney) ─── */}
-        {/* Keeping it minimal: single bar with main nav above is enough for Applin. */}
       </header>
 
       {/* ─── Mobile Drawer Overlay ─── */}

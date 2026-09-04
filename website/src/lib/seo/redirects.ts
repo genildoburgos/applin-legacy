@@ -5,7 +5,7 @@ export interface SeoRedirect {
   basePath?: false;
 }
 
-export const STATIC_SEO_REDIRECTS: readonly SeoRedirect[] = [
+const STATIC_SEO_REDIRECTS: readonly SeoRedirect[] = [
   { source: "/precos", destination: "/", statusCode: 301, basePath: false },
   { source: "/curriculo-com-ia", destination: "/blog/curriculo-com-ia", statusCode: 301 },
   { source: "/modelos", destination: "/blog/curriculo-simples-pronto", statusCode: 301 },
