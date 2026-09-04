@@ -9,6 +9,8 @@ import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
 import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 import dynamic from "next/dynamic";
+import { getWhatsAppUrl } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 
 const SearchOverlay = dynamic(() => import("@/components/editorial/SearchOverlay"), { ssr: false });
 
@@ -29,15 +31,32 @@ interface NavLink {
 }
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
-  const { t } = useSafeTranslation();
+  return (
+    <a
+      href={getWhatsAppUrl("header", "Ola! Gostaria de falar com a Applin pelo WhatsApp.")}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Falar com a Applin no WhatsApp"
+      onClick={() => {
+        trackEvent("whatsapp_cta_clicked", { source: "header" });
+        onClick?.();
+      }}
+      className={`inline-flex items-center justify-center rounded-md font-bold transition-all hover:brightness-110 active:scale-[0.97] ${className ?? ""}`}
+      style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
+    >
+      Falar no WhatsApp
+    </a>
+  );
+}
+
+function ServicesHeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
   return (
     <Link
       href="/servicos"
       onClick={onClick}
-      className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-bold transition-all hover:brightness-110 active:scale-[0.97] ${className ?? ""}`}
-      style={{ backgroundColor: COLORS.ctaBg, color: COLORS.ctaText }}
+      className={`inline-flex items-center justify-center rounded-md border border-white/35 px-3 py-1.5 text-center text-xs font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${className ?? ""}`}
     >
-      {t("header.cta")}
+      Ver serviços
     </Link>
   );
 }
@@ -75,7 +94,7 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
       ]
     : [
         { href: sectionHref("como-funciona"), label: t("header.howItWorks") },
-        { href: sectionHref("servicos"), label: t("header.pricing") },
+        { href: "/servicos", label: "Ver serviços" },
       ];
 
   /* Drawer sections for mobile (InfoMoney-style sidebar) */
@@ -86,7 +105,7 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
         ? navLinks
         : [
             { href: sectionHref("como-funciona"), label: "Como funciona" },
-            { href: sectionHref("servicos"), label: "Preços" },
+            { href: "/servicos", label: "Ver serviços" },
           ],
     },
     {
@@ -167,7 +186,10 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
           {/* Right: CTA */}
           <div className="flex items-center gap-3">
             {!hideCTA && (
-              <HeaderCTA className="max-w-[9.75rem] px-3 py-2 text-center text-xs leading-tight sm:max-w-none sm:px-4 sm:py-2 sm:text-sm" />
+              <>
+                <ServicesHeaderCTA />
+                <HeaderCTA className="px-3 py-1.5 text-center text-xs sm:px-4 sm:py-1.5 sm:text-[13px]" />
+              </>
             )}
           </div>
         </div>
@@ -247,7 +269,8 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
         {/* Drawer CTA */}
         {!hideCTA && (
           <div className="px-4 pb-6 pt-2 border-t border-white/10">
-            <HeaderCTA className="w-full justify-center py-3" onClick={closeDrawer} />
+            <ServicesHeaderCTA className="mb-2 w-full py-3 text-[14px]" onClick={closeDrawer} />
+            <HeaderCTA className="w-full justify-center px-4 py-3 text-[14px]" onClick={closeDrawer} />
           </div>
         )}
       </aside>

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Star } from "lucide-react";
+import { MessageCircle, Star } from "lucide-react";
 import { testimonials, featuredTestimonial, type TestimonialItem } from "./config";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
+import { getWhatsAppUrl } from "@/lib/constants";
 
 function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
   const [imageLoadFailed, setImageLoadFailed] = useState(false);
@@ -51,6 +52,10 @@ function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem
           {testimonial.result && (
             <p className="mt-2 text-xs font-semibold text-foreground">{testimonial.result}</p>
           )}
+        </div>
+        <div className="mt-12 text-center">
+          <p className="text-sm text-muted-foreground">Quer saber como podemos ajudar no seu caso?</p>
+          <a href={getWhatsAppUrl("hero", "Ola! Gostaria de conversar sobre como a Applin pode me ajudar.")} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-md bg-[#168c4a] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#11743d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#168c4a] focus-visible:ring-offset-2"><MessageCircle className="size-4" aria-hidden="true" />Converse com a Applin no WhatsApp</a>
         </div>
       </div>
 
@@ -225,6 +230,8 @@ export default function TestimonialsSection({ variant, audienceMode = "default" 
 
 export function FounderStorySection() {
   return (
+    // Seção institucional de confiança: conecta a história da Applin a um
+    // depoimento em destaque e oferece um caminho direto para tirar dúvidas.
     <section className="bg-muted/40 py-16 md:py-20" aria-labelledby="nossa-historia-title">
       <div className="mx-auto max-w-6xl px-4 sm:px-8 lg:px-12">
         <div className="mx-auto mb-8 max-w-2xl text-center">
@@ -232,6 +239,7 @@ export function FounderStorySection() {
             Nossa história
           </h2>
         </div>
+        {/* Reutiliza o card principal para manter consistência com o bloco de depoimentos. */}
         <FeaturedTestimonialCard testimonial={featuredTestimonial} />
       </div>
     </section>

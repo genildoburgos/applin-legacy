@@ -10,11 +10,14 @@ import HeroSection from "@/components/landing/HeroSection";
 // import ImprovementsSection from "@/components/landing/ImprovementsSection";
 import ComoFuncionaSection from "@/components/landing/ComoFuncionaSection";
 import ServicesSection from "@/components/landing/ServicesSection";
-import TestimonialsSection, { FounderStorySection } from "@/components/landing/Testimonials";
+import TestimonialsSection from "@/components/landing/Testimonials";
 import CtaBreakSection from "@/components/landing/CtaBreakSection";
 import TrustSection from "@/components/landing/TrustSection";
 import BlogPreviewSection from "@/components/landing/BlogPreviewSection";
+import FinalCtaSection from "@/components/landing/FinalCtaSection";
 import type { FaqItem } from "@/components/landing/FaqSection";
+import FloatingAction from "@/components/common/FloatingAction";
+import { getWhatsAppUrl } from "@/lib/constants";
 
 const INSTITUTIONAL_FAQ: FaqItem[] = [
   {
@@ -57,6 +60,12 @@ const INSTITUTIONAL_FAQ: FaqItem[] = [
     answer:
       "Sim. Nossa equipe de suporte está disponível pelo WhatsApp para ajudar você a escolher o serviço ideal para o seu momento profissional.",
   },
+  {
+    question: "Posso solicitar um serviço diretamente pelo WhatsApp?",
+    answer: (
+      <>Sim. Você pode conversar com a Applin, tirar dúvidas, enviar suas informações e receber orientação sobre o serviço mais indicado. <a href={getWhatsAppUrl("services", "Ola! Gostaria de solicitar orientacao sobre um servico.")} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#168c4a] underline underline-offset-2">Falar pelo WhatsApp.</a></>
+    ),
+  },
 ];
 
 /** Fase 1: composição institucional com foco em clareza, autoridade e conversão. */
@@ -78,7 +87,7 @@ export default function InstitutionalLandingClient() {
           subtitle="Envie seu currículo ou informações de trabalho e receba uma versão clara, elegante e direcionada para a vaga — sem perder tempo brigando com Word ou Canva."
           ctaLabel="Escolher serviço e criar currículo"
           subCta="Entrega rápida por e-mail e WhatsApp • Pagamento único a partir de R$ 15 • Sem assinatura"
-          secondaryLink={{ label: "Como funciona", href: "#como-funciona" }}
+          secondaryLink={{ label: "Faça uma simulação", href: "/servicos" }}
           showBadge={false}
           backgroundImage="/images/landing/candidates/hero-grupo-profissoes-01.webp"
           centered
@@ -97,13 +106,14 @@ export default function InstitutionalLandingClient() {
           subline="Tenha um currículo profissional organizado para a vaga que você quer. Pagamento único, sem assinatura."
           ctaLabel="Quero meu currículo profissional"
         />
-        <FounderStorySection />
         <TrustSection />
         <BlogPreviewSection />
         <FaqSection questions={INSTITUTIONAL_FAQ} />
+        <FinalCtaSection />
       </main>
 
       <Footer />
+      <FloatingAction />
     </div>
   );
 }
