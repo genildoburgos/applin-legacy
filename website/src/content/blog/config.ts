@@ -24,15 +24,8 @@ export type BlogCluster =
   | "experiencia-informal-autonomo"
   | "retorno-mercado";
 export type BlogCommercialTarget =
-  | "/canvas"
-  | "/curriculo-com-ia"
-  | "/curriculo-ats-gupy"
-  | "/curriculo-programador-junior"
-  | "/curriculo-para-estagio"
-  | "/curriculo-primeiro-emprego"
-  | "/curriculo-transicao-de-carreira"
-  | "/curriculo-em-ingles";
-export type BlogTargetMarket = "BR" | "US" | "CA" | "ES" | "LATAM" | "INTL";
-export type BlogEditorialSource = "legacy" | "notion";
+  | "/servicos";
+export type BlogTargetMarket = "BR";
+export type BlogEditorialSource = "internal" | "legacy";
 export type BlogEditorialPriority = "A" | "B" | "C";
 export type BlogContentRole = "pillar" | "satellite";

@@ -28,7 +28,6 @@ export interface BlogArticleSource {
 
 interface BlogArticleEditorialMetadata {
   source: BlogEditorialSource;
-  notionPageId?: string;
   priority: BlogEditorialPriority;
   primaryKeyword: string;
   secondaryKeywords: readonly string[];
@@ -87,7 +86,7 @@ export type BlogArticleTranslation = BlogArticleDraftTranslation | BlogArticlePu
 
 export interface BlogArticleManifest {
   articleId: string;
-  translations: Partial<Record<BlogLocale | "en-US" | "es-ES", BlogArticleTranslation>>;
+  translations: Record<BlogLocale, BlogArticleTranslation>;
 }
 
 

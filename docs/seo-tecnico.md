@@ -29,30 +29,24 @@ Cada pagina organica precisa ter `title`, `description`, canonical proprio, `ope
 | Rota | Papel SEO | Canonical |
 |------|-----------|-----------|
 | `/` | Home transacional e entrada ampla para curriculo com IA | `https://applin.com.br/` |
-| `/curriculo-com-ia` | Guia principal de curriculo com IA e otimizacao ATS | `https://applin.com.br/curriculo-com-ia` |
-| `/curriculo-ats-gupy` | Guia para candidatos em Gupy/Kenoby | `https://applin.com.br/curriculo-ats-gupy` |
-| `/curriculo-programador-junior` | Guia para dev junior | `https://applin.com.br/curriculo-programador-junior` |
-| `/curriculo-para-estagio` | Guia para estagio | `https://applin.com.br/curriculo-para-estagio` |
-| `/curriculo-primeiro-emprego` | Guia para primeiro emprego | `https://applin.com.br/curriculo-primeiro-emprego` |
-| `/curriculo-transicao-de-carreira` | Guia para transicao de carreira | `https://applin.com.br/curriculo-transicao-de-carreira` |
-| `/curriculo-em-ingles` | Guia para curriculo em ingles | `https://applin.com.br/curriculo-em-ingles` |
-| `/lp/template-gratis` | Isca digital organica com conteudo proprio | `https://applin.com.br/lp/template-gratis` |
+| `/blog` | Hub editorial de guias ATS, IA e carreira | `https://applin.com.br/blog` |
+| `/blog/[slug]` | Artigo editorial publicado | URL canônica do artigo |
+| `/servicos` | Catálogo e contratação de serviços | `https://applin.com.br/servicos` |
+| `/ajuda` | Conteúdo institucional de suporte | `https://applin.com.br/ajuda` |
+| `/privacidade` | Política de privacidade | `https://applin.com.br/privacidade` |
+| `/termos` | Termos de uso | `https://applin.com.br/termos` |
+| `/reembolso` | Política de reembolso | `https://applin.com.br/reembolso` |
 
-Nao crie redirect entre `/` e `/curriculo-com-ia`; as duas paginas possuem intencoes, titles, descriptions e canonicals diferentes.
+`/curriculo-com-ia` é uma URL histórica e redireciona permanentemente para `/blog/curriculo-com-ia`. A home e o artigo possuem intenções, titles, descriptions e canonicals diferentes.
 
 ## Sitemap e Robots
 
 [`website/src/app/sitemap.ts`](../website/src/app/sitemap.ts) deve incluir somente paginas publicas, canonicas e indexaveis:
 
 - `/`
-- `/curriculo-com-ia`
-- `/curriculo-ats-gupy`
-- `/curriculo-programador-junior`
-- `/curriculo-para-estagio`
-- `/curriculo-primeiro-emprego`
-- `/curriculo-transicao-de-carreira`
-- `/curriculo-em-ingles`
-- `/lp/template-gratis`
+- `/blog`
+- `/blog/[slug]` para artigos publicados
+- `/servicos`
 - `/ajuda`
 - `/privacidade`
 - `/termos`
@@ -75,7 +69,7 @@ robots: {
 
 Inclui `/admin/*`, feedback, unsubscribe, logins, cadastro, recuperacao/redefinicao de senha, retorno de pagamento, paginas com IDs ou tokens, edicao e paginas de obrigado.
 
-Landing pages de campanha devem permanecer `noindex, follow`:
+Landing pages de campanha e páginas de conversão legadas devem permanecer fora do sitemap e usar `noindex, follow` ou redirect permanente:
 
 - `/lp/google`
 - `/lp/facebook`
@@ -90,9 +84,10 @@ Landing pages de campanha devem permanecer `noindex, follow`:
 - `/lp/ingles`
 - `/lp/primeiro-emprego`
 - `/lp/transicao`
+- `/lp/template-gratis`
 - `/lp/template-gratis-obrigado`
 
-A excecao e `/lp/template-gratis`, que pode continuar indexavel enquanto tiver conteudo unico e canonical proprio.
+As rotas `/lp/template-gratis` e `/lp/template-gratis-obrigado` atualmente redirecionam para o conteúdo editorial canônico.
 
 ## Links Internos
 
@@ -100,8 +95,8 @@ O componente reutilizavel de guias relacionados fica em `website/src/components/
 
 Regras:
 
-- a home aponta para todos os guias organicos de curriculo;
-- `/curriculo-com-ia` aponta para paginas relacionadas;
+- a home aponta para o hub editorial e para a contratação quando apropriado;
+- `/blog` aponta para os artigos publicados e seus clusters;
 - paginas de nicho mostram 3 a 5 paginas relacionadas;
 - uma pagina nunca linka para ela mesma;
 - os links precisam aparecer no HTML inicial;
@@ -118,14 +113,7 @@ Home `/`:
 - `WebSite` apontando para a Organization;
 - `SoftwareApplication` e opcional e deve ser usado apenas quando nao criar conflito com entidades mais especificas.
 
-`/curriculo-com-ia`:
-
-- `SoftwareApplication`;
-- categoria coerente com aplicacao web;
-- `operatingSystem: "Web"`;
-- URL propria;
-- `Offer` com preco vindo de `MICRO_SAAS_PRICE` e descricao usando `MICRO_SAAS_PRICE_LABEL`;
-- moeda `BRL`.
+Páginas de produto e artigos devem emitir somente os dados estruturados correspondentes à página atual. Artigos usam `BlogPosting`, `BreadcrumbList` e `FAQPage` apenas quando o FAQ também estiver visível no HTML. Ofertas pertencem às páginas de contratação e usam preços reais das constantes de billing.
 
 Nao use `aggregateRating`, `reviewCount` ou `ratingValue` sem avaliacoes reais, publicas, verificaveis e visiveis na pagina. Volume de curriculos analisados nao e review.
 

@@ -338,7 +338,7 @@ export default function CurriculoAuxiliarAdministrativoContent() {
           ]}
         />
         <p>
-          Para adaptar seu currículo administrativo a uma vaga real, use o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>: envie seu currículo, cole a descrição da vaga e revise uma versão ajustada antes de baixar.
+          Para adaptar seu currículo administrativo a uma vaga real, use os <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink>: envie seu currículo, cole a descrição da vaga e revise uma versão ajustada antes de baixar.
         </p>
       </section>
     </div>

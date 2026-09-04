@@ -22,9 +22,7 @@ export const articleManifest = defineBlogArticle({
       searchIntent: "informational",
       primaryQuestion: "Como resumir muita experiência no currículo?",
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f-9d56-818f-a32f-f1fbe45ba810",
-        priority: "A",
+        source: "internal",        priority: "A",
         primaryKeyword: "como resumir muita experiência no currículo",
         secondaryKeywords: [
           "currículo com 20 anos de experiência",
@@ -37,8 +35,8 @@ export const articleManifest = defineBlogArticle({
         targetMarket: "BR",
         serpValidatedAt: "2026-07-24",
       },
-      commercialTarget: "/canvas",
-      recommendedOn: ["/canvas"],
+      commercialTarget: "/servicos",
+      recommendedOn: ["/servicos"],
       relatedArticleIds: ["simple-professional-resume", "older-worker-resume", "ats-resume-basics"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",
