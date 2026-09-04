@@ -69,6 +69,7 @@ export async function buildBlogArticleRouteMetadata(locale: BlogLocale, slug: st
 
   if (!post || post.status !== "published") {
     return {
+      metadataBase: new URL("https://applin.com.br"),
       title: hubMetadata[locale].notFoundTitle,
       robots: { index: false, follow: true },
     };

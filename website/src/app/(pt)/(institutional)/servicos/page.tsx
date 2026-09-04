@@ -6,6 +6,7 @@ const title = "Serviços para seu currículo | Applin";
 const description = "Conheça os serviços do Applin para organizar seu currículo e preparar sua candidatura.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://applin.com.br"),
   title,
   description,
   alternates: { canonical: "https://applin.com.br/servicos" },
