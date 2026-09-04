@@ -17,6 +17,8 @@ import { HttpLoggingInterceptor } from './core/monitoring/http-logging.intercept
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { ServicesModule } from './core/services/services.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
+import { RedisService } from './infrastructure/redis/redis.service';
+import { RedisThrottlerStorage } from './infrastructure/redis/redis-throttler.storage';
 
 @Module({
   imports: [
@@ -25,12 +27,14 @@ import { RedisModule } from './infrastructure/redis/redis.module';
     }),
     RedisModule,
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot([
-      {
-        ttl: 60000,
-        limit: 120,
-      },
-    ]),
+    ThrottlerModule.forRootAsync({
+      imports: [RedisModule],
+      inject: [RedisService, RedisThrottlerStorage],
+      useFactory: (redis: RedisService, storage: RedisThrottlerStorage) => ({
+        throttlers: [{ ttl: 60000, limit: 120 }],
+        storage,
+      }),
+    }),
     AiModule,
     DynamoDBModule,
     ServicesModule,

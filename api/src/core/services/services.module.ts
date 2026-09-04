@@ -20,9 +20,11 @@ import { KitsPublicController } from './services-public.controller';
 import { ExtractionAgentService } from './agents/extraction-agent.service';
 import { OptimizationAgentService } from './agents/optimization-agent.service';
 import { KitDeliveryArtifactService } from './service-delivery-artifact.service';
+import { QueueModule } from '../../infrastructure/queue/queue.module';
+import { ServiceDeliveryProcessor } from './service-delivery.processor';
 
 @Module({
-  imports: [DynamoDBModule, AwsModule, AiModule, MailModule, forwardRef(() => RendererModule)],
+  imports: [DynamoDBModule, AwsModule, AiModule, MailModule, QueueModule, forwardRef(() => RendererModule)],
   // Material delivery is email-only. The former authenticated /kits
   // controller is intentionally not registered as an HTTP endpoint.
   controllers: [KitsPublicController],
@@ -42,6 +44,7 @@ import { KitDeliveryArtifactService } from './service-delivery-artifact.service'
     ExtractionAgentService,
     OptimizationAgentService,
     KitDeliveryArtifactService,
+    ServiceDeliveryProcessor,
   ],
   exports: [
     KitRepository,

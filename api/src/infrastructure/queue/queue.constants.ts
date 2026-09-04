@@ -1,0 +1,2 @@
+export const SERVICE_DELIVERY_QUEUE = 'service-delivery';
+export const SERVICE_DELIVERY_QUEUE_INSTANCE = Symbol('SERVICE_DELIVERY_QUEUE_INSTANCE');

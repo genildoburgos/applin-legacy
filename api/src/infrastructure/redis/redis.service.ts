@@ -106,6 +106,76 @@ export class RedisService implements OnModuleInit, OnApplicationShutdown {
     }
   }
 
+  /** Atomically increments a counter and gives the first hit the TTL. */
+  async increment(key: string, ttlSeconds: number): Promise<number | null> {
+    if (!this.isAvailable()) return null;
+
+    try {
+      const count = await this.client.incr(this.buildKey(key));
+      if (count === 1) {
+        await this.client.expire(this.buildKey(key), ttlSeconds);
+      }
+      return count;
+    } catch (error) {
+      this.logger.warn(`Falha ao incrementar contador Redis: ${this.errorMessage(error)}`);
+      return null;
+    }
+  }
+
+  async getNumber(key: string): Promise<number | null> {
+    if (!this.isAvailable()) return null;
+
+    try {
+      const value = await this.client.get(this.buildKey(key));
+      return value === null ? null : Number(value);
+    } catch (error) {
+      this.logger.warn(`Falha ao ler contador Redis: ${this.errorMessage(error)}`);
+      return null;
+    }
+  }
+
+  async getTtl(key: string): Promise<number | null> {
+    if (!this.isAvailable()) return null;
+
+    try {
+      const ttl = await this.client.ttl(this.buildKey(key));
+      return ttl < 0 ? null : ttl;
+    } catch (error) {
+      this.logger.warn(`Falha ao ler TTL Redis: ${this.errorMessage(error)}`);
+      return null;
+    }
+  }
+
+  async setIfAbsent(key: string, value: string, ttlSeconds: number): Promise<boolean | null> {
+    if (!this.isAvailable()) return null;
+
+    try {
+      const result = await this.client.set(this.buildKey(key), value, {
+        NX: true,
+        EX: ttlSeconds,
+      });
+      return result === 'OK';
+    } catch (error) {
+      this.logger.warn(`Falha ao criar chave Redis: ${this.errorMessage(error)}`);
+      return null;
+    }
+  }
+
+  async releaseIfOwner(key: string, value: string): Promise<boolean | null> {
+    if (!this.isAvailable()) return null;
+
+    try {
+      const released = await this.client.eval(
+        'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end',
+        { keys: [this.buildKey(key)], arguments: [value] },
+      );
+      return released === 1;
+    } catch (error) {
+      this.logger.warn(`Falha ao liberar lock Redis: ${this.errorMessage(error)}`);
+      return null;
+    }
+  }
+
   async ping(): Promise<number> {
     if (!this.isAvailable()) {
       throw new Error('Redis indisponível');

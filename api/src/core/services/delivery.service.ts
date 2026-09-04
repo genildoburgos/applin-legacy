@@ -11,6 +11,7 @@ import type { KitRecord } from './interfaces/service.interfaces';
 import { MonitoringService } from '../monitoring/monitoring.service';
 import { KitCandidateService } from './service-candidate.service';
 import { resolveServiceProductSnapshot } from '../billing/catalog/product.catalog';
+import { ServiceDeliveryQueueService } from '../../infrastructure/queue/service-delivery-queue.service';
 
 export interface ServiceDeliveryOrder { orderId: string; userId: string; email: string; resumeId: string; serviceId: PlanId; targetLanguage?: 'pt' | 'en' | 'es'; jobDescription?: string; }
 
@@ -27,6 +28,7 @@ export class DeliveryService {
     private readonly mail: MailService,
     private readonly s3: S3Service,
     private readonly candidateService: KitCandidateService,
+    private readonly deliveryQueue: ServiceDeliveryQueueService,
     @Optional() private readonly monitoring?: MonitoringService,
   ) {}
 
@@ -39,7 +41,7 @@ export class DeliveryService {
     const kit = await this.kits.createKit({ resumeId: order.resumeId, userId: order.userId, serviceId: order.serviceId, orderId: order.orderId, targetLanguage: order.targetLanguage, jobDescription: order.jobDescription });
     this.logServiceEvent('SERVICE_DELIVERY_DISPATCHED', order, kit.kitId, { userId: order.userId });
     await this.updateTransaction(order.orderId, 'PROCESSING', kit.kitId, order.serviceId);
-    await this.processKitDelivery(order, kit);
+    await this.processQueuedDelivery(order, kit.kitId);
     return this.kits.requireKit(kit.kitId);
   }
 
@@ -49,14 +51,12 @@ export class DeliveryService {
     const kit = await this.kits.createKit({ resumeId: order.resumeId, userId: order.userId, serviceId: order.serviceId, orderId: order.orderId, targetLanguage: order.targetLanguage, jobDescription: order.jobDescription });
     this.logServiceEvent('SERVICE_DELIVERY_ENQUEUED', order, kit.kitId);
     await this.updateTransaction(order.orderId, 'PROCESSING', kit.kitId, order.serviceId);
-    setImmediate(() => this.processKitDelivery(order, kit).catch((error: unknown) => {
-      this.logServiceEvent('SERVICE_DELIVERY_ASYNC_FAILED', order, kit.kitId, { error: error instanceof Error ? error.message : String(error) }, true);
-      void this.updateTransaction(order.orderId, 'DELIVERY_FAILED', kit.kitId, order.serviceId);
-    }));
+    await this.deliveryQueue.add(order, kit.kitId);
     return kit;
   }
 
-  private async processKitDelivery(order: ServiceDeliveryOrder, kit: KitRecord): Promise<void> {
+  async processQueuedDelivery(order: ServiceDeliveryOrder, kitId: string): Promise<void> {
+    const kit = await this.kits.requireKit(kitId);
     await this.engine.generateKit(kit.kitId);
     const completed = await this.kits.requireKit(kit.kitId);
 
