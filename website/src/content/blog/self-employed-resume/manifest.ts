@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-colocar-trabalho-autonomo-no-curriculo",
       status: "published",
-      title: "Como colocar trabalho autônomo no currículo: exemplos práticos",
+      title: "Trabalho autônomo no currículo: exemplos práticos",
       media: {
         coverHorizontal:
           "/images/blog/articles/self-employed-resume/cover-horizontal.webp",
@@ -19,7 +19,7 @@ export const articleManifest = defineBlogArticle({
           "Como colocar trabalho autônomo no currículo: exemplos práticos",
       },
       description:
-        "Aprenda como colocar trabalho autônomo no currículo com exemplos práticos de descrição, período, ferramentas e modelos prontos para copiar.",
+        "Aprenda a colocar trabalho autônomo no currículo com exemplos de descrição, período, ferramentas e resultados.",
       excerpt:
         "Um guia para transformar atuação por conta própria em experiência profissional clara, sem fingir vínculo CLT ou inventar dados.",
       category: "Experiência profissional",
@@ -55,8 +55,8 @@ export const articleManifest = defineBlogArticle({
         "return-to-work-resume",
       ],
       publishedAt: "2026-07-24",
-      updatedAt: "2026-08-04",
-      reviewedAt: "2026-08-04",
+      updatedAt: "2026-09-04",
+      reviewedAt: "2026-09-04",
       readingTime: "12 min",
       authorName: "Genildo Burgos",
       heroAnswer:

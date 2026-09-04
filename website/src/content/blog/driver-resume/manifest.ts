@@ -7,14 +7,14 @@ export const articleManifest = defineBlogArticle({
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-motorista",
       status: "published",
-      title: "Currículo para motorista: CNH, EAR, cursos e rotas",
+      title: "Currículo para motorista: CNH, EAR e exemplos",
       media: {
         coverHorizontal: "/images/blog/articles/driver-resume/cover-horizontal.webp",
         coverSquare: "/images/blog/articles/driver-resume/cover-square.webp",
-        coverAlt: "Currículo para motorista: CNH, EAR, cursos e rotas",
+        coverAlt: "Currículo para motorista: CNH, EAR e exemplos",
       },
       description:
-        "Aprenda como fazer currículo para motorista com CNH, EAR, veículos, rotas, entregas, segurança, atendimento e exemplos por perfil.",
+        "Veja como fazer currículo para motorista com CNH, EAR, veículos, rotas, entregas e exemplos por perfil.",
       excerpt:
         "Um guia prático para motoristas urbanos, rodoviários e de entregas apresentarem experiência real sem inventar cursos ou requisitos.",
       category: "Profissões e ofícios",
@@ -42,7 +42,8 @@ export const articleManifest = defineBlogArticle({
       persona: "motorista",
       relatedArticleIds: ["simple-professional-resume", "ats-resume-basics", "ai-resume-writing"],
       publishedAt: "2026-07-24",
-      updatedAt: "2026-07-24",
+      updatedAt: "2026-09-04",
+      reviewedAt: "2026-09-04",
       readingTime: "10 min",
       authorName: "Genildo Burgos",
       heroAnswer:

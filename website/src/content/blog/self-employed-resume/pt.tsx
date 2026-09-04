@@ -315,7 +315,7 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
           ]}
         />
         <p>
-          Se quiser revisar a experiência contra uma vaga real, use o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>: cole a descrição da vaga, envie seu currículo e compare uma versão adaptada antes de decidir baixar.
+          Se quiser revisar a experiência contra uma vaga real, use o <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink>: cole a descrição da vaga, envie seu currículo e compare uma versão adaptada antes de decidir baixar.
         </p>
       </section>
     </div>

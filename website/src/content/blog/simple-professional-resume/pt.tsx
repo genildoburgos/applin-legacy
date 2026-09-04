@@ -359,7 +359,7 @@ export default function ComoFazerCurriculoSimplesEProfissionalContent() {
           ]}
         />
         <p>
-          Se quiser testar o currículo contra uma vaga real antes de enviar, use o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>: cole a descrição da vaga, envie seu currículo e veja uma versão otimizada com score ATS.
+          Se quiser testar o currículo contra uma vaga real antes de enviar, use o <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink>: cole a descrição da vaga, envie seu currículo e veja uma versão otimizada com score ATS.
         </p>
       </section>
     </div>

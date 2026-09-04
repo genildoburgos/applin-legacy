@@ -196,7 +196,7 @@ export default function ComoUsarIaParaFazerCurriculoContent() {
           </p>
         </BlogExampleBox>
         <p>
-          Esses prompts funcionam como guardrails para a IA não extrapolar o contexto. Se quiser testar a adaptação com um fluxo completo, use o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>, que aplica esse método de comparação automaticamente.
+          Esses prompts funcionam como guardrails para a IA não extrapolar o contexto. Se quiser testar a adaptação com um fluxo completo, use o <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink>, que aplica esse método de comparação automaticamente.
         </p>
       </section>
     </div>

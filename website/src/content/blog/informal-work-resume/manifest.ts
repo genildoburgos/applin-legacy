@@ -7,14 +7,14 @@ export const articleManifest = defineBlogArticle({
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-colocar-trabalho-informal-no-curriculo",
       status: "published",
-      title: "Como colocar trabalho informal no currículo sem mentir",
+      title: "Trabalho informal no currículo: bicos e exemplos",
       media: {
         coverHorizontal: "/images/blog/articles/informal-work-resume/cover-horizontal.webp",
         coverSquare: "/images/blog/articles/informal-work-resume/cover-square.webp",
-        coverAlt: "Como colocar trabalho informal no currículo sem mentir",
+        coverAlt: "Trabalho informal no currículo: bicos e exemplos",
       },
       description:
-        "Veja como colocar trabalho informal no currículo, bicos e experiência sem carteira assinada com período, frequência, responsabilidades e referências.",
+        "Aprenda a colocar bicos e trabalho informal no currículo com exemplos claros, honestos e sem carteira assinada.",
       excerpt:
         "Um guia para apresentar experiências reais sem registro no currículo com clareza, contexto e cuidado para não simular emprego formal.",
       category: "Experiência profissional",
@@ -47,7 +47,8 @@ export const articleManifest = defineBlogArticle({
         "return-to-work-resume",
       ],
       publishedAt: "2026-07-24",
-      updatedAt: "2026-08-04",
+      updatedAt: "2026-09-04",
+      reviewedAt: "2026-09-04",
       readingTime: "7 min",
       authorName: "Genildo Burgos",
       heroAnswer:
