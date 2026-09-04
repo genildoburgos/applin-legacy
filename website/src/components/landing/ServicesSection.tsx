@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Slider, { type Settings } from "react-slick";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle, Star } from "lucide-react";
 import { SERVICES } from "./services-catalog";
+import { getWhatsAppUrl } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 
 function SliderArrow({ direction, onClick }: { direction: "prev" | "next"; onClick?: () => void }) {
   const Icon = direction === "prev" ? ArrowLeft : ArrowRight;
@@ -34,12 +36,16 @@ const sliderSettings: Settings = {
   appendDots: (dots) => <ul className="services-slider-dots">{dots}</ul>,
   customPaging: () => <span aria-hidden="true" />,
   responsive: [
-    { breakpoint: 1024, settings: { slidesToShow: 2 } },
-    { breakpoint: 640, settings: { slidesToShow: 1 } },
+    { breakpoint: 1024, settings: { slidesToShow: 2, slidesToScroll: 1 } },
+    { breakpoint: 768, settings: { slidesToShow: 1, slidesToScroll: 1 } },
+    { breakpoint: 640, settings: { slidesToShow: 1, slidesToScroll: 1 } },
+    { breakpoint: 480, settings: { slidesToShow: 1, slidesToScroll: 1 } },
   ],
 };
 
 export default function ServicesSection() {
+  const [mounted] = useState(true);
+
   return (
     <section id="servicos" className="bg-muted/40 py-16 md:py-24">
       <div className="container mx-auto max-w-screen-2xl px-4 sm:px-8 lg:px-12">
@@ -51,10 +57,10 @@ export default function ServicesSection() {
           </div>
 
           <div className="relative min-w-0 pb-16 md:pb-0">
-            <Slider {...sliderSettings}>
+            <Slider key={mounted ? "client" : "server"} {...sliderSettings}>
               {SERVICES.map((service, index) => (
                 <div key={service.id} className="px-1.5 py-1 md:px-2">
-                  <Link
+                  <a
                     href="/servicos"
                     aria-label={`Conheça o serviço ${service.title}`}
                     className="block h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -87,10 +93,14 @@ export default function ServicesSection() {
                       <span className="flex size-8 shrink-0 items-center justify-center text-foreground" aria-hidden="true"><ArrowRight className="size-5" /></span>
                     </div>
                   </article>
-                  </Link>
+                  </a>
                 </div>
               ))}
             </Slider>
+            <div className="mt-8 flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-center sm:gap-4">
+              <p className="text-sm text-muted-foreground">Não sabe qual serviço combina com você?</p>
+              <a href={getWhatsAppUrl("services", "Ola! Nao sei qual servico combina comigo e gostaria de receber uma orientacao.")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_cta_clicked", { source: "services" })} className="inline-flex items-center gap-2 rounded-md bg-[#168c4a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#11743d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#168c4a] focus-visible:ring-offset-2"><MessageCircle className="size-4" aria-hidden="true" />Receba uma orientação pelo WhatsApp</a>
+            </div>
           </div>
         </div>
       </div>

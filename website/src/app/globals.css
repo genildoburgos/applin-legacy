@@ -470,7 +470,7 @@
 
 /* ─── Editorial portal tokens are scoped to coexist with the existing themes. ─── */
 .editorial {
-  --editorial-bg: #E5E7EB;
+  --editorial-bg: #FFFFFF;
   --editorial-surface: #FFFFFF;
   --editorial-header: #F2B705;
   --editorial-text-on-header: #112640;

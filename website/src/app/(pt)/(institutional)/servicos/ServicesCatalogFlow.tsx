@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { BriefcaseBusiness, FileText, Mail, MessagesSquare, ScrollText, Sparkles } from "lucide-react";
+import { BriefcaseBusiness, FileText, Mail, MessageCircle, MessagesSquare, ScrollText, Sparkles } from "lucide-react";
 import { SERVICES, getServicePrice, getServicePriceInCents, type ServiceCard } from "@/components/landing/services-catalog";
 import { formatCurrency } from "@/lib/billing";
-import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
+import { getWhatsAppUrl } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 import { createPublicCheckout, createPublicResume } from "@/lib/public-api";
 
 const SERVICE_ICONS = [Sparkles, FileText, BriefcaseBusiness, Mail, ScrollText, MessagesSquare];
@@ -13,7 +14,7 @@ function getContactUrl(serviceTitle: string, details?: string) {
   const message = details
     ? `Olá! Quero comprar o serviço "${serviceTitle}". ${details}`
     : `Olá! Gostaria de saber mais sobre o serviço: ${serviceTitle}.`;
-  return `${SUPPORT_WHATSAPP_URL}?text=${encodeURIComponent(message)}`;
+  return getWhatsAppUrl("services", message);
 }
 
 export default function ServicesCatalogFlow() {
@@ -106,6 +107,7 @@ export default function ServicesCatalogFlow() {
       <header className="mb-6 sm:mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-slate-800 sm:text-4xl">Serviços</h1>
         <p className="mt-2 max-w-2xl text-base leading-7 text-slate-600">Escolha o serviço que mais combina com o que você precisa para melhorar sua candidatura.</p>
+        <a href={getWhatsAppUrl("services", "Ola! Estou na pagina de servicos e gostaria de receber ajuda para escolher a melhor opcao.")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_cta_clicked", { source: "services" })} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#168c4a] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#11743d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#168c4a] focus-visible:ring-offset-2"><MessageCircle className="size-4" aria-hidden="true" />Falar com um especialista no WhatsApp</a>
       </header>
 
       <section aria-labelledby="services-list-title">
@@ -136,7 +138,7 @@ export default function ServicesCatalogFlow() {
 
       <p className="mt-7 text-center text-base text-slate-700">
         Não encontrou a opção que gostaria?{" "}
-        <a href={getContactUrl("outro serviço")} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">Fale com a gente aqui.</a>
+        <a href={getContactUrl("outro serviço")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_cta_clicked", { source: "services" })} className="font-medium text-[#168c4a] underline underline-offset-2 hover:text-[#11743d]">Fale com a gente aqui.</a>
       </p>
 
       {selectedService && (

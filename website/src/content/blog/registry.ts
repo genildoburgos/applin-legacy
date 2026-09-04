@@ -1,10 +1,10 @@
 import type { ComponentType } from "react";
 import { BLOG_ARTICLES } from "./registry.generated";
-import type { BlogArticleLocale, BlogArticleManifest, BlogArticleTranslation, BlogContentKey } from "./types";
+import type { BlogArticleLocale, BlogArticleManifest, BlogArticleTranslation } from "./types";
 
 export { BLOG_ARTICLES } from "./registry.generated";
 
-export type BlogRegistryArticleId = (typeof BLOG_ARTICLES)[number]["articleId"];
+type BlogRegistryArticleId = (typeof BLOG_ARTICLES)[number]["articleId"];
 
 export type BlogRegistryPost = Omit<BlogArticleTranslation, "contentLoader" | "editorial"> & {
   articleId: BlogRegistryArticleId;
@@ -54,12 +54,6 @@ function getArticleTranslations(article: BlogArticleManifest): BlogRegistryPost[
 }
 
 export const blogPostsFromRegistry = BLOG_ARTICLES.flatMap((article) => getArticleTranslations(article));
-
-export const blogContentKeys = BLOG_ARTICLES.flatMap((article) =>
-  Object.entries(article.translations).flatMap(([locale, translation]) =>
-    translation?.contentLoader ? ([`${article.articleId}:${locale}`] as BlogContentKey[]) : [],
-  ),
-);
 
 export async function getBlogContentByArticleId(articleId: string, locale: BlogArticleLocale): Promise<ComponentType | undefined> {
   const article = BLOG_ARTICLES.find((candidate) => candidate.articleId === articleId);

@@ -16,7 +16,7 @@ export const articleManifest = defineBlogArticle({
       primaryQuestion: "Como escrever frases fortes para a experiência profissional no currículo?",
       commercialTarget: "/canvas",
       recommendedOn: ["/canvas"],
-      relatedArticleIds: ["simple-professional-resume", "describe-actual-job-duties", "resume-results-without-numbers"],
+      relatedArticleIds: ["simple-professional-resume", "describe-actual-job-duties"],
       updatedAt: "2026-08-11",
       readingTime: "8 min",
       authorName: "Genildo Burgos",

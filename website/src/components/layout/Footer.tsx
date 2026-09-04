@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
-import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
+import { getWhatsAppUrl } from "@/lib/constants";
 import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
 import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
 
@@ -90,7 +90,7 @@ export default function Footer({ hideEditorialLinks = false }: FooterProps) {
       title: "Suporte",
       links: [
         { label: "Central de Ajuda", href: helpHref },
-        { label: "Fale Conosco", href: SUPPORT_WHATSAPP_URL, external: true },
+        { label: "Falar pelo WhatsApp", href: getWhatsAppUrl("footer"), external: true },
       ],
     },
     {

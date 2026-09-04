@@ -14,7 +14,7 @@ const fallbackText = {
   },
 } as const satisfies Record<BlogLocale, { title: string; subtitle: string }>;
 
-export function getBlogArticleOpenGraphFallback(locale: BlogLocale): { title: string; subtitle: string } {
+function getBlogArticleOpenGraphFallback(locale: BlogLocale): { title: string; subtitle: string } {
   return fallbackText[locale];
 }
 

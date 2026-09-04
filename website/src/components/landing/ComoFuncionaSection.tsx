@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ChevronRight, ArrowRight } from "lucide-react";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
+import { getWhatsAppUrl } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 
 const defaultSteps = [
   { number: "01", title: "Mostre sua experiência", description: "Envie o currículo que você já tem hoje, mesmo que esteja desatualizado, incompleto, ou seja o seu primeiro currículo." },
@@ -103,12 +105,18 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.4, delay: 0.25, ease: "easeOut" }}
         >
-          <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
             <Link href="/servicos">
               {t('comoFunciona.cta', { defaultValue: 'Escolher serviço e começar' })}
               <ArrowRight className="ml-2 size-4" />
             </Link>
-          </Button>
+            </Button>
+            <div>
+              <p className="text-sm text-muted-foreground">Prefere fazer tudo pelo WhatsApp?</p>
+              <a href={getWhatsAppUrl("hero", "Ola! Prefiro fazer tudo pelo WhatsApp. Vou enviar meu curriculo e contar o que preciso.")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_cta_clicked", { source: "hero" })} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[#168c4a] underline underline-offset-4 hover:text-[#11743d]">Começar pelo WhatsApp <ArrowRight className="size-4" /></a>
+            </div>
+          </div>
         </motion.div>
       </div>
     </section>

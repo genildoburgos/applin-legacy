@@ -5,6 +5,7 @@ import { MinusCircle, PlusCircle } from "lucide-react";
 import { faqVariantExtras } from "./config";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { DEFAULT_FAQ_QUESTION_IDS } from "./faq-config";
+import type { ReactNode } from "react";
 
 interface FaqSectionProps {
   variant?: string;
@@ -13,7 +14,7 @@ interface FaqSectionProps {
 
 export interface FaqItem {
   question: string;
-  answer: string;
+  answer: ReactNode;
 }
 
 export default function FaqSection({ variant, questions }: FaqSectionProps) {
@@ -60,7 +61,7 @@ export default function FaqSection({ variant, questions }: FaqSectionProps) {
 interface QuestionProps {
   value: string;
   question: string;
-  answer: string;
+  answer: ReactNode;
 }
 
 function Question({ value, question, answer }: QuestionProps) {

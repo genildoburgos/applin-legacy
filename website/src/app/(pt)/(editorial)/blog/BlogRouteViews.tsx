@@ -1,19 +1,15 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BlogArticleLayout from "@/components/blog/BlogArticleLayout";
-import BlogHubView from "@/components/blog/BlogHubView";
-import StructuredData, { buildBlogIndexStructuredData, buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
+import StructuredData, { buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
 import { getBlogContentByArticleId } from "@/content/blog";
 import type { BlogLocale, BlogPostSlug } from "@/lib/seo/blog";
 import {
   buildBlogArticleMetadata,
-  getBlogHubLastModified,
   getBlogHubPath,
   getBlogOpenGraphLocale,
   getBlogPostBySlug,
   getBlogStaticParams,
-  getPublishedBlogPosts,
 } from "@/lib/seo/blog";
 
 const ogImage = {
@@ -38,7 +34,6 @@ const hubMetadata = {
 export function getBlogArticleStaticParams(locale: BlogLocale) {
   return getBlogStaticParams(locale);
 }
-
 export function buildBlogHubMetadata(locale: BlogLocale): Metadata {
   const content = hubMetadata[locale];
   const path = getBlogHubPath(locale);
@@ -67,31 +62,6 @@ export function buildBlogHubMetadata(locale: BlogLocale): Metadata {
       images: [ogImage],
     },
   };
-}
-
-export function BlogIndexRoute({ locale }: { locale: BlogLocale }) {
-  const posts = getPublishedBlogPosts(locale);
-  const content = hubMetadata[locale];
-
-  return (
-    <>
-      <StructuredData data={buildBlogIndexStructuredData(posts, locale)} />
-      <div className="mx-auto w-full max-w-6xl px-6 py-12 md:py-20">
-        <header className="mb-10 max-w-3xl space-y-4">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            {content.h1}
-          </h1>
-          <p className="text-base text-muted-foreground md:text-lg leading-relaxed">
-            {content.intro}
-          </p>
-        </header>
-
-        <Suspense fallback={<div className="h-60 bg-muted/10 rounded-2xl animate-pulse" />}>
-          <BlogHubView posts={posts} locale={locale} />
-        </Suspense>
-      </div>
-    </>
-  );
 }
 
 export async function buildBlogArticleRouteMetadata(locale: BlogLocale, slug: string): Promise<Metadata> {
@@ -126,8 +96,4 @@ export async function BlogArticleRoute({ locale, slug }: { locale: BlogLocale; s
       <BlogArticleLayout post={{ ...post, slug }} Content={Content} />
     </>
   );
-}
-
-export function getBlogHubSitemapLastModified(locale: BlogLocale) {
-  return getBlogHubLastModified(locale);
 }

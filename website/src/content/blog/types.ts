@@ -1,29 +1,6 @@
 import type { ComponentType } from "react";
-export {
-  BLOG_ARTICLE_STATUSES,
-  BLOG_CLUSTERS,
-  BLOG_COMMERCIAL_TARGETS,
-  BLOG_CONTENT_ROLES,
-  BLOG_EDITORIAL_PRIORITIES,
-  BLOG_EDITORIAL_SOURCES,
-  BLOG_LOCALE_BASE_PATHS,
-  BLOG_LOCALE_CONFIG,
-  BLOG_LOCALES,
-  BLOG_SEARCH_INTENTS,
-  BLOG_TARGET_MARKETS,
-  DEFAULT_BLOG_LOCALE,
-} from "./config";
 export type {
-  BlogCluster as BlogArticleCluster,
-  BlogCommercialDestination,
-  BlogCommercialTarget as BlogArticleCommercialTarget,
-  BlogContentRole,
-  BlogEditorialPriority,
-  BlogEditorialSource,
   BlogLocale as BlogArticleLocale,
-  BlogSearchIntent as BlogArticleSearchIntent,
-  BlogTargetMarket,
-  BlogUiLocale,
 } from "./config";
 
 import type {
@@ -37,7 +14,7 @@ import type {
   BlogTargetMarket,
 } from "./config";
 
-export interface BlogArticleFaqItem {
+interface BlogArticleFaqItem {
   question: string;
   answer: string;
 }
@@ -49,7 +26,7 @@ export interface BlogArticleSource {
   accessedAt?: string;
 }
 
-export interface BlogArticleEditorialMetadata {
+interface BlogArticleEditorialMetadata {
   source: BlogEditorialSource;
   notionPageId?: string;
   priority: BlogEditorialPriority;
@@ -61,7 +38,7 @@ export interface BlogArticleEditorialMetadata {
   serpValidatedAt?: string;
 }
 
-export type BlogArticleContentLoader = () => Promise<ComponentType>;
+type BlogArticleContentLoader = () => Promise<ComponentType>;
 
 export interface BlogArticleMedia {
   coverHorizontal?: string;
@@ -69,7 +46,7 @@ export interface BlogArticleMedia {
   coverAlt?: string;
 }
 
-export interface BlogArticleTranslationBase {
+interface BlogArticleTranslationBase {
   contentLoader?: BlogArticleContentLoader;
   slug: string;
   title: string;
@@ -101,7 +78,7 @@ export interface BlogArticleDraftTranslation extends BlogArticleTranslationBase 
   publishedAt?: never;
 }
 
-export interface BlogArticlePublishedTranslation extends BlogArticleTranslationBase {
+interface BlogArticlePublishedTranslation extends BlogArticleTranslationBase {
   status: "published";
   publishedAt: string;
 }
@@ -110,11 +87,9 @@ export type BlogArticleTranslation = BlogArticleDraftTranslation | BlogArticlePu
 
 export interface BlogArticleManifest {
   articleId: string;
-  /** Historical translations remain in manifests only to build the removal matrix. */
   translations: Partial<Record<BlogLocale | "en-US" | "es-ES", BlogArticleTranslation>>;
 }
 
-export type BlogContentKey = `${string}:${BlogLocale}`;
 
 export function defineBlogArticle<const TArticle extends BlogArticleManifest>(article: TArticle): TArticle {
   return article;
