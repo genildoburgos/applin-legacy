@@ -227,7 +227,7 @@ export default function CurriculoParaProfissionaisAcimaDe50AnosContent() {
           </p>
         </BlogExampleBox>
         <p>
-          Se quiser revisar o currículo contra uma vaga específica, use o <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink> para comparar o texto, ajustar termos e ver uma versão adaptada antes de decidir baixar.
+          Se quiser revisar o currículo contra uma vaga específica, use os <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink> para comparar o texto, ajustar termos e ver uma versão adaptada antes de decidir baixar.
         </p>
       </section>
     </div>

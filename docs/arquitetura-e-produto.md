@@ -1,5 +1,7 @@
 # Documentação do Sistema: Arquitetura e Produto — Applin
 
+> Nota de atualização: o catálogo `/servicos` é a entrada pública comercial atual. As seções que descrevem `/canvas`, paywall e preview permanecem como referência histórica dos fluxos legados e não devem ser usadas para criar novos CTAs, rotas ou integrações.
+
 ## O que é o Applin?
 O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currículos para sistemas de recrutamento automatizados (ATS). A plataforma permite que os candidatos adaptem seus perfis profissionais a vagas de emprego específicas em tempo real, utilizando Inteligência Artificial (Google Gemini) para injetar competências e formatar o currículo sem adulterar ou inventar dados factuais.
 
@@ -158,8 +160,8 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
 
 O frontend foi projetado com uma filosofia de "Zero Fugas" (Zero Leaks), visando a maior taxa de conversão possível.
 
-*   **Arquitetura de Landing Pages Estáticas e Canônicas:** Todas as cópias e seções de marketing são controladas por um dicionário centralizado em `landingPages.ts`. As rotas `/lp/*` são páginas estáticas individuais (uma pasta por variante) que importam o componente `LpPageClient` com a prop `variant` correspondente. As rotas canônicas como `/curriculo-programador-junior` encapsulam as mesmas variantes para SEO orgânico. Para detalhes completos, consulte o arquivo [`marketing-e-distribuicao.md`](marketing-e-distribuicao.md).
-*   **Conversão Controlada em Landing Pages:** `LpPageClient` usa `RootHeader` com navegação focada em âncoras internas e CTAs para `/canvas`. Páginas `/lp/*` de campanha preservam a estratégia anti-fuga ao não receber blocos de links internos SEO e ao ficarem fora do sitemap.
+*   **Arquitetura de páginas públicas:** a home institucional, o hub `/blog` e o catálogo `/servicos` são as entradas públicas atuais. As antigas LPs e rotas editoriais específicas foram consolidadas ou redirecionadas; não devem voltar ao sitemap sem uma decisão editorial e técnica explícita.
+*   **Conversão Controlada em Landing Pages:** as páginas públicas usam CTAs para o catálogo de serviços em `/servicos`. Páginas `/lp/*` de campanha preservam a estratégia anti-fuga ao não receber blocos de links internos SEO e ao ficarem fora do sitemap.
 *   **Estratégia SEO Técnica:** O domínio canônico público é `https://applin.com.br`; `metadataBase`, canonical, Open Graph, Twitter, JSON-LD, sitemap e robots não devem usar `https://app.applin.com.br`. Rotas operacionais e LPs de campanha usam `noindex, follow`; páginas orgânicas têm title, description, canonical e Open Graph próprios. Para detalhes completos, consulte [`seo-tecnico.md`](seo-tecnico.md).
 *   **Destaque do CTA Principal:** O botão "Criar currículo grátis" (ou variantes dinâmicas por LP) utiliza `variant="brand"`. O `<Suspense>` boundary envolve o componente `HeaderCTA` (que usa `useUtmParams`) para não quebrar o build estático do Next.js, permitindo que o Radix UI (Slot via `asChild`) aplique corretamente os estilos do `variant="brand"`.
 *   **Links Dinâmicos (`extra_links`):** O sistema substitui o antigo campo fixo de website por uma lista infinita e dinâmica de links (`extra_links`). Isso permite que os candidatos adicionem múltiplos links arbitrários (Lattes, Portfólios, Behance, Medium, etc) via interface limpa, onde a Engine do PDF itera e empilha automaticamente no layout. Dados legados (`website_url`) sofrem migração *zero-downtime* no backend.

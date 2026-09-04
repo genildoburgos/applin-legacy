@@ -56,7 +56,7 @@ applin/
 ├── docker-compose.yml         # Aplicação (API, frontend e suporte)
 ├── homolog/                    # Compose e env de homologação na VPS
 ├── docs/                             # Documentação técnica completa
-│   ├── arquitetura-e-produto.md      # Fluxos, endpoints, canvas, segurança, IA
+│   ├── arquitetura-e-produto.md      # Fluxos, endpoints, legado do Canvas, segurança, IA
 │   ├── infraestrutura-e-operacoes.md # Docker, CI/CD, monitoramento, painel admin
 │   ├── marketing-e-distribuicao.md   # LPs, UTMs, analytics, e-mail marketing
 │   ├── seo-tecnico.md                # Canonicals, sitemap, robots, JSON-LD, OG image
@@ -155,7 +155,7 @@ secret do repositório, pois essa URL é embutida no build do Next.js.
 
 - Domínio canônico público: `https://applin.com.br`.
 - Não usar `https://app.applin.com.br` em metadata pública, canonical, Open Graph, Twitter, JSON-LD, sitemap ou robots.
-- Home `/` e `/curriculo-com-ia` são páginas distintas, sem redirect entre elas, com titles/descriptions/canonicals próprios.
+- A home `/` é a entrada institucional; `/curriculo-com-ia` é um redirect permanente para o artigo canônico `/blog/curriculo-com-ia`.
 - Sitemap inclui somente páginas públicas, canônicas e indexáveis; rotas operacionais e LPs de campanha ficam fora.
 - Rotas com IDs, tokens, login, pagamento ou confirmação usam `noindex, follow` quando existirem.
 - LPs de campanha em `/lp/*` usam `noindex, follow`; `/lp/template-gratis` é exceção orgânica quando mantiver conteúdo único.
@@ -171,7 +171,7 @@ Toda a documentação técnica está em [`docs/`](docs/):
 
 | Arquivo | Conteúdo |
 |---------|----------|
-| [`arquitetura-e-produto.md`](docs/arquitetura-e-produto.md) | Canvas flow, endpoints, shadow profiles, checkout, segurança, IA, painel admin |
+| [`arquitetura-e-produto.md`](docs/arquitetura-e-produto.md) | Fluxos de produto, endpoints, checkout, segurança, IA e painel admin |
 | [`infraestrutura-e-operacoes.md`](docs/infraestrutura-e-operacoes.md) | Docker, CI/CD, monitoramento, métricas VPS |
 | [`marketing-e-distribuicao.md`](docs/marketing-e-distribuicao.md) | Landing pages, UTMs, GA4, PostHog, e-mail marketing |
 | [`seo-tecnico.md`](docs/seo-tecnico.md) | Domínio canônico, metadata, sitemap, robots, JSON-LD, Open Graph e links internos |

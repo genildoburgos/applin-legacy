@@ -28,7 +28,7 @@ rows.push(
   { source: "/curriculo-com-ia", locale: "pt-BR", articleId: "—", destination: "/blog/curriculo-com-ia", status: 301, reason: "Conteúdo editorial" },
   { source: "/modelos", locale: "pt-BR", articleId: "—", destination: "/blog/curriculo-simples-pronto", status: 301, reason: "Conteúdo editorial" },
 );
-const header = "| URL original | Locale | articleId | URL destino | HTTP | Justificativa |\\n|---|---|---|---|---:|---|\\n";
+const header = "| URL original | Locale | articleId | URL destino | HTTP | Justificativa |\n|---|---|---|---|---:|---|\n";
 mkdirSync(join(process.cwd(), "docs"), { recursive: true });
-writeFileSync(join(process.cwd(), "docs/url-matrix.md"), header + rows.map((row) => `| ${row.source} | ${row.locale} | ${row.articleId} | ${row.destination} | ${row.status} | ${row.reason}|`).join("\\n") + "\\n");
+writeFileSync(join(process.cwd(), "docs/url-matrix.md"), header + rows.map((row) => `| ${row.source} | ${row.locale} | ${row.articleId} | ${row.destination} | ${row.status} | ${row.reason}|`).join("\n") + "\n");
 console.log(`Matriz gerada com ${rows.length} URLs.`);

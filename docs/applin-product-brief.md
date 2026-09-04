@@ -28,11 +28,11 @@ O Applin resolve os três automaticamente em menos de 3 minutos.
 
 ## Como Funciona
 
-1. O usuário acessa [applin.com.br/canvas](https://applin.com.br/canvas) — sem cadastro, sem senha.
-2. Informa o e-mail, envia o currículo (PDF ou DOCX) e cola a descrição da vaga desejada.
-3. A IA (Google Gemini) analisa a vaga, extrai palavras-chave e adapta o currículo em tempo real.
-4. O usuário vê na tela a prévia visual do currículo otimizado e o Score ATS de compatibilidade — **de graça**.
-5. Se gostar, paga uma taxa única para receber o PDF e o DOCX no e-mail.
+1. O usuário acessa [applin.com.br/servicos](https://applin.com.br/servicos) — sem cadastro, sem senha.
+2. Escolhe o serviço, envia o currículo (PDF ou DOCX) e pode colar a descrição da vaga desejada.
+3. Informa o e-mail para receber a entrega e revisa o resumo do pedido.
+4. O pagamento é processado de forma segura pelo Mercado Pago.
+5. A IA (Google Gemini) prepara os materiais contratados, que são enviados por e-mail.
 
 **Sem assinatura. Sem recorrência. Pague só se quiser baixar.**
 
@@ -61,23 +61,11 @@ O Applin utiliza o **Mercado Pago** como seu provedor exclusivo de pagamento.
 
 ---
 
-## Internacionalização (i18n)
+## Idioma e escopo editorial
 
-O Applin possui interface consolidada em português brasileiro com Next.js App Router.
+A interface pública e o blog são mantidos em português brasileiro, com foco no mercado do Brasil. O blog não mantém versões equivalentes em inglês ou espanhol; URLs internacionais históricas com conteúdo correspondente redirecionam para os artigos canônicos em português.
 
-| Idioma | Código | Mercado principal |
-|--------|--------|-------------------|
-| Português (Brasil) | `pt` | Brasil |
-| Inglês (EUA) | `en` | EUA, UK, Canada, Europa |
-| Espanhol | `es` | América Latina (exceto Brasil) |
-
-O que é traduzido:
-- Todo o conteúdo da interface (headers, CTAs, formulários, mensagens de erro, toasts).
-- Seções das landing pages (hero, FAQ, depoimentos, como funciona, preços).
-- E-mails transacionais (confirmação de pagamento, entrega de arquivos, recuperação de paywall).
-- Formatação de moeda e data conforme o locale do usuário.
-
-A detecção de idioma é automática pelo navegador. O usuário também pode selecionar o idioma do currículo gerado diretamente no canvas (português, inglês ou espanhol), independente do idioma da interface.
+O pipeline de currículo ainda aceita `pt`, `en` e `es` como idioma de saída quando o serviço contratado exigir essa adaptação. Isso é uma capacidade do produto e não implica manter traduções do conteúdo editorial.
 
 ---
 
@@ -150,18 +138,17 @@ Elementos presentes em todas as LPs:
 - **Prova social** — depoimentos reais com foto, nome e LinkedIn verificável.
 - **FAQ inline** — responde as objeções mais comuns (é grátis? inventa dados? tem reembolso?) antes que o usuário precise perguntar.
 - **CTA único** — um único botão de ação por fold, sem links de saída ou distrações (header anti-fuga: logo funciona como reload, não como link externo).
-- **Propagação de UTM** — os parâmetros UTM da URL da LP são automaticamente propagados para o canvas, mantendo a atribuição de conversão intacta.
+- **Propagação de UTM** — os parâmetros UTM das campanhas devem ser preservados até o catálogo `/servicos`, mantendo a atribuição de conversão intacta.
 
-### Etapa 2 — Canvas (Ativação e Paywall)
+### Etapa 2 — Catálogo de serviços e checkout
 
-O `/canvas` é onde ocorre o maior trabalho de conversão. O usuário já está dentro do produto.
+O `/servicos` é a entrada comercial atual do produto.
 
-- **Zero cadastro** — só e-mail. Sem senha, sem conta, sem confirmação.
-- **Resultado antes do pagamento** — o usuário vê a prévia do currículo otimizado e o Score ATS completo antes de qualquer cobrança. Ver o resultado concreto é o principal driver de conversão.
-- **Paywall seletivo** — apenas os detalhes avançados do relatório (palavras-chave ausentes, sugestões por seção, pontos fortes e fracos) são bloqueados. O score e a prévia visual ficam visíveis, criando curiosidade sem frustrar.
-- **Preço contextualizado** — o valor exibido no botão de download usa o preço riscado (valor cheio) ao lado do preço real, reforçando percepção de desconto. O pagamento é feito de forma segura via Mercado Pago.
-- **Edição antes do download** — o usuário pode revisar e editar os dados extraídos pela IA antes de finalizar, aumentando confiança e reduzindo arrependimento pós-compra.
-- **Seleção de modelo e idioma** — o usuário escolhe o template visual e o idioma do currículo gerado (PT, EN, ES) antes de pagar.
+- **Escolha objetiva** — o cliente compara serviços, entregáveis e preços em uma única página.
+- **Entrada mínima** — currículo e e-mail são suficientes para iniciar o pedido; a descrição da vaga é usada quando o serviço exige adaptação.
+- **Complementos opcionais** — serviços adicionais podem ser incluídos antes do pagamento.
+- **Pagamento único** — o checkout usa Mercado Pago, sem assinatura recorrente.
+- **Entrega por e-mail** — os materiais contratados são processados e enviados após a aprovação do pagamento.
 
 ### Etapa 3 — Entrega Pós-Venda
 
@@ -174,16 +161,16 @@ Após o pagamento ser aprovado, os arquivos (PDF + DOCX) e o relatório ATS são
 - **Supressão automática:** antes de cada envio, o sistema consulta a lista de supressão do SES. E-mails marcados como spam ou com hard bounce são pulados.
 - **Idioma dinâmico:** todos os templates (entrega, pedido criado, lead capture) são renderizados em PT, EN ou ES conforme o idioma detectado na sessão do usuário.
 
-### Isca Digital (PLG — Product-Led Growth)
+### Isca Digital legada (PLG — Product-Led Growth)
 
-Página: [applin.com.br/lp/template-gratis](https://applin.com.br/lp/template-gratis)
+O endpoint de captura de leads permanece documentado no API, mas as antigas páginas `/lp/template-gratis` e `/lp/template-gratis-obrigado` foram consolidadas e hoje redirecionam para o artigo canônico de currículo com IA.
 
 O usuário informa apenas o e-mail e recebe gratuitamente um template Word ATS-safe diretamente na caixa de entrada. O fluxo completo:
 
-1. Usuário preenche o e-mail na LP `/lp/template-gratis`.
+1. O fluxo legado recebia o e-mail na LP `/lp/template-gratis`.
 2. A API (`POST /leads/capture`) registra o lead e dispara o e-mail `marketing_lead_capture` via Amazon SES com uma **Presigned URL** do S3 válida por 7 dias apontando para o arquivo `.docx`.
-3. O e-mail já contém um botão CTA com UTMs embarcadas apontando para o `/canvas`, iniciando o funil principal.
-4. O usuário é redirecionado para `/lp/template-gratis-obrigado` com upsell imediato para o otimizador completo com IA.
+3. O e-mail legado continha um botão CTA com UTMs embarcadas apontando para o fluxo de contratação.
+4. A página de obrigado legada não é mais uma rota editorial ativa.
 
 **Proteções anti-abuso:**
 - Throttling: 3 requisições por hora por IP.
@@ -196,20 +183,15 @@ O usuário informa apenas o e-mail e recebe gratuitamente um template Word ATS-s
 ### Orgânico (SEO)
 
 - [applin.com.br](https://applin.com.br)
-- [applin.com.br/curriculo-com-ia](https://applin.com.br/curriculo-com-ia)
-- [applin.com.br/curriculo-ats-gupy](https://applin.com.br/curriculo-ats-gupy)
-- [applin.com.br/curriculo-programador-junior](https://applin.com.br/curriculo-programador-junior)
-- [applin.com.br/curriculo-para-estagio](https://applin.com.br/curriculo-para-estagio)
-- [applin.com.br/curriculo-em-ingles](https://applin.com.br/curriculo-em-ingles)
-- [applin.com.br/curriculo-primeiro-emprego](https://applin.com.br/curriculo-primeiro-emprego)
-- [applin.com.br/curriculo-transicao-de-carreira](https://applin.com.br/curriculo-transicao-de-carreira)
-- [applin.com.br/lp/template-gratis](https://applin.com.br/lp/template-gratis)
+- [applin.com.br/blog](https://applin.com.br/blog)
+- [applin.com.br/servicos](https://applin.com.br/servicos)
+- Os artigos publicados em `/blog/[slug]`.
 
 SEO tecnico:
 
 - dominio canonico publico: `https://applin.com.br`;
 - sem `https://app.applin.com.br` em canonical, Open Graph, Twitter, JSON-LD, sitemap ou robots;
-- home e `/curriculo-com-ia` sao paginas distintas, sem redirect entre elas;
+- `/curriculo-com-ia` redireciona permanentemente para `/blog/curriculo-com-ia`;
 - sitemap contem apenas paginas publicas, canonicas e indexaveis;
 - rotas operacionais e LPs de campanha usam `noindex, follow`;
 - dados estruturados nao usam avaliacoes ficticias e ofertas usam preco real das constantes de billing.
@@ -237,9 +219,8 @@ SEO tecnico:
 | Página | Link |
 |--------|------|
 | Home | [applin.com.br](https://applin.com.br) |
-| Editor (Canvas) | [applin.com.br/canvas](https://applin.com.br/canvas) |
-| Modelos de currículo | [applin.com.br/modelos](https://applin.com.br/modelos) |
-| Preços | [applin.com.br/precos](https://applin.com.br/precos) |
+| Serviços e checkout | [applin.com.br/servicos](https://applin.com.br/servicos) |
+| Blog editorial | [applin.com.br/blog](https://applin.com.br/blog) |
 | Central de Ajuda | [applin.com.br/ajuda](https://applin.com.br/ajuda) |
 | Termos de Uso | [applin.com.br/termos](https://applin.com.br/termos) |
 | Privacidade | [applin.com.br/privacidade](https://applin.com.br/privacidade) |

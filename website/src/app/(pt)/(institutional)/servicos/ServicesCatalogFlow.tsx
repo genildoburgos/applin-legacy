@@ -22,9 +22,7 @@ export default function ServicesCatalogFlow() {
   const [step, setStep] = useState<1 | 2>(1);
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [jobDescription, setJobDescription] = useState("");
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [addonServiceIds, setAddonServiceIds] = useState<string[]>([]);
   const [purchaseState, setPurchaseState] = useState<"idle" | "uploading" | "creating_checkout" | "redirecting" | "error">("idle");
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
@@ -49,9 +47,7 @@ export default function ServicesCatalogFlow() {
     setStep(1);
     setResumeFile(null);
     setJobDescription("");
-    setName("");
     setEmail("");
-    setPhone("");
     setAddonServiceIds([]);
   }
 
@@ -167,10 +163,9 @@ export default function ServicesCatalogFlow() {
               <p className="mt-2 text-base text-slate-600">Serviço escolhido: <strong>{selectedService.title}</strong></p>
             </div>
             <form onSubmit={handlePurchase} className="rounded-md border border-slate-200 bg-white p-5 sm:p-7">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div><label htmlFor="customer-name" className="block text-sm font-medium text-slate-700">Nome completo</label><input id="customer-name" value={name} onChange={(event) => setName(event.target.value)} required placeholder="Seu nome" className="mt-2 block w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" /></div>
-                <div><label htmlFor="customer-email" className="block text-sm font-medium text-slate-700">E-mail</label><input id="customer-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="seu@email.com" className="mt-2 block w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" /></div>
-                <div><label htmlFor="customer-phone" className="block text-sm font-medium text-slate-700">Telefone <span className="font-normal text-slate-500">(opcional)</span></label><input id="customer-phone" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(00) 00000-0000" className="mt-2 block w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" /></div>
+              <div>
+                <label htmlFor="customer-email" className="block text-sm font-medium text-slate-700">E-mail</label>
+                <input id="customer-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="seu@email.com" className="mt-2 block w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" />
               </div>
               <div className="mt-6 rounded border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
                 <div className="flex items-center justify-between gap-4"><span>{selectedService.title}</span><strong className="text-slate-900">{getServicePrice(selectedService)}</strong></div>

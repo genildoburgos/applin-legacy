@@ -1,5 +1,7 @@
 # Documentação do Sistema: Infraestrutura e Operações — Applin
 
+> Nota de atualização: o catálogo `/servicos` é a entrada pública comercial atual. As referências a `/canvas` neste documento descrevem infraestrutura legada e não representam o destino dos CTAs atuais.
+
 ## O que é o Applin?
 O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currículos para sistemas de recrutamento automatizados (ATS). A plataforma permite que os candidatos adaptem seus perfis profissionais a vagas de emprego específicas em tempo real, utilizando Inteligência Artificial (Google Gemini) para injetar competências e formatar o currículo sem adulterar ou inventar dados factuais.
 

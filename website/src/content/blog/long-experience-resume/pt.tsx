@@ -236,7 +236,7 @@ export default function ComoResumirMuitaExperienciaNoCurriculoContent() {
           ]}
         />
         <p>
-          Para testar uma versão focada em uma vaga específica, cole a descrição no <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink> e compare o currículo atual com uma adaptação mais objetiva.
+          Para testar uma versão focada em uma vaga específica, cole a descrição nos <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink> e compare o currículo atual com uma adaptação mais objetiva.
         </p>
       </section>
     </div>
