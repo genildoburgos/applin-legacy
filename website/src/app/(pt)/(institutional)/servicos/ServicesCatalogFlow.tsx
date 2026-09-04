@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { BriefcaseBusiness, FileText, Mail, MessagesSquare, ScrollText, Sparkles } from "lucide-react";
+import { BriefcaseBusiness, FileText, Mail, MessageCircle, MessagesSquare, ScrollText, Sparkles } from "lucide-react";
 import { SERVICES, getServicePrice, getServicePriceInCents, type ServiceCard } from "@/components/landing/services-catalog";
 import { formatCurrency } from "@/lib/billing";
-import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
+import { getWhatsAppUrl } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 import { createPublicCheckout, createPublicResume } from "@/lib/public-api";
 
 const SERVICE_ICONS = [Sparkles, FileText, BriefcaseBusiness, Mail, ScrollText, MessagesSquare];
@@ -13,7 +14,7 @@ function getContactUrl(serviceTitle: string, details?: string) {
   const message = details
     ? `Olá! Quero comprar o serviço "${serviceTitle}". ${details}`
     : `Olá! Gostaria de saber mais sobre o serviço: ${serviceTitle}.`;
-  return `${SUPPORT_WHATSAPP_URL}?text=${encodeURIComponent(message)}`;
+  return getWhatsAppUrl("services", message);
 }
 
 export default function ServicesCatalogFlow() {
@@ -21,9 +22,7 @@ export default function ServicesCatalogFlow() {
   const [step, setStep] = useState<1 | 2>(1);
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [jobDescription, setJobDescription] = useState("");
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [addonServiceIds, setAddonServiceIds] = useState<string[]>([]);
   const [purchaseState, setPurchaseState] = useState<"idle" | "uploading" | "creating_checkout" | "redirecting" | "error">("idle");
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
@@ -48,9 +47,7 @@ export default function ServicesCatalogFlow() {
     setStep(1);
     setResumeFile(null);
     setJobDescription("");
-    setName("");
     setEmail("");
-    setPhone("");
     setAddonServiceIds([]);
   }
 
@@ -106,6 +103,7 @@ export default function ServicesCatalogFlow() {
       <header className="mb-6 sm:mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-slate-800 sm:text-4xl">Serviços</h1>
         <p className="mt-2 max-w-2xl text-base leading-7 text-slate-600">Escolha o serviço que mais combina com o que você precisa para melhorar sua candidatura.</p>
+        <a href={getWhatsAppUrl("services", "Ola! Estou na pagina de servicos e gostaria de receber ajuda para escolher a melhor opcao.")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_cta_clicked", { source: "services" })} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#168c4a] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#11743d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#168c4a] focus-visible:ring-offset-2"><MessageCircle className="size-4" aria-hidden="true" />Falar com um especialista no WhatsApp</a>
       </header>
 
       <section aria-labelledby="services-list-title">
@@ -136,7 +134,7 @@ export default function ServicesCatalogFlow() {
 
       <p className="mt-7 text-center text-base text-slate-700">
         Não encontrou a opção que gostaria?{" "}
-        <a href={getContactUrl("outro serviço")} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">Fale com a gente aqui.</a>
+        <a href={getContactUrl("outro serviço")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("whatsapp_cta_clicked", { source: "services" })} className="font-medium text-[#168c4a] underline underline-offset-2 hover:text-[#11743d]">Fale com a gente aqui.</a>
       </p>
 
       {selectedService && (
@@ -165,10 +163,9 @@ export default function ServicesCatalogFlow() {
               <p className="mt-2 text-base text-slate-600">Serviço escolhido: <strong>{selectedService.title}</strong></p>
             </div>
             <form onSubmit={handlePurchase} className="rounded-md border border-slate-200 bg-white p-5 sm:p-7">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div><label htmlFor="customer-name" className="block text-sm font-medium text-slate-700">Nome completo</label><input id="customer-name" value={name} onChange={(event) => setName(event.target.value)} required placeholder="Seu nome" className="mt-2 block w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" /></div>
-                <div><label htmlFor="customer-email" className="block text-sm font-medium text-slate-700">E-mail</label><input id="customer-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="seu@email.com" className="mt-2 block w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" /></div>
-                <div><label htmlFor="customer-phone" className="block text-sm font-medium text-slate-700">Telefone <span className="font-normal text-slate-500">(opcional)</span></label><input id="customer-phone" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(00) 00000-0000" className="mt-2 block w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" /></div>
+              <div>
+                <label htmlFor="customer-email" className="block text-sm font-medium text-slate-700">E-mail</label>
+                <input id="customer-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="seu@email.com" className="mt-2 block w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" />
               </div>
               <div className="mt-6 rounded border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
                 <div className="flex items-center justify-between gap-4"><span>{selectedService.title}</span><strong className="text-slate-900">{getServicePrice(selectedService)}</strong></div>

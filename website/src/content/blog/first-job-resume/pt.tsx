@@ -219,7 +219,7 @@ export default function CurriculoPrimeiroEmpregoSemExperienciaContent() {
           Se você também está buscando estágio em área específica, leia o guia de <BlogInlineLink href="/blog/curriculo-para-estagio-como-fazer">currículo para estágio sem experiência</BlogInlineLink>. Para regras de formatação e ATS, consulte o <BlogInlineLink href="/blog/curriculo-simples-pronto">guia de currículo simples e profissional</BlogInlineLink>.
         </p>
         <p>
-          Se quiser testar o currículo contra uma vaga real, use o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>: cole a descrição da vaga de Jovem Aprendiz, envie seu currículo e veja sugestões de melhoria antes de enviar.
+          Se quiser testar o currículo contra uma vaga real, use os <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink>: cole a descrição da vaga de Jovem Aprendiz, envie seu currículo e veja sugestões de melhoria antes de enviar.
         </p>
       </section>
     </div>

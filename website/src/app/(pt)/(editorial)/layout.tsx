@@ -1,5 +1,6 @@
 import Footer from "@/components/layout/Footer";
 import RootHeader from "@/components/layout/RootHeader";
+import FloatingAction from "@/components/common/FloatingAction";
 
 export default function EditorialLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -7,6 +8,7 @@ export default function EditorialLayout({ children }: { children: React.ReactNod
       <RootHeader variant="blog" />
       <main className="flex-1">{children}</main>
       <Footer />
+      <FloatingAction mode="top" />
     </div>
   );
 }

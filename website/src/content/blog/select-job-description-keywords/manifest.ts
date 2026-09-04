@@ -1,5 +1,4 @@
 import { defineBlogArticle } from "../types";
-import { createEnDraftTranslation } from "../internationalDraftRegistry";
 
 export const articleManifest = defineBlogArticle({
   articleId: "select-job-description-keywords",
@@ -18,8 +17,8 @@ export const articleManifest = defineBlogArticle({
       searchIntent: "informational",
       primaryQuestion:
         "Como escolher palavras-chave da vaga para adaptar o currículo?",
-      commercialTarget: "/canvas",
-      recommendedOn: ["/canvas"],
+      commercialTarget: "/servicos",
+      recommendedOn: ["/servicos"],
       relatedArticleIds: [
         "ats-resume-basics",
         "ai-resume-writing",
@@ -48,9 +47,7 @@ export const articleManifest = defineBlogArticle({
         },
       ],
       editorial: {
-        source: "notion",
-        notionPageId: "3a76ad1f9d56812bb70af5a8533b386a",
-        priority: "B",
+        source: "internal",        priority: "B",
         primaryKeyword: "palavras-chave para currículo",
         secondaryKeywords: [
           "como adaptar currículo para vaga",
@@ -77,67 +74,6 @@ export const articleManifest = defineBlogArticle({
         },
       ],
     },
-    "en-US": createEnDraftTranslation({
-      contentLoader: () => import("./en").then((module) => module.default),
-      slug: "tailor-resume-to-job-description",
-      title: "How to Tailor a Resume Without Keyword Stuffing",
-      description:
-        "Tailor a resume to a job description by mapping requirements to truthful experience and using keywords naturally in context.",
-      excerpt:
-        "A practical method for prioritising relevant evidence without copying the job description or inventing skills.",
-      category: "Keywords",
-      cluster: "palavras-chave",
-      primaryQuestion: "How do you tailor a resume without keyword stuffing?",
-      relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],
-      primaryKeyword: "tailor resume to job description",
-      secondaryKeywords: [
-        "resume keywords",
-        "match resume to job description",
-        "resume keyword stuffing",
-      ],
-      priority: "A",
-      parentPillarId: "ats-resume-basics",
-      targetMarket: "INTL",
-      notionPageId: "3a76ad1f9d5681b4b8e0f4b8a3cc9546",
-      heroAnswer:
-        "Tailoring a resume means selecting and explaining experience that matches a job description, not repeating every keyword. Map requirements to facts you can prove, use employer wording when accurate and leave out tools, skills or results you have not used.",
-      tags: ["resume keywords", "tailored resume", "ATS resume"],
-      keyTakeaways: [
-        "Map requirements to real evidence.",
-        "Use keywords inside clear sentences.",
-        "Read the final document for human credibility.",
-      ],
-      faq: [
-        {
-          question: "Should I copy the job description into my resume?",
-          answer:
-            "No. Use accurate terms from the posting inside bullets that explain your real work. Copying creates repetition without evidence.",
-        },
-        {
-          question: "Can I use a keyword I learned in a course?",
-          answer:
-            "Yes, label the level honestly as coursework or training rather than presenting it as professional experience.",
-        },
-        {
-          question: "How many keywords should a resume contain?",
-          answer:
-            "There is no useful universal number. Include the relevant terms your experience supports and remove repetition that hurts readability.",
-        },
-      ],
-      sources: [
-        {
-          title: "Create a Strong Resume",
-          publisher: "Harvard FAS",
-          url: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/",
-          accessedAt: "2026-08-11",
-        },
-        {
-          title: "How to Tailor Your Resume",
-          publisher: "Indeed",
-          url: "https://www.indeed.com/career-advice/resumes-cover-letters/tailoring-your-resume",
-          accessedAt: "2026-08-11",
-        },
-      ],
-    }),
+
   },
 });

@@ -246,7 +246,7 @@ export default function CurriculoParaVoltarAoMercadoDeTrabalhoContent() {
           ]}
         />
         <p>
-          Para revisar uma vaga real, você pode usar o <BlogInlineLink href="/">Canvas do Applin</BlogInlineLink>: cole a descrição da vaga, envie seu currículo e veja uma versão adaptada para conferir antes de decidir.
+          Para revisar uma vaga real, você pode usar os <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink>: cole a descrição da vaga, envie seu currículo e veja uma versão adaptada para conferir antes de decidir.
         </p>
       </section>
     </div>

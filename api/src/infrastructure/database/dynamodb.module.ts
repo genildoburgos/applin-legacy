@@ -12,8 +12,9 @@ import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
         const secretAccessKey = process.env.PROVIDER_SECRET_ACCESS_KEY;
         const sessionToken = process.env.AWS_SESSION_TOKEN;
         const region = process.env.AWS_REGION;
+        const endpoint = process.env.DYNAMODB_ENDPOINT;
 
-        if (!accessKeyId || !secretAccessKey || !region) {
+        if (!region || (!endpoint && (!accessKeyId || !secretAccessKey))) {
           throw new Error(
             'Variáveis de ambiente AWS não estão definidas corretamente.',
           );
@@ -22,9 +23,10 @@ import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
         // 2. Crie o objeto de configuração, passando as credenciais manualmente
         const config: DynamoDBClientConfig = {
           region: region,
+          ...(endpoint ? { endpoint } : {}),
           credentials: {
-            accessKeyId: accessKeyId,
-            secretAccessKey: secretAccessKey,
+            accessKeyId: accessKeyId ?? 'local',
+            secretAccessKey: secretAccessKey ?? 'local',
             sessionToken: sessionToken,
           },
         };

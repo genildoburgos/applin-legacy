@@ -1,5 +1,5 @@
 import type { BlogPost } from "@/lib/seo/blog";
-import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogHubPath } from "@/lib/seo/blog";
+import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl } from "@/lib/seo/blog";
 
 const SITE_URL = "https://applin.com.br";
 const LOGO_URL = `${SITE_URL}/images/logo-full.png`;
@@ -59,34 +59,6 @@ export function buildEditorialHomeStructuredData(posts: readonly Pick<BlogPost, 
   };
 }
 
-export function buildHomeStructuredData() {
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": `${SITE_URL}/#organization`,
-        name: "Applin",
-        url: SITE_URL,
-        logo: {
-          "@type": "ImageObject",
-          url: LOGO_URL,
-        },
-        sameAs: socialProfiles,
-      },
-      {
-        "@type": "WebSite",
-        "@id": `${SITE_URL}/#website`,
-        name: "Applin",
-        url: SITE_URL,
-        publisher: {
-          "@id": `${SITE_URL}/#organization`,
-        },
-      },
-    ],
-  };
-}
-
 function buildApplinOrganization() {
   return {
     "@type": "Organization",
@@ -110,24 +82,6 @@ function buildApplinWebSite() {
   };
 }
 
-function buildApplinBlog(locale: BlogPost["locale"] = "pt-BR") {
-  const blogUrl = `${SITE_URL}${getBlogHubPath(locale)}`;
-
-  return {
-    "@type": "Blog",
-    "@id": `${blogUrl}#blog`,
-    name: BLOG_LOCALE_HUB_LABELS[locale].blogName,
-    url: blogUrl,
-    inLanguage: locale,
-    isPartOf: {
-      "@id": `${SITE_URL}/#website`,
-    },
-    publisher: {
-      "@id": `${SITE_URL}/#organization`,
-    },
-  };
-}
-
 function buildDefaultImageObject(caption: string) {
   return {
     "@type": "ImageObject",
@@ -135,39 +89,6 @@ function buildDefaultImageObject(caption: string) {
     width: 1200,
     height: 630,
     caption,
-  };
-}
-
-export function buildBlogIndexStructuredData(posts: readonly BlogPost[], locale: BlogPost["locale"] = "pt-BR") {
-  const blogUrl = `${SITE_URL}${getBlogHubPath(locale)}`;
-  const labels = BLOG_LOCALE_HUB_LABELS[locale];
-
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      buildApplinOrganization(),
-      buildApplinWebSite(),
-      buildApplinBlog(locale),
-      {
-        "@type": "CollectionPage",
-        "@id": `${blogUrl}#collection`,
-        name: labels.blogName,
-        url: blogUrl,
-        inLanguage: locale,
-        isPartOf: {
-          "@id": `${blogUrl}#blog`,
-        },
-        mainEntity: {
-          "@type": "ItemList",
-          itemListElement: posts.map((post, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            url: getAbsoluteBlogPostUrl(post),
-            name: post.title,
-          })),
-        },
-      },
-    ],
   };
 }
 

@@ -19,7 +19,7 @@ As pessoas fotografadas são referências visuais e não clientes, usuários ou 
 - `resultado-curriculo-01.webp` — recomendação principal para resultado: conferência de documentos.
 - `resultado-entrevista-01.webp` — alternativa para resultado: situação de entrevista.
 
-Os arquivos originais estão em `originals/`. As versões WebP foram redimensionadas sem ampliar imagens pequenas, com largura máxima de 1920 px para hero e 1200 px para as demais, e qualidade entre 80 e 83.
+As versões WebP foram redimensionadas sem ampliar imagens pequenas, com largura máxima de 1920 px para hero e 1200 px para as demais, e qualidade entre 80 e 83.
 
 ## Licenças e créditos
 

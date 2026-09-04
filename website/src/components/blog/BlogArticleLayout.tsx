@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import Link from "next/link";
 import type { BlogPost, BlogPostSlug } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS } from "@/lib/seo/blog";
 import { formatBlogDate } from "@/lib/seo/date";
@@ -9,6 +10,7 @@ import BlogBreadcrumb from "@/components/blog/BlogBreadcrumb";
 import BlogShareBar from "@/components/blog/BlogShareBar";
 import BlogTableOfContents from "@/components/blog/BlogTableOfContents";
 import RelatedBlogPosts from "@/components/blog/RelatedBlogPosts";
+import { getWhatsAppUrl } from "@/lib/constants";
 
 interface BlogArticleLayoutProps {
   post: BlogPost & { slug: BlogPostSlug };
@@ -20,7 +22,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
   const labels = BLOG_LOCALE_HUB_LABELS[post.locale];
 
   return (
-    <article className="blog-layout mx-auto my-6 max-w-6xl rounded-lg border border-[var(--editorial-border)] bg-[var(--editorial-surface)] px-6 py-12 md:my-10 md:py-20">
+    <article className="blog-layout mx-auto my-6 max-w-6xl px-6 py-12 md:my-10 md:py-20">
       <BlogBreadcrumb title={post.title} category={post.category} categoryHref={`/#${post.cluster}`} />
 
       {/* ARTICLE HEADER */}
@@ -104,6 +106,26 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
 
           <div className="pt-4">
             <RelatedBlogPosts currentPost={post} />
+          </div>
+
+          <section className="rounded-xl border border-primary/20 bg-primary/5 p-6" aria-labelledby="blog-article-cta-title">
+            <h2 id="blog-article-cta-title" className="text-xl font-semibold text-foreground">
+              {labels.ctaTitle}
+            </h2>
+            <p className="mt-2 text-base leading-7 text-muted-foreground">
+              {labels.ctaDescription}
+            </p>
+            <Link
+              href={post.commercialTarget}
+              className="mt-4 inline-flex rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
+            >
+              {labels.ctaLabel}
+            </Link>
+          </section>
+
+          <div className="rounded-lg border border-[#168c4a]/20 bg-[#168c4a]/5 p-5">
+            <p className="text-sm font-semibold text-foreground">Ficou com alguma dúvida sobre este assunto?</p>
+            <a href={getWhatsAppUrl("article", `Ola! Li o artigo "${post.title}" no blog da Applin e gostaria de tirar uma duvida.`)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex rounded-md bg-[#168c4a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#11743d]">Tirar dúvidas pelo WhatsApp</a>
           </div>
 
         </div>

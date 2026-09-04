@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 
@@ -29,8 +28,10 @@ export default function CtaBreakSection({
           <p className="mb-8 text-base leading-relaxed text-[#071427]/75 md:text-lg">
             {subline}
           </p>
-          <Link
+          <a
             href={ctaHref}
+            target={ctaHref.startsWith("https://") ? "_blank" : undefined}
+            rel={ctaHref.startsWith("https://") ? "noopener noreferrer" : undefined}
             onClick={() =>
               trackEvent("landing_cta_clicked", {
                 click_location: "cta_break",
@@ -41,7 +42,7 @@ export default function CtaBreakSection({
           >
             {ctaLabel}
             <ArrowRight className="h-4 w-4" />
-          </Link>
+          </a>
         </div>
       </div>
     </section>
