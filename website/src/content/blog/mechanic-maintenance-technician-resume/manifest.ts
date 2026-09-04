@@ -22,7 +22,12 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "O currículo de mecânico ou técnico de manutenção deve mostrar quais equipamentos, processos e ferramentas você realmente conheceu. Organize diagnóstico, manutenção preventiva ou corretiva, ordens de serviço, leitura técnica e segurança por contexto, sem presumir que experiência elétrica ou industrial seja universal.",
       tags: ["currículo mecânico de manutenção", "manutenção preventiva", "diagnóstico de falhas"],
-      faq: [{ question: "Preciso saber elétrica?", answer: "Somente se a vaga e sua experiência incluírem esse trabalho; não presuma a competência pelo cargo." }, { question: "Como descrever experiência informal?", answer: "Identifique a atividade e explique equipamentos e tarefas reais sem inventar clientes ou volume." }],
+      faq: [
+        { question: "Preciso saber elétrica para trabalhar com manutenção?", answer: "Somente se a vaga e sua experiência incluírem esse trabalho. Não associe automaticamente elétrica ao cargo de mecânico; descreva a competência apenas quando puder explicar onde e como a utilizou." },
+        { question: "Como colocar manutenção preventiva no currículo?", answer: "Informe o equipamento ou ambiente, a rotina realizada e o registro utilizado. Por exemplo: Apoiei inspeções e lubrificação preventiva em [equipamento], seguindo checklist do setor." },
+        { question: "Como descrever experiência informal?", answer: "Use um título honesto, como Mecânico autônomo, indique o período aproximado e descreva serviços, equipamentos e tarefas reais. Não invente clientes, resultados ou vínculo empregatício." },
+        { question: "Devo colocar todas as ferramentas que conheço?", answer: "Não. Priorize ferramentas manuais, instrumentos, sistemas e equipamentos relacionados à vaga e que você realmente utilizou. Uma lista menor e explicável é mais útil que uma relação extensa." },
+      ],
       editorial: {
         source: "internal",        priority: "B",
         primaryKeyword: "currículo mecânico de manutenção",

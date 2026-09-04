@@ -1,15 +1,104 @@
-import { BlogChecklist, BlogExampleBox } from "../BlogContentBlocks";
+import { BlogChecklist, BlogExampleBox, BlogInlineLink } from "../BlogContentBlocks";
 
 export default function DescribeActualJobDuties() {
-  return <div className="space-y-10 text-lg leading-8 text-muted-foreground">
-    <section className="space-y-4"><h2>Resposta direta: como descrever atividades no currículo</h2><p>Quando o cargo é genérico, descreva a função com tarefas, contexto, ferramentas, público, frequência e escopo que você consegue comprovar. O objetivo não é trocar o cargo registrado nem aumentar sua senioridade, mas ajudar o recrutador a entender o trabalho que você realmente fazia.</p></section>
-    <section className="space-y-4"><h2>Para quem este guia serve</h2><p>Ele é útil para quem aparece no registro como ajudante, auxiliar, serviços gerais, apoio operacional ou outra denominação ampla. Um título curto não explica sozinho se você abastecia uma linha, organizava estoque, atendia pessoas ou apoiava uma equipe.</p><p>Mantenha o nome oficial da função e acrescente uma descrição objetiva. Assim você preserva o registro e dá contexto para a próxima vaga.</p></section>
-    <section className="space-y-4"><h2>Diagnóstico antes de editar</h2><h3>O que a vaga pede</h3><p>Separe requisitos, atividades e ambiente. “Organizar estoque” pode significar conferência, separação, inventário, abastecimento ou expedição; o texto deve responder ao contexto anunciado.</p><h3>O que já existe na trajetória</h3><p>Anote tarefas, ferramentas, pessoas atendidas, documentos, frequência, turno e autonomia. Marque o que você consegue explicar com um exemplo real.</p><h3>O que é demonstrável</h3><p>Se você apenas observava uma tarefa, não escreva que era responsável por ela. Se apoiava o processo, use “apoiei” ou “auxiliei”.</p></section>
-    <section className="space-y-4"><h2>Método passo a passo</h2><h3>Reunir informações</h3><p>Para cada experiência, anote cargo, organização ou atividade autônoma, período, ambiente, tarefas, ferramentas, público e entregas.</p><h3>Priorizar por relevância e recência</h3><p>Dê mais espaço às experiências recentes ou próximas da vaga. Nas antigas, mantenha apenas o que ajuda a entender sua trajetória.</p><h3>Reescrever sem aumentar responsabilidade</h3><p>Use ação + processo ou ferramenta + contexto + evidência real. A evidência pode ser a rotina, a frequência ou o público; não precisa ser um percentual.</p></section>
-    <BlogExampleBox title="Exemplos práticos"><p><strong className="text-foreground">Genérico:</strong> “Auxiliar de serviços gerais.”</p><p><strong className="text-foreground">Mais claro:</strong> “Apoio à limpeza e organização de áreas comuns, reposição de materiais e comunicação de necessidades à equipe responsável.”</p><p><strong className="text-foreground">Pouca experiência:</strong> “Apoio na organização de mercadorias e conferência visual de materiais durante a rotina da equipe.”</p><p><strong className="text-foreground">Checklist:</strong> cargo correto, ação concreta, contexto da tarefa e nenhum dado que não possa ser comprovado.</p></BlogExampleBox>
-    <section className="space-y-4"><h2>Como adaptar para uma vaga real</h2><p>Reorganize os bullets para que as tarefas mais relacionadas apareçam primeiro. Não copie a descrição do anúncio: traduza sua experiência com palavras naturais que correspondam ao que aconteceu.</p><BlogChecklist items={["Marcar requisitos que você realmente atende.", "Escolher exemplos que mostrem contexto e escopo.", "Resumir tarefas antigas ou sem relação.", "Revisar cada frase pensando no que explicaria em entrevista."]} /></section>
-    <section className="space-y-4"><h2>O que evitar</h2><p>Não transforme apoio em liderança, rotina em especialidade e contato ocasional em domínio de ferramenta. Evite números estimados, justificativas longas e listas de palavras-chave sem relação com a experiência.</p></section>
-    <section className="space-y-4"><h2>Checklist final</h2><BlogChecklist items={["O cargo registrado continua identificável.", "As atividades relevantes aparecem primeiro.", "Cada bullet tem ação e contexto.", "Ferramentas e resultados são verdadeiros.", "Contato, arquivo e ortografia foram revisados."]} /></section>
-    <section className="space-y-4"><h2>Perguntas frequentes</h2><h3>Posso explicar um cargo registrado diferente da função?</h3><p>Sim. Mantenha o cargo oficial e use os bullets para explicar as tarefas reais, sem substituir o registro por um título inventado.</p><h3>Como falar disso em entrevista?</h3><p>Conte qual era o cargo, quais tarefas executava e em que situações assumia cada responsabilidade.</p><h3>Quando atualizar?</h3><p>Atualize ao mudar de função, aprender algo relevante ou se candidatar a uma vaga com foco diferente.</p></section>
-  </div>;
+  return (
+    <div className="space-y-10 text-lg leading-8 text-muted-foreground">
+      <section className="space-y-4">
+        <h2>Resposta direta: como descrever atividades no currículo</h2>
+        <p>
+          Para saber como descrever atividades no currículo, mantenha o cargo ou o tipo de trabalho verdadeiro e explique as tarefas com ação, contexto, ferramentas e nível de responsabilidade. Escreva o que você realmente fazia, para quem, em qual ambiente e com que frequência. Assim, o recrutador entende sua experiência mesmo quando o cargo era genérico, informal, autônomo ou operacional.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2>Contexto e intenção de busca</h2>
+        <p>
+          A dúvida costuma aparecer quando a pessoa sabe executar o trabalho, mas não sabe transformar a rotina em texto de currículo. “Ajudante”, “auxiliar”, “serviços gerais” e “autônomo” podem significar atividades muito diferentes. O título sozinho não mostra se você organizava estoque, atendia clientes, fazia entregas, limpava ambientes ou apoiava uma equipe.
+        </p>
+        <p>
+          A descrição profissional não serve para trocar o cargo registrado por um título mais valorizado. Ela serve para tornar sua experiência compreensível e aproximá-la da vaga. Para organizar a estrutura completa do documento, consulte o guia de <BlogInlineLink href="/blog/curriculo-simples-pronto">currículo simples e profissional</BlogInlineLink>.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2>Método passo a passo</h2>
+        <h3>1. Faça um inventário da rotina</h3>
+        <p>Anote tarefas, ambiente, período, público atendido, materiais, equipamentos, sistemas e pessoas com quem você trabalhava. Não é preciso publicar tudo: primeiro reúna os fatos.</p>
+        <BlogChecklist items={[
+          "Cargo registrado ou nome pelo qual a atividade era conhecida.",
+          "Empresa, cliente, negócio familiar ou atuação por conta própria.",
+          "Tarefas executadas com frequência e tarefas ocasionais.",
+          "Ferramentas, documentos, equipamentos e processos realmente usados.",
+          "Autonomia real: apoio, execução, conferência ou liderança.",
+        ]} />
+        <h3>2. Comece com um verbo de ação</h3>
+        <p>Prefira “organizei”, “apoiei”, “realizei”, “conferi”, “atendi”, “instalei”, “registrei” ou “acompanhei”. O verbo deve refletir sua participação. Use “liderei” ou “coordenei” somente quando essa era sua responsabilidade.</p>
+        <h3>3. Acrescente contexto e escopo</h3>
+        <p>Depois da ação, explique onde ela acontecia e qual era o objetivo. “Organizei materiais” fica mais útil como “organizei materiais para abastecimento da equipe”, se isso for verdadeiro. Se houver números confiáveis, use-os; caso contrário, não estime.</p>
+        <h3>4. Adapte a ordem à vaga</h3>
+        <p>Leia o anúncio e coloque primeiro as tarefas que têm relação com a oportunidade. Não copie a vaga: traduza sua experiência com palavras que você consegue explicar em uma entrevista.</p>
+        <h3>5. Revise cada bullet</h3>
+        <p>Leia a frase como se você não conhecesse a empresa. Se ainda houver dúvida, acrescente o objeto da ação ou o ambiente: “atendi clientes” pode virar “atendi clientes no balcão e encaminhei pedidos”, quando isso representar sua rotina. Bullets curtos e específicos facilitam a leitura e reduzem interpretações erradas.</p>
+      </section>
+
+      <section className="space-y-4">
+        <h2>Exemplos práticos</h2>
+        <BlogExampleBox title="Do cargo genérico à atividade clara">
+          <p><strong className="text-foreground">Fraco:</strong> “Responsável por serviços gerais.”</p>
+          <p><strong className="text-foreground">Melhor:</strong> “Apoiei a limpeza e a organização de áreas comuns, repus materiais e comuniquei necessidades de manutenção à equipe.”</p>
+          <p><strong className="text-foreground">Por que funciona:</strong> mostra ações e contexto sem transformar apoio em supervisão.</p>
+        </BlogExampleBox>
+        <h3>Trabalho informal</h3>
+        <p>“Realizei serviços de limpeza em residências, combinei horários com clientes e organizei os materiais necessários para cada atendimento.” Informe o período aproximado e a natureza da atividade. Veja também o guia de <BlogInlineLink href="/blog/como-colocar-trabalho-informal-no-curriculo">trabalho informal no currículo</BlogInlineLink>.</p>
+        <h3>Atividade autônoma</h3>
+        <p>“Prestei serviços de manutenção básica para clientes, combinei escopo e prazo e registrei os materiais usados em cada atendimento.” Se a experiência foi independente, isso pode ser identificado sem inventar empresa ou carteira assinada. Consulte o conteúdo sobre <BlogInlineLink href="/blog/como-colocar-trabalho-autonomo-no-curriculo">trabalho autônomo no currículo</BlogInlineLink>.</p>
+        <h3>Cargo registrado diferente da função</h3>
+        <p>Mantenha “Auxiliar administrativo” no título e descreva: “Apoiei o atendimento, atualizei cadastros, organizei documentos e acompanhei planilhas internas.” Não escreva “gestão da carteira de clientes” se você apenas fazia apoio.</p>
+        <h3>Apoio em estoque</h3>
+        <p>“Apoiei a conferência e a separação de materiais, organizei itens por identificação e comuniquei divergências à equipe responsável.” A frase mostra contribuição e processo sem afirmar que você administrava todo o estoque.</p>
+      </section>
+
+      <section className="space-y-4">
+        <h2>Erros comuns</h2>
+        <BlogChecklist items={[
+          "Trocar o cargo oficial por um título que você nunca teve.",
+          "Usar adjetivos como “proativo” no lugar de tarefas observáveis.",
+          "Começar todos os bullets com “responsável por”, sem mostrar ação.",
+          "Inventar números, ferramentas, clientes, equipe ou autonomia.",
+          "Listar a rotina inteira sem destacar o que conversa com a vaga.",
+          "Copiar as responsabilidades do anúncio e chamar isso de experiência.",
+        ]} />
+        <p>Outro erro é misturar atividade, habilidade e resultado na mesma frase sem deixar claro o que aconteceu. Primeiro descreva a tarefa; depois, se houver uma consequência verificável, acrescente-a. “Reduzi perdas” só deve aparecer quando você conhece a base de comparação e consegue explicar como chegou a essa conclusão.</p>
+      </section>
+
+      <section className="space-y-4">
+        <h2>Checklist antes de enviar</h2>
+        <BlogChecklist items={[
+          "O leitor entende o que eu fazia sem conhecer a empresa?",
+          "Cada bullet tem uma ação e algum contexto?",
+          "Diferenciei apoio, execução, conferência e liderança?",
+          "As atividades mais relacionadas à vaga aparecem primeiro?",
+          "Consigo contar um exemplo real para cada afirmação?",
+          "Revisei datas, ortografia, contato e formatação?",
+        ]} />
+      </section>
+
+      <section className="space-y-4">
+        <h2>Quer adaptar seu currículo para uma vaga?</h2>
+        <p>Nos <BlogInlineLink href="/servicos">serviços da Applin</BlogInlineLink>, você pode enviar o currículo e informar a oportunidade para revisar uma versão mais clara antes de decidir o próximo passo.</p>
+      </section>
+
+      <section className="space-y-4">
+        <h2>Perguntas frequentes</h2>
+        <h3>Posso explicar um cargo registrado diferente da função?</h3>
+        <p>Sim. Mantenha o cargo oficial e use os bullets para descrever as tarefas reais, sem substituir o registro por um título inventado.</p>
+        <h3>Como falar de uma experiência informal?</h3>
+        <p>Informe o tipo de serviço, o público, as tarefas e o período aproximado quando souber. Trabalho informal pode ser apresentado com clareza sem esconder sua natureza.</p>
+        <h3>Devo colocar todas as atividades que já fiz?</h3>
+        <p>Não. Priorize tarefas recentes ou relacionadas à vaga e resuma o que não ajuda na candidatura atual.</p>
+        <h3>Como explicar isso em entrevista?</h3>
+        <p>Conte qual era o contexto, quais tarefas você executava e em que situações assumia cada responsabilidade. Use exemplos verdadeiros e objetivos.</p>
+      </section>
+    </div>
+  );
 }
