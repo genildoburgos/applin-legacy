@@ -18,8 +18,8 @@ export const articleManifest = defineBlogArticle({
       searchIntent: "informational",
       primaryQuestion:
         "Como escolher palavras-chave da vaga para adaptar o currículo?",
-      commercialTarget: "/canvas",
-      recommendedOn: ["/canvas"],
+      commercialTarget: "/servicos",
+      recommendedOn: ["/servicos"],
       relatedArticleIds: [
         "ats-resume-basics",
         "ai-resume-writing",

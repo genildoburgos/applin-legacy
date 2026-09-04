@@ -17,8 +17,8 @@ export const articleManifest = defineBlogArticle({
       cluster: "profissoes-oficios",
       searchIntent: "informational",
       primaryQuestion: "Como fazer um currículo para auxiliar de produção?",
-      commercialTarget: "/canvas",
-      recommendedOn: ["/canvas"],
+      commercialTarget: "/servicos",
+      recommendedOn: ["/servicos"],
       relatedArticleIds: [
         "simple-professional-resume",
         "general-services-resume",

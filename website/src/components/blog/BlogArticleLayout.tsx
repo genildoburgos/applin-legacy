@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import Link from "next/link";
 import type { BlogPost, BlogPostSlug } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS } from "@/lib/seo/blog";
 import { formatBlogDate } from "@/lib/seo/date";
@@ -106,6 +107,21 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
           <div className="pt-4">
             <RelatedBlogPosts currentPost={post} />
           </div>
+
+          <section className="rounded-xl border border-primary/20 bg-primary/5 p-6" aria-labelledby="blog-article-cta-title">
+            <h2 id="blog-article-cta-title" className="text-xl font-semibold text-foreground">
+              {labels.ctaTitle}
+            </h2>
+            <p className="mt-2 text-base leading-7 text-muted-foreground">
+              {labels.ctaDescription}
+            </p>
+            <Link
+              href={post.commercialTarget}
+              className="mt-4 inline-flex rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
+            >
+              {labels.ctaLabel}
+            </Link>
+          </section>
 
           <div className="rounded-lg border border-[#168c4a]/20 bg-[#168c4a]/5 p-5">
             <p className="text-sm font-semibold text-foreground">Ficou com alguma dúvida sobre este assunto?</p>

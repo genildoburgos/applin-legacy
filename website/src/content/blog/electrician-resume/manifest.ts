@@ -42,8 +42,8 @@ export const articleManifest = defineBlogArticle({
         targetMarket: "BR",
         serpValidatedAt: "2026-07-24",
       },
-      commercialTarget: "/canvas",
-      recommendedOn: ["/canvas"],
+      commercialTarget: "/servicos",
+      recommendedOn: ["/servicos"],
       relatedArticleIds: [
         "simple-professional-resume",
         "ats-resume-basics",
