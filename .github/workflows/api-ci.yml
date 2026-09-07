@@ -79,8 +79,8 @@ jobs:
         with:
           images: genildodocker/applin-api
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-            type=raw,value=dev,enable=${{ github.ref == 'refs/heads/developer' }}
+            type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=developer,enable=${{ github.ref == 'refs/heads/developer' }}
             type=sha,prefix=sha-
 
       - name: Build and push
@@ -104,26 +104,47 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
-      - name: Checkout deployment manifests
-        uses: actions/checkout@v4
-
-      - name: Sync production Compose
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          source: "docker-compose.yml,.env.infrastructure"
-          target: /opt/applin
-          overwrite: true
-
       - name: SSH into VPS and deploy
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          envs: GITHUB_SHA
           script: |
-            cd /opt/applin
-            docker compose pull api
-            docker compose up -d --remove-orphans --wait --wait-timeout 90 api
+            cd /opt/gb-core-platform
+            set -euo pipefail
+            compose() {
+              API_TAG="sha-${GITHUB_SHA}" docker compose --project-name gb-core-applin-api \
+                --env-file deploy/env/platform.env \
+                --env-file deploy/env/applin-api.env \
+                --env-file deploy/env/images.env \
+                -f deploy/compose/applin-api.yml "$@"
+            }
+            test -s deploy/env/platform.env
+            test -s deploy/env/applin-api.env
+            test -s deploy/env/images.env
+            compose config --quiet
+            previous_image="$(docker inspect --format '{{.Config.Image}}' "$(compose ps -q gb-core-api)" 2>/dev/null || true)"
+            previous_tag="${previous_image##*:}"
+            [ "${previous_tag}" = "${previous_image}" ] && previous_tag=''
+            compose pull gb-core-api
+            compose up -d --no-deps --wait --wait-timeout 120 gb-core-api
+            container_id="$(compose ps -q gb-core-api)"
+            health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${container_id}")"
+            if [ "${health}" != healthy ]; then
+              compose logs --tail=100 gb-core-api || true
+              if [ -n "${previous_tag}" ]; then
+                API_TAG="${previous_tag}" docker compose --project-name gb-core-applin-api \
+                  --env-file deploy/env/platform.env \
+                  --env-file deploy/env/applin-api.env \
+                  --env-file deploy/env/images.env \
+                  -f deploy/compose/applin-api.yml pull gb-core-api
+                API_TAG="${previous_tag}" docker compose --project-name gb-core-applin-api \
+                  --env-file deploy/env/platform.env \
+                  --env-file deploy/env/applin-api.env \
+                  --env-file deploy/env/images.env \
+                  -f deploy/compose/applin-api.yml up -d --no-deps --wait --wait-timeout 120 gb-core-api
+              fi
+              exit 1
+            fi

@@ -30,7 +30,7 @@ services:
     expose:
       - 3000
     environment:
-      API_BASE_URL: ${API_BASE_URL:-http://api:3000}
+      API_BASE_URL: ${API_BASE_URL:-https://api.genildoburgos.tech}
     mem_limit: 384m
     cpus: 0.5
     healthcheck:
@@ -40,86 +40,6 @@ services:
         - CMD-SHELL
         - >-
           node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3000,path:'/api/health',timeout:2000},res=>process.exit(res.statusCode===200?0:1));req.on('error',()=>process.exit(1));req.end();"
-
-  api:
-    <<: *service-defaults
-    networks:
-      - internal-net
-    image: genildodocker/applin-api:${API_TAG:-latest}
-    depends_on:
-      gotenberg:
-        condition: service_started
-      redis:
-        condition: service_healthy
-    expose:
-      - 3000
-    env_file: *env-file
-    environment:
-      DOCKER_PROXY_URL: http://docker-proxy:2375
-    mem_limit: 768m
-    cpus: 0.75
-    healthcheck:
-      <<: *healthcheck
-      test:
-        - CMD-SHELL
-        - >-
-          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3000,path:'/health',timeout:2000},res=>process.exit(res.statusCode===200?0:1));req.on('error',()=>process.exit(1));req.end();"
-
-  gotenberg:
-    <<: *service-defaults
-    image: "${GOTENBERG_IMAGE:-gotenberg/gotenberg:8.36.0}"
-    expose:
-      - 3000
-    shm_size: 256m
-    command: [gotenberg, --api-port=3000, --libreoffice-disable-routes, --pdfengines-disable-routes, --chromium-clear-cache, --chromium-clear-cookies, --chromium-disable-javascript=false]
-    healthcheck:
-      <<: *healthcheck
-      test: [CMD-SHELL, curl -fsS http://127.0.0.1:3000/health]
-    mem_limit: 1024m
-    cpus: 1.0
-
-  redis:
-    <<: *service-defaults
-    image: "${REDIS_IMAGE:-redis:7.4.11-alpine}"
-    command: [redis-server, --port, "6379", --appendonly, "yes"]
-    expose:
-      - 6379
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      <<: *healthcheck
-      test: [CMD, redis-cli, ping]
-    mem_limit: 256m
-    cpus: 0.25
-
-  docker-proxy:
-    <<: *service-defaults
-    image: "${DOCKER_PROXY_IMAGE:-tecnativa/docker-socket-proxy:v0.5.0}"
-    privileged: true
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    environment:
-      CONTAINERS: 1
-    mem_limit: 48m
-    cpus: 0.15
-
-  tunnel:
-    <<: *service-defaults
-    image: "${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:2026.8.3}"
-    command: [tunnel, run]
-    depends_on:
-      api:
-        condition: service_healthy
-      front:
-        condition: service_healthy
-    env_file: *env-file
-    environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
-    mem_limit: 96m
-    cpus: 0.25
-
-volumes:
-  redis_data:
 
 networks:
   internal-net:
