@@ -129,9 +129,12 @@ Swagger disponível em `http://localhost:3000/api`
 ## Deploy em Produção (VPS)
 
 ```bash
-# Atualiza imagem do Docker Hub e recria containers
-docker compose -f ../docker-compose.yml pull
-docker compose -f ../docker-compose.yml up -d
+# A API é implantada pelo workflow api-ci.yml no gb-core-platform.
+cd /opt/gb-core-platform
+docker compose --env-file deploy/env/platform.env --env-file deploy/env/applin-api.env --env-file deploy/env/images.env \
+  -f deploy/compose/applin-api.yml pull gb-core-api
+docker compose --env-file deploy/env/platform.env --env-file deploy/env/applin-api.env --env-file deploy/env/images.env \
+  -f deploy/compose/applin-api.yml up -d --no-deps --wait gb-core-api
 ```
 
 CI/CD automático via GitHub Actions (`.github/workflows/api-ci.yml`):

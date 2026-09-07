@@ -53,7 +53,6 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 applin/
 ├── api/                    # Backend NestJS
 ├── website/                # Frontend Next.js
-├── docker-compose.yml         # Frontend/blog (a API roda na plataforma)
 ├── homolog/                    # Compose e env de homologação na VPS
 ├── docs/                             # Documentação técnica completa
 │   ├── arquitetura-e-produto.md      # Fluxos, endpoints, legado do Canvas, segurança, IA
@@ -98,7 +97,7 @@ API disponível em `http://localhost:3000` | Swagger em `http://localhost:3000/a
 
 ```bash
 cd website
-cp .env.example .env   # configure NEXT_PUBLIC_API_URL=http://localhost:3000
+cp website/.env.example website/.env.local   # configure NEXT_PUBLIC_API_URL=http://localhost:3000
 npm install
 npm run dev
 ```
@@ -110,14 +109,17 @@ Frontend disponível em `http://localhost:3001`
 ## Deploy em Produção (VPS)
 
 ```bash
-docker compose pull front
-docker compose up -d --wait --wait-timeout 90 front
+cd /opt/gb-core-platform
+docker compose --env-file deploy/env/platform.env --env-file deploy/env/applin-api.env --env-file deploy/env/images.env \
+  -f deploy/compose/frontend.yml pull front
+docker compose --env-file deploy/env/platform.env --env-file deploy/env/applin-api.env --env-file deploy/env/images.env \
+  -f deploy/compose/frontend.yml up -d --no-deps --wait --wait-timeout 120 front
 ```
 
 Validação e deploy:
 - **API:** GitHub Actions em `.github/workflows/api-ci.yml`, publicada no Docker Hub e implantada em `/opt/gb-core-platform`.
 - **Backend Docker:** branch `main` → tags `main` e `sha-<commit>`; branch `developer` → tags `developer` e `sha-<commit>`.
-- **Website:** `.github/workflows/front-seo-ci.yml` valida e publica a imagem do site.
+- **Website:** `.github/workflows/front-seo-ci.yml` valida/publica a imagem do site e atualiza somente o Compose do frontend em `/opt/gb-core-platform`.
 
 ## Deploy de Homologação (VPS)
 

@@ -30,7 +30,7 @@ O ecossistema do Applin é conteinerizado usando Docker. Este repositório mant�
 
 ### 1. Topologia do Ambiente
 
-A aplicação mantém apenas o frontend/blog em `docker-compose.yml`. A API, Redis,
+A aplicação mantém o frontend/blog em `gb-core-platform/deploy/compose/frontend.yml`. A API, Redis,
 Gotenberg e o túnel de produção são executados pelo `gb-core-platform` na rede
 `platform-net`; a homologação permanece isolada até uma migração posterior.
 
@@ -132,8 +132,9 @@ CMD ["node", "dist/main"]
 | `homolog/docker-compose.yml` | Homologação (VPS) | Puxa imagens `dev`/`sha-*` e levanta frontend, API, Gotenberg, Redis isolado e Cloudflare Tunnel |
 | `homolog/.env.example` | Homologação (VPS) | Modelo com tabelas DynamoDB e bucket S3 DEV; não contém credenciais reais |
 | `.github/workflows/homolog-deploy.yml` | Homologação | Publica imagens e atualiza `/opt/applin/homolog` a cada push em `develop`/`developer` |
-| `docker-compose.yml` | Produção (VPS) | Executa somente o frontend/blog do Applin |
-| `gb-core-platform/docker-compose.yml` | Produção (VPS) | Executa API, Gotenberg, Redis, plataforma e túnel |
+| `gb-core-platform/deploy/compose/frontend.yml` | Produção (VPS) | Executa somente o frontend/blog do Applin |
+| `gb-core-platform/deploy/compose/platform.yml` | Produção (VPS) | Executa PostgreSQL, Redis, Evolution e n8n |
+| `gb-core-platform/deploy/compose/applin-api.yml` | Produção (VPS) | Executa API, Gotenberg e túnel |
 | `api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
 | Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
