@@ -6,8 +6,9 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-escolher-palavras-chave-da-vaga",
-      status: "draft",
+      status: "published",
       title: "Escolha palavras-chave da vaga sem copiar tudo",
+      media: { coverHorizontal: "/images/blog/articles/select-job-description-keywords/cover-horizontal.webp", coverSquare: "/images/blog/articles/select-job-description-keywords/cover-square.webp", coverAlt: "Como escolher palavras-chave da vaga para o currículo" },
       description:
         "Aprenda a separar requisitos, atividades, ferramentas e comportamentos da vaga para adaptar o currículo com honestidade.",
       excerpt:
@@ -24,8 +25,10 @@ export const articleManifest = defineBlogArticle({
         "ai-resume-writing",
         "simple-professional-resume",
       ],
-      updatedAt: "2026-08-11",
-      readingTime: "8 min",
+      updatedAt: "2026-09-07",
+      publishedAt: "2026-09-07",
+      reviewedAt: "2026-09-07",
+      readingTime: "6 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Comece separando na descrição da vaga os requisitos, as atividades, as ferramentas e os comportamentos pedidos. Depois compare cada termo com sua experiência real e use apenas o que consegue demonstrar. Adaptar o currículo não significa copiar a vaga nem repetir palavras artificialmente.",
@@ -58,19 +61,20 @@ export const articleManifest = defineBlogArticle({
         contentRole: "satellite",
         parentPillarId: "ats-resume-basics",
         targetMarket: "BR",
+        serpValidatedAt: "2026-09-07",
       },
       sources: [
         {
           title: "Talent Matching",
+          publisher: "Greenhouse Support",
           url: "https://support.greenhouse.io/hc/en-us/articles/41396009937307-Talent-Matching",
+          accessedAt: "2026-09-07",
         },
         {
           title: "Create a Strong Resume",
+          publisher: "Harvard FAS Career Services",
           url: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/",
-        },
-        {
-          title: "Habilidades para currículo",
-          url: "https://vagas.solides.com.br/blog/habilidades-para-curriculo/",
+          accessedAt: "2026-09-07",
         },
       ],
     },

@@ -11,6 +11,7 @@ import BlogShareBar from "@/components/blog/BlogShareBar";
 import BlogTableOfContents from "@/components/blog/BlogTableOfContents";
 import RelatedBlogPosts from "@/components/blog/RelatedBlogPosts";
 import { getWhatsAppUrl } from "@/lib/constants";
+import { getBlogSectionHref } from "@/lib/editorial/homeData";
 
 interface BlogArticleLayoutProps {
   post: BlogPost & { slug: BlogPostSlug };
@@ -23,7 +24,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
 
   return (
     <article className="blog-layout mx-auto my-6 max-w-6xl px-6 py-12 md:my-10 md:py-20">
-      <BlogBreadcrumb title={post.title} category={post.category} categoryHref={`/#${post.cluster}`} />
+      <BlogBreadcrumb title={post.title} category={post.category} categoryHref={getBlogSectionHref(post.cluster)} />
 
       {/* ARTICLE HEADER */}
       <header className="mt-8 space-y-5 border-b border-border pb-8">

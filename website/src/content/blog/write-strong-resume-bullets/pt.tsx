@@ -101,6 +101,7 @@ export default function WriteStrongResumeBullets() {
         <p>
           Uma frase curta costuma ser mais fácil de ler, mas não corte o contexto a ponto de voltar ao genérico. Evite parágrafos longos, listas de adjetivos e vários bullets que repetem a mesma tarefa. Para trabalhos atuais, use o presente se ainda executa a atividade; para trabalhos encerrados, use o passado.
         </p>
+        <p><strong className="text-foreground">Fórmula visual:</strong> verbo + tarefa + contexto + ferramenta (se relevante) + evidência (se verificável). Exemplo administrativo: “Atualizei planilhas de pedidos no Excel, apoiando o controle do setor comercial”. Exemplo de loja: “Registrei pedidos no sistema de vendas e acompanhei trocas conforme a rotina da loja”. Exemplo de produção: “Abasteci a linha com materiais separados por ordem de produção, comunicando faltas à equipe”. Se não houver ferramenta ou resultado mensurável, não force esses campos.</p>
       </section>
 
       <section className="space-y-4">

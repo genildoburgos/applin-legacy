@@ -80,6 +80,11 @@ export default function PdfVsWordResume() {
       </section>
 
       <section className="space-y-4">
+        <h2>O que pode atrapalhar a leitura automática</h2>
+        <p>O suporte do Greenhouse cita problemas de parsing associados, entre outros casos, a imagens, tabelas ou colunas complexas, cabeçalhos e rodapés, fontes ou caracteres incomuns e arquivos grandes. Isso não significa que todo PDF com design falhará, nem que Word será sempre melhor. Use a orientação da vaga, mantenha texto acessível e faça um teste de seleção e leitura antes do envio.</p>
+      </section>
+
+      <section className="space-y-4">
         <h2>Checklist final</h2>
         <BlogChecklist items={[
           "Li a instrução e confirmei a extensão exigida.",

@@ -17,7 +17,7 @@ export default function TruckDriverResume() {
       <section className="space-y-4">
         <h2>Método passo a passo</h2>
         <h3>1. Confirme os requisitos formais</h3>
-        <p>Confira a categoria atual da CNH, o registro EAR quando aplicável e os cursos concluídos. MOPP ou outra formação especializada só entra se você realmente concluiu o curso e consegue confirmar a informação.</p>
+        <p>Confira a categoria atual da CNH, o registro EAR quando aplicável e os cursos concluídos. São informações diferentes: a categoria indica os veículos autorizados; EAR é uma observação relacionada ao exercício de atividade remunerada; MOPP é o nome popular do curso especializado para transporte de produtos perigosos. A exigência depende do tipo de operação e da regra aplicável, então não trate nenhum deles como universal.</p>
         <h3>2. Descreva veículo, carga e rota</h3>
         <p>Nomeie o tipo de veículo que dirigiu, a natureza da carga e o tipo de percurso. Use região ou modalidade de rota quando não tiver uma distância precisa. Não transforme uma viagem ocasional em experiência principal.</p>
         <h3>3. Registre a rotina operacional</h3>

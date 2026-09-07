@@ -42,6 +42,13 @@ export default function DescribeActualJobDuties() {
       </section>
 
       <section className="space-y-4">
+        <h2>Matriz para sair do cargo genérico</h2>
+        <p>Preencha a matriz antes de escrever os bullets. Ela preserva o cargo oficial e impede que uma tarefa real seja inflada para parecer outro cargo.</p>
+        <table className="w-full border-collapse text-left text-sm leading-6"><thead><tr className="border-b border-border"><th className="py-3 pr-3">Cargo registrado</th><th className="px-3 py-3">Tarefa executada</th><th className="px-3 py-3">Contexto</th><th className="px-3 py-3">Ferramenta</th><th className="py-3 pl-3">Evidência</th></tr></thead><tbody><tr className="border-b border-border/70"><td className="py-3 pr-3">Auxiliar</td><td className="px-3 py-3">Conferi materiais</td><td className="px-3 py-3">Estoque de loja</td><td className="px-3 py-3">Planilha</td><td className="py-3 pl-3">Registro de entradas</td></tr><tr><td className="py-3 pr-3">Serviços gerais</td><td className="px-3 py-3">Organizei áreas</td><td className="px-3 py-3">Condomínio</td><td className="px-3 py-3">Checklist</td><td className="py-3 pl-3">Rotina por turno</td></tr></tbody></table>
+        <p>Para trabalho informal, apoio operacional ou atividade autônoma, substitua “cargo registrado” por uma identificação honesta, como “Profissional autônomo” ou “Apoio em negócio familiar”.</p>
+      </section>
+
+      <section className="space-y-4">
         <h2>Exemplos práticos</h2>
         <BlogExampleBox title="Do cargo genérico à atividade clara">
           <p><strong className="text-foreground">Fraco:</strong> “Responsável por serviços gerais.”</p>

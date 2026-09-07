@@ -39,6 +39,7 @@ export default function SelectJobDescriptionKeywords() {
         <p>
           Em seguida, marque cada termo como “tenho”, “tenho parcialmente” ou “não tenho”. O terceiro grupo não entra no currículo como se fosse experiência. O segundo pode aparecer somente se você explicar o que realmente fez, sem transformar contato breve em domínio.
         </p>
+        <p>Uma matriz simples ajuda: <strong className="text-foreground">termo da vaga → tipo de requisito → evidência real → local no currículo</strong>. Exemplo: “controle de pedidos → atividade → registrei pedidos em sistema interno → experiência profissional”. Se não houver evidência, deixe o termo fora; a matriz serve para priorizar clareza, não para preencher todas as lacunas.</p>
       </section>
 
       <section className="space-y-4">

@@ -65,6 +65,11 @@ export default function SendResumeByWhatsapp() {
       </section>
 
       <section className="space-y-4">
+        <h2>Privacidade e golpes</h2>
+        <p>Desconfie de contatos que prometem contratação imediata, pedem pagamento para participar da seleção ou solicitam CPF, senha, selfie com documento ou dados bancários antes de uma etapa verificável. Confirme a empresa no canal oficial e envie somente as informações necessárias à candidatura. Um recrutador pode pedir dados em etapas posteriores, mas isso não torna seguro compartilhar tudo por WhatsApp sem conferir o destinatário.</p>
+      </section>
+
+      <section className="space-y-4">
         <h2>Checklist antes de enviar</h2>
         <BlogChecklist items={[
           "Confirmei a vaga, o prazo e o destinatário.",

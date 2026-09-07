@@ -15,6 +15,11 @@ export default function CashierResume() {
       </section>
 
       <section className="space-y-4">
+        <h2>O que a CBO ajuda a nomear</h2>
+        <p>A CBO do Ministério do Trabalho identifica “operador de caixa” pelo código 4211-25 e inclui contextos como caixa de loja, comércio, supermercado e alimentação. A CBO é uma classificação administrativa: ela não substitui o nome do cargo usado pela empresa nem cria, sozinha, requisito para a vaga. Use o título que corresponde à sua experiência e descreva as tarefas concretas.</p>
+      </section>
+
+      <section className="space-y-4">
         <h2>Método passo a passo</h2>
         <h3>1. Defina o cargo e o ambiente</h3>
         <p>Use o nome da função da vaga quando ele corresponder à sua experiência. Em seguida, identifique se você atuava em supermercado, comércio, alimentação, bilheteria ou outro contexto. O ambiente ajuda a escolher os exemplos certos.</p>
@@ -40,6 +45,7 @@ export default function CashierResume() {
         <p>Prefira competências demonstradas por tarefas: atendimento presencial, registro de compras, conferência, meios de pagamento, organização do posto, comunicação de divergências e uso de sistema. “Boa comunicação” pode aparecer no resumo, mas fica mais convincente quando ligada a uma ação concreta.</p>
         <BlogComparisonTable rows={[
           { label: "Supermercado", recommended: "Registro de produtos, pagamentos, conferência e fechamento quando reais.", avoid: "Inventar controle de estoque ou metas de produtividade." },
+          { label: "Farmácia", recommended: "Atendimento, registro de produtos, pagamentos e encaminhamento de dúvidas conforme a rotina real.", avoid: "Afirmar orientação farmacêutica ou responsabilidade técnica." },
           { label: "Loja", recommended: "Atendimento, pedidos, trocas e organização conforme a rotina exercida.", avoid: "Afirmar que vendia ou atingia metas sem evidência." },
           { label: "Primeiro emprego", recommended: "Atendimento, organização, aprendizagem e vivências transferíveis.", avoid: "Declarar experiência de caixa inexistente." },
         ]} />

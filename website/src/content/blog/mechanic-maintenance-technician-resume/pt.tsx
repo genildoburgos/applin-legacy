@@ -41,6 +41,7 @@ export default function MechanicMaintenanceTechnicianResume() {
         <p>
           Informe curso técnico, formação profissionalizante e treinamentos relacionados à vaga, sempre com instituição e ano quando souber. Em habilidades, agrupe ferramentas manuais, instrumentos de medição, sistemas de ordens de serviço, desenhos, manuais ou equipamentos de diagnóstico que você realmente utilizou e consegue explicar.
         </p>
+        <p>Quando a rotina envolvia máquinas e equipamentos, mencione a NR-12 apenas como referência ao ambiente ou ao treinamento que você realmente teve. A norma trata de segurança no trabalho em máquinas e equipamentos; ela não transforma qualquer experiência de manutenção em capacitação formal nem deve ser listada sem contexto.</p>
         <h3>5. Revise o currículo para a vaga</h3>
         <p>
           Compare o anúncio com seu histórico e dê prioridade aos termos que descrevem experiências verdadeiras. Preserve uma estrutura simples, com texto selecionável e seções reconhecíveis. O guia de <BlogInlineLink href="/blog/curriculo-ats-o-que-e">currículo ATS</BlogInlineLink> explica como reduzir problemas de leitura em sistemas de recrutamento.
