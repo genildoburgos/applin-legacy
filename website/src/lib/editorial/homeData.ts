@@ -1,4 +1,5 @@
 import type { BlogRegistryPost } from "@/content/blog/registry";
+import type { BlogCluster } from "@/content/blog/config";
 
 export interface HomeEditorialData {
   featured: BlogRegistryPost | null;
@@ -8,7 +9,7 @@ export interface HomeEditorialData {
   editorPicks: BlogRegistryPost[];
 }
 
-export const CLUSTER_TO_SECTION: Record<string, string> = {
+export const CLUSTER_TO_SECTION: Record<BlogCluster, string> = {
   "ats-fundamentos": "curriculo",
   "formatacao-legibilidade": "curriculo",
   "palavras-chave": "curriculo",
@@ -19,6 +20,10 @@ export const CLUSTER_TO_SECTION: Record<string, string> = {
   "experiencia-informal-autonomo": "mercado-de-trabalho",
   "retorno-mercado": "mercado-de-trabalho",
 };
+
+export function getBlogSectionHref(cluster: BlogCluster): string {
+  return `/blog#${CLUSTER_TO_SECTION[cluster]}`;
+}
 
 interface EditorialSelectionFields {
   editorial?: { priority?: string };

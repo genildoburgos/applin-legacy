@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { blogPostsFromRegistry } from "@/content/blog/registry";
-import { buildHomeEditorialData, CLUSTER_TO_SECTION } from "./homeData";
+import { buildHomeEditorialData, CLUSTER_TO_SECTION, getBlogSectionHref } from "./homeData";
 
 describe("buildHomeEditorialData", () => {
   // Feature: seo-media-portal-foundation, Property 4: Home Section Data Transformation Preserves Articles
@@ -16,5 +16,14 @@ describe("buildHomeEditorialData", () => {
         }
       }
     }), { numRuns: 100 });
+  });
+});
+
+describe("blog section links", () => {
+  it("maps clusters to real blog section anchors", () => {
+    expect(getBlogSectionHref("plataformas-recrutamento")).toBe("/blog#emprego");
+    expect(getBlogSectionHref("profissoes-oficios")).toBe("/blog#profissoes");
+    expect(getBlogSectionHref("ats-fundamentos")).toBe("/blog#curriculo");
+    expect(getBlogSectionHref("formatacao-legibilidade")).toBe("/blog#curriculo");
   });
 });
