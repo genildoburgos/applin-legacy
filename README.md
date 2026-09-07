@@ -53,7 +53,7 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 applin/
 ├── api/                    # Backend NestJS
 ├── website/                # Frontend Next.js
-├── docker-compose.yml         # Aplicação (API, frontend e suporte)
+├── docker-compose.yml         # Frontend/blog (a API roda na plataforma)
 ├── homolog/                    # Compose e env de homologação na VPS
 ├── docs/                             # Documentação técnica completa
 │   ├── arquitetura-e-produto.md      # Fluxos, endpoints, legado do Canvas, segurança, IA
@@ -110,13 +110,13 @@ Frontend disponível em `http://localhost:3001`
 ## Deploy em Produção (VPS)
 
 ```bash
-docker compose pull api front gotenberg docker-proxy redis tunnel
-docker compose up -d --wait --wait-timeout 180 gotenberg docker-proxy redis api front tunnel
+docker compose pull front
+docker compose up -d --wait --wait-timeout 90 front
 ```
 
 Validação e deploy:
-- **API:** GitHub Actions em `.github/workflows/api-ci.yml`.
-- **Backend Docker:** branch `main` → tag `latest` (produção); branch `developer` → tag `dev` (staging).
+- **API:** GitHub Actions em `.github/workflows/api-ci.yml`, publicada no Docker Hub e implantada em `/opt/gb-core-platform`.
+- **Backend Docker:** branch `main` → tags `main` e `sha-<commit>`; branch `developer` → tags `developer` e `sha-<commit>`.
 - **Website:** `.github/workflows/front-seo-ci.yml` valida e publica a imagem do site.
 
 ## Deploy de Homologação (VPS)

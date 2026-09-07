@@ -30,39 +30,41 @@ O ecossistema do Applin é conteinerizado usando Docker. Este repositório mant�
 
 ### 1. Topologia do Ambiente
 
-A aplicação é definida por `docker-compose.yml` na produção e `homolog/docker-compose.yml` na homologação. API, frontend, Redis, Gotenberg, Docker Proxy e o túnel compartilham apenas a rede interna do Compose.
+A aplicação mantém apenas o frontend/blog em `docker-compose.yml`. A API, Redis,
+Gotenberg e o túnel de produção são executados pelo `gb-core-platform` na rede
+`platform-net`; a homologação permanece isolada até uma migração posterior.
 
 | # | Serviço | Imagem | Função |
 |---|---------|--------|--------|
 | 1 | Frontend | `genildodocker/applin-front-seo:latest` ou build local | BFF e frontend Next.js |
-| 2 | API Core | `genildodocker/applin-api:latest` ou build local | Backend NestJS (Node 20 Alpine) |
-| 3 | Gotenberg | `gotenberg/gotenberg:8.36.0` | Chromium headless para renderização PDF |
-| 4 | Docker Proxy | `tecnativa/docker-socket-proxy:v0.5.0` | Proxy readonly do Docker socket |
-| 5 | Redis | `redis:7.4.11-alpine` | Cache e fila local do Applin |
-| 6 | Cloudflare Tunnel | `cloudflare/cloudflared:2026.8.3` | Entrada pública da API e do frontend |
+| 2 | API Core | `genildodocker/applin-api:sha-<commit>` | Backend NestJS (Node 20 Alpine), no `gb-core-platform` |
+| 3 | Gotenberg | `gotenberg/gotenberg:8.36.0` | Chromium headless, no `gb-core-platform` |
+| 4 | Redis | `redis:7.4.11-alpine` | Cache namespaced da API, no `gb-core-platform` |
+| 5 | Cloudflare Tunnel | `cloudflare/cloudflared:2026.8.3` | Entrada de `api.genildoburgos.tech`, no `gb-core-platform` |
 
 Na homologação, a topologia é reduzida aos serviços do produto e ao Redis isolado
 de teste. Os serviços compartilhados de produção não são duplicados neste Compose.
 
 #### Detalhes dos Serviços
 
-1.  **API Core (`api`)**: Roda a imagem Node 20 Alpine (multi-stage build) via registro Docker Hub (`genildodocker/applin-api`) ou build local. Configurada com limite de `768MB RAM` e `0.75 CPU`. Healthcheck via requisição HTTP a `/health` a cada 30s.
-2.  **Gotenberg (`applin-gotenberg`)**: Servidor Chromium headless (versão 8) para renderização de currículos. Flags de configuração:
+1.  **API Core (`gb-core-api`)**: Roda no `gb-core-platform` com a imagem publicada por este repositório, limite de `768MB RAM` e `0.75 CPU`. Healthcheck via `/health`.
+2.  **Gotenberg (`gotenberg`)**: Servidor Chromium headless (versão 8), gerenciado exclusivamente pelo `gb-core-platform`.
     - `--chromium-clear-cache` e `--chromium-clear-cookies` — anti-vazamento de memória entre renderizações
     - `--chromium-disable-javascript=false` — JavaScript **habilitado** (necessário para renderizar templates React)
     - `--libreoffice-disable-routes` e `--pdfengines-disable-routes` — desativa rotas não utilizadas
     - Configurado com `256MB` de shared memory (`shm_size`) e limite de `512MB RAM` / `1.0 CPU`
-3.  **Docker Proxy (`docker-proxy`)**: Proxy readonly do Docker Socket (imagem `tecnativa/docker-socket-proxy`). Expõe apenas informações de containers (`CONTAINERS=1`). Permite que a API leia métricas de infraestrutura sem acesso direto ao socket. Limite de `48MB RAM` / `0.15 CPU`.
-4.  **Redis (`redis`)**: cache/fila do Applin, com volume próprio e separado da infraestrutura compartilhada.
-5.  **Cloudflare Tunnel (`tunnel`)**: executado pelo Compose do Applin, usando `TUNNEL_TOKEN`. As rotas devem apontar para `front:3000` e `api:3000`.
+3.  **Redis (`redis`)**: cache da API, gerenciado pelo `gb-core-platform`, usando `REDIS_KEY_PREFIX=applin-api`.
+4.  **Cloudflare Tunnel (`tunnel`)**: executado pelo `gb-core-platform`; `api.genildoburgos.tech` aponta para `http://gb-core-api:3000` por configuração do próprio túnel.
 
 #### Escalabilidade e isolamento
 
-Os serviços não definem `container_name`, permitindo criar réplicas com `docker compose up --scale api=2`. O DNS interno continua usando o nome do serviço, como `api:3000` e `docker-proxy:2375`.
+Os serviços não definem `container_name`. A API resolve `redis:6379` e `gotenberg:3000` pela rede `platform-net`; nenhum serviço interno é exposto à internet.
 
 #### Rede e Isolamento
 
-Os serviços do produto usam somente a rede bridge `internal-net`. Nenhuma porta de aplicação é exposta publicamente; o Cloudflare Tunnel fornece a entrada externa.
+O frontend usa a rede bridge local `internal-net`. A API e suas dependências usam
+`platform-net`. Nenhuma porta de aplicação é exposta publicamente; o Cloudflare
+Tunnel fornece a entrada externa da API.
 
 ---
 
@@ -78,7 +80,9 @@ copie migrations ou credenciais de infraestrutura para o Applin.
 
 ### 2. Fluxo de CI/CD (Integração e Entrega Contínuas)
 
-O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker. O `website` é validado e publicado pelo `.github/workflows/front-seo-ci.yml` como imagem Docker.
+O pipeline da API é definido em `.github/workflows/api-ci.yml`: executa lint, build, testes, publica `genildodocker/applin-api:sha-<commit>` e atualiza somente `gb-core-api` em `/opt/gb-core-platform`. O `website` continua sendo publicado pelo `.github/workflows/front-seo-ci.yml`.
+
+Rollback: use a tag SHA anterior em `API_TAG` e execute `docker compose pull gb-core-api && docker compose up -d --no-deps --wait gb-core-api`. O workflow tenta esse rollback automaticamente quando o healthcheck falha.
 
 #### Etapas do Pipeline
 
@@ -90,9 +94,8 @@ O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lin
 
 #### Regras de Tagging
 
-*   **Branch `main` → Tag `latest`:** Qualquer merge na branch principal gera a imagem de **Produção Estável**.
-*   **Branch `developer` → Tag `dev`:** Commits na área de homologação geram a tag `dev` para staging.
-*   **Todas as branches → Tag `sha-<commit>`:** Toda build também recebe uma tag com o SHA do commit para rastreabilidade.
+*   **Branch `main` → Tags `main` e `sha-<commit>`:** A tag SHA é usada no deploy de produção.
+*   **Branch `developer` → Tags `developer` e `sha-<commit>`:** A tag SHA fica disponível para staging.
 *   **Feature Branches (Ex: `micro-saas`):** Não disparam push automatizado — devem passar via Pull Request.
 
 #### Dockerfile (Multi-Stage Build)
@@ -129,8 +132,8 @@ CMD ["node", "dist/main"]
 | `homolog/docker-compose.yml` | Homologação (VPS) | Puxa imagens `dev`/`sha-*` e levanta frontend, API, Gotenberg, Redis isolado e Cloudflare Tunnel |
 | `homolog/.env.example` | Homologação (VPS) | Modelo com tabelas DynamoDB e bucket S3 DEV; não contém credenciais reais |
 | `.github/workflows/homolog-deploy.yml` | Homologação | Publica imagens e atualiza `/opt/applin/homolog` a cada push em `develop`/`developer` |
-| `docker-compose.yml` | Produção (VPS) | Puxa as imagens do Applin e dos serviços de suporte do produto |
-| `.env.infrastructure` | Produção (VPS) | Pins não sensíveis do Gotenberg, Redis, Cloudflared e Docker Proxy |
+| `docker-compose.yml` | Produção (VPS) | Executa somente o frontend/blog do Applin |
+| `gb-core-platform/docker-compose.yml` | Produção (VPS) | Executa API, Gotenberg, Redis, plataforma e túnel |
 | `api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
 | Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
@@ -151,9 +154,9 @@ cd website && npm ci && npm run dev
 ```
 
 #### B. Para atualizar a aplicação na VPS
-A infraestrutura compartilhada deve estar ativa pelo `gb-core-platform`. Os workflows de API e frontend sincronizam somente
-o Compose da aplicação e atualizam o respectivo container; o `.env` da VPS não é
-versionado nem sobrescrito.
+A infraestrutura compartilhada deve estar ativa pelo `gb-core-platform`. O workflow
+da API não copia Compose: ele atualiza somente `gb-core-api` em
+`/opt/gb-core-platform`; o `.env` protegido da VPS não é versionado nem sobrescrito.
 
 #### C. Para Atualizar a Homologação
 
@@ -176,7 +179,7 @@ Os workflows de API e frontend continuam independentes e só respondem às respe
 #### E. Para Verificar Saúde dos Containers
 ```bash
 docker compose ps
-docker compose logs -f api
+docker compose logs -f front
 ```
 
 ---
@@ -185,15 +188,11 @@ docker compose logs -f api
 
 | Variável | Valor Padrão | Descrição |
 |----------|-------------|-----------|
-| `GOTENBERG_URL` | `http://localhost:3333` | URL interna do Gotenberg |
-| `GOTENBERG_TIMEOUT_MS` | `20000` | Timeout base para renderização PDF |
+| `GOTENBERG_URL` | `http://gotenberg:3000` | URL interna do Gotenberg |
+| `GOTENBERG_TIMEOUT_MS` | `45000` | Timeout base para renderização PDF |
 | `GOTENBERG_IMAGE` | `gotenberg/gotenberg:8.36.0` | Imagem Docker do Gotenberg |
-| `API_TAG` | `latest` | Tag da imagem da API no Docker Hub |
-| `DOCKER_PROXY_URL` | `http://docker-proxy:2375` | URL do proxy Docker socket |
-| `DOCKER_PROXY_IMAGE` | `tecnativa/docker-socket-proxy:v0.5.0` | Imagem do proxy Docker socket |
-| `TUNNEL_TOKEN` | — | Token do túnel Cloudflare do Applin |
-| `CLOUDFLARED_IMAGE` | `cloudflare/cloudflared:2026.8.3` | Imagem do túnel do Applin |
-| `REDIS_IMAGE` | `redis:7.4.11-alpine` | Imagem do Redis local do Applin |
+| `API_TAG` | `sha-<commit>` | Tag imutável da imagem da API no Docker Hub |
+| `TUNNEL_TOKEN` | — | Token do túnel Cloudflare da plataforma |
 
 #### Variáveis introduzidas pelo fluxo V2 seguro
 
