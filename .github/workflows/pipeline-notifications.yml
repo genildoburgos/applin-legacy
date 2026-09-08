@@ -3,9 +3,7 @@ name: Pipeline Notifications
 on:
   workflow_run:
     workflows:
-      - API CI
       - Front SEO CI
-      - Homolog Deploy
     types: [completed]
 
 permissions: {}
@@ -15,16 +13,14 @@ jobs:
     name: Notify operational result
     if: >-
       (github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.name == 'Front SEO CI' &&
       (github.event.workflow_run.head_branch == 'main' ||
-      (github.event.workflow_run.head_branch == 'developer' &&
-      github.event.workflow_run.name == 'Homolog Deploy')))
+      github.event.workflow_run.head_branch == 'developer'))
       ||
       (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch == 'main' &&
-      ((github.event.workflow_run.name == 'API CI' &&
-      github.event.workflow_run.event == 'push') ||
-      (github.event.workflow_run.name == 'Front SEO CI' &&
-      github.event.workflow_run.event == 'push')))
+      github.event.workflow_run.name == 'Front SEO CI' &&
+      github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:

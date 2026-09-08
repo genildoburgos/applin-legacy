@@ -1,6 +1,6 @@
 # SEO Tecnico — Applin
 
-Este documento registra a estrategia de SEO tecnica implementada no frontend Next.js do Applin. Ele deve ser lido junto com [`marketing-e-distribuicao.md`](marketing-e-distribuicao.md) antes de alterar metadata, rotas publicas, sitemap, robots ou dados estruturados.
+Este documento registra a estratégia de SEO técnica implementada no aplicativo Next.js do Applin. Leia-o antes de alterar metadata, rotas públicas, sitemap, robots ou dados estruturados.
 
 ## Dominio Canonico
 
@@ -20,7 +20,7 @@ Nao use `https://app.applin.com.br` em metadata publica:
 - sitemap
 - robots
 
-O `metadataBase` fica centralizado no `website` como `new URL("https://applin.com.br")`. Paginas individuais devem usar URLs relativas em `alternates.canonical`, `openGraph.url` e imagens quando possivel, deixando o Next resolver contra o `metadataBase`.
+O `metadataBase` fica centralizado no layout do aplicativo como `new URL("https://applin.com.br")`. Páginas individuais devem usar URLs relativas em `alternates.canonical`, `openGraph.url` e imagens quando possível, deixando o Next resolver contra o `metadataBase`.
 
 ## Paginas Organicas Indexaveis
 
@@ -41,7 +41,7 @@ Cada pagina organica precisa ter `title`, `description`, canonical proprio, `ope
 
 ## Sitemap e Robots
 
-[`website/src/app/sitemap.ts`](../website/src/app/sitemap.ts) deve incluir somente paginas publicas, canonicas e indexaveis:
+[`src/app/sitemap.ts`](../src/app/sitemap.ts) deve incluir somente páginas públicas, canônicas e indexáveis:
 
 - `/`
 - `/blog`
@@ -54,7 +54,7 @@ Cada pagina organica precisa ter `title`, `description`, canonical proprio, `ope
 
 Nao use `new Date()` como `lastModified` para todas as URLs a cada request. Omita `lastModified` quando nao houver fonte real de alteracao.
 
-[`website/src/app/robots.ts`](../website/src/app/robots.ts) deve permitir rastreamento publico e declarar `https://applin.com.br/sitemap.xml`. Nao bloqueie no `robots.txt` paginas que precisam ser rastreadas para que buscadores leiam `noindex`.
+[`src/app/robots.ts`](../src/app/robots.ts) deve permitir rastreamento público e declarar `https://applin.com.br/sitemap.xml`. Não bloqueie no `robots.txt` páginas que precisam ser rastreadas para que buscadores leiam `noindex`.
 
 ## Rotas Nao Indexaveis
 
@@ -91,7 +91,7 @@ As rotas `/lp/template-gratis` e `/lp/template-gratis-obrigado` atualmente redir
 
 ## Links Internos
 
-O componente reutilizavel de guias relacionados fica em `website/src/components/` e usa `next/link`.
+O componente reutilizável de guias relacionados fica em `src/components/` e usa `next/link`.
 
 Regras:
 
@@ -105,7 +105,7 @@ Regras:
 
 ## Dados Estruturados
 
-Dados estruturados ficam em [`website/src/components/seo/StructuredData.tsx`](../website/src/components/seo/StructuredData.tsx).
+Dados estruturados ficam em [`src/components/seo/StructuredData.tsx`](../src/components/seo/StructuredData.tsx).
 
 Home `/`:
 
@@ -121,7 +121,7 @@ Nao use `aggregateRating`, `reviewCount` ou `ratingValue` sem avaliacoes reais, 
 
 ## Open Graph
 
-A imagem padrao de compartilhamento e gerada por [`website/src/app/opengraph-image.tsx`](../website/src/app/opengraph-image.tsx) com `ImageResponse`, aproximadamente `1200x630`, sem dependencia pesada.
+A imagem padrão de compartilhamento é gerada por [`src/app/opengraph-image.tsx`](../src/app/opengraph-image.tsx) com `ImageResponse`, aproximadamente `1200x630`, sem dependência pesada.
 
 Metadata global, Open Graph e Twitter devem apontar para `/opengraph-image`, resolvido pelo `metadataBase`, com:
 
@@ -138,7 +138,7 @@ A estrutura inicial de blog organico fica em `/blog` e deve continuar enxuta ate
 
 Regras iniciais:
 
-- o registro tipado dos posts fica em `website/src/content/blog/`;
+- o registro tipado dos posts fica em `src/content/blog/`;
 - cada artigo deve ter metadata unica, canonical proprio, Open Graph, resposta rapida visivel no topo e conteudo em HTML inicial;
 - artigos indexaveis entram no sitemap somente quando estiverem publicados e com conteudo revisado;
 - JSON-LD de blog usa `BlogPosting`, `BreadcrumbList` e `FAQPage` apenas quando as perguntas frequentes tambem aparecem no HTML da pagina;
@@ -163,4 +163,4 @@ Complemento de manutencao:
 - `FAQPage` so deve ser emitido quando o FAQ existir no registro e estiver visivel no HTML do artigo;
 - a rota generica `/blog/[slug]` centraliza metadata, canonical, Open Graph, Twitter Card, breadcrumb, schema e CTA; artigos futuros precisam apenas de entrada no registro tipado e componente de conteudo.
 
-A arquitetura editorial detalhada do blog fica em [`docs/seo-blog.md`](seo-blog.md). Ela define clusters, fluxo `draft` → revisão → `published`, prevenção de canibalização, fontes, datas, schema e limites para mecanismos de resposta com IA.
+A arquitetura editorial do blog fica distribuída entre `src/content/blog/`, os registros tipados e os scripts de validação editorial deste repositório. Ela define o fluxo `draft` → revisão → `published`, prevenção de canibalização, fontes, datas, schema e limites para mecanismos de resposta com IA.

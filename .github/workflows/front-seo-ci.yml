@@ -4,12 +4,32 @@ on:
   push:
     branches: [main, developer]
     paths:
-      - "website/**"
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "docs/**"
+      - "*.json"
+      - "*.mjs"
+      - "*.ts"
+      - ".env.example"
+      - ".dockerignore"
+      - "Dockerfile"
+      - ".nvmrc"
       - ".github/workflows/front-seo-ci.yml"
   pull_request:
     branches: [main, developer]
     paths:
-      - "website/**"
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "docs/**"
+      - "*.json"
+      - "*.mjs"
+      - "*.ts"
+      - ".env.example"
+      - ".dockerignore"
+      - "Dockerfile"
+      - ".nvmrc"
       - ".github/workflows/front-seo-ci.yml"
   workflow_dispatch:
     inputs:
@@ -31,7 +51,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: ./website
+        working-directory: .
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,9 +59,9 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version-file: ./website/.nvmrc
+          node-version-file: ./.nvmrc
           cache: npm
-          cache-dependency-path: ./website/package-lock.json
+          cache-dependency-path: ./package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -96,8 +116,8 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
-          context: ./website
-          file: ./website/Dockerfile
+          context: .
+          file: ./Dockerfile
           push: true
           platforms: linux/amd64
           tags: ${{ steps.meta.outputs.tags }}
@@ -110,8 +130,6 @@ jobs:
             NEXT_PUBLIC_SERVICE_COVER_LETTER_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_COVER_LETTER_PRICE_BRL }}
             NEXT_PUBLIC_SERVICE_APPLICATION_MATERIALS_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_APPLICATION_MATERIALS_PRICE_BRL }}
             NEXT_PUBLIC_SERVICE_INTERVIEW_PREPARATION_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_INTERVIEW_PREPARATION_PRICE_BRL }}
-            NEXT_PUBLIC_SERVICE_RESUME_PDF_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_RESUME_PDF_PRICE_BRL }}
-            NEXT_PUBLIC_DEBUG_MODE=${{ secrets.NEXT_PUBLIC_DEBUG_MODE }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
