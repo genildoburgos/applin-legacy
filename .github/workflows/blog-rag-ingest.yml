@@ -40,11 +40,18 @@ jobs:
       - name: Export blog articles
         run: node ./scripts/blog-rag-export.mjs
 
+      - name: Validate export artifact
+        run: |
+          test -s dist/blog-rag/blog-articles.json
+          wc -c dist/blog-rag/blog-articles.json
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('dist/blog-rag/blog-articles.json','utf8'));if(!Array.isArray(p.articles)||!p.articles.length)throw new Error('Export contains no articles');console.log({articles:p.articles.length,published:p.publishedCount,bytes:fs.statSync('dist/blog-rag/blog-articles.json').size})"
+
       - name: Ingest into vector store
         env:
           BLOG_RAG_INGEST_API_URL: ${{ secrets.BLOG_RAG_INGEST_API_URL }}
           BLOG_RAG_ADMIN_TOKEN: ${{ secrets.BLOG_RAG_ADMIN_TOKEN }}
           STATUS_FILTER: ${{ github.event.inputs.statusFilter || 'published' }}
+          BLOG_RAG_BATCH_SIZE: ${{ vars.BLOG_RAG_BATCH_SIZE || '5' }}
         run: |
           if [ "$STATUS_FILTER" = "all" ]; then
             node ./scripts/blog-rag-ingest.mjs --skip-export --all

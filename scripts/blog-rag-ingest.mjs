@@ -14,11 +14,13 @@ function parseCliOptions(argv) {
     apiUrl: process.env.BLOG_RAG_INGEST_API_URL ?? '',
     adminToken: process.env.BLOG_RAG_ADMIN_TOKEN ?? '',
     statusFilter: 'published',
+    batchSize: Number(process.env.BLOG_RAG_BATCH_SIZE ?? 25),
     skipExport: false,
   };
   for (const arg of argv) {
     if (arg === '--all') options.statusFilter = 'all';
     else if (arg === '--skip-export') options.skipExport = true;
+    else if (arg.startsWith('--batch-size=')) options.batchSize = Number(arg.slice('--batch-size='.length));
     else if (arg.startsWith('--api=')) options.apiUrl = arg.slice('--api='.length).trim();
     else if (arg.startsWith('--token=')) options.adminToken = arg.slice('--token='.length).trim();
   }
@@ -53,25 +55,34 @@ async function main() {
 
   const exported = JSON.parse(await readFile(exportFile, 'utf8'));
   const endpoint = new URL('/blog/rag/ingest', options.apiUrl).toString();
+  const healthEndpoint = new URL('/health', options.apiUrl).toString();
+  const healthResponse = await fetch(healthEndpoint);
+  const healthText = await healthResponse.text();
+  if (!healthResponse.ok) throw new Error(`API preflight failed (${healthResponse.status}): ${healthText}`);
+  const health = JSON.parse(healthText);
+  if (health.status !== 'ok' || health.postgres?.status !== 'up') throw new Error(`RAG preflight failed: ${healthText}`);
+  if (!Number.isInteger(options.batchSize) || options.batchSize < 1 || options.batchSize > 100) throw new Error('BLOG_RAG_BATCH_SIZE must be an integer between 1 and 100.');
+  const articlesToIngest = (Array.isArray(exported.articles) ? exported.articles : [])
+    .filter((article) => options.statusFilter === 'all' || article.status === 'published');
+  if (articlesToIngest.length === 0) throw new Error('Export contains no articles for the selected status filter.');
+  process.stdout.write(`Preflight passed: ${articlesToIngest.length} articles, batch=${options.batchSize}.\n`);
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-admin-token': options.adminToken,
-    },
-    body: JSON.stringify({
-      articles: exported.articles,
+  for (let start = 0; start < articlesToIngest.length; start += options.batchSize) {
+    const articles = articlesToIngest.slice(start, start + options.batchSize);
+    const isFinalBatch = start + options.batchSize >= articlesToIngest.length;
+    const body = JSON.stringify({
+      articles,
       statusFilter: options.statusFilter,
-    }),
-  });
-
-  const text = await response.text();
-  if (!response.ok) {
-    throw new Error(`Ingestão falhou (${response.status}): ${text}`);
+      sweep: isFinalBatch,
+      sweepArticleIds: isFinalBatch ? articlesToIngest.map((article) => article.articleId) : undefined,
+    });
+    process.stdout.write(`Ingesting batch ${start + 1}-${start + articles.length}: ${Buffer.byteLength(body)} bytes.\n`);
+    const response = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-token': options.adminToken }, body });
+    const text = await response.text();
+    if (!response.ok) throw new Error(`Ingest failed for batch ${start + 1}-${start + articles.length} (${response.status}): ${text}`);
+    process.stdout.write(`Batch completed: ${text}\n`);
   }
-
-  process.stdout.write(`Ingestão concluída: ${text}\n`);
+  process.stdout.write('Ingest completed successfully.\n');
 }
 
 await main().catch((error) => {
