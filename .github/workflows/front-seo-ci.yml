@@ -91,7 +91,7 @@ jobs:
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=raw,value=dev,enable=${{ github.ref == 'refs/heads/developer' }}
-            type=sha,prefix=sha-
+            type=sha,prefix=sha-,format=long
 
       - name: Build and push
         uses: docker/build-push-action@v6
@@ -126,26 +126,26 @@ jobs:
       ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy == 'true'))
     steps:
-      - name: Checkout deployment manifests
-        uses: actions/checkout@v4
-
-      - name: Sync production Compose
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          source: "docker-compose.yml,.env.infrastructure"
-          target: /opt/applin
-          overwrite: true
-
       - name: SSH into VPS and deploy
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          envs: GITHUB_SHA
           script: |
-            cd /opt/applin
-            docker compose pull front
-            docker compose up -d --remove-orphans --wait --wait-timeout 90 front
+            cd /opt/gb-core-platform
+            set -euo pipefail
+            compose() {
+              FRONT_TAG="sha-${GITHUB_SHA}" docker compose --project-name gb-core-frontend \
+                --env-file deploy/env/platform.env \
+                --env-file deploy/env/applin-api.env \
+                --env-file deploy/env/images.env \
+                -f deploy/compose/frontend.yml "$@"
+            }
+            test -s deploy/env/platform.env
+            test -s deploy/env/applin-api.env
+            test -s deploy/env/images.env
+            compose config --quiet
+            compose pull front
+            compose up -d --no-deps --wait --wait-timeout 120 front

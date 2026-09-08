@@ -55,6 +55,7 @@ coverage/
 .env.
 !.env.example
 !.env.sample
+.env.homolog
 
 # Optional local overrides
 *.local
