@@ -51,7 +51,7 @@ jobs:
           BLOG_RAG_INGEST_API_URL: ${{ secrets.BLOG_RAG_INGEST_API_URL }}
           BLOG_RAG_ADMIN_TOKEN: ${{ secrets.BLOG_RAG_ADMIN_TOKEN }}
           STATUS_FILTER: ${{ github.event.inputs.statusFilter || 'published' }}
-          BLOG_RAG_BATCH_SIZE: 5
+          BLOG_RAG_BATCH_SIZE: ${{ vars.BLOG_RAG_BATCH_SIZE || '5' }}
         run: |
           if [ "$STATUS_FILTER" = "all" ]; then
             node ./scripts/blog-rag-ingest.mjs --skip-export --all
