@@ -1,29 +1,29 @@
-# =========================
-# Dependencies
-# =========================
+# Dependencies and build outputs
 node_modules/
-
-# =========================
-# Build outputs (NestJS / Next.js / monorepo)
-# =========================
-dist/
-build/
 .next/
 out/
-storybook-static/
-
-# Monorepo caches
-.turbo/
-.nx/
-
-# Generic tool caches
-.cache/
-.eslintcache
+dist/
+build/
+coverage/
+.nyc_output/
 *.tsbuildinfo
 
-# =========================
-# Runtime / temp
-# =========================
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local tooling and hosting
+.vercel/
+.cache/
+.eslintcache
+.npm/
+.pnpm-store/
+.pnp.*
+
+# Logs and temporary files
+logs/
+*.log
 tmp/
 temp/
 .tmp/
@@ -31,69 +31,7 @@ temp/
 *.pid
 *.pid.lock
 
-# =========================
-# Logs
-# =========================
-logs/
-*.log
-npm-debug.log*
-pnpm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
-
-# =========================
-# Tests / coverage
-# =========================
-coverage/
-.nyc_output/
-
-# =========================
-# Environment / secrets
-# =========================
-.env
-.env.
-!.env.example
-!.env.sample
-.env.homolog
-
-# Optional local overrides
-*.local
-
-# =========================
-# Package manager / deploy metadata
-# =========================
-.pnp.*
-.npm/
-.pnpm-store/
-
-# Hosting
-.vercel/
-
-# =========================
-# Terraform
-# =========================
-.terraform/
-*.tfstate
-*.tfstate.*
-crash.log
-crash.*.log
-override.tf
-override.tf.json
-*_override.tf
-*_override.tf.json
-*.tfvars
-*.tfvars.json
-terraform.tfvars
-terraform.tfvars.json
-*.tfplan
-*.tfplan.json
-tfplan
-tfplan.*
-
-# =========================
-# OS / editor files
-# =========================
+# OS and editor files
 .DS_Store
 Thumbs.db
 .idea/
