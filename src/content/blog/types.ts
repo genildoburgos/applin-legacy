@@ -7,6 +7,7 @@ import type {
   BlogCluster,
   BlogCommercialTarget,
   BlogContentRole,
+  BlogContentType,
   BlogEditorialPriority,
   BlogEditorialSource,
   BlogLocale,
@@ -49,6 +50,7 @@ interface BlogArticleTranslationBase {
   contentLoader?: BlogArticleContentLoader;
   slug: string;
   title: string;
+  type?: BlogContentType;
   description: string;
   excerpt: string;
   category: string;

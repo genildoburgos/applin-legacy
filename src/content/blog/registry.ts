@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { DEFAULT_BLOG_CONTENT_TYPE } from "./config";
 import { BLOG_ARTICLES } from "./registry.generated";
 import type { BlogArticleLocale, BlogArticleManifest, BlogArticleTranslation } from "./types";
 
@@ -27,6 +28,7 @@ function getArticleTranslations(article: BlogArticleManifest): BlogRegistryPost[
         slug: translation.slug,
         status: translation.status,
         title: translation.title,
+        type: translation.type ?? DEFAULT_BLOG_CONTENT_TYPE,
         description: translation.description,
         excerpt: translation.excerpt,
         category: translation.category,

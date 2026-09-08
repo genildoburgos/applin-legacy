@@ -8,6 +8,7 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-com-ia",
       status: "published",
       title: "Como usar Inteligência Artificial para fazer currículo sem inventar dados",
+      type: "guide",
       media: {
         coverHorizontal: "/images/blog/articles/ai-resume-writing/cover-horizontal.webp",
         coverSquare: "/images/blog/articles/ai-resume-writing/cover-square.webp",
