@@ -1,11 +1,19 @@
-const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '');
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').trim().replace(/\/$/, '');
+
+function getApiUrl(): string {
+  if (!API_URL) {
+    throw new Error('NEXT_PUBLIC_API_URL não está configurada.');
+  }
+
+  return API_URL;
+}
 
 interface ApiErrorPayload {
   message?: string | string[];
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetch(`${getApiUrl()}${path}`, {
     ...init,
     headers: {
       ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),

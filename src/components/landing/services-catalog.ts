@@ -10,6 +10,13 @@ export interface ServiceCard {
   imageSrc?: string;
   imageAlt?: string;
 }
+
+type ServiceId =
+  | "RESUME_OPTIMIZATION"
+  | "RESUME_ADAPTATION"
+  | "COVER_LETTER"
+  | "APPLICATION_MATERIALS"
+  | "INTERVIEW_PREPARATION";
 /** Catálogo único usado pela landing page e pela página geral de serviços. */
 export const SERVICES: ServiceCard[] = [
   { id: "RESUME_OPTIMIZATION", title: "Revisão e otimização de currículo", priceInCents: 1900, howItWorks: "Você envia seu currículo e recebe uma versão mais clara, organizada e pronta para compartilhar.", rating: 4.9, reviewCount: 150, imageSrc: "/images/landing/candidates/profissional-administrativo-01.webp", imageAlt: "Profissional administrativa trabalhando no computador" },
@@ -19,7 +26,7 @@ export const SERVICES: ServiceCard[] = [
   { id: "INTERVIEW_PREPARATION", title: "Preparação para entrevista", priceInCents: 1900, howItWorks: "Você recebe perguntas, respostas sugeridas e orientações para conversar melhor sobre sua experiência.", rating: 4.8, reviewCount: 42, imageSrc: "/images/landing/candidates/resultado-entrevista-01.webp", imageAlt: "Profissional analisando documentos em uma entrevista" },
 ];
 
-const CONFIGURED_PRICES: Record<string, string | undefined> = {
+const CONFIGURED_PRICES: Partial<Record<ServiceId, string | undefined>> = {
   RESUME_OPTIMIZATION: process.env.NEXT_PUBLIC_SERVICE_RESUME_OPTIMIZATION_PRICE_BRL,
   RESUME_ADAPTATION: process.env.NEXT_PUBLIC_SERVICE_RESUME_ADAPTATION_PRICE_BRL,
   COVER_LETTER: process.env.NEXT_PUBLIC_SERVICE_COVER_LETTER_PRICE_BRL,
@@ -32,7 +39,7 @@ export function getServicePrice(service: ServiceCard): string {
 }
 
 export function getServicePriceInCents(service: ServiceCard): number {
-  const configuredPrice = Number(CONFIGURED_PRICES[service.id]);
+  const configuredPrice = Number(CONFIGURED_PRICES[service.id as ServiceId]);
   return Number.isFinite(configuredPrice) && configuredPrice > 0
     ? Math.round(configuredPrice * 100)
     : service.priceInCents;

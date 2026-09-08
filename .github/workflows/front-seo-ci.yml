@@ -4,12 +4,32 @@ on:
   push:
     branches: [main, developer]
     paths:
-      - "**"
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "docs/**"
+      - "*.json"
+      - "*.mjs"
+      - "*.ts"
+      - ".env.example"
+      - ".dockerignore"
+      - "Dockerfile"
+      - ".nvmrc"
       - ".github/workflows/front-seo-ci.yml"
   pull_request:
     branches: [main, developer]
     paths:
-      - "**"
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "docs/**"
+      - "*.json"
+      - "*.mjs"
+      - "*.ts"
+      - ".env.example"
+      - ".dockerignore"
+      - "Dockerfile"
+      - ".nvmrc"
       - ".github/workflows/front-seo-ci.yml"
   workflow_dispatch:
     inputs:
@@ -110,7 +130,6 @@ jobs:
             NEXT_PUBLIC_SERVICE_COVER_LETTER_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_COVER_LETTER_PRICE_BRL }}
             NEXT_PUBLIC_SERVICE_APPLICATION_MATERIALS_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_APPLICATION_MATERIALS_PRICE_BRL }}
             NEXT_PUBLIC_SERVICE_INTERVIEW_PREPARATION_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_INTERVIEW_PREPARATION_PRICE_BRL }}
-            NEXT_PUBLIC_SERVICE_RESUME_PDF_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_RESUME_PDF_PRICE_BRL }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

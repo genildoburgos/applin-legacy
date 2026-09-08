@@ -54,7 +54,6 @@ Variáveis usadas no build Docker incluem:
 - `NEXT_PUBLIC_API_URL`
 - `NEXT_PUBLIC_GA_MEASUREMENT_ID`
 - preços `NEXT_PUBLIC_SERVICE_*_PRICE_BRL`
-- `NEXT_PUBLIC_DEBUG_MODE`
 
 ## SEO
 
