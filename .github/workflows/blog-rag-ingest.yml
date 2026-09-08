@@ -1,0 +1,53 @@
+name: Blog RAG Ingest
+
+# Dispara a ingestao do blog no vector store quando um artigo catalogado muda.
+# Mantido separado do CI de build/deploy para isolar o gatilho de conteudo.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/content/blog/**"
+      - "scripts/blog-rag-export.mjs"
+      - "scripts/blog-rag-ingest.mjs"
+      - ".github/workflows/blog-rag-ingest.yml"
+  workflow_dispatch:
+    inputs:
+      statusFilter:
+        description: "Quais artigos ingerir"
+        required: false
+        default: "published"
+        type: choice
+        options: ["published", "all"]
+
+concurrency:
+  group: blog-rag-ingest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ingest:
+    name: Export and Ingest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ./.nvmrc
+
+      - name: Export blog articles
+        run: node ./scripts/blog-rag-export.mjs
+
+      - name: Ingest into vector store
+        env:
+          BLOG_RAG_INGEST_API_URL: ${{ secrets.BLOG_RAG_INGEST_API_URL }}
+          BLOG_RAG_ADMIN_TOKEN: ${{ secrets.BLOG_RAG_ADMIN_TOKEN }}
+          STATUS_FILTER: ${{ github.event.inputs.statusFilter || 'published' }}
+        run: |
+          if [ "$STATUS_FILTER" = "all" ]; then
+            node ./scripts/blog-rag-ingest.mjs --skip-export --all
+          else
+            node ./scripts/blog-rag-ingest.mjs --skip-export
+          fi

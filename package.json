@@ -14,6 +14,8 @@
     "test": "vitest run",
     "tests": "npm test",
     "blog:sync": "node ./scripts/blog-sync.mjs",
+    "blog:rag-export": "node ./scripts/blog-rag-export.mjs",
+    "blog:rag-ingest": "node ./scripts/blog-rag-ingest.mjs",
     "prebuild": "node scripts/validate-redirect-targets.mjs",
     "seo:matrix": "node scripts/generate-url-matrix.mjs",
     "validate:redirects": "node scripts/validate-redirects.mjs",
