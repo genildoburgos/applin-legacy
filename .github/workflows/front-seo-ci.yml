@@ -90,9 +90,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/developer')
+    env:
+      # This is public frontend configuration, not a credential. Keep the
+      # legacy secret as a compatibility fallback for existing repositories.
+      NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || secrets.NEXT_PUBLIC_API_URL || 'https://api.genildoburgos.tech' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Validate public build configuration
+        run: |
+          set -euo pipefail
+          test -n "${NEXT_PUBLIC_API_URL:-}" || {
+            echo 'Secret NEXT_PUBLIC_API_URL ausente. Cadastre a URL pública da API antes de publicar o frontend.' >&2
+            exit 1
+          }
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -123,7 +135,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_API_URL=${{ env.NEXT_PUBLIC_API_URL }}
             NEXT_PUBLIC_GA_MEASUREMENT_ID=${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
             NEXT_PUBLIC_SERVICE_RESUME_OPTIMIZATION_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_RESUME_OPTIMIZATION_PRICE_BRL }}
             NEXT_PUBLIC_SERVICE_RESUME_ADAPTATION_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_RESUME_ADAPTATION_PRICE_BRL }}
@@ -159,11 +171,35 @@ jobs:
                 --env-file deploy/env/platform.env \
                 --env-file deploy/env/applin-api.env \
                 --env-file deploy/env/images.env \
+                --env-file deploy/env/frontend.env \
                 -f deploy/compose/frontend.yml "$@"
             }
             test -s deploy/env/platform.env
             test -s deploy/env/applin-api.env
             test -s deploy/env/images.env
+            test -s deploy/env/frontend.env
+
+            persist_tag() {
+              file="$1"
+              key="$2"
+              value="$3"
+              temp_file="$(mktemp "${file}.XXXXXX")"
+              trap 'rm -f "${temp_file}"' RETURN
+              awk -v key="${key}" -v value="${value}" '
+                BEGIN { updated = 0 }
+                $0 ~ ("^" key "=") {
+                  if (!updated) { print key "=" value; updated = 1 }
+                  next
+                }
+                { print }
+                END { if (!updated) print key "=" value }
+              ' "${file}" > "${temp_file}"
+              chmod --reference="${file}" "${temp_file}"
+              mv -f "${temp_file}" "${file}"
+              trap - RETURN
+            }
+
             compose config --quiet
             compose pull front
             compose up -d --no-deps --wait --wait-timeout 120 front
+            persist_tag deploy/env/frontend.env FRONT_TAG "sha-${GITHUB_SHA}"
