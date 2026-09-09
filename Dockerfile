@@ -34,6 +34,10 @@ ENV NEXT_PUBLIC_SERVICE_INTERVIEW_PREPARATION_PRICE_BRL=$NEXT_PUBLIC_SERVICE_INT
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# NEXT_PUBLIC_* are compiled into the browser bundle. Fail during the image
+# build instead of publishing an image that only breaks when a user checks out.
+RUN test -n "$NEXT_PUBLIC_API_URL" || (echo "NEXT_PUBLIC_API_URL must be provided as a Docker build argument" >&2; exit 1)
+
 RUN npm run build
 
 # ============================================
