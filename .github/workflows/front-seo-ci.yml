@@ -90,13 +90,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/developer')
+    env:
+      # This is public frontend configuration, not a credential. Keep the
+      # legacy secret as a compatibility fallback for existing repositories.
+      NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL || secrets.NEXT_PUBLIC_API_URL || 'https://api.genildoburgos.tech' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Validate public build configuration
-        env:
-          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
         run: |
           set -euo pipefail
           test -n "${NEXT_PUBLIC_API_URL:-}" || {
@@ -133,7 +135,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_API_URL=${{ env.NEXT_PUBLIC_API_URL }}
             NEXT_PUBLIC_GA_MEASUREMENT_ID=${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
             NEXT_PUBLIC_SERVICE_RESUME_OPTIMIZATION_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_RESUME_OPTIMIZATION_PRICE_BRL }}
             NEXT_PUBLIC_SERVICE_RESUME_ADAPTATION_PRICE_BRL=${{ secrets.NEXT_PUBLIC_SERVICE_RESUME_ADAPTATION_PRICE_BRL }}
