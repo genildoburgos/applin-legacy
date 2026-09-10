@@ -15,6 +15,8 @@ Cada seção possui:
 
 O componente `BlogMegaMenu` utiliza essa configuração no desktop. No mobile, as mesmas seções e subcategorias são exibidas no menu lateral. Dessa forma, o conteúdo da navegação não fica duplicado entre as interfaces.
 
+Essa configuração também define os hubs editoriais candidatos à indexação futura. Por enquanto, nenhum hub de tópico é indexável: as páginas permanecem disponíveis para navegação interna, mas usam `noindex, follow` e não entram no sitemap. Quando a indexação for ativada, um tópico só será promovido após revisão editorial e pelo menos três artigos publicados relacionados. As tags long-tail continuam aparecendo nos artigos para descoberta.
+
 ## Como adicionar uma nova seção
 
 1. Adicione a seção em `BLOG_NAVIGATION`.

@@ -1,5 +1,3 @@
-"use client";
-
 import type { BlogLocale } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS, getBlogAuthorUrl } from "@/lib/seo/blog";
 import Link from "next/link";

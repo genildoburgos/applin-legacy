@@ -37,7 +37,7 @@ export const BLOG_NAVIGATION: readonly BlogNavigationSection[] = [
     { label: "Comércio e atendimento", href: "/blog/topicos/atendimento" },
     { label: "Transporte", href: "/blog/topicos/transporte" },
     { label: "Manutenção e indústria", href: "/blog/topicos/manutencao-eletrica" },
-    { label: "Serviços gerais", href: "/blog/topicos/servicos-gerais" },
+    { label: "Serviços gerais", href: "/blog/topicos/curriculo-para-servicos-gerais" },
     { label: "Segurança e portaria", href: "/blog/topicos/controlador-de-acesso" },
   ] },
   { label: "Mercado de trabalho", href: "/blog#mercado-de-trabalho", topics: [

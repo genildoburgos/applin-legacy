@@ -12,7 +12,7 @@ import BlogTableOfContents from "@/components/blog/BlogTableOfContents";
 import RelatedBlogPosts from "@/components/blog/RelatedBlogPosts";
 import BlogTopicTags from "@/components/blog/BlogTopicTags";
 import { getWhatsAppUrl } from "@/lib/constants";
-import { getBlogSectionHref } from "@/lib/editorial/homeData";
+import { getBlogCategoryHref } from "@/lib/editorial/homeData";
 
 interface BlogArticleLayoutProps {
   post: BlogPost & { slug: BlogPostSlug };
@@ -25,7 +25,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
 
   return (
     <article className="blog-layout mx-auto my-6 max-w-6xl px-6 pb-12 pt-8 md:my-10 md:pb-20 md:pt-14">
-      <BlogBreadcrumb title={post.title} category={post.category} categoryHref={getBlogSectionHref(post.cluster)} />
+      <BlogBreadcrumb title={post.title} category={post.category} categoryHref={getBlogCategoryHref(post.category, post.cluster, post.tags)} />
 
       {/* ARTICLE HEADER */}
       <header className="mt-8 space-y-5 border-b border-border pb-8">
@@ -54,7 +54,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
             <BlogShareBar title={post.title} locale={post.locale} compact />
           </div>
         </div>
-        <div className="sr-only">
+        <div className="text-sm text-muted-foreground">
           {hasReviewedDate && post.reviewedAt && (
             <>
               <span>{labels.reviewedAt} <time dateTime={post.reviewedAt}>{formatBlogDate(post.reviewedAt, post.locale)}</time></span>
