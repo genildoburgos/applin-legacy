@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { blogPostsFromRegistry } from "@/content/blog/registry";
-import { getBlogSectionHref } from "@/lib/editorial/homeData";
+import { getBlogCategoryHref, getBlogSectionHref } from "@/lib/editorial/homeData";
+import { getBlogTopicSlug } from "@/lib/seo/blog";
+import { buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
 
 describe("editorial article integration", () => {
   it("retains editorial elements and removes product blocks", () => {
@@ -36,6 +38,34 @@ describe("editorial article integration", () => {
     expect(gupy && getBlogSectionHref(gupy.cluster)).toBe("/blog#emprego");
     expect(profession && getBlogSectionHref(profession.cluster)).toBe("/blog#profissoes");
     expect(curriculum && getBlogSectionHref(curriculum.cluster)).toBe("/blog#curriculo");
+    expect(curriculum && getBlogCategoryHref(curriculum.category, curriculum.cluster)).toBe("/blog/topicos/curriculo-pdf-ats");
+    expect(gupy && getBlogCategoryHref(gupy.category, gupy.cluster)).toBe("/blog/topicos/gupy");
+    expect(profession && getBlogCategoryHref(profession.category, profession.cluster, profession.tags)).toBe("/blog/topicos/curriculo-operador-de-caixa");
+  });
+
+  it("resolves every published article breadcrumb to a generated topic page", () => {
+    const published = blogPostsFromRegistry.filter((post) => post.status === "published");
+    const generatedTopicSlugs = new Set(
+      published.flatMap((post) => post.tags).map(getBlogTopicSlug),
+    );
+
+    for (const post of published) {
+      const href = getBlogCategoryHref(post.category, post.cluster, post.tags);
+      const topicSlug = href.split("/").pop();
+      expect(href).toMatch(/^\/blog\/topicos\/[a-z0-9-]+$/);
+      expect(topicSlug && generatedTopicSlugs.has(topicSlug)).toBe(true);
+    }
+  });
+
+  it("keeps the structured breadcrumb aligned with the visual breadcrumb", () => {
+    const post = blogPostsFromRegistry.find((candidate) => candidate.articleId === "cashier-resume");
+    expect(post).toBeDefined();
+    if (!post) return;
+
+    const graph = buildBlogPostingStructuredData(post)["@graph"] as Array<Record<string, unknown>>;
+    const breadcrumb = graph.find((node) => node["@type"] === "BreadcrumbList") as { itemListElement: Array<Record<string, unknown>> };
+    expect(breadcrumb.itemListElement[0]).toMatchObject({ name: "Blog Applin", item: "https://applin.com.br/blog" });
+    expect(breadcrumb.itemListElement[1]).toMatchObject({ name: post.category, item: "https://applin.com.br/blog/topicos/curriculo-operador-de-caixa" });
   });
 
   it("uses section anchors that are rendered by the blog hub", () => {

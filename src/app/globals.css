@@ -105,6 +105,13 @@
   --accent: #b77900;
   --accent-cyan: #0f9ea6;
   --accent-foreground: #111827;
+  --blog-link: #0b57d0;
+  --blog-link-hover: #084298;
+  --blog-facebook: #1877f2;
+  --blog-facebook-hover: #0d65d9;
+  --blog-whatsapp: #168c4a;
+  --blog-whatsapp-hover: #11743d;
+  --blog-whatsapp-text: #ffffff;
   --destructive: #f87171;
   --success: #16a34a;
   --success-bg: #dcfce7;
@@ -184,6 +191,13 @@
   --accent: #facc15;
   --accent-cyan: #33d0d6;
   --accent-foreground: #111827;
+  --blog-link: #8ab4f8;
+  --blog-link-hover: #aecbfa;
+  --blog-facebook: #8ab4f8;
+  --blog-facebook-hover: #aecbfa;
+  --blog-whatsapp: #4ade80;
+  --blog-whatsapp-hover: #86efac;
+  --blog-whatsapp-text: #071427;
   --destructive: #fb7185;
   --success: #22c55e;
   --success-bg: rgba(34, 197, 94, 0.12);
@@ -393,6 +407,53 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   white-space: normal;
+}
+
+/* Editorial reading links: unmistakably clickable on light backgrounds. */
+.blog-link {
+  color: var(--blog-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-link:hover {
+  color: var(--blog-link-hover);
+}
+
+.blog-share-facebook {
+  color: var(--blog-facebook);
+  background: color-mix(in srgb, var(--blog-facebook) 10%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--blog-facebook) 20%, transparent);
+}
+
+.blog-share-facebook:hover {
+  color: var(--blog-facebook-hover);
+  background: color-mix(in srgb, var(--blog-facebook) 20%, transparent);
+}
+
+.blog-share-whatsapp {
+  color: var(--blog-whatsapp);
+  background: color-mix(in srgb, var(--blog-whatsapp) 12%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--blog-whatsapp) 25%, transparent);
+}
+
+.blog-share-whatsapp:hover {
+  color: var(--blog-whatsapp-hover);
+  background: color-mix(in srgb, var(--blog-whatsapp) 20%, transparent);
+}
+
+.blog-whatsapp-callout {
+  border-color: color-mix(in srgb, var(--blog-whatsapp) 20%, transparent);
+  background: color-mix(in srgb, var(--blog-whatsapp) 5%, transparent);
+}
+
+.blog-whatsapp-link {
+  background: var(--blog-whatsapp);
+  color: var(--blog-whatsapp-text);
+}
+
+.blog-whatsapp-link:hover {
+  background: var(--blog-whatsapp-hover);
 }
 
 @media (max-width: 639px) {

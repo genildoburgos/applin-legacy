@@ -20,7 +20,7 @@ export default function BlogArticleSources({ sources, locale }: BlogArticleSourc
       <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
         {sources.map((source) => (
           <li key={source.url}>
-            <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">
+            <a href={source.url} target="_blank" rel="noopener noreferrer" className="blog-link font-medium">
               {source.title}
             </a>
             {source.publisher && <span> — {source.publisher}</span>}

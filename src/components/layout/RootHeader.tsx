@@ -11,6 +11,8 @@ import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 import dynamic from "next/dynamic";
 import { getWhatsAppUrl } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics";
+import BlogMegaMenu from "@/components/layout/BlogMegaMenu";
+import { BLOG_NAVIGATION } from "@/content/blog/navigation";
 
 const SearchOverlay = dynamic(() => import("@/components/editorial/SearchOverlay"), { ssr: false });
 
@@ -95,12 +97,17 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
         { href: "/servicos", label: "Ver serviços" },
       ];
 
+  const blogNavigation = isBlog ? BLOG_NAVIGATION : [];
+
   /* Drawer sections for mobile (InfoMoney-style sidebar) */
   const drawerSections: { title?: string; links: NavLink[] }[] = [
     {
       title: isBlog ? "Blog" : undefined,
       links: isBlog
-        ? navLinks
+        ? [...blogNavigation.flatMap((section) => [
+            { href: section.href, label: section.label },
+            ...section.topics.map((topic) => ({ href: topic.href, label: `↳ ${topic.label}` })),
+          ])]
         : [
             { href: sectionHref("como-funciona"), label: "Como funciona" },
             { href: "/servicos", label: "Ver serviços" },
@@ -113,6 +120,7 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
         { href: getInstitutionalRoutePath("termos", routeLocale), label: "Termos de Uso" },
         { href: getInstitutionalRoutePath("privacidade", routeLocale), label: "Privacidade" },
         { href: getInstitutionalRoutePath("reembolso", routeLocale), label: "Reembolso" },
+        ...(isBlog ? [{ href: "/blog/politica-editorial", label: "Política editorial" }] : []),
       ],
     },
   ];
@@ -168,16 +176,8 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
 
           {/* Center: Desktop Nav */}
           <nav className="hidden items-center gap-1 md:flex" aria-label={t("header.accountActions")}>
-            {navLinks.map((link, index) => (
-              <Link
-                key={`${link.href}-${index}`}
-                href={link.href}
-                className="rounded px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-white/10"
-                style={{ color: COLORS.headerText }}
-                suppressHydrationWarning
-              >
-                {link.label}
-              </Link>
+            {!isBlog && navLinks.map((link, index) => (
+              <Link key={`${link.href}-${index}`} href={link.href} className="rounded px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-white/10" style={{ color: COLORS.headerText }} suppressHydrationWarning>{link.label}</Link>
             ))}
           </nav>
 
@@ -191,6 +191,7 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
             )}
           </div>
         </div>
+        {isBlog && <BlogMegaMenu sections={blogNavigation} />}
 
       </header>
 

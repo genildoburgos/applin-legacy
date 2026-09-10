@@ -1,5 +1,6 @@
 import type { BlogRegistryPost } from "@/content/blog/registry";
 import type { BlogCluster } from "@/content/blog/config";
+import { getBlogTopicUrl } from "@/lib/seo/blog";
 
 export interface HomeEditorialData {
   featured: BlogRegistryPost | null;
@@ -23,6 +24,32 @@ export const CLUSTER_TO_SECTION: Record<BlogCluster, string> = {
 
 export function getBlogSectionHref(cluster: BlogCluster): string {
   return `/blog#${CLUSTER_TO_SECTION[cluster]}`;
+}
+
+const CATEGORY_TO_TOPIC: Record<string, string> = {
+  "Currículo ATS": "currículo ATS",
+  "Formatação e legibilidade": "currículo PDF ATS",
+  "Formatação & Modelos": "modelo de currículo",
+  "Palavras-chave": "palavras-chave para currículo",
+  "Otimização & IA": "IA currículo",
+  "Gupy & Plataformas": "Gupy",
+  "Profissionais 50+": "currículo profissional",
+  "Retorno ao mercado": "retorno ao mercado",
+};
+
+/**
+ * Resolves the breadcrumb destination for an article category.
+ *
+ * Curated categories keep their editorial hub as the canonical destination.
+ * For categories that are not in the curated map, use an article tag so the
+ * breadcrumb still points to a real generated topic page. This keeps new
+ * articles from silently falling back to the generic blog section.
+ */
+export function getBlogCategoryHref(category: string, cluster: BlogCluster, tags: readonly string[] = []): string {
+  const topic = CATEGORY_TO_TOPIC[category];
+  const fallbackTopic = tags.find((tag) => tag.trim().length > 0);
+  const resolvedTopic = topic ?? fallbackTopic;
+  return resolvedTopic ? getBlogTopicUrl(resolvedTopic) : getBlogSectionHref(cluster);
 }
 
 interface EditorialSelectionFields {

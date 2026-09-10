@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BLOG_ARTICLES, blogPostsFromRegistry } from "@/content/blog/registry";
 import { BLOG_LOCALE_CONFIG } from "@/content/blog/config";
+import { BLOG_NAVIGATION } from "@/content/blog/navigation";
 import type { BlogArticleMedia } from "@/content/blog/types";
 import type {
   BlogArticleStatus as BlogPostStatus,
@@ -59,6 +60,8 @@ export interface BlogPost {
 const SITE_URL = "https://applin.com.br";
 
 const blogPosts = blogPostsFromRegistry as readonly BlogPost[];
+export const BLOG_TOPIC_INDEXING_ENABLED = false;
+export const MIN_INDEXABLE_TOPIC_ARTICLES = 3;
 
 export type BlogPostSlug = (typeof blogPosts)[number]["slug"];
 
@@ -97,7 +100,7 @@ export const BLOG_LOCALE_HUB_LABELS = {
     share: "Compartilhar",
     shareText: "Confira este artigo",
     copyLink: "Copiar link",
-    copied: "Copiado!",
+    copied: "Link copiado",
     authorAbout: "Sobre o autor",
     authorPhotoAlt: "Foto de",
     authorRole: "Criador do Applin",
@@ -137,6 +140,72 @@ export function getBlogPostUrl(post: Pick<BlogPost, "locale" | "slug">): string 
 
 export function getAbsoluteBlogPostUrl(post: Pick<BlogPost, "locale" | "slug">): string {
   return `${SITE_URL}${getBlogPostUrl(post)}`;
+}
+
+export function getBlogAuthorSlug(authorName: string): string {
+  return authorName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function getBlogAuthorUrl(authorName: string): string {
+  return `${getBlogHubPath("pt-BR")}/autor/${getBlogAuthorSlug(authorName)}`;
+}
+
+export function getBlogTopicSlug(topic: string): string {
+  return getBlogAuthorSlug(topic);
+}
+
+export function getBlogTopicUrl(topic: string): string {
+  return `${getBlogHubPath("pt-BR")}/topicos/${getBlogTopicSlug(topic)}`;
+}
+
+export function getBlogAuthors(locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): string[] {
+  return [...new Set(getPublishedBlogPosts(locale, posts).map((post) => post.authorName))].sort();
+}
+
+export function getBlogTopics(locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): string[] {
+  return [...new Set(getPublishedBlogPosts(locale, posts).flatMap((post) => post.tags))].sort((a, b) => a.localeCompare(b, locale));
+}
+
+/**
+ * Topics promoted as permanent editorial hubs. Long-tail article tags remain
+ * available for discovery, but are not automatically promoted to indexable hubs.
+ */
+export function getIndexableBlogTopics(locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): string[] {
+  if (!BLOG_TOPIC_INDEXING_ENABLED) {
+    return [];
+  }
+
+  const configuredSlugs = new Set(
+    BLOG_NAVIGATION.flatMap((section) => section.topics)
+      .map((topic) => topic.href.split("/").pop())
+      .filter((topic): topic is string => Boolean(topic)),
+  );
+
+  return getBlogTopics(locale, posts).filter((topic) => {
+    if (!configuredSlugs.has(getBlogTopicSlug(topic))) {
+      return false;
+    }
+
+    return getBlogPostsByTopic(getBlogTopicSlug(topic), locale, posts).length >= MIN_INDEXABLE_TOPIC_ARTICLES;
+  });
+}
+
+export function isIndexableBlogTopic(topicSlug: string, locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): boolean {
+  return getIndexableBlogTopics(locale, posts).some((topic) => getBlogTopicSlug(topic) === topicSlug);
+}
+
+export function getBlogPostsByAuthor(authorSlug: string, locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): BlogPost[] {
+  return getPublishedBlogPosts(locale, posts).filter((post) => getBlogAuthorSlug(post.authorName) === authorSlug);
+}
+
+export function getBlogPostsByTopic(topicSlug: string, locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): BlogPost[] {
+  return getPublishedBlogPosts(locale, posts).filter((post) => post.tags.some((tag) => getBlogTopicSlug(tag) === topicSlug));
 }
 
 export function getRelatedBlogPosts(post: BlogPost, posts: readonly BlogPost[] = blogPosts): BlogPost[] {
