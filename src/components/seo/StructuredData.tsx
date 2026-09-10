@@ -1,5 +1,5 @@
 import type { BlogPost } from "@/lib/seo/blog";
-import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl } from "@/lib/seo/blog";
+import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogAuthorUrl } from "@/lib/seo/blog";
 
 const SITE_URL = "https://applin.com.br";
 const LOGO_URL = `${SITE_URL}/images/logo-full.png`;
@@ -114,7 +114,7 @@ export function buildBlogPostingStructuredData(post: BlogPost) {
       "@type": "Person",
       name: post.authorName,
       jobTitle: labels.authorRole,
-      url: "https://www.linkedin.com/in/genildo-burgos/",
+      url: `${SITE_URL}${getBlogAuthorUrl(post.authorName)}`,
       image: `${SITE_URL}/testimonials/prova-applin/Genildo-Burgos-Analista-De-Automacao.png`
     },
     publisher: {

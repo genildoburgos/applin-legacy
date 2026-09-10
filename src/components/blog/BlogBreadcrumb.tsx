@@ -9,11 +9,11 @@ interface BlogBreadcrumbProps {
 export default function BlogBreadcrumb({ title, category, categoryHref }: BlogBreadcrumbProps) {
   return (
     <nav className="mb-8 text-sm text-muted-foreground" aria-label="Breadcrumb">
-      <Link href="/blog" className="hover:text-foreground">
+      <Link href="/blog" className="blog-link">
         Blog
       </Link>
       <span className="mx-2">/</span>
-      <Link href={categoryHref} className="hover:text-foreground">
+      <Link href={categoryHref} className="blog-link">
         {category}
       </Link>
       <span className="mx-2">/</span>

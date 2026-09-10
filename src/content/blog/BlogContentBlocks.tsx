@@ -27,7 +27,7 @@ interface BlogComparisonTableProps {
 
 export function BlogInlineLink({ href, children }: BlogInlineLinkProps) {
   return (
-    <Link href={href} className="font-semibold text-primary underline underline-offset-4 hover:text-primary/80">
+    <Link href={href} className="blog-link font-semibold">
       {children}
     </Link>
   );
