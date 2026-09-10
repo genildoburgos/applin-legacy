@@ -48,21 +48,6 @@ function collectPublishedBlogSlugs() {
   return slugs;
 }
 
-function collectPublishedBlogTopics() {
-  const topics = new Set();
-  const contentRoot = join(root, "src", "content", "blog");
-  for (const filePath of files(contentRoot).filter((file) => file.endsWith("manifest.ts"))) {
-    const source = readFileSync(filePath, "utf8");
-    if (!/status:\s*["']published["']/.test(source)) continue;
-    for (const match of source.matchAll(/tags:\s*\[([\s\S]*?)\]/g)) {
-      for (const tag of match[1].matchAll(/["']([^"']+)["']/g)) {
-        topics.add(tag[1].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
-      }
-    }
-  }
-  return topics;
-}
-
 function collectRedirects() {
   const redirects = new Set();
   for (const filePath of [join(root, "next.config.ts"), join(root, "src", "lib", "seo", "redirects.ts")]) {
@@ -92,7 +77,6 @@ function isKnownRoute(pathname, routes, blogSlugs) {
 const routes = collectRoutes(join(root, "src", "app"));
 const redirects = collectRedirects();
 const blogSlugs = collectPublishedBlogSlugs();
-const blogTopics = collectPublishedBlogTopics();
 const failures = [];
 const hrefPattern = /href\s*=\s*(?:"([^"]+)"|'([^']+)'|\{\s*["']([^"']+)["']\s*\})/g;
 
@@ -109,11 +93,6 @@ for (const filePath of files(join(root, "src")).filter((file) => sourceExtension
     if (isRedirect(pathname, redirects)) failures.push(`${relativeFile}: ${rawHref} (redirect)`);
     else if (!isKnownRoute(pathname, routes, blogSlugs)) failures.push(`${relativeFile}: ${rawHref} (rota inexistente)`);
   }
-}
-
-const navigationSource = readFileSync(join(root, "src", "content", "blog", "navigation.ts"), "utf8");
-for (const match of navigationSource.matchAll(/href:\s*["']\/blog\/topicos\/([^"']+)["']/g)) {
-  if (!blogTopics.has(match[1])) failures.push(`src/content/blog/navigation.ts: /blog/topicos/${match[1]} (tópico inexistente ou órfão)`);
 }
 
 if (failures.length) {

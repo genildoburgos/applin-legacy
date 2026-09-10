@@ -88,9 +88,7 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
   const navLinks: NavLink[] = isBlog
     ? [
         { href: "/blog", label: "Início" },
-        { href: "/blog#curriculo", label: "Currículo" },
-        { href: "/blog#carreira", label: "Carreira" },
-        { href: "/blog#emprego", label: "Emprego" },
+        ...BLOG_NAVIGATION.map(({ href, label }) => ({ href, label })),
       ]
     : [
         { href: sectionHref("como-funciona"), label: t("header.howItWorks") },
