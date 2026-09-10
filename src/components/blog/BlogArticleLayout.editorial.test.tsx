@@ -3,6 +3,7 @@ import path from "node:path";
 import { blogPostsFromRegistry } from "@/content/blog/registry";
 import { getBlogCategoryHref, getBlogSectionHref } from "@/lib/editorial/homeData";
 import { getBlogTopicSlug } from "@/lib/seo/blog";
+import { buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
 
 describe("editorial article integration", () => {
   it("retains editorial elements and removes product blocks", () => {
@@ -54,6 +55,17 @@ describe("editorial article integration", () => {
       expect(href).toMatch(/^\/blog\/topicos\/[a-z0-9-]+$/);
       expect(topicSlug && generatedTopicSlugs.has(topicSlug)).toBe(true);
     }
+  });
+
+  it("keeps the structured breadcrumb aligned with the visual breadcrumb", () => {
+    const post = blogPostsFromRegistry.find((candidate) => candidate.articleId === "cashier-resume");
+    expect(post).toBeDefined();
+    if (!post) return;
+
+    const graph = buildBlogPostingStructuredData(post)["@graph"] as Array<Record<string, unknown>>;
+    const breadcrumb = graph.find((node) => node["@type"] === "BreadcrumbList") as { itemListElement: Array<Record<string, unknown>> };
+    expect(breadcrumb.itemListElement[0]).toMatchObject({ name: "Blog Applin", item: "https://applin.com.br/blog" });
+    expect(breadcrumb.itemListElement[1]).toMatchObject({ name: post.category, item: "https://applin.com.br/blog/topicos/curriculo-operador-de-caixa" });
   });
 
   it("uses section anchors that are rendered by the blog hub", () => {

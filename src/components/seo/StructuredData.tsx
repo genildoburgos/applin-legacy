@@ -1,5 +1,6 @@
 import type { BlogPost } from "@/lib/seo/blog";
-import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogAuthorUrl } from "@/lib/seo/blog";
+import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogAuthorUrl, getBlogHubPath } from "@/lib/seo/blog";
+import { getBlogCategoryHref } from "@/lib/editorial/homeData";
 
 const SITE_URL = "https://applin.com.br";
 const LOGO_URL = `${SITE_URL}/images/logo-full.png`;
@@ -94,6 +95,7 @@ function buildDefaultImageObject(caption: string) {
 
 export function buildBlogPostingStructuredData(post: BlogPost) {
   const pageUrl = getAbsoluteBlogPostUrl(post);
+  const breadcrumbCategoryUrl = `${SITE_URL}${getBlogCategoryHref(post.category, post.cluster, post.tags)}`;
   const labels = BLOG_LOCALE_HUB_LABELS[post.locale];
   const breadcrumbId = `${pageUrl}#breadcrumb`;
   const webPageId = `${pageUrl}#webpage`;
@@ -161,14 +163,14 @@ export function buildBlogPostingStructuredData(post: BlogPost) {
         {
           "@type": "ListItem",
           position: 1,
-          name: labels.home,
-          item: `${SITE_URL}/`,
+          name: labels.blogName,
+          item: `${SITE_URL}${getBlogHubPath(post.locale)}`,
         },
         {
           "@type": "ListItem",
           position: 2,
           name: post.category,
-          item: `${SITE_URL}/#${post.cluster}`,
+          item: breadcrumbCategoryUrl,
         },
         {
           "@type": "ListItem",
