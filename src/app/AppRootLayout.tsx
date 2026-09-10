@@ -6,13 +6,13 @@ import type { RouteHtmlLang } from "@/lib/seo/route-locale";
 
 const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const defaultOgImage = { url: "/opengraph-image", width: 1200, height: 630, alt: "Applin — Currículo com IA para a Vaga que Você Quer" };
+const defaultOgImage = { url: "https://applin.com.br/opengraph-image", width: 1200, height: 630, alt: "Applin — Currículo com IA para a Vaga que Você Quer" };
 
 export const defaultMetadata: Metadata = {
   metadataBase: new URL("https://applin.com.br"),
   title: "Applin — Currículo com IA para a Vaga que Você Quer",
   description: "Adapte seu currículo para cada vaga com inteligência artificial. Gere uma versão otimizada, veja seu score ATS e baixe em PDF ou DOCX.",
-  openGraph: { title: "Applin — Currículo com IA para a Vaga que Você Quer", description: "Adapte seu currículo para cada vaga com inteligência artificial.", url: "/", type: "website", siteName: "Applin", locale: "pt_BR", images: [defaultOgImage] },
+  openGraph: { title: "Applin — Currículo com IA para a Vaga que Você Quer", description: "Adapte seu currículo para cada vaga com inteligência artificial.", url: "https://applin.com.br/", type: "website", siteName: "Applin", locale: "pt_BR", images: [defaultOgImage] },
   twitter: { card: "summary_large_image", title: "Applin — Currículo com IA para a Vaga que Você Quer", description: "Adapte seu currículo para cada vaga com inteligência artificial.", images: [defaultOgImage] },
 };
 

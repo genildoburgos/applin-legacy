@@ -1,5 +1,7 @@
 import { blogArticleOpenGraphImageSize, renderBlogArticleOpenGraphImage } from "@/components/blog/BlogArticleOpenGraphImage";
 
+export const metadataBase = new URL("https://applin.com.br");
+
 export const alt = "Blog Applin";
 export const size = blogArticleOpenGraphImageSize;
 export const contentType = "image/png";

@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-explicar-lacuna-no-curriculo",
+      primaryTopicId: "retorno-ao-mercado",
       status: "published",
       title: "Como explicar uma lacuna no currículo sem se expor demais",
       media: {

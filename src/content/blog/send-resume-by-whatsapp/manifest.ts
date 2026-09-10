@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-enviar-curriculo-pelo-whatsapp",
+      primaryTopicId: "como-enviar-curriculo-pelo-whatsapp",
       status: "published",
       title: "Como enviar currículo pelo WhatsApp",
       media: { coverHorizontal: "/images/blog/articles/send-resume-by-whatsapp/cover-horizontal.webp", coverSquare: "/images/blog/articles/send-resume-by-whatsapp/cover-square.webp", coverAlt: "Como enviar currículo pelo WhatsApp" },

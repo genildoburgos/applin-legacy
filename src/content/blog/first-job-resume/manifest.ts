@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-primeiro-emprego-sem-experiencia",
+      primaryTopicId: "primeiro-emprego",
       status: "published",
       title: "Currículo primeiro emprego: modelo simples para quem não tem experiência",
       media: {

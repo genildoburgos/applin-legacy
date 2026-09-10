@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-eletricista",
+      primaryTopicId: "manutencao-eletrica",
       status: "published",
       title: "Currículo para eletricista: serviços, NR-10 e manutenção",
       media: {

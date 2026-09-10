@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-profissionais-acima-de-50-anos",
+      primaryTopicId: "curriculo-profissional",
       status: "published",
       title: "Currículo para profissionais acima de 50 anos",
       media: {

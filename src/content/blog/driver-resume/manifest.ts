@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-motorista",
+      primaryTopicId: "transporte",
       status: "published",
       title: "Currículo para motorista: CNH, EAR e exemplos",
       media: {

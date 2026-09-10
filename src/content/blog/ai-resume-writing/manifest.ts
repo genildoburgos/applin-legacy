@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-com-ia",
+      primaryTopicId: "ia-curriculo",
       status: "published",
       title: "Como usar Inteligência Artificial para fazer currículo sem inventar dados",
       type: "guide",

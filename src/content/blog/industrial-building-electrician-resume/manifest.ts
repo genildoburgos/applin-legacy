@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-eletricista-industrial-predial",
+      primaryTopicId: "manutencao-eletrica",
       status: "published",
       title: "Eletricista industrial ou predial: o que muda no currículo",
       media: {

@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-transicao-de-carreira",
+      primaryTopicId: "transicao-de-carreira",
       status: "published",
       title: "Currículo para Transição de Carreira: como destacar habilidades transferíveis",
       media: {

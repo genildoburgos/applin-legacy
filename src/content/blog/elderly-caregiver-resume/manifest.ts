@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-cuidador-de-idosos",
+      primaryTopicId: "curriculo-cuidador-de-idosos",
       status: "published",
       title: "Currículo para cuidador de idosos",
       media: {

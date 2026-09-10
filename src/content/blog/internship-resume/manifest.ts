@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-estagio-como-fazer",
+      primaryTopicId: "curriculo-estagio",
       status: "published",
       title: "Currículo para estágio: como fazer sem experiência com exemplos",
       media: {

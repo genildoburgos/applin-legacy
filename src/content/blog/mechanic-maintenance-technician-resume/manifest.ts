@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-mecanico-tecnico-manutencao",
+      primaryTopicId: "curriculo-mecanico-de-manutencao",
       status: "published",
       title: "Currículo para mecânico ou técnico de manutenção",
       media: {

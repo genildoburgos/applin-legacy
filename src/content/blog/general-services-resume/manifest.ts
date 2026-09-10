@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-servicos-gerais",
+      primaryTopicId: "curriculo-para-servicos-gerais",
       status: "published",
       title: "Currículo para serviços gerais: exemplos prontos",
       media: {

@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-pdf-ou-word",
+      primaryTopicId: "curriculo-pdf-ats",
       status: "published",
       title: "Currículo em PDF ou Word",
       media: { coverHorizontal: "/images/blog/articles/pdf-vs-word-resume/cover-horizontal.webp", coverSquare: "/images/blog/articles/pdf-vs-word-resume/cover-square.webp", coverAlt: "Currículo em PDF ou Word: como escolher o formato" },
