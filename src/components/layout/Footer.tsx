@@ -81,7 +81,7 @@ export default function Footer({ hideEditorialLinks = false }: FooterProps) {
       title: "Applin",
       links: [
         { label: "Criar Currículo", href: "/" },
-        ...(!shouldHideEditorialLinks ? [{ label: "Blog", href: blogHref }] : []),
+        ...(!shouldHideEditorialLinks ? [{ label: "Blog", href: blogHref }, { label: "Política editorial", href: "/blog/politica-editorial" }] : []),
         { label: "Preços", href: sectionHref("servicos") },
         { label: "Como funciona", href: sectionHref("como-funciona") },
       ],

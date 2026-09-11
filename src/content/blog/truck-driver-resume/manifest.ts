@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-motorista-de-caminhao",
+      primaryTopicId: "transporte",
       status: "published",
       title: "Currículo para motorista de caminhão",
       media: { coverHorizontal: "/images/blog/articles/truck-driver-resume/cover-horizontal.webp", coverSquare: "/images/blog/articles/truck-driver-resume/cover-square.webp", coverAlt: "Currículo para motorista de caminhão" },

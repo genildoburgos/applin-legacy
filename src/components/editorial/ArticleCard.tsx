@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { BlogRegistryPost } from "@/content/blog/registry";
+import { getBlogAuthorUrl } from "@/lib/seo/blog";
 
 interface ArticleCardProps { article: BlogRegistryPost; showImage?: boolean; }
 
@@ -11,6 +12,6 @@ export default function ArticleCard({ article, showImage = true }: ArticleCardPr
     <div className="p-5"><p className="text-sm font-bold text-neutral-700">{article.category}</p>
       <h3 className="mt-2 text-xl font-bold leading-tight"><Link href={`/blog/${article.slug}`} className="hover:underline focus-visible:outline-2">{article.title}</Link></h3>
       <p className="mt-3 line-clamp-3 text-sm leading-6 text-neutral-700">{article.excerpt}</p>
-      <p className="mt-4 text-xs text-neutral-600">Por {article.authorName} · <time dateTime={article.updatedAt}>{date}</time></p></div>
+      <p className="mt-4 text-xs text-neutral-600">Por <Link href={getBlogAuthorUrl(article.authorName)} className="hover:text-primary hover:underline">{article.authorName}</Link> · <time dateTime={article.updatedAt}>{date}</time></p></div>
   </article>;
 }

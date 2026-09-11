@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-programador-junior",
+      primaryTopicId: "programador-junior",
       status: "published",
       title: "Currículo para Programador Júnior: como se destacar e conseguir entrevistas",
       media: {

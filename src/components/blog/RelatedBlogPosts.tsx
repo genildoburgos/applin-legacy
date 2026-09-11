@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { BlogCommercialTarget, BlogLocale, BlogPost, BlogPostSlug } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS, getBlogPostUrl, getRecommendedBlogPosts, getRelatedBlogPosts } from "@/lib/seo/blog";
 
@@ -38,13 +39,14 @@ export default function RelatedBlogPosts(props: RelatedBlogPostsProps) {
           <article key={post.slug}>
             {post.media?.coverHorizontal && (
               <Link href={getBlogPostUrl(post)} className="group/image mb-3 block overflow-hidden rounded-xl border border-border aspect-[1200/630]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={post.media.coverHorizontal}
                   alt={post.media.coverAlt || post.title}
+                  width={1200}
+                  height={630}
+                  sizes="(min-width: 768px) 33vw, 100vw"
                   className="w-full h-full object-cover transition duration-300 group-hover/image:scale-[1.02]"
                   loading="lazy"
-                  decoding="async"
                 />
               </Link>
             )}

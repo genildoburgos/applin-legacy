@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { getPublishedBlogPosts, getBlogPostUrl } from "@/lib/seo/blog";
+import { getPublishedBlogPosts, getBlogPostUrl, getBlogAuthorUrl, getBlogAuthors } from "@/lib/seo/blog";
+import { BLOG_HUBS } from "@/content/blog/hubs";
 const siteUrl = "https://applin.com.br";
-const staticRoutes = ["", "/blog", "/ajuda", "/termos", "/privacidade", "/reembolso"] as const;
+const staticRoutes = ["", "/blog", "/blog/politica-editorial", "/ajuda", "/termos", "/privacidade", "/reembolso"] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = staticRoutes.map((path, index) => ({
@@ -9,10 +10,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: index <= 1 ? "weekly" : "monthly",
     priority: index === 0 ? 1 : index === 1 ? 0.9 : 0.4,
   }));
-  return pages.concat(getPublishedBlogPosts().slice(0, 995).map((post) => ({
+  const blogPages = getPublishedBlogPosts().map((post) => ({
     url: `${siteUrl}${getBlogPostUrl(post)}`,
     ...(post.updatedAt ? { lastModified: post.updatedAt } : {}),
     changeFrequency: "monthly" as const,
     priority: 0.65,
-  })));
+  }));
+  const authorPages = getBlogAuthors().map((author) => ({ url: `${siteUrl}${getBlogAuthorUrl(author)}`, changeFrequency: "monthly" as const, priority: 0.5 }));
+  const hubPages = BLOG_HUBS.map((hub) => ({ url: `${siteUrl}${hub.path}`, changeFrequency: "weekly" as const, priority: 0.8 }));
+  return pages.concat(blogPages, authorPages, hubPages);
 }

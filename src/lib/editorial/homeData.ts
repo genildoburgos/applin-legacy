@@ -1,5 +1,6 @@
 import type { BlogRegistryPost } from "@/content/blog/registry";
 import type { BlogCluster } from "@/content/blog/config";
+import { CLUSTER_TO_HUB, getBlogHubForCluster } from "@/content/blog/hubs";
 
 export interface HomeEditorialData {
   featured: BlogRegistryPost | null;
@@ -9,20 +10,14 @@ export interface HomeEditorialData {
   editorPicks: BlogRegistryPost[];
 }
 
-export const CLUSTER_TO_SECTION: Record<BlogCluster, string> = {
-  "ats-fundamentos": "curriculo",
-  "formatacao-legibilidade": "curriculo",
-  "palavras-chave": "curriculo",
-  "plataformas-recrutamento": "emprego",
-  carreira: "carreira",
-  "profissoes-oficios": "profissoes",
-  "profissionais-50-plus": "mercado-de-trabalho",
-  "experiencia-informal-autonomo": "mercado-de-trabalho",
-  "retorno-mercado": "mercado-de-trabalho",
-};
+export const CLUSTER_TO_HUB_MAP = CLUSTER_TO_HUB;
 
 export function getBlogSectionHref(cluster: BlogCluster): string {
-  return `/blog#${CLUSTER_TO_SECTION[cluster]}`;
+  return getBlogHubForCluster(cluster).path;
+}
+
+export function getBlogCategoryHref(_category: string, cluster: BlogCluster): string {
+  return getBlogHubForCluster(cluster).path;
 }
 
 interface EditorialSelectionFields {
@@ -42,7 +37,7 @@ export function buildHomeEditorialData(articles: readonly BlogRegistryPost[]): H
   const secondary = sorted.filter((article) => article !== featured).slice(0, 3);
   const byTheme: Record<string, BlogRegistryPost[]> = {};
   for (const article of sorted) {
-    const section = CLUSTER_TO_SECTION[article.cluster];
+    const section = getBlogHubForCluster(article.cluster).id;
     if (section && (byTheme[section]?.length ?? 0) < 6) {
       (byTheme[section] ??= []).push(article);
     }

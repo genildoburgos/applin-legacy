@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { List, ChevronDown } from "lucide-react";
 
 export interface TocItem {
@@ -16,35 +16,9 @@ interface BlogTableOfContentsProps {
 }
 
 export default function BlogTableOfContents({ items, collapsible = false }: BlogTableOfContentsProps) {
-  const [headings, setHeadings] = useState<TocItem[]>(items || []);
   const [activeId, setActiveId] = useState<string>("");
   const [isExpanded, setIsExpanded] = useState(false);
-
-  useEffect(() => {
-    const frameId = window.requestAnimationFrame(() => {
-      if (items && items.length > 0) {
-        setHeadings(items);
-        return;
-      }
-
-      // Auto-detect h2 headings in article if not explicitly passed
-      const elements = Array.from(document.querySelectorAll("article h2, article h3"));
-      const detected: TocItem[] = elements.map((el, idx) => {
-        if (!el.id) {
-          el.id = `heading-${idx}`;
-        }
-        return {
-          id: el.id,
-          text: el.textContent || "",
-          level: el.tagName.toLowerCase() === "h2" ? 2 : 3,
-        };
-      });
-
-      setHeadings(detected);
-    });
-
-    return () => window.cancelAnimationFrame(frameId);
-  }, [items]);
+  const headings = useMemo(() => items ?? [], [items]);
 
   useEffect(() => {
     if (headings.length === 0) return;

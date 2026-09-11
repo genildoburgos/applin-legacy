@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Applin",
     locale: "pt_BR",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: title }],
+    images: [{ url: "https://applin.com.br/opengraph-image", width: 1200, height: 630, alt: title }],
   },
   alternates: { canonical: "https://applin.com.br/" },
   robots: { index: true, follow: true },

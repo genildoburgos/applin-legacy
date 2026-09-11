@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { blogPostsFromRegistry } from "@/content/blog/registry";
-import { buildHomeEditorialData, CLUSTER_TO_SECTION, getBlogSectionHref } from "./homeData";
+import { buildHomeEditorialData, CLUSTER_TO_HUB_MAP, getBlogSectionHref } from "./homeData";
 
 describe("buildHomeEditorialData", () => {
   // Feature: seo-media-portal-foundation, Property 4: Home Section Data Transformation Preserves Articles
@@ -12,7 +12,7 @@ describe("buildHomeEditorialData", () => {
       for (const [section, sectionArticles] of Object.entries(data.byTheme)) {
         for (const article of sectionArticles) {
           expect(articles).toContain(article);
-          expect(CLUSTER_TO_SECTION[article.cluster]).toBe(section);
+          expect(CLUSTER_TO_HUB_MAP[article.cluster]).toBe(section);
         }
       }
     }), { numRuns: 100 });
@@ -21,9 +21,9 @@ describe("buildHomeEditorialData", () => {
 
 describe("blog section links", () => {
   it("maps clusters to real blog section anchors", () => {
-    expect(getBlogSectionHref("plataformas-recrutamento")).toBe("/blog#emprego");
-    expect(getBlogSectionHref("profissoes-oficios")).toBe("/blog#profissoes");
-    expect(getBlogSectionHref("ats-fundamentos")).toBe("/blog#curriculo");
-    expect(getBlogSectionHref("formatacao-legibilidade")).toBe("/blog#curriculo");
+    expect(getBlogSectionHref("plataformas-recrutamento")).toBe("/blog/emprego");
+    expect(getBlogSectionHref("profissoes-oficios")).toBe("/blog/profissoes");
+    expect(getBlogSectionHref("ats-fundamentos")).toBe("/blog/curriculo");
+    expect(getBlogSectionHref("formatacao-legibilidade")).toBe("/blog/curriculo");
   });
 });

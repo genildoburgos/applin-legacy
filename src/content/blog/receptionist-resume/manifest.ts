@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-recepcionista",
+      primaryTopicId: "curriculo-recepcionista",
       status: "published",
       title: "Currículo para recepcionista",
       media: { coverHorizontal: "/images/blog/articles/receptionist-resume/cover-horizontal.webp", coverSquare: "/images/blog/articles/receptionist-resume/cover-square.webp", coverAlt: "Currículo para recepcionista" },

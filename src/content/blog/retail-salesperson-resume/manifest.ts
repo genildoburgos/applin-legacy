@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-vendedor-de-loja",
+      primaryTopicId: "curriculo-vendedor-de-loja",
       status: "published",
       title: "Currículo para vendedor de loja sem inventar metas",
       media: { coverHorizontal: "/images/blog/articles/retail-salesperson-resume/cover-horizontal.webp", coverSquare: "/images/blog/articles/retail-salesperson-resume/cover-square.webp", coverAlt: "Currículo para vendedor de loja" },

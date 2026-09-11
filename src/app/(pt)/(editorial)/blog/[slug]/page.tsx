@@ -10,8 +10,6 @@ interface BlogArticlePageProps {
   params: Promise<BlogArticleParams>;
 }
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return getBlogArticleStaticParams("pt-BR");
 }

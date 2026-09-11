@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-voltar-ao-mercado-de-trabalho",
+      primaryTopicId: "retorno-ao-mercado",
       status: "published",
       title: "Currículo para voltar ao mercado de trabalho",
       media: {

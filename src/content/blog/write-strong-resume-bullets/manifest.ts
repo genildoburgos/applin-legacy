@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-descrever-experiencia-profissional",
+      primaryTopicId: "frases-para-experiencia-profissional",
       status: "published",
       title: "Transforme tarefas do dia a dia em frases fortes",
       media: { coverHorizontal: "/images/blog/articles/write-strong-resume-bullets/cover-horizontal.webp", coverSquare: "/images/blog/articles/write-strong-resume-bullets/cover-square.webp", coverAlt: "Como escrever frases fortes para a experiência profissional" },
