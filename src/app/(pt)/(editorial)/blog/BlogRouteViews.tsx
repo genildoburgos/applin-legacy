@@ -5,6 +5,7 @@ import StructuredData, { buildBlogPostingStructuredData } from "@/components/seo
 import { getBlogContentByArticleId } from "@/content/blog";
 import type { BlogLocale, BlogPostSlug } from "@/lib/seo/blog";
 import {
+  BLOG_SITE_URL,
   buildBlogArticleMetadata,
   getBlogHubPath,
   getBlogOpenGraphLocale,
@@ -13,7 +14,7 @@ import {
 } from "@/lib/seo/blog";
 
 const ogImage = {
-  url: "/opengraph-image",
+  url: `${BLOG_SITE_URL}/opengraph-image`,
   width: 1200,
   height: 630,
   alt: "Applin - Currículo com IA e Score ATS",
@@ -43,13 +44,13 @@ export function buildBlogHubMetadata(locale: BlogLocale): Metadata {
     title: content.title,
     description: content.description,
     alternates: {
-      canonical: path,
+      canonical: `${BLOG_SITE_URL}${path}`,
     },
     robots: { index: true, follow: true },
     openGraph: {
       title: content.title,
       description: content.description,
-      url: path,
+      url: `${BLOG_SITE_URL}${path}`,
       type: "website",
       siteName: "Applin",
       locale: getBlogOpenGraphLocale(locale),

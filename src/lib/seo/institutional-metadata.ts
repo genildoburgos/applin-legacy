@@ -6,7 +6,7 @@ import {
 } from "./institutional-routes";
 
 const ogImage = {
-  url: "/opengraph-image",
+  url: "https://applin.com.br/opengraph-image",
   width: 1200,
   height: 630,
   alt: "Applin - AI Resume Builder & ATS Score",
@@ -61,7 +61,7 @@ export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale
   // Next.js resolves "/" against metadataBase as "https://applin.com.br" (no trailing
   // slash). Use the absolute URL explicitly so the canonical is consistent with the
   // sitemap and other absolute URLs across the site.
-  const canonicalUrl = canonicalPath === "/" ? "https://applin.com.br/" : canonicalPath;
+  const canonicalUrl = `https://applin.com.br${canonicalPath}`;
 
   return {
     metadataBase: new URL("https://applin.com.br"),

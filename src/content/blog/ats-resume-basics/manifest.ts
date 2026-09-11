@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-ats-o-que-e",
+      primaryTopicId: "curriculo-ats",
       status: "published",
       title: "Currículo ATS: o que é e como preparar o seu para sistemas de recrutamento",
       media: {

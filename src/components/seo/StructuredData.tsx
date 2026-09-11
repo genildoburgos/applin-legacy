@@ -1,6 +1,5 @@
 import type { BlogPost } from "@/lib/seo/blog";
-import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogAuthorUrl, getBlogHubPath } from "@/lib/seo/blog";
-import { getBlogCategoryHref } from "@/lib/editorial/homeData";
+import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogArticleOgImageUrl, getBlogAuthorUrl, getBlogBreadcrumb, getBlogHubPath } from "@/lib/seo/blog";
 
 const SITE_URL = "https://applin.com.br";
 const LOGO_URL = `${SITE_URL}/images/logo-full.png`;
@@ -83,10 +82,10 @@ function buildApplinWebSite() {
   };
 }
 
-function buildDefaultImageObject(caption: string) {
+function buildDefaultImageObject(caption: string, url = `${SITE_URL}/opengraph-image`) {
   return {
     "@type": "ImageObject",
-    url: `${SITE_URL}/opengraph-image`,
+    url,
     width: 1200,
     height: 630,
     caption,
@@ -95,7 +94,8 @@ function buildDefaultImageObject(caption: string) {
 
 export function buildBlogPostingStructuredData(post: BlogPost) {
   const pageUrl = getAbsoluteBlogPostUrl(post);
-  const breadcrumbCategoryUrl = `${SITE_URL}${getBlogCategoryHref(post.category, post.cluster, post.tags)}`;
+  const breadcrumb = getBlogBreadcrumb(post);
+  const breadcrumbCategoryUrl = `${SITE_URL}${breadcrumb.href}`;
   const labels = BLOG_LOCALE_HUB_LABELS[post.locale];
   const breadcrumbId = `${pageUrl}#breadcrumb`;
   const webPageId = `${pageUrl}#webpage`;
@@ -111,7 +111,7 @@ export function buildBlogPostingStructuredData(post: BlogPost) {
     mainEntityOfPage: {
       "@id": webPageId,
     },
-    image: buildDefaultImageObject(`${post.title} | Blog Applin`),
+    image: buildDefaultImageObject(`${post.title} | Blog Applin`, getBlogArticleOgImageUrl(post)),
     author: {
       "@type": "Person",
       name: post.authorName,
@@ -169,7 +169,7 @@ export function buildBlogPostingStructuredData(post: BlogPost) {
         {
           "@type": "ListItem",
           position: 2,
-          name: post.category,
+          name: breadcrumb.label,
           item: breadcrumbCategoryUrl,
         },
         {

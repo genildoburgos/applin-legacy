@@ -49,6 +49,7 @@ export interface BlogArticleMedia {
 interface BlogArticleTranslationBase {
   contentLoader?: BlogArticleContentLoader;
   slug: string;
+  primaryTopicId: string;
   title: string;
   type?: BlogContentType;
   description: string;

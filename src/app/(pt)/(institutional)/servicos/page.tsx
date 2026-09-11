@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "https://applin.com.br/servicos" },
+  openGraph: { title, description, url: "https://applin.com.br/servicos", type: "website", siteName: "Applin", locale: "pt_BR", images: [{ url: "https://applin.com.br/opengraph-image", width: 1200, height: 630, alt: title }] },
+  twitter: { card: "summary_large_image", title, description, images: ["https://applin.com.br/opengraph-image"] },
+  robots: { index: true, follow: true },
 };
 
 export default function ServicesPage() {

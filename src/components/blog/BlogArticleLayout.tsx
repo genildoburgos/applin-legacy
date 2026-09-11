@@ -1,9 +1,10 @@
 import type { ComponentType } from "react";
 import Link from "next/link";
 import type { BlogPost, BlogPostSlug } from "@/lib/seo/blog";
-import { BLOG_LOCALE_HUB_LABELS } from "@/lib/seo/blog";
+import { BLOG_LOCALE_HUB_LABELS, getBlogBreadcrumb } from "@/lib/seo/blog";
 import { formatBlogDate } from "@/lib/seo/date";
 import BlogArticleCover from "@/components/blog/BlogArticleCover";
+import BlogArticleContent from "@/components/blog/BlogArticleContent";
 import BlogArticleSources from "@/components/blog/BlogArticleSources";
 import BlogAuthorCard from "@/components/blog/BlogAuthorCard";
 import BlogBreadcrumb from "@/components/blog/BlogBreadcrumb";
@@ -12,7 +13,7 @@ import BlogTableOfContents from "@/components/blog/BlogTableOfContents";
 import RelatedBlogPosts from "@/components/blog/RelatedBlogPosts";
 import BlogTopicTags from "@/components/blog/BlogTopicTags";
 import { getWhatsAppUrl } from "@/lib/constants";
-import { getBlogCategoryHref } from "@/lib/editorial/homeData";
+import { getBlogArticleToc } from "@/lib/editorial/blogToc";
 
 interface BlogArticleLayoutProps {
   post: BlogPost & { slug: BlogPostSlug };
@@ -22,10 +23,12 @@ interface BlogArticleLayoutProps {
 export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutProps) {
   const hasReviewedDate = Boolean(post.reviewedAt && post.reviewedAt !== post.updatedAt);
   const labels = BLOG_LOCALE_HUB_LABELS[post.locale];
+  const breadcrumb = getBlogBreadcrumb(post);
+  const tocItems = getBlogArticleToc(post.articleId);
 
   return (
     <article className="blog-layout mx-auto my-6 max-w-6xl px-6 pb-12 pt-8 md:my-10 md:pb-20 md:pt-14">
-      <BlogBreadcrumb title={post.title} category={post.category} categoryHref={getBlogCategoryHref(post.category, post.cluster, post.tags)} />
+      <BlogBreadcrumb title={post.title} category={breadcrumb.label} categoryHref={breadcrumb.href} />
 
       {/* ARTICLE HEADER */}
       <header className="mt-8 space-y-5 border-b border-border pb-8">
@@ -33,7 +36,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
           {post.title}
         </h1>
 
-        <p className="text-lg md:text-xl leading-relaxed text-muted-foreground max-w-3xl">
+        <p className="w-full text-lg leading-relaxed text-muted-foreground md:text-xl">
           {post.heroAnswer}
         </p>
 
@@ -69,7 +72,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
           <BlogArticleCover media={post.media} title={post.title} />
 
           <div className="block lg:hidden">
-            <BlogTableOfContents collapsible />
+            <BlogTableOfContents items={tocItems} collapsible />
           </div>
 
           {post.keyTakeaways && post.keyTakeaways.length > 0 && (
@@ -86,7 +89,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
           )}
 
           <div className="prose prose-neutral dark:prose-invert max-w-none prose-headings:font-semibold prose-h2:mt-14 prose-h2:border-t prose-h2:border-border prose-h2:pt-10 prose-p:leading-8 prose-li:leading-8">
-            <Content />
+            <BlogArticleContent Content={Content} />
           </div>
 
           {post.faq && post.faq.length > 0 && (
@@ -139,7 +142,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
 
         <aside className="hidden lg:block">
           <div className="sticky top-24 space-y-6">
-            <BlogTableOfContents />
+            <BlogTableOfContents items={tocItems} />
           </div>
         </aside>
       </div>

@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-colocar-trabalho-informal-no-curriculo",
+      primaryTopicId: "trabalho-informal",
       status: "published",
       title: "Trabalho informal no currículo: bicos e exemplos",
       media: {

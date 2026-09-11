@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-resumir-muita-experiencia-no-curriculo",
+      primaryTopicId: "curriculo-senior",
       status: "published",
       title: "Como resumir muita experiência no currículo",
       media: {

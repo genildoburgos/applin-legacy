@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-operador-de-caixa",
+      primaryTopicId: "curriculo-operador-de-caixa",
       status: "published",
       title: "Currículo para operador de caixa",
       media: {

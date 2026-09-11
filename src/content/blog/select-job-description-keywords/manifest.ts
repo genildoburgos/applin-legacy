@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-escolher-palavras-chave-da-vaga",
+      primaryTopicId: "palavras-chave-para-curriculo",
       status: "published",
       title: "Escolha palavras-chave da vaga sem copiar tudo",
       media: { coverHorizontal: "/images/blog/articles/select-job-description-keywords/cover-horizontal.webp", coverSquare: "/images/blog/articles/select-job-description-keywords/cover-square.webp", coverAlt: "Como escolher palavras-chave da vaga para o currículo" },

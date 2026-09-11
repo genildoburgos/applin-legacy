@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-porteiro",
+      primaryTopicId: "curriculo-para-porteiro",
       status: "published",
       title: "Currículo para porteiro ou controlador de acesso",
       media: {

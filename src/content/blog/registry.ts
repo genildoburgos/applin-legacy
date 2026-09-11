@@ -26,6 +26,7 @@ function getArticleTranslations(article: BlogArticleManifest): BlogRegistryPost[
         articleId: article.articleId as BlogRegistryArticleId,
         locale: locale as BlogArticleLocale,
         slug: translation.slug,
+        primaryTopicId: translation.primaryTopicId,
         status: translation.status,
         title: translation.title,
         type: translation.type ?? DEFAULT_BLOG_CONTENT_TYPE,

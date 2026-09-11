@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Footer from "@/components/layout/Footer";
 import RootHeader from "@/components/layout/RootHeader";
 import FloatingAction from "@/components/common/FloatingAction";
+
+export const metadata: Metadata = { metadataBase: new URL("https://applin.com.br") };
 
 export default function EditorialLayout({ children }: { children: React.ReactNode }) {
   return (

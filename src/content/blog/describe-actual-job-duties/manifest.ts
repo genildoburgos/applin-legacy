@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-descrever-atividades-no-curriculo",
+      primaryTopicId: "atividades-desenvolvidas",
       status: "published",
       title: "Seu cargo diz pouco? Descreva o que realmente fazia",
       media: {

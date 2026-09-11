@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { getBlogTopicUrl } from "@/lib/seo/blog";
 
 export default function BlogTopicTags({ tags }: { tags: readonly string[] }) {
   if (tags.length === 0) return null;
@@ -11,9 +9,9 @@ export default function BlogTopicTags({ tags }: { tags: readonly string[] }) {
       </h2>
       <div className="mt-4 flex flex-wrap gap-2">
         {tags.map((tag) => (
-          <Link key={tag} href={getBlogTopicUrl(tag)} className="rounded-full border border-border bg-muted/30 px-3 py-1.5 text-sm text-muted-foreground transition hover:border-primary/40 hover:text-primary">
+          <span key={tag} className="rounded-full border border-border bg-muted/30 px-3 py-1.5 text-sm text-muted-foreground">
             {tag}
-          </Link>
+          </span>
         ))}
       </div>
     </section>

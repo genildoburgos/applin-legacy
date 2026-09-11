@@ -7,13 +7,17 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://applin.com.br"),
   title: "Política editorial | Blog Applin",
   description: "Como o Blog Applin pesquisa, produz, revisa e atualiza seus conteúdos sobre currículo, carreira e empregabilidade.",
-  alternates: { canonical: "/blog/politica-editorial" },
+  alternates: { canonical: pageUrl },
   openGraph: {
     title: "Política editorial | Blog Applin",
     description: "Conheça os critérios de pesquisa, revisão e atualização do Blog Applin.",
     url: pageUrl,
     type: "website",
+    siteName: "Applin",
+    images: [{ url: "https://applin.com.br/opengraph-image", width: 1200, height: 630, alt: "Política editorial | Blog Applin" }],
   },
+  twitter: { card: "summary_large_image", title: "Política editorial | Blog Applin", description: "Conheça os critérios de pesquisa, revisão e atualização do Blog Applin.", images: ["https://applin.com.br/opengraph-image"] },
+  robots: { index: true, follow: true },
 };
 
 const sections = [

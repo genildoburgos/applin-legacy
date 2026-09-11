@@ -4,7 +4,7 @@ import BlogArchiveGrid from "@/components/blog/BlogArchiveGrid";
 import StructuredData from "@/components/seo/StructuredData";
 import { blogPostsFromRegistry } from "@/content/blog/registry";
 import type { BlogPost } from "@/lib/seo/blog";
-import { getBlogAuthorSlug, getBlogAuthorUrl, getBlogAuthors, getBlogPostsByAuthor } from "@/lib/seo/blog";
+import { BLOG_SITE_URL, getBlogAuthorSlug, getBlogAuthorUrl, getBlogAuthors, getBlogPostsByAuthor } from "@/lib/seo/blog";
 
 export const dynamicParams = false;
 
@@ -16,7 +16,10 @@ export async function generateMetadata({ params }: { params: Promise<{ author: s
   const { author } = await params;
   const posts = getBlogPostsByAuthor(author);
   const name = posts[0]?.authorName;
-  return name ? { metadataBase: new URL("https://applin.com.br"), title: `${name} | Autoria | Blog Applin`, description: `Artigos de ${name} sobre currículo, carreira e empregabilidade.`, alternates: { canonical: getBlogAuthorUrl(name) } } : { metadataBase: new URL("https://applin.com.br"), title: "Autor não encontrado | Blog Applin", robots: { index: false } };
+  const canonical = name ? `${BLOG_SITE_URL}${getBlogAuthorUrl(name)}` : `${BLOG_SITE_URL}/blog/autor/${author}`;
+  const title = name ? `${name} | Autoria | Blog Applin` : "Autor não encontrado | Blog Applin";
+  const description = name ? `Artigos de ${name} sobre currículo, carreira e empregabilidade.` : "Autor não encontrado no Blog Applin.";
+  return { metadataBase: new URL(BLOG_SITE_URL), title, description, alternates: { canonical }, robots: { index: Boolean(name), follow: true }, openGraph: { title, description, url: canonical, type: "profile", siteName: "Applin", locale: "pt_BR", images: [{ url: `${BLOG_SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: title }] }, twitter: { card: "summary_large_image", title, description, images: [`${BLOG_SITE_URL}/opengraph-image`] } };
 }
 
 export default async function BlogAuthorPage({ params }: { params: Promise<{ author: string }> }) {

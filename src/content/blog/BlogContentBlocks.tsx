@@ -1,10 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { getBlogPostUrlByArticleId } from "@/lib/seo/blog";
 
-interface BlogInlineLinkProps {
+type BlogInlineLinkProps = {
+  articleId: string;
+  href?: never;
+  children: ReactNode;
+} | {
+  articleId?: never;
   href: `/${string}`;
   children: ReactNode;
-}
+};
 
 interface BlogExampleBoxProps {
   title: string;
@@ -25,10 +31,15 @@ interface BlogComparisonTableProps {
   rows: readonly BlogComparisonRow[];
 }
 
-export function BlogInlineLink({ href, children }: BlogInlineLinkProps) {
+export function BlogInlineLink(props: BlogInlineLinkProps) {
+  const href = props.articleId ? getBlogPostUrlByArticleId(props.articleId) : props.href;
+  if (!href) {
+    throw new Error(`Link interno de artigo não resolvido: ${props.articleId ?? "sem destino"}`);
+  }
+
   return (
     <Link href={href} className="blog-link font-semibold">
-      {children}
+      {props.children}
     </Link>
   );
 }

@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-simples-pronto",
+      primaryTopicId: "modelo-de-curriculo",
       status: "published",
       title: "Como fazer um currículo simples e profissional: passo a passo com exemplos",
       media: {

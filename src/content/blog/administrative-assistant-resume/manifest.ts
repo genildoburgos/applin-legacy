@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-auxiliar-administrativo",
+      primaryTopicId: "administracao",
       status: "published",
       title: "Currículo para auxiliar administrativo: exemplos e habilidades",
       media: {

@@ -6,6 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-auxiliar-de-producao",
+      primaryTopicId: "curriculo-auxiliar-de-producao",
       status: "published",
       title: "Currículo para auxiliar de produção",
       media: { coverHorizontal: "/images/blog/articles/production-assistant-resume/cover-horizontal.webp", coverSquare: "/images/blog/articles/production-assistant-resume/cover-square.webp", coverAlt: "Currículo para auxiliar de produção" },
