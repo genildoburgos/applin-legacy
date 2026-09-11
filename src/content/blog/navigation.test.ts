@@ -7,7 +7,7 @@ describe("blog hubs", () => {
   it("configures exactly five hubs and derives navigation from them", () => {
     expect(BLOG_HUBS).toHaveLength(5);
     expect(BLOG_NAVIGATION.map((item) => item.href)).toEqual(BLOG_HUBS.map((hub) => hub.path));
-    expect(BLOG_NAVIGATION.flatMap((section) => section.topics).every((item) => !item.href.includes("/topicos/"))).toBe(true);
+    expect(BLOG_NAVIGATION.every(({ label, href }) => Boolean(label && href))).toBe(true);
   });
 
   it("associates every published article cluster with a valid hub", () => {

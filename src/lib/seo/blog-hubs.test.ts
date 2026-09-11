@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { BLOG_HUBS, CLUSTER_TO_HUB } from "@/content/blog/hubs";
 import { blogPostsFromRegistry } from "@/content/blog/registry";
-import { buildBlogEditorialHubMetadata } from "@/app/(pt)/(editorial)/blog/HubRouteViews";
+import { buildBlogEditorialHubMetadata, buildBlogHubStructuredData, getBlogHubPosts } from "@/app/(pt)/(editorial)/blog/HubRouteViews";
 
 describe("indexable blog hubs", () => {
   it("has exactly five generated routes, indexable metadata and sitemap entries", () => {
@@ -23,5 +23,14 @@ describe("indexable blog hubs", () => {
     const tagsSource = fs.readFileSync(path.resolve(__dirname, "../../components/blog/BlogTopicTags.tsx"), "utf8");
     expect(tagsSource).not.toContain("<Link");
     expect(tagsSource).not.toContain("/blog/topicos/");
+  });
+
+  it("configures visible hub FAQs in the structured data", () => {
+    for (const hub of BLOG_HUBS) {
+      expect(hub.clusters.length).toBeGreaterThan(0);
+      const graph = buildBlogHubStructuredData(hub.id, getBlogHubPosts(hub.id))["@graph"] as Array<{ "@type"?: string; mainEntity?: unknown[] }>;
+      expect(graph.find((node) => node["@type"] === "CollectionPage")).toBeTruthy();
+      expect(graph.find((node) => node["@type"] === "FAQPage")?.mainEntity?.length).toBe(hub.clusters.flatMap((cluster) => cluster.questions).length);
+    }
   });
 });

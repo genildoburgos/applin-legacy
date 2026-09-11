@@ -1,5 +1,5 @@
 # Navegação do Blog
 
-O header e o menu visual usam `BLOG_NAVIGATION`, derivado de `BLOG_HUBS`. Os cinco itens principais apontam diretamente para os hubs editoriais indexáveis.
+O header e o menu visual usam `BLOG_NAVIGATION`, derivado de `BLOG_HUBS`. A navegação exibe `Início` e os cinco hubs editoriais indexáveis como links diretos.
 
-O dropdown preserva a interação visual existente e oferece somente o hub correspondente e atalhos para artigos publicados relevantes.
+Não há dropdown ou submenu interno. O item ativo é destacado conforme a rota atual; em páginas de artigo, o hub associado ao cluster do artigo permanece selecionado.

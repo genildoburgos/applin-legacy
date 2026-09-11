@@ -36,7 +36,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
           {post.title}
         </h1>
 
-        <p className="text-lg md:text-xl leading-relaxed text-muted-foreground max-w-3xl">
+        <p className="w-full text-lg leading-relaxed text-muted-foreground md:text-xl">
           {post.heroAnswer}
         </p>
 
