@@ -60,7 +60,8 @@ export function BlogEditorialHubPage({ id }: { id: BlogHubId }) {
   const hub = BLOG_HUB_BY_ID[id];
   const hubPosts = getBlogHubPosts(id);
   const featured = hubPosts.filter((post) => hub.shortcutArticleIds.includes(post.articleId)).slice(0, 3);
-  const clusterPosts = new Map(hub.clusters.map((cluster) => [cluster.id, hubPosts.filter((post) => post.cluster === cluster.id)]));
+  const featuredIds = new Set(featured.map((post) => post.articleId));
+  const clusterPosts = new Map(hub.clusters.map((cluster) => [cluster.id, hubPosts.filter((post) => post.cluster === cluster.id && !featuredIds.has(post.articleId))]));
   const faqItems = [...hub.clusters.flatMap((cluster) => cluster.questions), ...BLOG_HUB_FAQ[id]];
   return <>
     <StructuredData data={buildBlogHubStructuredData(id, hubPosts)} />
@@ -71,7 +72,7 @@ export function BlogEditorialHubPage({ id }: { id: BlogHubId }) {
         <p className="mt-5 max-w-3xl text-lg leading-8 text-muted-foreground">{hub.intro}</p>
       </div>
       {featured.length > 0 && <section aria-labelledby={`${id}-featured`}><h2 id={`${id}-featured`} className="mb-5 text-2xl font-bold">Artigos em destaque</h2><BlogArchiveGrid posts={featured} /></section>}
-      <section aria-labelledby={`${id}-all`}><h2 id={`${id}-all`} className="mb-5 text-2xl font-bold">Todos os artigos de {hub.label.toLocaleLowerCase("pt-BR")}</h2><BlogArchiveGrid posts={hubPosts} /></section>
+      <section aria-labelledby={`${id}-all`}><h2 id={`${id}-all`} className="mb-5 text-2xl font-bold">Todos os artigos por tema</h2></section>
       <div className="space-y-12">
         {hub.clusters.map((cluster) => <BlogHubClusterSection key={cluster.id} id={`${id}-${cluster.id}`} title={cluster.title} description={cluster.description} posts={clusterPosts.get(cluster.id) ?? []} />)}
       </div>

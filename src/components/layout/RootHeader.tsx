@@ -86,15 +86,10 @@ export default function RootHeader({ variant = "landing" }: RootHeaderProps = {}
   const hideCTA = isAdminPage || isFeedbackPage || isUnsubscribePage;
 
   /* Main horizontal nav (desktop) */
-  const navLinks: NavLink[] = isBlog
-    ? [
-        { href: "/blog", label: "Início" },
-        ...BLOG_NAVIGATION.map(({ href, label }) => ({ href, label })),
-      ]
-    : [
-        { href: sectionHref("como-funciona"), label: t("header.howItWorks") },
-        { href: "/servicos", label: "Ver serviços" },
-      ];
+  const navLinks: NavLink[] = [
+    { href: sectionHref("como-funciona"), label: t("header.howItWorks") },
+    { href: "/servicos", label: "Ver serviços" },
+  ];
 
   const blogNavigation = isBlog ? BLOG_NAVIGATION : [];
   const currentBlogPost = isBlog && pathname.startsWith("/blog/")
