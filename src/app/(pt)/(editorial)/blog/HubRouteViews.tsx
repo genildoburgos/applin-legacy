@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import BlogArchiveGrid from "@/components/blog/BlogArchiveGrid";
 import BlogHubClusterSection from "@/components/blog/BlogHubClusterSection";
 import BlogHubFaq from "@/components/blog/BlogHubFaq";
-import BlogBreadcrumb from "@/components/blog/BlogBreadcrumb";
 import StructuredData from "@/components/seo/StructuredData";
 import { BLOG_HUB_BY_ID, CLUSTER_TO_HUB, type BlogHubId } from "@/content/blog/hubs";
+import { BLOG_HUB_FAQ } from "@/content/blog/hubFaq";
 import { blogPostsFromRegistry } from "@/content/blog/registry";
 import { BLOG_SITE_URL, getBlogPostUrl, getPublishedBlogPosts, type BlogPost } from "@/lib/seo/blog";
 
@@ -30,7 +30,7 @@ function getHubIdForPost(post: BlogPost): BlogHubId {
 export function buildBlogHubStructuredData(id: BlogHubId, hubPosts: readonly BlogPost[]) {
   const hub = BLOG_HUB_BY_ID[id];
   const pageUrl = `${BLOG_SITE_URL}${hub.path}`;
-  const questions = hub.clusters.flatMap((cluster) => cluster.questions);
+  const questions = [...hub.clusters.flatMap((cluster) => cluster.questions), ...BLOG_HUB_FAQ[id]];
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -61,11 +61,10 @@ export function BlogEditorialHubPage({ id }: { id: BlogHubId }) {
   const hubPosts = getBlogHubPosts(id);
   const featured = hubPosts.filter((post) => hub.shortcutArticleIds.includes(post.articleId)).slice(0, 3);
   const clusterPosts = new Map(hub.clusters.map((cluster) => [cluster.id, hubPosts.filter((post) => post.cluster === cluster.id)]));
-  const faqItems = hub.clusters.flatMap((cluster) => cluster.questions);
+  const faqItems = [...hub.clusters.flatMap((cluster) => cluster.questions), ...BLOG_HUB_FAQ[id]];
   return <>
     <StructuredData data={buildBlogHubStructuredData(id, hubPosts)} />
     <main className="mx-auto max-w-7xl space-y-14 px-4 py-10 sm:px-6 md:py-16">
-      <BlogBreadcrumb title={hub.label} category="Blog Applin" categoryHref="/blog" />
       <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Hub editorial</p>
       <div>
         <h1 className="mt-4 text-4xl font-bold tracking-tight text-foreground md:text-5xl">{hub.title}</h1>

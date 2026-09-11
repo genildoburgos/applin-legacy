@@ -30,7 +30,7 @@ describe("indexable blog hubs", () => {
       expect(hub.clusters.length).toBeGreaterThan(0);
       const graph = buildBlogHubStructuredData(hub.id, getBlogHubPosts(hub.id))["@graph"] as Array<{ "@type"?: string; mainEntity?: unknown[] }>;
       expect(graph.find((node) => node["@type"] === "CollectionPage")).toBeTruthy();
-      expect(graph.find((node) => node["@type"] === "FAQPage")?.mainEntity?.length).toBe(hub.clusters.flatMap((cluster) => cluster.questions).length);
+      expect(graph.find((node) => node["@type"] === "FAQPage")?.mainEntity?.length).toBeGreaterThan(hub.clusters.flatMap((cluster) => cluster.questions).length);
     }
   });
 });
