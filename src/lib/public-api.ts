@@ -68,7 +68,7 @@ export function createPublicResume(input: {
   formData.append('file', input.file);
   if (input.jobDescription?.trim()) formData.append('jobDescription', input.jobDescription.trim());
 
-  return request<PublicResumeResponse>('/services/public/resumes', {
+  return request<PublicResumeResponse>('/v1/products/applin/resumes', {
     method: 'POST',
     body: formData,
   });
@@ -80,12 +80,12 @@ export function createPublicCheckout(input: {
   serviceIds: string[];
   returnUrl: string;
 }): Promise<PublicCheckoutResponse> {
-  return request<PublicCheckoutResponse>('/billing/public-checkout', {
+  return request<PublicCheckoutResponse>('/v1/products/applin/billing/checkout', {
     method: 'POST',
     body: JSON.stringify(input),
   });
 }
 
 export function getPublicOrderStatus(orderId: string): Promise<PublicOrderStatus> {
-  return request<PublicOrderStatus>(`/billing/orders/${encodeURIComponent(orderId)}`);
+  return request<PublicOrderStatus>(`/v1/products/applin/billing/orders/${encodeURIComponent(orderId)}`);
 }
