@@ -54,7 +54,7 @@ async function main() {
   }
 
   const exported = JSON.parse(await readFile(exportFile, 'utf8'));
-  const endpoint = new URL('/blog/rag/ingest', options.apiUrl).toString();
+  const endpoint = new URL('/v1/products/applin/blog/ingestion', options.apiUrl).toString();
   const healthEndpoint = new URL('/health', options.apiUrl).toString();
   const healthResponse = await fetch(healthEndpoint);
   const healthText = await healthResponse.text();
