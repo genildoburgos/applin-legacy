@@ -1,11 +1,10 @@
-const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').trim().replace(/\/$/, '');
-
 function getApiUrl(): string {
-  if (!API_URL) {
+  const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? '').trim().replace(/\/$/, '');
+  if (!apiUrl) {
     throw new Error('NEXT_PUBLIC_API_URL não está configurada.');
   }
 
-  return API_URL;
+  return apiUrl;
 }
 
 interface ApiErrorPayload {

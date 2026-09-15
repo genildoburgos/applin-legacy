@@ -11,6 +11,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run typecheck && npm run lint && npm run validate:links && npm run validate:redirects && npm run test",
     "test": "vitest run",
     "tests": "npm test",
     "blog:sync": "node ./scripts/blog-sync.mjs",

@@ -8,9 +8,21 @@ import { getSeoRedirects } from "@/lib/seo/redirects";
 const published = blogPostsFromRegistry.filter((post) => post.status === "published");
 describe("blog editorial integrity", () => {
   it("preserves article URLs, relationships and primary topic data", () => {
-    const slugs = new Set<string>(); const ids = new Set(blogPostsFromRegistry.map((post) => post.articleId));
-    for (const post of published) { expect(slugs.has(post.slug)).toBe(false); slugs.add(post.slug); expect(post.relatedArticleIds.every((id) => ids.has(id))).toBe(true); expect(post.primaryTopicId.trim()).not.toBe(""); expect(post.tags.length).toBeGreaterThan(0); expect(getBlogPostUrlByArticleId(post.articleId)).toBe(getBlogPostUrl(post)); }
-    expect(getBlogPostUrlByArticleId("article-inexistente")).toBeUndefined();
+    const slugs = new Set<string>();
+    const ids = new Set<string>(blogPostsFromRegistry.map((post) => post.articleId));
+    for (const post of published) {
+      expect(slugs.has(post.slug)).toBe(false);
+      slugs.add(post.slug);
+      expect(post.relatedArticleIds.every((id) => ids.has(id))).toBe(true);
+      expect(post.primaryTopicId.trim()).not.toBe("");
+      expect(post.tags.length).toBeGreaterThan(0);
+      expect(
+        getBlogPostUrlByArticleId(post.articleId as Parameters<typeof getBlogPostUrlByArticleId>[0])
+      ).toBe(getBlogPostUrl(post as Parameters<typeof getBlogPostUrl>[0]));
+    }
+    expect(
+      getBlogPostUrlByArticleId("article-inexistente" as unknown as Parameters<typeof getBlogPostUrlByArticleId>[0])
+    ).toBeUndefined();
   });
   it("has exactly five hubs and no article without a hub", () => {
     expect(BLOG_HUBS).toHaveLength(5); const ids = new Set(BLOG_HUBS.map((hub) => hub.id));
