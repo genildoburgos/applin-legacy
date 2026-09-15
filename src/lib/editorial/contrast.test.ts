@@ -24,7 +24,7 @@ describe("editorial color contrast", () => {
     ["CTA text", "#FFFFFF", "#112640"],
     ["body text", "#171717", "#E5E7EB"],
     ["surface text", "#171717", "#FFFFFF"],
-  ])("keeps the %s palette pair AA compliant", (_name, text, background) => {
+  ])("keeps the %s palette pair AA compliant", (_name: string, text: string, background: string) => {
     expect(meetsWCAG_AA(text, background)).toBe(true);
   });
 });

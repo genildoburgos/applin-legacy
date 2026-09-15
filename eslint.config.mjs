@@ -25,6 +25,24 @@ const eslintConfig = defineConfig([
           caughtErrorsIgnorePattern: "^_",
         },
       ],
+      "max-lines": ["error", { max: 1000, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    files: ["src/components/**/*.{ts,tsx}", "src/lib/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.ts", "**/*.test.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/app/*"],
+              message: "Architectural limit: Components/Libs cannot import from App router pages.",
+            },
+          ],
+        },
+      ],
     },
   },
 ]);
