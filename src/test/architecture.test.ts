@@ -48,4 +48,19 @@ describe("Agent Architecture Constraints", () => {
       }
     }
   });
+
+  it("should enforce maximum file length constraint (< 1000 lines)", () => {
+    const allFiles = readDirRecursive(srcDir).filter(
+      (f) => (f.endsWith(".ts") || f.endsWith(".tsx")) && !f.includes("node_modules")
+    );
+
+    for (const file of allFiles) {
+      const content = fs.readFileSync(file, "utf-8");
+      const lines = content.split("\n").filter((line) => line.trim() !== "").length;
+      expect(
+        lines,
+        `File ${file} has ${lines} lines of code, exceeding the 1000-line threshold. Refactor into smaller, focused modules.`
+      ).toBeLessThanOrEqual(1000);
+    }
+  });
 });
