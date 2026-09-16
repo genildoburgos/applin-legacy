@@ -1,4 +1,3 @@
-const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').trim().replace(/\/$/, '');
 const PROJECT_API_KEY = (process.env.NEXT_PUBLIC_PROJECT_API_KEY ?? process.env.NEXT_PUBLIC_APPLIN_API_KEY ?? '').trim();
 const WORKSPACE_ID = (process.env.NEXT_PUBLIC_WORKSPACE_ID ?? process.env.NEXT_PUBLIC_APPLIN_WORKSPACE_ID ?? '').trim();
 
