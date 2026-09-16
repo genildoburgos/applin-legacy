@@ -3,11 +3,12 @@ const PROJECT_API_KEY = (process.env.NEXT_PUBLIC_PROJECT_API_KEY ?? process.env.
 const WORKSPACE_ID = (process.env.NEXT_PUBLIC_WORKSPACE_ID ?? process.env.NEXT_PUBLIC_APPLIN_WORKSPACE_ID ?? '').trim();
 
 function getApiUrl(): string {
-  if (!API_URL) {
+  const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? '').trim().replace(/\/$/, '');
+  if (!apiUrl) {
     throw new Error('NEXT_PUBLIC_API_URL não está configurada.');
   }
 
-  return API_URL;
+  return apiUrl;
 }
 
 interface ApiErrorPayload {
