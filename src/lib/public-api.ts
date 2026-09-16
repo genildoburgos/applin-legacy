@@ -1,4 +1,6 @@
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').trim().replace(/\/$/, '');
+const PROJECT_API_KEY = (process.env.NEXT_PUBLIC_PROJECT_API_KEY ?? process.env.NEXT_PUBLIC_APPLIN_API_KEY ?? '').trim();
+const WORKSPACE_ID = (process.env.NEXT_PUBLIC_WORKSPACE_ID ?? process.env.NEXT_PUBLIC_APPLIN_WORKSPACE_ID ?? '').trim();
 
 function getApiUrl(): string {
   if (!API_URL) {
@@ -13,12 +15,16 @@ interface ApiErrorPayload {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers: Record<string, string> = {
+    ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+    ...(PROJECT_API_KEY ? { Authorization: `Bearer ${PROJECT_API_KEY}` } : {}),
+    ...(WORKSPACE_ID ? { 'x-workspace-id': WORKSPACE_ID } : {}),
+    ...(init?.headers as Record<string, string>),
+  };
+
   const response = await fetch(`${getApiUrl()}${path}`, {
     ...init,
-    headers: {
-      ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
-      ...init?.headers,
-    },
+    headers,
   });
 
   if (!response.ok) {
