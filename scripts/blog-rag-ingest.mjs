@@ -12,7 +12,15 @@ const exportFile = path.join(projectRoot, 'dist', 'blog-rag', 'blog-articles.jso
 function parseCliOptions(argv) {
   const options = {
     apiUrl: process.env.BLOG_RAG_INGEST_API_URL ?? '',
-    adminToken: process.env.BLOG_RAG_ADMIN_TOKEN ?? '',
+    apiKey:
+      process.env.BLOG_RAG_API_KEY ??
+      process.env.NEXT_PUBLIC_PROJECT_API_KEY ??
+      process.env.BLOG_RAG_ADMIN_TOKEN ??
+      '',
+    workspaceId:
+      process.env.BLOG_RAG_WORKSPACE_ID ??
+      process.env.NEXT_PUBLIC_WORKSPACE_ID ??
+      '',
     statusFilter: 'published',
     batchSize: Number(process.env.BLOG_RAG_BATCH_SIZE ?? 25),
     skipExport: false,
@@ -22,7 +30,9 @@ function parseCliOptions(argv) {
     else if (arg === '--skip-export') options.skipExport = true;
     else if (arg.startsWith('--batch-size=')) options.batchSize = Number(arg.slice('--batch-size='.length));
     else if (arg.startsWith('--api=')) options.apiUrl = arg.slice('--api='.length).trim();
-    else if (arg.startsWith('--token=')) options.adminToken = arg.slice('--token='.length).trim();
+    else if (arg.startsWith('--key=')) options.apiKey = arg.slice('--key='.length).trim();
+    else if (arg.startsWith('--token=')) options.apiKey = arg.slice('--token='.length).trim();
+    else if (arg.startsWith('--workspace=')) options.workspaceId = arg.slice('--workspace='.length).trim();
   }
   return options;
 }
@@ -42,8 +52,11 @@ async function main() {
   if (!options.apiUrl) {
     throw new Error('Defina a URL da API via BLOG_RAG_INGEST_API_URL ou --api=.');
   }
-  if (!options.adminToken) {
-    throw new Error('Defina o token admin via BLOG_RAG_ADMIN_TOKEN ou --token=.');
+  if (!options.apiKey) {
+    throw new Error('Defina a Project API Key via BLOG_RAG_API_KEY, NEXT_PUBLIC_PROJECT_API_KEY ou --key=.');
+  }
+  if (!options.workspaceId) {
+    throw new Error('Defina o Workspace ID via BLOG_RAG_WORKSPACE_ID, NEXT_PUBLIC_WORKSPACE_ID ou --workspace=.');
   }
 
   if (!options.skipExport) {
@@ -67,6 +80,12 @@ async function main() {
   if (articlesToIngest.length === 0) throw new Error('Export contains no articles for the selected status filter.');
   process.stdout.write(`Preflight passed: ${articlesToIngest.length} articles, batch=${options.batchSize}.\n`);
 
+  const headers = {
+    'content-type': 'application/json',
+    'authorization': `Bearer ${options.apiKey}`,
+    'x-workspace-id': options.workspaceId,
+  };
+
   for (let start = 0; start < articlesToIngest.length; start += options.batchSize) {
     const articles = articlesToIngest.slice(start, start + options.batchSize);
     const isFinalBatch = start + options.batchSize >= articlesToIngest.length;
@@ -77,7 +96,7 @@ async function main() {
       sweepArticleIds: isFinalBatch ? articlesToIngest.map((article) => article.articleId) : undefined,
     });
     process.stdout.write(`Ingesting batch ${start + 1}-${start + articles.length}: ${Buffer.byteLength(body)} bytes.\n`);
-    const response = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-token': options.adminToken }, body });
+    const response = await fetch(endpoint, { method: 'POST', headers, body });
     const text = await response.text();
     if (!response.ok) throw new Error(`Ingest failed for batch ${start + 1}-${start + articles.length} (${response.status}): ${text}`);
     process.stdout.write(`Batch completed: ${text}\n`);
