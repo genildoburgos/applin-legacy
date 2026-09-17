@@ -49,10 +49,15 @@ jobs:
       - name: Ingest into vector store
         env:
           BLOG_RAG_INGEST_API_URL: ${{ secrets.BLOG_RAG_INGEST_API_URL }}
-          BLOG_RAG_ADMIN_TOKEN: ${{ secrets.BLOG_RAG_ADMIN_TOKEN }}
+          BLOG_RAG_API_KEY: ${{ secrets.BLOG_RAG_API_KEY || secrets.NEXT_PUBLIC_PROJECT_API_KEY }}
+          BLOG_RAG_WORKSPACE_ID: ${{ secrets.BLOG_RAG_WORKSPACE_ID || secrets.NEXT_PUBLIC_WORKSPACE_ID || vars.BLOG_RAG_WORKSPACE_ID }}
           STATUS_FILTER: ${{ github.event.inputs.statusFilter || 'published' }}
           BLOG_RAG_BATCH_SIZE: ${{ vars.BLOG_RAG_BATCH_SIZE || '5' }}
         run: |
+          test -n "${BLOG_RAG_INGEST_API_URL:-}" || { echo "Secret BLOG_RAG_INGEST_API_URL ausente." >&2; exit 1; }
+          test -n "${BLOG_RAG_API_KEY:-}" || { echo "Secret BLOG_RAG_API_KEY ausente. Cadastre a Project API Key do Applin." >&2; exit 1; }
+          test -n "${BLOG_RAG_WORKSPACE_ID:-}" || { echo "Secret BLOG_RAG_WORKSPACE_ID ausente. Cadastre o Workspace ID do Applin." >&2; exit 1; }
+
           if [ "$STATUS_FILTER" = "all" ]; then
             node ./scripts/blog-rag-ingest.mjs --skip-export --all
           else
