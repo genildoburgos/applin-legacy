@@ -16,8 +16,8 @@ export const articleManifest = defineBlogArticle({
       },
       description: "Aprenda a montar um currículo para estágio em tecnologia sem experiência formal. Veja como estruturar projetos práticos, GitHub e passar nos filtros ATS.",
       excerpt: "Guia prático para estudantes de tecnologia criarem um currículo de estágio atraente para recrutadores e sistemas ATS.",
-      category: "Guias de Profissões",
-      cluster: "primeiro-emprego",
+      category: "Carreira & Nichos",
+      cluster: "carreira",
       searchIntent: "informational",
       primaryQuestion: "Como fazer um currículo para estágio em tecnologia sem experiência formal?",
       editorial: {
