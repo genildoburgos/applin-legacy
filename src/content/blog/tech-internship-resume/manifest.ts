@@ -43,32 +43,54 @@ export const articleManifest = defineBlogArticle({
       publishedAt: "2026-09-18",
       updatedAt: "2026-09-18",
       reviewedAt: "2026-09-18",
-      readingTime: "6 min",
+      readingTime: "8 min",
       authorName: "Genildo Burgos",
-      heroAnswer: "No currículo para estágio em tecnologia, priorize sua formação, repositórios com projetos práticos no GitHub e ferramentas que você domina, demonstrando capacidade de execução.",
+      heroAnswer: "No currículo para estágio em tecnologia, priorize sua formação com previsão de formatura, repositórios com projetos práticos no GitHub e ferramentas que você domina, demonstrando capacidade de execução e fundamentos sólidos.",
       tags: [
-        "estágio",
-        "tecnologia",
+        "estágio em TI",
+        "estágio tecnologia",
         "programação",
-        "primeiro emprego",
-        "currículo ATS"
+        "currículo ATS",
+        "projetos GitHub"
       ],
       keyTakeaways: [
-        "Destaque o ano previsto de formatura no topo do currículo.",
-        "Inclua links para repositórios com código limpo e README explicativo no GitHub.",
-        "Adicione projetos acadêmicos e pessoais como comprovação prática de habilidades."
+        "Destaque a previsão de formatura (mês e ano) no topo: é requisito legal para contratos de estágio.",
+        "Transforme projetos acadêmicos e pessoais em experiência prática, detalhando stack, deploy e código aberto.",
+        "Garanta que as tecnologias citadas nas competências apareçam em texto no PDF para passar na triagem ATS.",
+        "Mantenha o currículo em página única, coluna simples e com links clicáveis para GitHub e LinkedIn."
       ],
       faq: [
         {
           question: "Posso incluir projetos pessoais e de bootcamps no currículo de estágio?",
-          answer: "Sim. Projetos práticos com link para o código e deploy funcional comprovam suas habilidades técnicas melhor do que apenas listar ferramentas."
+          answer: "Sim. Projetos práticos com link para o código no GitHub e deploy funcional na Vercel ou Render comprovam suas habilidades técnicas melhor do que apenas listar tecnologias."
         },
         {
           question: "Preciso de link do GitHub e LinkedIn no currículo de TI?",
-          answer: "Sim, ambos são essenciais. O LinkedIn valida sua trajetória acadêmica e o GitHub permite que os avaliadores técnicos vejam a qualidade do seu código."
+          answer: "Sim, ambos são fundamentais. O LinkedIn valida sua trajetória acadêmica e o GitHub permite que os avaliadores técnicos inspecionem a organização do seu código e commits."
+        },
+        {
+          question: "O que colocar no objetivo se eu ainda não sei se prefiro Front-end ou Back-end?",
+          answer: "Use um objetivo de Engenharia de Software ou Full Stack (ex: Estágio em Desenvolvimento de Software | JavaScript, TypeScript e bancos de dados relacionais), demonstrando versatilidade."
+        },
+        {
+          question: "Recrutadores de estágio em tecnologia exigem experiência formal prévia?",
+          answer: "Não. As empresas avaliam proatividade, curiosidade intelectual e fundamentos de programação. Projetos autorais bem documentados preenchem a lacuna da carteira de trabalho."
         }
       ],
-      sources: []
+      sources: [
+        {
+          title: "Lei nº 11.788, de 25 de setembro de 2008 (Lei do Estágio)",
+          publisher: "Presidência da República",
+          url: "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11788.htm",
+          accessedAt: "2026-09-18"
+        },
+        {
+          title: "Boas práticas para triagem e currículos tech na Gupy",
+          publisher: "Gupy",
+          url: "https://www.gupy.io/blog-do-emprego/boas-praticas-curriculo-gupy",
+          accessedAt: "2026-09-18"
+        }
+      ]
     }
   }
 });
