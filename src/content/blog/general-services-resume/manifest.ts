@@ -8,14 +8,14 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-para-servicos-gerais",
       primaryTopicId: "curriculo-para-servicos-gerais",
       status: "published",
-      title: "Currículo para serviços gerais: exemplos prontos",
+      title: "Currículo para Serviços Gerais: Guia e Exemplos (2026)",
       media: {
         coverHorizontal: "/images/blog/articles/general-services-resume/cover-horizontal.webp",
         coverSquare: "/images/blog/articles/general-services-resume/cover-square.webp",
         coverAlt: "Currículo para serviços gerais: exemplos prontos",
       },
       description:
-        "Aprenda a fazer currículo para serviços gerais com exemplos de objetivo, resumo, habilidades e experiência.",
+        "Aprenda o que colocar no currículo para serviços gerais: objetivo, habilidades e como descrever sua experiência. Veja modelos prontos.",
       excerpt:
         "Um guia respeitoso e prático para profissionais de serviços gerais apresentarem ambientes, rotinas e cuidados reais no currículo.",
       category: "Profissões e ofícios",
@@ -23,7 +23,8 @@ export const articleManifest = defineBlogArticle({
       searchIntent: "informational",
       primaryQuestion: "Como fazer um currículo para serviços gerais com experiência em limpeza, conservação e apoio operacional?",
       editorial: {
-        source: "internal",        priority: "A",
+        source: "internal",
+        priority: "A",
         primaryKeyword: "currículo para serviços gerais",
         secondaryKeywords: [
           "currículo auxiliar de limpeza",
@@ -45,7 +46,7 @@ export const articleManifest = defineBlogArticle({
       readingTime: "11 min",
       authorName: "Genildo Burgos",
       heroAnswer:
-        "Um currículo para serviços gerais deve apresentar ambientes atendidos, rotinas de limpeza e conservação, organização de materiais, reposição de itens, descarte de resíduos, uso de equipamentos, apoio operacional, colaboração com equipes e cuidados de segurança realmente praticados. Evite frases vagas como “fazia limpeza”; descreva o trabalho com respeito e precisão.",
+        "No currículo para serviços gerais, destaque sua experiência com limpeza, manutenção e organização de ambientes. Foque na sua responsabilidade, uso de equipamentos ou produtos específicos e no cuidado com a segurança. Use exemplos claros, mesmo que a experiência seja informal, e inclua no objetivo a área exata que você deseja atuar.",
       tags: ["currículo para serviços gerais", "auxiliar de limpeza", "limpeza e conservação", "currículo profissional"],
       keyTakeaways: [
         "Serviços gerais pode incluir limpeza, conservação e apoio operacional, mas a vaga deve orientar o foco do currículo.",
