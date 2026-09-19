@@ -98,9 +98,10 @@ jobs:
             URL="${BLOG_BASE_URL}/blog/${SLUG}"
             echo "Notificando Google Indexing API: $URL"
             
-            # Formata a URL (extrai base URL do RAG_INGEST que e.g. https://api.site.com/rag/ingest/applin)
+            # Extrai a base URL (ex: https://api.genildoburgos.tech) do BLOG_RAG_INGEST_API_URL
+            # O controller SEO está registrado em /v1/products/applin/seo/
             BASE_URL=$(echo "$BLOG_RAG_INGEST_API_URL" | sed -E 's|^(https?://[^/]+).*|\1|')
-            INDEXING_ENDPOINT="${BASE_URL}/applin/seo/indexing/publish"
+            INDEXING_ENDPOINT="${BASE_URL}/v1/products/applin/seo/indexing/publish"
             
             curl -s -X POST "$INDEXING_ENDPOINT" \
               -H "Authorization: Bearer $BLOG_RAG_API_KEY" \
