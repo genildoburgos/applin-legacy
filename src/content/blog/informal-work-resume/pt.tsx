@@ -86,14 +86,14 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
 
       
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como descrever "bicos" variados e intermitentes</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como descrever &quot;bicos&quot; variados e intermitentes</h2>
         <p>
           Muitos profissionais realizam diversos bicos simultâneos para complementar a renda: ajudam em uma feira na sexta, fazem faxina no sábado e atuam como garçom no domingo. Colocar cada um deles como uma experiência separada pode deixar o currículo longo e confuso.
         </p>
         <p>
           A melhor estratégia é agrupar essas atividades sob um único título profissional, mostrando proatividade e foco.
         </p>
-        <BlogExampleBox title="Agrupando bicos no currículo">
+        <BlogExampleBox title='Agrupando bicos no currículo'>
           <p className="font-semibold text-foreground">Prestador de Serviços Independentes | 2023 - 2024</p>
           <ul className="list-disc space-y-1 pl-6">
             <li>Atuação flexível em atendimento ao público, limpeza de ambientes e apoio em eventos, demonstrando adaptabilidade e comprometimento.</li>
@@ -102,7 +102,7 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
           </ul>
         </BlogExampleBox>
         <p>
-          Esse formato transforma "bicos soltos" em uma experiência sólida de "prestação de serviços independentes", valorizando suas habilidades transferíveis (atendimento, organização, cumprimento de horários).
+          Esse formato transforma &quot;bicos soltos&quot; em uma experiência sólida de &quot;prestação de serviços independentes&quot;, valorizando suas habilidades transferíveis (atendimento, organização, cumprimento de horários).
         </p>
       </section>
 

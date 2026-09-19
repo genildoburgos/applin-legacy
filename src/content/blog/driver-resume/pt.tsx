@@ -46,7 +46,7 @@ export default function CurriculoParaMotoristaContent() {
           Muitos motoristas perdem oportunidades porque escondem a categoria da CNH ou a observação EAR (Exerce Atividade Remunerada) no final do documento. Se a vaga exige direção, a sua habilitação é a sua porta de entrada e deve estar visível no início do currículo.
         </p>
         <p>
-          Você pode incluir essas informações logo abaixo dos seus dados de contato (no cabeçalho) ou na seção de "Informações Adicionais". 
+          Você pode incluir essas informações logo abaixo dos seus dados de contato (no cabeçalho) ou na seção de &quot;Informações Adicionais&quot;. 
         </p>
         <BlogComparisonTable
           rows={[
