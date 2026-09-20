@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para Programador Júnior: como se destacar e conseguir entrevistas",
       media: {
-        coverHorizontal: "/images/blog/articles/junior-developer-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/junior-developer-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/junior-developer-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/junior-developer-resume/cover-square.webp",
         coverAlt: "Currículo para Programador Júnior: como se destacar e conseguir entrevistas",
       },
       description:

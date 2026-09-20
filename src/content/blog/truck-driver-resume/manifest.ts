@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       primaryTopicId: "transporte",
       status: "published",
       title: "Currículo para motorista de caminhão",
-      media: { coverHorizontal: "/images/blog/articles/truck-driver-resume/cover-horizontal.webp", coverSquare: "/images/blog/articles/truck-driver-resume/cover-square.webp", coverAlt: "Currículo para motorista de caminhão" },
+      media: { coverHorizontal: "https://cdn.applin.com.br/blog/articles/truck-driver-resume/cover-horizontal.webp", coverSquare: "https://cdn.applin.com.br/blog/articles/truck-driver-resume/cover-square.webp", coverAlt: "Currículo para motorista de caminhão" },
       description: "Aprenda a organizar cargas, veículos, rotas, documentação e segurança no currículo de motorista de caminhão sem inventar experiência.",
       excerpt: "Organize caminhão, carga, documentação, checklist e segurança no currículo de motorista.",
       category: "Profissões e ofícios",

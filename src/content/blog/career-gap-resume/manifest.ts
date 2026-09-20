@@ -11,9 +11,9 @@ export const articleManifest = defineBlogArticle({
       title: "Como explicar uma lacuna no currículo sem se expor demais",
       media: {
         coverHorizontal:
-          "/images/blog/articles/career-gap-resume/cover-horizontal.webp",
+          "https://cdn.applin.com.br/blog/articles/career-gap-resume/cover-horizontal.webp",
         coverSquare:
-          "/images/blog/articles/career-gap-resume/cover-square.webp",
+          "https://cdn.applin.com.br/blog/articles/career-gap-resume/cover-square.webp",
         coverAlt: "Como explicar uma lacuna no currículo sem se expor demais",
       },
       description:

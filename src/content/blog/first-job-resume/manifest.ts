@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para Primeiro Emprego: Guia e Modelos (2026)",
       media: {
-        coverHorizontal: "/images/blog/articles/first-job-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/first-job-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/first-job-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/first-job-resume/cover-square.webp",
         coverAlt: "Currículo primeiro emprego: modelo simples para quem não tem experiência",
       },
       description:

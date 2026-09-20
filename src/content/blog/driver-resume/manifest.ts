@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para motorista: CNH, EAR e exemplos",
       media: {
-        coverHorizontal: "/images/blog/articles/driver-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/driver-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/driver-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/driver-resume/cover-square.webp",
         coverAlt: "Currículo para motorista: CNH, EAR e exemplos",
       },
       description:

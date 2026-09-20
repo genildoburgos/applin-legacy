@@ -11,9 +11,9 @@ export const articleManifest = defineBlogArticle({
       title: "Currículo para voltar ao mercado de trabalho",
       media: {
         coverHorizontal:
-          "/images/blog/articles/return-to-work-resume/cover-horizontal.webp",
+          "https://cdn.applin.com.br/blog/articles/return-to-work-resume/cover-horizontal.webp",
         coverSquare:
-          "/images/blog/articles/return-to-work-resume/cover-square.webp",
+          "https://cdn.applin.com.br/blog/articles/return-to-work-resume/cover-square.webp",
         coverAlt: "Currículo para voltar ao mercado de trabalho",
       },
       description:

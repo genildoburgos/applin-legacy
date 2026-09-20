@@ -11,9 +11,9 @@ export const articleManifest = defineBlogArticle({
       title: "Currículo para auxiliar administrativo: exemplos e habilidades",
       media: {
         coverHorizontal:
-          "/images/blog/articles/administrative-assistant-resume/cover-horizontal.webp",
+          "https://cdn.applin.com.br/blog/articles/administrative-assistant-resume/cover-horizontal.webp",
         coverSquare:
-          "/images/blog/articles/administrative-assistant-resume/cover-square.webp",
+          "https://cdn.applin.com.br/blog/articles/administrative-assistant-resume/cover-square.webp",
         coverAlt:
           "Currículo para auxiliar administrativo: exemplos e habilidades",
       },

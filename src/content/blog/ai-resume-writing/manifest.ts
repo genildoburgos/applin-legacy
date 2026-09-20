@@ -11,8 +11,8 @@ export const articleManifest = defineBlogArticle({
       title: "Como usar Inteligência Artificial para fazer currículo sem inventar dados",
       type: "guide",
       media: {
-        coverHorizontal: "/images/blog/articles/ai-resume-writing/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/ai-resume-writing/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/ai-resume-writing/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/ai-resume-writing/cover-square.webp",
         coverAlt: "Como usar Inteligência Artificial para fazer currículo sem inventar dados",
       },
       description:

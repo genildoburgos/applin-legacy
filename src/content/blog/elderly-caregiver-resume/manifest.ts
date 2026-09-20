@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para cuidador de idosos",
       media: {
-        coverHorizontal: "/images/blog/articles/elderly-caregiver-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/elderly-caregiver-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/elderly-caregiver-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/elderly-caregiver-resume/cover-square.webp",
         coverAlt: "Currículo para cuidador de idosos",
       },
       description: "Apresente rotina, mobilidade, acompanhamento, formação, referências e limites de atuação no currículo de cuidador de idosos.",

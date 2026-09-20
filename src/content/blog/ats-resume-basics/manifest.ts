@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo ATS: o que é e como preparar o seu para sistemas de recrutamento",
       media: {
-        coverHorizontal: "/images/blog/articles/ats-resume-basics/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/ats-resume-basics/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/ats-resume-basics/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/ats-resume-basics/cover-square.webp",
         coverAlt: "Currículo ATS: o que é e como preparar o seu para sistemas de recrutamento",
       },
       description:
