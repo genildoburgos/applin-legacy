@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para operador de caixa",
       media: {
-        coverHorizontal: "/images/blog/articles/cashier-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/cashier-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/cashier-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/cashier-resume/cover-square.webp",
         coverAlt: "Currículo para operador de caixa em supermercado",
       },
       description: "Organize abertura, fechamento, pagamentos, conferência, atendimento e sistemas no currículo de operador de caixa.",

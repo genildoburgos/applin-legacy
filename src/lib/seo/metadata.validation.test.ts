@@ -10,10 +10,11 @@ function expectAbsoluteMetadata(metadata: Record<string, unknown>) {
   expect(String((metadata.alternates as { canonical?: string }).canonical)).toMatch(/^https:\/\/applin\.com\.br\//);
   const openGraph = metadata.openGraph as { url?: string; images?: Array<{ url?: string }> };
   expect(openGraph.url).toMatch(/^https:\/\/applin\.com\.br\//);
-  expect(openGraph.images?.[0]?.url).toMatch(/^https:\/\/applin\.com\.br\//);
+  // OG images may be served from applin.com.br or the CDN (cdn.applin.com.br)
+  expect(openGraph.images?.[0]?.url).toMatch(/^https:\/\/(applin\.com\.br|cdn\.applin\.com\.br)\//);
   const twitter = metadata.twitter as { images?: string[] | Array<{ url?: string }> };
   const twitterImage = twitter.images?.[0];
-  expect(typeof twitterImage === "string" ? twitterImage : twitterImage?.url).toMatch(/^https:\/\/applin\.com\.br\//);
+  expect(typeof twitterImage === "string" ? twitterImage : twitterImage?.url).toMatch(/^https:\/\/(applin\.com\.br|cdn\.applin\.com\.br)\//);
 }
 
 describe("public metadata", () => {

@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para porteiro ou controlador de acesso",
       media: {
-        coverHorizontal: "/images/blog/articles/doorman-access-controller-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/doorman-access-controller-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/doorman-access-controller-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/doorman-access-controller-resume/cover-square.webp",
         coverAlt: "Currículo para porteiro e controlador de acesso",
       },
       description: "Diferencie porteiro, controlador de acesso e vigilante no currículo, destacando cadastro, ocorrências, atendimento e escalas reais.",

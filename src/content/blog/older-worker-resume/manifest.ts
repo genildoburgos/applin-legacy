@@ -10,10 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para Profissionais Acima de 50 Anos (Guia 2026)",
       media: {
-        coverHorizontal:
-          "/images/blog/articles/older-worker-resume/cover-horizontal.webp",
-        coverSquare:
-          "/images/blog/articles/older-worker-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/older-worker-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/older-worker-resume/cover-square.webp",
         coverAlt: "Currículo para profissionais acima de 50 anos",
       },
       description:

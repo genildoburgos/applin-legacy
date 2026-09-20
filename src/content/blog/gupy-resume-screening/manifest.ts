@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Como passar na Gupy: currículo com mais aderência para a triagem",
       media: {
-        coverHorizontal: "/images/blog/articles/gupy-resume-screening/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/gupy-resume-screening/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/gupy-resume-screening/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/gupy-resume-screening/cover-square.webp",
         coverAlt: "Como passar na Gupy: currículo com mais aderência para a triagem",
       },
       description:

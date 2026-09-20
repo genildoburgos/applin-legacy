@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para Serviços Gerais: Guia e Exemplos (2026)",
       media: {
-        coverHorizontal: "/images/blog/articles/general-services-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/general-services-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/general-services-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/general-services-resume/cover-square.webp",
         coverAlt: "Currículo para serviços gerais: exemplos prontos",
       },
       description:

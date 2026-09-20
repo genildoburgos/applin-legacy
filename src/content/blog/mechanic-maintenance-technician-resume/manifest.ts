@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para mecânico ou técnico de manutenção",
       media: {
-        coverHorizontal: "/images/blog/articles/mechanic-maintenance-technician-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/mechanic-maintenance-technician-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/mechanic-maintenance-technician-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/mechanic-maintenance-technician-resume/cover-square.webp",
         coverAlt: "Currículo para mecânico e técnico de manutenção",
       },
       description: "Organize equipamentos, diagnóstico, manutenção preventiva e corretiva, ferramentas e segurança no currículo técnico.",

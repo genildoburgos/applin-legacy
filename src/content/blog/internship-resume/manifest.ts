@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para estágio: como fazer sem experiência com exemplos",
       media: {
-        coverHorizontal: "/images/blog/articles/internship-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/internship-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/internship-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/internship-resume/cover-square.webp",
         coverAlt: "Currículo para estágio: como fazer sem experiência com exemplos",
       },
       description:

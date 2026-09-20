@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       primaryTopicId: "curriculo-recepcionista",
       status: "published",
       title: "Currículo para recepcionista",
-      media: { coverHorizontal: "/images/blog/articles/receptionist-resume/cover-horizontal.webp", coverSquare: "/images/blog/articles/receptionist-resume/cover-square.webp", coverAlt: "Currículo para recepcionista" },
+      media: { coverHorizontal: "https://cdn.applin.com.br/blog/articles/receptionist-resume/cover-horizontal.webp", coverSquare: "https://cdn.applin.com.br/blog/articles/receptionist-resume/cover-square.webp", coverAlt: "Currículo para recepcionista" },
       description: "Adapte o currículo de recepcionista para clínica, hotel, condomínio ou escritório usando canais, agenda, cadastro e sistemas reais.",
       excerpt: "Adapte experiência de recepção para clínica, hotel, condomínio ou escritório.",
       category: "Profissões e ofícios",

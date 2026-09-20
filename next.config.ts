@@ -8,7 +8,16 @@ const configDir = path.dirname(fileURLToPath(import.meta.url));
 const nextConfig: NextConfig = {
   output: "standalone",
   turbopack: { root: path.resolve(configDir) },
-  images: { qualities: [75, 90] },
+  images: {
+    qualities: [75, 90],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.applin.com.br",
+        pathname: "/**",
+      },
+    ],
+  },
   async redirects() {
     return [
       ...getSeoRedirects(),

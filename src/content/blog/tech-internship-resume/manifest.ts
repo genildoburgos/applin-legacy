@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para Estágio em Tecnologia: como destacar projetos e ser chamado",
       media: {
-        coverHorizontal: "/images/blog/articles/tech-internship-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/tech-internship-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/tech-internship-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/tech-internship-resume/cover-square.webp",
         coverAlt: "Currículo para Estágio em Tecnologia: como destacar projetos e ser chamado"
       },
       description: "Aprenda a montar um currículo para estágio em tecnologia sem experiência formal. Veja como estruturar projetos práticos, GitHub e passar nos filtros ATS.",

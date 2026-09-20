@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Como Colocar Trabalho Informal (Bicos) no Currículo (2026)",
       media: {
-        coverHorizontal: "/images/blog/articles/informal-work-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/informal-work-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/informal-work-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/informal-work-resume/cover-square.webp",
         coverAlt: "Trabalho informal no currículo: bicos e exemplos",
       },
       description:

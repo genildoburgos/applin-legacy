@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Eletricista industrial ou predial: o que muda no currículo",
       media: {
-        coverHorizontal: "/images/blog/articles/industrial-building-electrician-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/industrial-building-electrician-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/industrial-building-electrician-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/industrial-building-electrician-resume/cover-square.webp",
         coverAlt: "Currículo de eletricista industrial ou predial",
       },
       description: "Compare como apresentar experiência, equipamentos, rotinas e certificações de eletricistas industriais e prediais sem criar informações.",

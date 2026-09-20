@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       primaryTopicId: "curriculo-auxiliar-de-producao",
       status: "published",
       title: "Currículo para auxiliar de produção",
-      media: { coverHorizontal: "/images/blog/articles/production-assistant-resume/cover-horizontal.webp", coverSquare: "/images/blog/articles/production-assistant-resume/cover-square.webp", coverAlt: "Currículo para auxiliar de produção" },
+      media: { coverHorizontal: "https://cdn.applin.com.br/blog/articles/production-assistant-resume/cover-horizontal.webp", coverSquare: "https://cdn.applin.com.br/blog/articles/production-assistant-resume/cover-square.webp", coverAlt: "Currículo para auxiliar de produção" },
       description:
         "Organize linha, máquinas, inspeção, embalagem, abastecimento, qualidade, 5S e segurança no currículo de auxiliar de produção.",
       excerpt:

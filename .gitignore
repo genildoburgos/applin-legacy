@@ -36,3 +36,7 @@ temp/
 Thumbs.db
 .idea/
 .vscode/
+
+# Blog article media assets (stored on S3 and served via Cloudflare CDN)
+public/images/blog/articles/*
+!public/images/blog/articles/.gitkeep

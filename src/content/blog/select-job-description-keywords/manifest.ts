@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       primaryTopicId: "palavras-chave-para-curriculo",
       status: "published",
       title: "Escolha palavras-chave da vaga sem copiar tudo",
-      media: { coverHorizontal: "/images/blog/articles/select-job-description-keywords/cover-horizontal.webp", coverSquare: "/images/blog/articles/select-job-description-keywords/cover-square.webp", coverAlt: "Como escolher palavras-chave da vaga para o currículo" },
+      media: { coverHorizontal: "https://cdn.applin.com.br/blog/articles/select-job-description-keywords/cover-horizontal.webp", coverSquare: "https://cdn.applin.com.br/blog/articles/select-job-description-keywords/cover-square.webp", coverAlt: "Como escolher palavras-chave da vaga para o currículo" },
       description:
         "Aprenda a separar requisitos, atividades, ferramentas e comportamentos da vaga para adaptar o currículo com honestidade.",
       excerpt:

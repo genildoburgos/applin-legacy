@@ -10,10 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para Autônomo: Como Colocar Experiência (2026)",
       media: {
-        coverHorizontal:
-          "/images/blog/articles/self-employed-resume/cover-horizontal.webp",
-        coverSquare:
-          "/images/blog/articles/self-employed-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/self-employed-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/self-employed-resume/cover-square.webp",
         coverAlt:
           "Como colocar trabalho autônomo no currículo: exemplos práticos",
       },

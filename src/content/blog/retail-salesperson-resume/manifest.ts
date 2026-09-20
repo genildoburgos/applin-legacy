@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       primaryTopicId: "curriculo-vendedor-de-loja",
       status: "published",
       title: "Currículo para vendedor de loja sem inventar metas",
-      media: { coverHorizontal: "/images/blog/articles/retail-salesperson-resume/cover-horizontal.webp", coverSquare: "/images/blog/articles/retail-salesperson-resume/cover-square.webp", coverAlt: "Currículo para vendedor de loja" },
+      media: { coverHorizontal: "https://cdn.applin.com.br/blog/articles/retail-salesperson-resume/cover-horizontal.webp", coverSquare: "https://cdn.applin.com.br/blog/articles/retail-salesperson-resume/cover-square.webp", coverAlt: "Currículo para vendedor de loja" },
       description: "Mostre abordagem, atendimento, reposição, pós-venda e resultados reais no currículo de vendedor de loja sem inventar metas.",
       excerpt: "Mostre atendimento, produtos, estoque e resultados reais no currículo de vendedor de loja.",
       category: "Profissões e ofícios",
