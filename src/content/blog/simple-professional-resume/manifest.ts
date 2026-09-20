@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Como fazer um currículo simples e profissional: passo a passo com exemplos",
       media: {
-        coverHorizontal: "/images/blog/articles/simple-professional-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/simple-professional-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/simple-professional-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/simple-professional-resume/cover-square.webp",
         coverAlt: "Como fazer um currículo simples e profissional: passo a passo com exemplos",
       },
       description:

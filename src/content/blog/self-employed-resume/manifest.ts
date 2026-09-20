@@ -8,17 +8,15 @@ export const articleManifest = defineBlogArticle({
       slug: "como-colocar-trabalho-autonomo-no-curriculo",
       primaryTopicId: "trabalho-autonomo",
       status: "published",
-      title: "Trabalho autônomo no currículo: exemplos práticos",
+      title: "Currículo para Autônomo: Como Colocar Experiência (2026)",
       media: {
-        coverHorizontal:
-          "/images/blog/articles/self-employed-resume/cover-horizontal.webp",
-        coverSquare:
-          "/images/blog/articles/self-employed-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/self-employed-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/self-employed-resume/cover-square.webp",
         coverAlt:
           "Como colocar trabalho autônomo no currículo: exemplos práticos",
       },
       description:
-        "Aprenda a colocar trabalho autônomo no currículo com exemplos de descrição, período, ferramentas e resultados.",
+        "Descubra como destacar experiência autônoma no currículo. Veja exemplos práticos de como descrever serviços e sua transição para CLT.",
       excerpt:
         "Um guia para transformar atuação por conta própria em experiência profissional clara, sem fingir vínculo CLT ou inventar dados.",
       category: "Experiência profissional",
@@ -27,7 +25,8 @@ export const articleManifest = defineBlogArticle({
       primaryQuestion:
         "Como colocar trabalho autônomo no currículo de forma profissional?",
       editorial: {
-        source: "internal",        priority: "A",
+        source: "internal",
+        priority: "A",
         primaryKeyword: "como colocar trabalho autônomo no currículo",
         secondaryKeywords: [
           "trabalhei por conta própria currículo",
@@ -57,7 +56,7 @@ export const articleManifest = defineBlogArticle({
       readingTime: "12 min",
       authorName: "Genildo Burgos",
       heroAnswer:
-        "Para colocar trabalho autônomo no currículo, registre a atuação como uma experiência própria: título profissional, período, cidade ou região, serviços prestados, tipos de clientes, ferramentas usadas e resultados comprováveis. Deixe claro que foi trabalho independente, sem apresentar como vínculo empregatício nem exigir CNPJ quando ele não existiu.",
+        "Para colocar experiência como autônomo no currículo, destaque suas habilidades e projetos realizados. Mencione o período trabalhado, descreva as soluções que você entregava aos clientes e como administrava seu tempo. Na transição para CLT, mostre como essa autonomia desenvolveu seu foco em resultados e resolução de problemas.",
       tags: [
         "trabalho autônomo",
         "MEI no currículo",

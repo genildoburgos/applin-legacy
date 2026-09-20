@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Como resumir muita experiência no currículo",
       media: {
-        coverHorizontal: "/images/blog/articles/long-experience-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/long-experience-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/long-experience-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/long-experience-resume/cover-square.webp",
         coverAlt: "Como resumir muita experiência no currículo",
       },
       description:

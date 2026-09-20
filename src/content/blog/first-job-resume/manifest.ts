@@ -8,14 +8,14 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-primeiro-emprego-sem-experiencia",
       primaryTopicId: "primeiro-emprego",
       status: "published",
-      title: "Currículo primeiro emprego: modelo simples para quem não tem experiência",
+      title: "Currículo para Primeiro Emprego: Guia e Modelos (2026)",
       media: {
-        coverHorizontal: "/images/blog/articles/first-job-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/first-job-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/first-job-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/first-job-resume/cover-square.webp",
         coverAlt: "Currículo primeiro emprego: modelo simples para quem não tem experiência",
       },
       description:
-        "Aprenda como fazer um currículo para primeiro emprego ou Jovem Aprendiz. Veja o que colocar, como estruturar e garantir sua oportunidade.",
+        "Veja como fazer um currículo para primeiro emprego sem experiência. Aprenda o que colocar no objetivo e descubra exemplos (Jovem Aprendiz).",
       excerpt:
         "Passo a passo prático para jovens e iniciantes organizarem suas qualificações em um currículo atraente sem ter carteira assinada.",
       category: "Carreira & Nichos",
@@ -44,7 +44,7 @@ export const articleManifest = defineBlogArticle({
       readingTime: "11 min",
       authorName: "Genildo Burgos",
       heroAnswer:
-        "Para o currículo de primeiro emprego ou Jovem Aprendiz, informe seu objetivo profissional direto, destaque sua escolaridade, inclua cursos livres de informática ou atendimento e mencione trabalhos voluntários ou atividades escolares.",
+        "Seu currículo para primeiro emprego deve focar em sua formação acadêmica, cursos extracurriculares e habilidades. No objetivo, seja claro (ex: 'Em busca da primeira oportunidade como Jovem Aprendiz'). Destaque trabalhos voluntários, projetos escolares ou até bicos familiares, pois eles demonstram responsabilidade, trabalho em equipe e vontade de aprender.",
       tags: ["primeiro emprego", "jovem aprendiz", "currículo sem experiência", "modelo simples"],
       keyTakeaways: [
         "Informe objetivamente a vaga pretendida (ex: Auxiliar de Loja / Jovem Aprendiz).",

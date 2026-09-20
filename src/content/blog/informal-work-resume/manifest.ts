@@ -8,14 +8,14 @@ export const articleManifest = defineBlogArticle({
       slug: "como-colocar-trabalho-informal-no-curriculo",
       primaryTopicId: "trabalho-informal",
       status: "published",
-      title: "Trabalho informal no currículo: bicos e exemplos",
+      title: "Como Colocar Trabalho Informal (Bicos) no Currículo (2026)",
       media: {
-        coverHorizontal: "/images/blog/articles/informal-work-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/informal-work-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/informal-work-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/informal-work-resume/cover-square.webp",
         coverAlt: "Trabalho informal no currículo: bicos e exemplos",
       },
       description:
-        "Aprenda a colocar bicos e trabalho informal no currículo com exemplos claros, honestos e sem carteira assinada.",
+        "Veja exemplos práticos de como colocar bicos e trabalho informal no currículo. Valorize sua experiência sem carteira assinada da forma correta.",
       excerpt:
         "Um guia para apresentar experiências reais sem registro no currículo com clareza, contexto e cuidado para não simular emprego formal.",
       category: "Experiência profissional",
@@ -23,7 +23,8 @@ export const articleManifest = defineBlogArticle({
       searchIntent: "informational",
       primaryQuestion: "Como colocar trabalho informal no currículo sem apresentar como emprego formal?",
       editorial: {
-        source: "internal",        priority: "A",
+        source: "internal",
+        priority: "A",
         primaryKeyword: "como colocar trabalho informal no currículo",
         secondaryKeywords: [
           "bicos no currículo",
@@ -51,7 +52,7 @@ export const articleManifest = defineBlogArticle({
       readingTime: "7 min",
       authorName: "Genildo Burgos",
       heroAnswer:
-        "Para colocar trabalho informal no currículo, descreva a experiência como ela aconteceu: tipo de serviço, período aproximado e verdadeiro, frequência, contexto, responsabilidades, habilidades usadas e referências legítimas. Não apresente trabalho sem carteira assinada como emprego formal, não invente empresa e não falsifique datas ou contratos.",
+        "Para colocar trabalho informal no currículo, foque nas tarefas realizadas e crie um cargo descritivo claro, como 'Prestador de Serviços Independentes' ou 'Profissional Autônomo'. Descreva suas responsabilidades, ferramentas utilizadas e clientes atendidos. O recrutador valoriza a proatividade e experiência real, mesmo sem registro em carteira.",
       tags: ["trabalho informal", "bicos no currículo", "experiência sem carteira assinada", "currículo profissional"],
       keyTakeaways: [
         "Experiência informal pode entrar no currículo quando é verdadeira e relevante para a vaga.",

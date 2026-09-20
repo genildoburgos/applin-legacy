@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       primaryTopicId: "curriculo-pdf-ats",
       status: "published",
       title: "Currículo em PDF ou Word",
-      media: { coverHorizontal: "/images/blog/articles/pdf-vs-word-resume/cover-horizontal.webp", coverSquare: "/images/blog/articles/pdf-vs-word-resume/cover-square.webp", coverAlt: "Currículo em PDF ou Word: como escolher o formato" },
+      media: { coverHorizontal: "https://cdn.applin.com.br/blog/articles/pdf-vs-word-resume/cover-horizontal.webp", coverSquare: "https://cdn.applin.com.br/blog/articles/pdf-vs-word-resume/cover-square.webp", coverAlt: "Currículo em PDF ou Word: como escolher o formato" },
       description: "Entenda quando seguir PDF ou DOCX e como conferir texto selecionável, tamanho, nome do arquivo e compatibilidade.",
       excerpt: "Escolha PDF ou DOCX conforme a vaga e teste legibilidade, texto selecionável e abertura.",
       category: "Formatação e legibilidade",

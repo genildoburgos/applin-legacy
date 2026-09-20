@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Como fazer um currículo em inglês (Resume) para vagas internacionais",
       media: {
-        coverHorizontal: "/images/blog/articles/english-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/english-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/english-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/english-resume/cover-square.webp",
         coverAlt: "Como fazer um currículo em inglês (Resume) para vagas internacionais",
       },
       description:

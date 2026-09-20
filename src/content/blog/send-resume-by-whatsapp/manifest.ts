@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       primaryTopicId: "como-enviar-curriculo-pelo-whatsapp",
       status: "published",
       title: "Como enviar currículo pelo WhatsApp",
-      media: { coverHorizontal: "/images/blog/articles/send-resume-by-whatsapp/cover-horizontal.webp", coverSquare: "/images/blog/articles/send-resume-by-whatsapp/cover-square.webp", coverAlt: "Como enviar currículo pelo WhatsApp" },
+      media: { coverHorizontal: "https://cdn.applin.com.br/blog/articles/send-resume-by-whatsapp/cover-horizontal.webp", coverSquare: "https://cdn.applin.com.br/blog/articles/send-resume-by-whatsapp/cover-square.webp", coverAlt: "Como enviar currículo pelo WhatsApp" },
       description: "Veja como preparar a mensagem, o nome do arquivo, o horário e o anexo ao enviar currículo pelo WhatsApp.",
       excerpt: "Prepare mensagem, anexo, nome do arquivo e horário para enviar currículo pelo celular.",
       category: "Formatação e legibilidade",

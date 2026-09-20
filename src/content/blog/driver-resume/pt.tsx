@@ -37,6 +37,41 @@ export default function CurriculoParaMotoristaContent() {
         </BlogExampleBox>
       </section>
 
+      
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          Como colocar a CNH e EAR no currículo
+        </h2>
+        <p>
+          Muitos motoristas perdem oportunidades porque escondem a categoria da CNH ou a observação EAR (Exerce Atividade Remunerada) no final do documento. Se a vaga exige direção, a sua habilitação é a sua porta de entrada e deve estar visível no início do currículo.
+        </p>
+        <p>
+          Você pode incluir essas informações logo abaixo dos seus dados de contato (no cabeçalho) ou na seção de &quot;Informações Adicionais&quot;. 
+        </p>
+        <BlogComparisonTable
+          rows={[
+            {
+              label: "Cabeçalho",
+              recommended: "João Silva | (11) 99999-9999 | CNH: Categoria D (EAR)",
+              avoid: "João Silva | Habilitado há 10 anos",
+            },
+            {
+              label: "Resumo Profissional",
+              recommended: "Motorista rodoviário com CNH E e EAR, experiente em rotas...",
+              avoid: "Motorista experiente com todos os documentos em dia.",
+            },
+            {
+              label: "Informações Adicionais",
+              recommended: "CNH: Categoria D com EAR registrada. Disponibilidade para viagens.",
+              avoid: "Possuo CNH.",
+            },
+          ]}
+        />
+        <p>
+          Lembre-se: só coloque EAR se essa observação estiver oficialmente impressa ou registrada na sua CNH digital. Caso você esteja em processo de inclusão, informe isso apenas na entrevista.
+        </p>
+      </section>
+
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
           Escolha um objetivo direto

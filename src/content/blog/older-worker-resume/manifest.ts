@@ -8,16 +8,14 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-para-profissionais-acima-de-50-anos",
       primaryTopicId: "curriculo-profissional",
       status: "published",
-      title: "Currículo para profissionais acima de 50 anos",
+      title: "Currículo para Profissionais Acima de 50 Anos (Guia 2026)",
       media: {
-        coverHorizontal:
-          "/images/blog/articles/older-worker-resume/cover-horizontal.webp",
-        coverSquare:
-          "/images/blog/articles/older-worker-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/older-worker-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/older-worker-resume/cover-square.webp",
         coverAlt: "Currículo para profissionais acima de 50 anos",
       },
       description:
-        "Veja como montar um currículo para profissionais acima de 50 anos com experiência recente, cursos, resumo, exemplos e cuidados contra excesso de informação.",
+        "Veja como atualizar o currículo para profissionais 50+. Dicas de como valorizar sua experiência e mostrar atualização para o mercado atual.",
       excerpt:
         "Um guia prático para profissionais 50+ organizarem experiência, atualização e trajetória sem apagar a carreira nem transformar idade em problema.",
       category: "Profissionais 50+",
@@ -26,7 +24,8 @@ export const articleManifest = defineBlogArticle({
       primaryQuestion:
         "Como fazer um currículo para profissionais acima de 50 anos?",
       editorial: {
-        source: "internal",        priority: "A",
+        source: "internal",
+        priority: "A",
         primaryKeyword: "currículo para profissionais acima de 50 anos",
         secondaryKeywords: [
           "currículo depois dos 50",
@@ -52,7 +51,7 @@ export const articleManifest = defineBlogArticle({
       readingTime: "8 min",
       authorName: "Genildo Burgos",
       heroAnswer:
-        "Um currículo para profissionais acima de 50 anos deve destacar experiência recente, competências atuais, cursos verdadeiros e resultados explicáveis. O objetivo não é esconder idade nem apagar a carreira, mas organizar a trajetória para que a vaga entenda rapidamente o que você faz hoje e o que consegue entregar.",
+        "Em um currículo para profissionais acima de 50 anos, destaque suas competências atuais e experiências mais recentes (últimos 10-15 anos). Priorize o que é relevante para a vaga atual. Não é necessário omitir a idade, mas foque em mostrar atualização constante através de cursos recentes e domínio de novas ferramentas. A sua maturidade e estabilidade são grandes diferenciais.",
       tags: [
         "currículo para profissionais acima de 50 anos",
         "recolocação 50+",

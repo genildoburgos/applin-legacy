@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para Transição de Carreira: como destacar habilidades transferíveis",
       media: {
-        coverHorizontal: "/images/blog/articles/career-change-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/career-change-resume/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/career-change-resume/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/career-change-resume/cover-square.webp",
         coverAlt: "Currículo para Transição de Carreira: como destacar habilidades transferíveis",
       },
       description:

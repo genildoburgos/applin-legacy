@@ -10,8 +10,8 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Seu cargo diz pouco? Descreva o que realmente fazia",
       media: {
-        coverHorizontal: "/images/blog/articles/describe-actual-job-duties/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/describe-actual-job-duties/cover-square.webp",
+        coverHorizontal: "https://cdn.applin.com.br/blog/articles/describe-actual-job-duties/cover-horizontal.webp",
+        coverSquare: "https://cdn.applin.com.br/blog/articles/describe-actual-job-duties/cover-square.webp",
         coverAlt: "Como descrever atividades reais no currículo",
       },
       description: "Aprenda a transformar um cargo genérico em uma descrição clara de tarefas, contexto e evidências verdadeiras no currículo.",

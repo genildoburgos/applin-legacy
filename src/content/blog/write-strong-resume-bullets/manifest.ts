@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       primaryTopicId: "frases-para-experiencia-profissional",
       status: "published",
       title: "Transforme tarefas do dia a dia em frases fortes",
-      media: { coverHorizontal: "/images/blog/articles/write-strong-resume-bullets/cover-horizontal.webp", coverSquare: "/images/blog/articles/write-strong-resume-bullets/cover-square.webp", coverAlt: "Como escrever frases fortes para a experiência profissional" },
+      media: { coverHorizontal: "https://cdn.applin.com.br/blog/articles/write-strong-resume-bullets/cover-horizontal.webp", coverSquare: "https://cdn.applin.com.br/blog/articles/write-strong-resume-bullets/cover-square.webp", coverAlt: "Como escrever frases fortes para a experiência profissional" },
       description: "Use ação, processo, ferramenta, contexto e resultado real para reescrever frases vagas de experiência profissional no currículo.",
       excerpt: "Transforme tarefas vagas em frases claras usando ação, processo e contexto.",
       category: "Formatação e legibilidade",

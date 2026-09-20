@@ -11,9 +11,9 @@ export const articleManifest = defineBlogArticle({
       title: "Currículo para eletricista: serviços, NR-10 e manutenção",
       media: {
         coverHorizontal:
-          "/images/blog/articles/electrician-resume/cover-horizontal.webp",
+          "https://cdn.applin.com.br/blog/articles/electrician-resume/cover-horizontal.webp",
         coverSquare:
-          "/images/blog/articles/electrician-resume/cover-square.webp",
+          "https://cdn.applin.com.br/blog/articles/electrician-resume/cover-square.webp",
         coverAlt: "Currículo para eletricista: serviços, NR-10 e manutenção",
       },
       description:
