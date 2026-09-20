@@ -167,15 +167,15 @@ jobs:
             cd /opt/gb-core-platform
             set -euo pipefail
             compose() {
-              FRONT_TAG="sha-${GITHUB_SHA}" docker compose --project-name gb-core-frontend \
+              APPLIN_FRONT_TAG="sha-${GITHUB_SHA}" docker compose --project-name gb-core-frontend \
                 --env-file deploy/env/platform.env \
-                --env-file deploy/env/applin-api.env \
+                --env-file deploy/env/api.env \
                 --env-file deploy/env/images.env \
                 --env-file deploy/env/frontend.env \
                 -f deploy/compose/frontend.yml "$@"
             }
             test -s deploy/env/platform.env
-            test -s deploy/env/applin-api.env
+            test -s deploy/env/api.env
             test -s deploy/env/images.env
             test -s deploy/env/frontend.env
 
@@ -200,6 +200,6 @@ jobs:
             }
 
             compose config --quiet
-            compose pull front
-            compose up -d --no-deps --wait --wait-timeout 120 front
-            persist_tag deploy/env/frontend.env FRONT_TAG "sha-${GITHUB_SHA}"
+            compose pull applin-front
+            compose up -d --no-deps --wait --wait-timeout 120 applin-front
+            persist_tag deploy/env/frontend.env APPLIN_FRONT_TAG "sha-${GITHUB_SHA}"
