@@ -14,7 +14,7 @@ export default function CurriculoParaEstagioComoFazerContent() {
           A Lei do Estágio define estágio como ato educativo supervisionado desenvolvido no ambiente de trabalho. Isso ajuda a entender a expectativa do recrutador: ele busca potencial, aderência ao curso, clareza de comunicação e sinais de aprendizado, não uma carreira pronta.
         </p>
         <p>
-          Consulte também o guia de <BlogInlineLink href="/blog/curriculo-para-estagio-como-fazer">currículo para estágio</BlogInlineLink>.
+          Se você busca uma vaga na área tech, confira nosso guia específico de <BlogInlineLink href="/blog/curriculo-estagio-tecnologia">currículo para estágio em tecnologia</BlogInlineLink> ou veja orientações para quem nunca trabalhou no <BlogInlineLink href="/blog/curriculo-primeiro-emprego-sem-experiencia">currículo de primeiro emprego</BlogInlineLink>.
         </p>
       </section>
 
