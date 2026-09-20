@@ -32,8 +32,9 @@ import { articleManifest as SelectJobDescriptionKeywordsManifest27 } from "./sel
 import { articleManifest as SelfEmployedResumeManifest28 } from "./self-employed-resume/manifest";
 import { articleManifest as SendResumeByWhatsappManifest29 } from "./send-resume-by-whatsapp/manifest";
 import { articleManifest as SimpleProfessionalResumeManifest30 } from "./simple-professional-resume/manifest";
-import { articleManifest as TruckDriverResumeManifest31 } from "./truck-driver-resume/manifest";
-import { articleManifest as WriteStrongResumeBulletsManifest32 } from "./write-strong-resume-bullets/manifest";
+import { articleManifest as TechInternshipResumeManifest31 } from "./tech-internship-resume/manifest";
+import { articleManifest as TruckDriverResumeManifest32 } from "./truck-driver-resume/manifest";
+import { articleManifest as WriteStrongResumeBulletsManifest33 } from "./write-strong-resume-bullets/manifest";
 import type { BlogArticleManifest } from "./types";
 
 export const BLOG_ARTICLES = [
@@ -68,6 +69,7 @@ export const BLOG_ARTICLES = [
   SelfEmployedResumeManifest28,
   SendResumeByWhatsappManifest29,
   SimpleProfessionalResumeManifest30,
-  TruckDriverResumeManifest31,
-  WriteStrongResumeBulletsManifest32,
+  TechInternshipResumeManifest31,
+  TruckDriverResumeManifest32,
+  WriteStrongResumeBulletsManifest33,
 ] as const satisfies readonly BlogArticleManifest[];
