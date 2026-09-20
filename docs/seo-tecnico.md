@@ -56,6 +56,14 @@ Nao use `new Date()` como `lastModified` para todas as URLs a cada request. Omit
 
 [`src/app/robots.ts`](../src/app/robots.ts) deve permitir rastreamento público e declarar `https://applin.com.br/sitemap.xml`. Não bloqueie no `robots.txt` páginas que precisam ser rastreadas para que buscadores leiam `noindex`.
 
+### Extensão de Image Sitemap (Google Imagens)
+
+O [`src/app/sitemap.ts`](../src/app/sitemap.ts) implementa nativamente a extensão oficial de **Image Sitemap** (`xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"`) do Google:
+
+- **Artigos do Blog:** Cada entrada de artigo no sitemap inclui o array `images: [...]` com as URLs completas das capas (`cover-horizontal.webp` e `cover-square.webp`) hospedadas no CDN de alta velocidade (`https://cdn.applin.com.br/blog/articles/<slug>/...`).
+- **Páginas Principais:** A Home (`/`) e o Hub (`/blog`) declaram suas imagens institucionais Open Graph.
+- **Rastreabilidade Googlebot-Image:** O subdomínio `cdn.applin.com.br` responde em `/robots.txt` com `User-agent: * Allow: /`, liberando o rastreamento e indexação visual de todas as mídias.
+
 ## Rotas Nao Indexaveis
 
 Rotas operacionais devem usar:
